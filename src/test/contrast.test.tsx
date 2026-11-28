@@ -95,6 +95,8 @@ import {
   TabList,
   Tabs,
   Toolbar,
+  ButtonGroup,
+  ButtonGroupItem,
   TopAppBar,
   TopAppBarActions,
   TopAppBarLeading,
@@ -744,6 +746,22 @@ for (const scheme of SCHEMES) {
         for (const part of ['leading', 'actions']) {
           expect(contrastRatio(cs(q(c, `${sel} .mk-top-app-bar-${part} svg`)).fill, bg), `${sel} ${part}`).toBeGreaterThanOrEqual(NON_TEXT)
         }
+      }
+    })
+
+    // ButtonGroup connected: etiqueta a 4,5:1 sobre Secondary Container (sin elegir) y Secondary
+    // (elegido); el deshabilitado está exento.
+    test('ButtonGroup connected: segmentos elegidos y no', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <ButtonGroup variant="connected" label="Vista" selectionMode="single" defaultValue="b">
+            <ButtonGroupItem className="off" value="a">Día</ButtonGroupItem>
+            <ButtonGroupItem className="on" value="b">Semana</ButtonGroupItem>
+          </ButtonGroup>
+        </Themed>,
+      )
+      for (const sel of ['.off', '.on']) {
+        expect(textContrast(q(c, sel)), sel).toBeGreaterThanOrEqual(TEXT)
       }
     })
 

@@ -153,7 +153,10 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   excepción justificada lleva `/* lint-css-allow: motivo */` al final de la declaración. Movimiento: resortes
   `--md-sys-motion-spring-{fast,default,slow}-{spatial,effects}-{duration,easing}`.
 - **Dentro de `Group`** (bloques conectados, ADR-0017): un componente con radio propio lee
-  `--mk-group-corner-{start-start,start-end,end-start,end-end}` con su radio como respaldo.
+  `--mk-group-corner-{start-start,start-end,end-start,end-end}` con su radio como respaldo (lo hacen
+  List, Button e IconButton; Card todavía no). Los estados cambian la forma por las entradas del grupo
+  en el hijo (`--mk-group-inner-radius` en `:active`, como el ButtonGroup, ADR-0031) o, si el estado
+  pisa las cuatro esquinas, con un radio de estado que gana, como la List.
 - **Forma:** radios con `--md-sys-shape-corner-*`; las variantes parciales de Compose
   (`CornerExtraLargeTop`, `CornerLargeEnd`) se arman combinando radios por esquina, sin tokens
   nuevos. Un radio que anima (cambio de forma al presionar o seleccionar) **no usa
@@ -333,6 +336,11 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     Container queries con nombre (`@container mk-pane-scaffold (…)`) y anidadas en
     `@media (forced-colors: active)` responden igual en los tres al cambiar el ancho del contenedor sin
     cambiar la ventana.
+  - Foco itinerante en WebKit de macOS (ButtonGroup, comprobado el 2026-11-28): Tab sí entra a un botón
+    con `tabindex="0"` escrito (la parada de `useRovingFocus`), aunque no a uno sin él; las pruebas que
+    solo entran al grupo pasan en local y falla la que sale con Tab a un `<button>` común. Un ensanche que
+    se anima con relleno y margen compensado (ButtonGroup, standard) mide igual en los tres; Espacio
+    mantenido con `userEvent.keyboard('[Space>]')` llega como un `keydown` y el `keyup` con `[/Space]`.
 - Snackbar (comprobado el 2026-11-26): un `popover` dentro de un `<dialog>` modal abierto se puede
   usar en los tres motores (fuera del diálogo queda inerte). Un F6 real que la página no atrapa
   saca el foco del documento en Firefox: para probar que un componente no atrapa una tecla, despachar

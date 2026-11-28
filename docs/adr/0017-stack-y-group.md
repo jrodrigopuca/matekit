@@ -93,7 +93,8 @@
     (`outline-offset: -1px`, sigue el radio y no cambia el tamaño), con especificidad 0 (un
     componente con su propio contorno de alto contraste le gana) y sin aplicarlo al hijo con
     `:focus-visible` (no tapa el anillo del navegador).
-- Qué tienen que hacer los componentes para participar (propuesto; no se tocó ninguno):
+- Qué tienen que hacer los componentes para participar (propuesto; actualización del 2026-11-28: Button e
+  IconButton ya leen las salidas y el ButtonGroup define las entradas, ADR-0031; Card sigue pendiente):
   - **Button e IconButton** (`button.css`): leer las cuatro salidas en vez de
     `border-radius: var(--_radius)`, con `var(--_radius)` como respaldo. El ButtonGroup conectado
     (ítem 25) definirá en sus hijos (no en el grupo, para que `--_height` se resuelva en cada

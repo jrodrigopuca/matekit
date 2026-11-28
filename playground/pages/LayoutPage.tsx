@@ -206,9 +206,9 @@ export function LayoutPage() {
           ))}
         </Group>
         <p className="pg-hint">
-          Con el <code>Button</code> de matekit, que hoy no lee las variables de Group: el playground le agrega en su CSS
-          lo que propone ADR-0017 (leer <code>--mk-group-corner-*</code> con su radio como respaldo). Sin ese CSS,
-          cada botón conserva su forma redonda.
+          Con el <code>Button</code> de matekit, que lee <code>--mk-group-corner-*</code> con su radio como respaldo
+          (ADR-0017): el CSS de la página solo define las entradas del grupo por estado. Para un grupo de botones
+          completo (colores, tamaños, selección y teclado), <a href="#button-group">ButtonGroup</a>.
         </p>
         <Group role="group" aria-label="Formato del texto" className="pg-button-group">
           {['N', 'B', 'I', 'U'].map((v) => (

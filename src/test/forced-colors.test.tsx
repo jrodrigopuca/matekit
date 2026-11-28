@@ -87,6 +87,8 @@ import {
   TabNav,
   Tabs,
   Toolbar,
+  ButtonGroup,
+  ButtonGroupItem,
   TopAppBar,
   TopAppBarActions,
   TopAppBarLeading,
@@ -891,6 +893,29 @@ describe('Card', () => {
       expect(b.borderTopWidth, v).toBe('1px')
       expect(b.borderTopColor, v).toBe(systemColor('CanvasText'))
     }
+  })
+})
+
+describe('ButtonGroup', () => {
+  // Los segmentos del connected conservan la forma por posición con el contorno ButtonText del
+  // Button (no el CanvasText de Group), y el elegido se marca con Highlight. Todo lo define
+  // button.css a mano, así que vale también en WebKit.
+  test('connected: contorno ButtonText que sigue las esquinas y el elegido en Highlight', async () => {
+    const c = await render(
+      <ButtonGroup variant="connected" label="Vista" selectionMode="single" defaultValue="b">
+        <ButtonGroupItem className="a" value="a">Día</ButtonGroupItem>
+        <ButtonGroupItem className="b" value="b">Semana</ButtonGroupItem>
+        <ButtonGroupItem className="d" value="d" disabled>Mes</ButtonGroupItem>
+      </ButtonGroup>,
+    )
+    const a = style(q(c, '.a'))
+    expect(a.outlineColor).toBe(systemColor('ButtonText'))
+    expect(a.outlineStyle).toBe('solid')
+    expect(a.borderTopLeftRadius).toBe('20px')
+    expect(a.borderTopRightRadius).toBe('8px')
+    expect(style(q(c, '.b')).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(q(c, '.b')).color).toBe(systemColor('HighlightText'))
+    expect(style(q(c, '.d')).color).toBe(systemColor('GrayText'))
   })
 })
 

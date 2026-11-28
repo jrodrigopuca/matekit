@@ -706,16 +706,11 @@ body {
   color: var(--md-sys-color-on-secondary);
 }
 
-/* Propuesta de ADR-0017 para Button (no está en button.css todavía): leer las esquinas de Group
-   con su propio radio como respaldo. --_height es la variable interna del Button; el futuro
-   ButtonGroup (ítem 25) hará esto dentro de la librería. */
+/* Entradas de Group para el Button por estado (el Button lee las salidas, ADR-0017); el ButtonGroup
+   (ADR-0031) hace esto dentro de la librería, con los radios del kit por tamaño. */
 .pg-button-group > .mk-button {
   --mk-group-outer-radius: calc(var(--_height) / 2);
   --mk-group-inner-radius: var(--md-sys-shape-corner-small);
-  border-start-start-radius: var(--mk-group-corner-start-start, var(--_radius));
-  border-start-end-radius: var(--mk-group-corner-start-end, var(--_radius));
-  border-end-start-radius: var(--mk-group-corner-end-start, var(--_radius));
-  border-end-end-radius: var(--mk-group-corner-end-end, var(--_radius));
 }
 .pg-button-group > .mk-button:active {
   --mk-group-inner-radius: var(--md-sys-shape-corner-extra-small);

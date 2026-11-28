@@ -238,3 +238,18 @@ export {
   type PaneScaffoldVariant,
   type SupportingPaneName,
 } from './PaneScaffold/PaneScaffold.tsx'
+export {
+  ButtonGroup,
+  useButtonGroup,
+  type ButtonGroupOrientation,
+  type ButtonGroupProps,
+  type ButtonGroupSelectionMode,
+  type ButtonGroupState,
+  type ButtonGroupVariant,
+} from './ButtonGroup/ButtonGroup.tsx'
+export {
+  ButtonGroupIconItem,
+  ButtonGroupItem,
+  type ButtonGroupIconItemProps,
+  type ButtonGroupItemProps,
+} from './ButtonGroup/ButtonGroupItem.tsx'

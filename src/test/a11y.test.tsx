@@ -118,6 +118,9 @@ import {
   TabPanel,
   Tabs,
   Toolbar,
+  ButtonGroup,
+  ButtonGroupIconItem,
+  ButtonGroupItem,
   ToolbarLayout,
   TopAppBar,
   TopAppBarActions,
@@ -627,6 +630,29 @@ const GALLERIES: Record<string, ReactNode> = {
           <svg viewBox="0 0 120 40" role="img" aria-label="Logo"><rect width="120" height="40" rx="20" /></svg>
         </TopAppBarTitle>
       </TopAppBar>
+    </>
+  ),
+  // ButtonGroup: standard con acciones y connected con selección simple y múltiple (toggles
+  // aria-pressed), icon items con nombre, un deshabilitado, vertical y un toolbar con nombre.
+  ButtonGroup: (
+    <>
+      <ButtonGroup label="Edición">
+        <Button variant="tonal">Copiar</Button>
+        <IconButton variant="tonal" label="Compartir"><StarIcon /></IconButton>
+      </ButtonGroup>
+      <ButtonGroup variant="connected" label="Vista" selectionMode="single" required defaultValue="week">
+        <ButtonGroupItem value="day">Día</ButtonGroupItem>
+        <ButtonGroupItem value="week">Semana</ButtonGroupItem>
+        <ButtonGroupItem value="month" disabled>Mes</ButtonGroupItem>
+      </ButtonGroup>
+      <ButtonGroup variant="connected" label="Formato" selectionMode="multiple" defaultValue={['b']}>
+        <ButtonGroupIconItem value="b" label="Negrita"><EditIcon /></ButtonGroupIconItem>
+        <ButtonGroupIconItem value="i" label="Cursiva"><StarIcon /></ButtonGroupIconItem>
+      </ButtonGroup>
+      <ButtonGroup variant="connected" orientation="vertical" label="Orden" selectionMode="single" defaultValue="a">
+        <ButtonGroupItem value="a" size="md" shape="square">Nombre</ButtonGroupItem>
+        <ButtonGroupItem value="b" size="md" shape="square">Fecha</ButtonGroupItem>
+      </ButtonGroup>
     </>
   ),
   // Toolbar: docked y floating (horizontal y vertical), Standard y Vibrant, con toggles

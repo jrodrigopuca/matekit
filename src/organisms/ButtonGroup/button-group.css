@@ -1,0 +1,158 @@
+/* ButtonGroup de Material 3 Expressive: standard y connected (ADR-0031).
+
+   Fuentes:
+   - Kit de Figma, docs/research/05-medidas.md § Button groups (2026-11-28): separaciones del
+     standard por tamaño, 2 en el connected, colores tonal de toggle, radios por tamaño y posición,
+     seleccionado redondo entero.
+   - Jetpack Compose, compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/
+     (commit 76990c62ac del 2026-11-24): ButtonGroup.kt (ButtonGroupDefaults.connected*ButtonShapes,
+     el ensanche al presionar con EnlargeOnPressNode y FastSpatial) y tokens/
+     {Standard,Connected}ButtonGroupSmallTokens.kt (solo existe el Small).
+   - @material/web, tokens/versions/latest/sass/_md-comp-button-group-{standard,connected}-*.scss
+     (commit 763a97326f del 2026-04-06, los cinco tamaños) y labs/gb/components/buttongroup/
+     (commit 37aa14b843 del 2026-11-10): tercera fuente del conflicto de las esquinas al presionar.
+   Conflictos y decisión: docs/research/07-jetpack-compose.md § Button groups.
+
+   Radios del connected (XS / S / M / L / XL), en cada botón (no en el grupo: --_height y
+   --_radius-round son del botón):
+   - Interiores en reposo 4 / 8 / 8 / 16 / 20 (el kit; @material/web labs igual; el token de XS
+     dice 8, el kit y labs 4).
+   - Interiores al presionar 4 / 4 / 4 / 12 / 16: se achican (Compose, tokens y labs de
+     @material/web; el kit las agranda a 12 / 12 / 16 / 28 / 32 también con hover y foco: conflicto
+     resuelto a favor de las otras tres fuentes, ver 07-jetpack-compose.md). Sin cambio con hover y foco.
+   - Exteriores: Round, la mitad del alto (--_radius-round, no corner-full, para que se anime);
+     Square, el radio interior en reposo.
+   - Seleccionado: redondo entero (--_radius-round en las cuatro). Presionado gana sobre seleccionado
+     en las interiores (Compose shapeByInteraction; labs, por orden).
+   Las esquinas las arma Group (atoms/Group/group.css) a partir de --mk-group-outer-radius y
+   --mk-group-inner-radius, y el Button y el IconButton las leen (button.css). */
+
+/* Corrimientos del ensanche al presionar, que escribe ButtonGroup.tsx en el estilo de cada botón:
+   positivo, crece hacia ese lado; negativo, cede. Registrados como longitud sin herencia, así valen
+   0 sin respaldo y no pasan a los hijos. */
+@property --_bg-grow-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --_bg-grow-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer matekit.components {
+  .mk-button-group {
+    align-items: center;
+  }
+  /* En columna, todos del ancho del grupo (Compose VerticalButtonGroupSample, fillMaxWidth). */
+  .mk-button-group[data-orientation='vertical'] {
+    align-items: stretch;
+  }
+  /* Sobre un hijo con foco, el anillo (por fuera del botón) queda encima del vecino. */
+  .mk-button-group > :focus-visible {
+    z-index: 1;
+  }
+
+  /* --- Standard: botones separados que conservan su forma ---
+     Separación por el tamaño de los botones (el kit y los tokens de @material/web): XS 18, S 12,
+     M, L y XL 8. Se toma de los hijos con :has(), como labs de @material/web: el grupo no repite el
+     tamaño. Con varios tamaños mezclados, gana el más grande (orden de las reglas). Envuelve a
+     anchos chicos (labs también): sin esquinas por posición, no se rompe nada. */
+  .mk-button-group[data-variant='standard'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-sys-space-150);
+  }
+  .mk-button-group[data-variant='standard'][data-orientation='vertical'] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .mk-button-group[data-variant='standard']:has(> [data-size='xs']) {
+    gap: 18px; /* lint-css-allow: XSmall del kit y de StandardButtonGroup (@material/web), fuera de la escala */
+  }
+  .mk-button-group[data-variant='standard']:has(> [data-size='sm']) {
+    gap: var(--md-sys-space-150);
+  }
+  .mk-button-group[data-variant='standard']:has(> :is([data-size='md'], [data-size='lg'], [data-size='xl'])) {
+    gap: var(--md-sys-space-100);
+  }
+
+  /* Ensanche al presionar (standard en fila): el presionado crece y los vecinos ceden, y los márgenes
+     compensan para que nada más se corra. El relleno (Button) o el ancho (IconButton) cambian con el
+     resorte FastSpatial (ButtonGroup.kt; @material/web, pressed-item-width-motion-spring-*). La base
+     de la transición es la de button.css, repetida porque `transition` no se suma. */
+  .mk-button-group[data-variant='standard'][data-orientation='horizontal'] > :is(.mk-button, .mk-icon-button) {
+    margin-inline: calc(-1 * var(--_bg-grow-start)) calc(-1 * var(--_bg-grow-end));
+    transition:
+      border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial-easing),
+      padding var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      margin var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      min-width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      background-color var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects-easing),
+      color var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects-easing),
+      box-shadow var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects-easing);
+  }
+  .mk-button-group[data-variant='standard'][data-orientation='horizontal'] > .mk-button {
+    padding-inline: calc(var(--_padding) + var(--_bg-grow-start)) calc(var(--_padding) + var(--_bg-grow-end));
+    /* El mínimo (el alto) también se corre: si no, un botón corto que cede empujaría a los demás. */
+    min-width: calc(var(--_height) + var(--_bg-grow-start) + var(--_bg-grow-end));
+  }
+  .mk-button-group[data-variant='standard'][data-orientation='horizontal'] > .mk-icon-button {
+    width: calc(var(--_width) + var(--_bg-grow-start) + var(--_bg-grow-end));
+  }
+
+  /* --- Connected: segmentos unidos sobre Group (gap 2, sin envoltura) --- */
+  .mk-button-group[data-variant='connected'] > :is(.mk-button, .mk-icon-button) {
+    /* Tamaño sm por defecto (ConnectedButtonGroupSmallTokens.kt: InnerCornerCornerSize Small,
+       PressedInnerCornerCornerSize ExtraSmall). */
+    --_bg-inner: var(--md-sys-shape-corner-small);
+    --_bg-inner-pressed: var(--md-sys-shape-corner-extra-small);
+    --mk-group-outer-radius: var(--_radius-round);
+    --mk-group-inner-radius: var(--_bg-inner);
+  }
+  .mk-button-group[data-variant='connected'] > [data-size='xs'] {
+    --_bg-inner: var(--md-sys-shape-corner-extra-small);
+    --_bg-inner-pressed: var(--md-sys-shape-corner-extra-small);
+  }
+  .mk-button-group[data-variant='connected'] > [data-size='md'] {
+    --_bg-inner: var(--md-sys-shape-corner-small);
+    --_bg-inner-pressed: var(--md-sys-shape-corner-extra-small);
+  }
+  .mk-button-group[data-variant='connected'] > [data-size='lg'] {
+    --_bg-inner: var(--md-sys-shape-corner-large);
+    --_bg-inner-pressed: var(--md-sys-shape-corner-medium);
+  }
+  .mk-button-group[data-variant='connected'] > [data-size='xl'] {
+    --_bg-inner: var(--md-sys-shape-corner-large-increased);
+    --_bg-inner-pressed: var(--md-sys-shape-corner-large);
+  }
+  /* Square: las exteriores como las interiores en reposo (kit; labs de @material/web). */
+  .mk-button-group[data-variant='connected'] > [data-shape='square'] {
+    --mk-group-outer-radius: var(--_bg-inner);
+  }
+  /* Seleccionado: redondo entero, en cualquier posición y forma. */
+  .mk-button-group[data-variant='connected'] > [aria-pressed='true'] {
+    --mk-group-outer-radius: var(--_radius-round);
+    --mk-group-inner-radius: var(--_radius-round);
+  }
+  /* Presionado: se achican las interiores (también del seleccionado); las exteriores quedan. */
+  .mk-button-group[data-variant='connected'] > :active:not(:disabled, [aria-disabled='true']) {
+    --mk-group-inner-radius: var(--_bg-inner-pressed);
+  }
+
+  /* --- Alto contraste ---
+     Cada botón dibuja su forma con un contorno ButtonText y el elegido en Highlight (button.css), que
+     siguen las esquinas por posición; la separación de 2 deja ver dónde termina cada segmento. El
+     grupo no agrega nada: su contorno de 1 px (group.css) pierde contra el del botón. */
+  @media (forced-colors: active) {
+    .mk-button-group {
+      forced-color-adjust: auto;
+    }
+  }
+}

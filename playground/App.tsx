@@ -33,6 +33,7 @@ import { TextFieldPage } from './pages/TextFieldPage.tsx'
 import { SnackbarPage } from './pages/SnackbarPage.tsx'
 import { TooltipPage } from './pages/TooltipPage.tsx'
 import { ToolbarPage } from './pages/ToolbarPage.tsx'
+import { ButtonGroupPage } from './pages/ButtonGroupPage.tsx'
 import { TopAppBarPage } from './pages/TopAppBarPage.tsx'
 import { TokensPage } from './pages/TokensPage.tsx'
 
@@ -82,6 +83,7 @@ const PAGES = {
   slider: { label: 'Slider', group: 'molecules', Page: SliderPage },
   switch: { label: 'Switch', group: 'molecules', Page: SwitchPage },
   'text-field': { label: 'TextField', group: 'molecules', Page: TextFieldPage },
+  'button-group': { label: 'ButtonGroup', group: 'organisms', Page: ButtonGroupPage },
   dialog: { label: 'Dialog', group: 'organisms', Page: DialogPage },
   list: { label: 'List', group: 'organisms', Page: ListPage },
   menu: { label: 'Menu', group: 'organisms', Page: MenuPage },

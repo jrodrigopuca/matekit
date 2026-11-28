@@ -73,6 +73,38 @@ Expressive.
 - Tamaños visibles, iconos, espacios laterales y colores de toggle completados con Compose:
   ver [07-jetpack-compose.md](07-jetpack-compose.md#iconbutton).
 
+### Button groups
+
+Leído del kit el 2026-11-28 (página Buttons; conjuntos `Standard button group` 58424:8117 con Type
+Round o Square, Size XSmall a XLarge, Color Tonal, Outline o Filled y Button type Icon o Label, de 4
+a 7 botones; `Connected button group` 57998:47111 con Type Round o Square y Size, de 2 a 5
+segmentos; y los bloques `Building Blocks/Button group/Connected segments/{XSmall,Small,Medium,Large,
+Xlarge}` 57998:46886, :46931, :46976, :47021, :47066 con Selected y State). El Segmented button
+(53923:36615) es el anterior y queda en "Baseline": lo reemplaza el connected.
+
+- **Standard:** botones o icon buttons comunes, separados según el tamaño: XSmall 18, Small 12,
+  Medium 8, Large 8, XLarge 8. Cada botón conserva su forma (Round o Square). Alto del grupo = área
+  exterior del botón (48, 48, 56, 96, 136). Icon buttons del grupo: 40, 52, 72, 128 y 184 de ancho
+  en el kit (los anchos de los icon buttons de cada tamaño).
+- **Connected:** separación 2 en todos los tamaños. Alto visible 32, 40, 56, 96 y 136 (XSmall y
+  Small dentro de un área de 48). Colores (Toggle tonal):
+  - Sin seleccionar: `Secondary Container` con `On Secondary Container`.
+  - Seleccionado: `Secondary` con `On Secondary`.
+  - Deshabilitado: `On Surface` al 10 % con contenido `On Surface` (la opacidad del contenido no
+    figura en el bloque; la del Button deshabilitado).
+  - Capas: hover y presionado 8 %, foco 10 %, del color de contenido.
+- **Radios del connected** (por tamaño XS / S / M / L / XL):
+  - Esquinas interiores en reposo: 4 / 8 / 8 / 16 / 20.
+  - Esquinas interiores con hover, foco o presionado (sin seleccionar): 12 / 12 / 16 / 28 / 32. Es
+    decir, en el kit **crecen** con la interacción.
+  - Esquinas exteriores: Round, la mitad del alto (16 / 20 / 28 / 48 / 68); Square, el radio
+    interior en las cuatro esquinas (el primero y el último iguales a los del medio).
+  - Seleccionado: redondo entero (radio completo en las cuatro esquinas), en cualquier posición.
+- **Rellenos y contenido del segmento** (horizontal / vertical, separación icono-texto, icono,
+  texto): XS 12 / 6, 4, 20, Label Large; S 16 / 10, 8, 20, Label Large; M 24 / 16, 8, 24, Title
+  Medium; L 48 / 32, 12, 32, Headline Small; XL 64 / 48, 16, 40, Headline Large (los del Button).
+  Seleccionado muestra el icono relleno (`Icon (selected)`).
+
 ## Text field
 
 Variantes consultadas: Filled en Enabled, Hovered, Focused, Error, Disabled y con texto

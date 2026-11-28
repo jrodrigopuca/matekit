@@ -37,6 +37,7 @@ export const MATEKIT_WARNING_CODES = [
   'MK_TOOLBAR_EXPAND_IGNORED',
   'MK_NAVIGATION_TOO_MANY_DESTINATIONS',
   'MK_PANE_NOT_IN_VARIANT',
+  'MK_BUTTON_GROUP_FOREIGN_CHILD',
 ] as const
 
 /** Código de un `MatekitError`: estable, para distinguir el error con `error.code`. */

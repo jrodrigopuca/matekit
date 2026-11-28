@@ -1198,6 +1198,51 @@ y `tokens/FloatingToolbarFabTokens.kt`. Kit: `05-medidas.md` § Toolbars. Decisi
   el FAB va de 56 a 80 (`FabSizeRange`); el umbral del desplazamiento es 40 dp
   (`ScrollDistanceThreshold`, `VerticalNestedScrollExpansionNode`).
 
+## Button groups
+
+Leído el 2026-11-28 (ítem 25, ADR-0031). Compose: `ButtonGroup.kt`, `ToggleButton.kt` y
+`tokens/{Standard,Connected}ButtonGroupSmallTokens.kt` (commit `76990c62ac`, del 2026-11-24; solo existe
+el tamaño Small), y las muestras `samples/.../ButtonGroupSamples.kt` (commit `b38de6fe08`, del
+2026-08-05). Tercera fuente: `@material/web`, tokens generados
+`tokens/versions/latest/sass/_md-comp-button-group-{standard,connected}-{xsmall,small,medium,large,xlarge}.scss`
+(commit `763a97326f`, del 2026-04-06; mismo origen de tokens que Compose, versión 41.1.19) y la
+implementación `labs/gb/components/buttongroup/` (commit `37aa14b843`, del 2026-11-10). m3.material.io no
+se pudo leer (la página carga con JavaScript; solo trae el título).
+
+### Lo que confirma
+
+- Separación del standard por tamaño: kit 18 / 12 / 8 / 8 / 8; tokens de `@material/web` iguales;
+  `StandardButtonGroupSmallTokens.BetweenSpace = Space150` (12).
+- Connected: separación 2 (`BetweenSpace = Space25`) en todos los tamaños; exteriores redondas
+  (`ContainerShape = CornerFull`); seleccionado redondo entero (`SelectedInnerCornerCornerSizePercent =
+  50`, `connectedButtonCheckedShape = CornerFull`).
+- Interiores en reposo: kit 4 / 8 / 8 / 16 / 20; labs de `@material/web` igual. Los tokens dicen 8 en XS
+  (`corner-value-small`); el kit y labs, 4. Se usa 4.
+- Square: las exteriores como las interiores (kit; labs, `outer-corner-square-*`).
+
+### Datos nuevos (el kit no los trae)
+
+- **Ensanche al presionar del standard** (`ButtonGroupScope.animateWidth`, `EnlargeOnPressNode`): el
+  presionado crece `ExpandedRatio` = 15 % de su ancho (`PressedItemWidthMultiplierPercent = 15`) a costa de
+  sus vecinos, cada uno hasta su `compressionLimit` (el relleno final del botón, por defecto
+  `ButtonDefaults.ContentPadding`); el del medio toma la mitad de cada lado, el primero todo del siguiente,
+  el último todo del anterior; resorte `FastSpatial`; al soltar espera a pasar el 75 % antes de volver.
+  El connected no lo hace (las muestras usan `FlowRow` con `ToggleButton`, sin `ButtonGroup`). labs de
+  `@material/web` lo hace con `calc-size()` (solo Chrome) y mide el ancho en JavaScript al apretar.
+- Desborde: `ButtonGroup` pasa a un menú (`overflowIndicator`) los botones que no entran. No se trae
+  (ADR-0031).
+- Semántica: la muestra de selección simple marca cada `ToggleButton` con `Role.RadioButton`; la múltiple
+  los deja como toggles. labs de `@material/web` usa `role="toolbar"` con toggles (`aria-pressed`) en los
+  dos modos y `required` para la simple.
+- Presionado gana sobre seleccionado (`shapeByInteraction`: `pressed` antes que `checked`).
+
+### Conflictos y decisiones
+
+| Tema | Kit | Compose | Tercera fuente | Decisión |
+|---|---|---|---|---|
+| Esquinas interiores del connected con la interacción | **crecen** con hover, foco y presionado: 12 / 12 / 16 / 28 / 32 | se **achican** al presionar (`PressedInnerCornerCornerSize = CornerValueExtraSmall`, 8 → 4 en Small); hover y foco no cambian la forma | tokens de `@material/web`: presionado 4 / 4 / 4 / 12 / 16 (`pressed-inner-corner-corner-size`); labs: `:active` las achica, sin regla de hover ni foco | **Se achican al presionar, 4 / 4 / 4 / 12 / 16, y hover y foco no cambian la forma.** Es un conflicto real, no un error evidente del kit (sus variantes son coherentes). Decide la tercera fuente: los tokens de `@material/web` y, sobre todo, labs, una implementación de noviembre de 2026 que sigue al kit donde los tokens difieren (XS 4, square por tamaño) y aun así achica. Además, en toda la familia Expressive presionar vuelve más cuadrado (Button, IconButton). Revertir es cambiar dos variables por tamaño en `button-group.css` y sumar las de hover y foco. |
+| Colores del connected | toggle tonal: `secondary-container` / `secondary` | `ToggleButton` por defecto (los de su `toggleButtonColors`) | labs: el color del botón que se ponga | Vale el kit (tonal), por defecto en `ButtonGroupItem` dentro del connected. |
+
 ## No revisado
 
 La tipografía (`TypeScaleTokens.kt`, descargado pero sin comparar).

@@ -75,7 +75,15 @@
     margin: 0;
     padding: 0 var(--_padding);
     border: none;
-    border-radius: var(--_radius);
+    /* Dentro de un Group (ADR-0017) las esquinas son las del grupo, por posición; fuera, las cuatro
+       son --_radius. En un grupo, los estados cambian la forma a través de las entradas del grupo
+       (--mk-group-inner-radius y --mk-group-outer-radius en el hijo), como hace el ButtonGroup
+       connected (ADR-0031): el presionado de Compose solo achica las esquinas interiores y deja las
+       exteriores redondas, así que un radio de estado que pise las cuatro, como en la List, no sirve. */
+    border-start-start-radius: var(--mk-group-corner-start-start, var(--_radius));
+    border-start-end-radius: var(--mk-group-corner-start-end, var(--_radius));
+    border-end-start-radius: var(--mk-group-corner-end-start, var(--_radius));
+    border-end-end-radius: var(--mk-group-corner-end-end, var(--_radius));
     background-color: var(--_container);
     box-shadow: var(--_elevation);
     /* Borde interior que no cambia el tamaño y sigue el radio, como en el kit. Se dibuja con

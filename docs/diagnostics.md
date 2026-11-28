@@ -30,7 +30,7 @@ way around.
 
 | Code | Kind | Components |
 |---|---|---|
-| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, SideSheet, BottomSheet, ModalNavigationRail, RichTooltip and RangeSlider |
+| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, SideSheet, BottomSheet, ModalNavigationRail, RichTooltip, RangeSlider and ButtonGroup |
 | [`MK_RENDER_NOT_ELEMENT`](#mk_render_not_element) | error | every component with `render` |
 | [`MK_TRIGGER_NOT_ELEMENT`](#mk_trigger_not_element) | error | Tooltip, RichTooltipTrigger, MenuTrigger |
 | [`MK_TOOLTIP_NO_TEXT`](#mk_tooltip_no_text) | error | Tooltip |
@@ -41,6 +41,7 @@ way around.
 | [`MK_TOOLBAR_EXPAND_IGNORED`](#mk_toolbar_expand_ignored) | warning | ToolbarLayout |
 | [`MK_NAVIGATION_TOO_MANY_DESTINATIONS`](#mk_navigation_too_many_destinations) | warning | NavigationBar, NavigationRail (collapsed), NavigationSuite |
 | [`MK_PANE_NOT_IN_VARIANT`](#mk_pane_not_in_variant) | warning | PaneScaffold |
+| [`MK_BUTTON_GROUP_FOREIGN_CHILD`](#mk_button_group_foreign_child) | warning | ButtonGroup (connected) |
 
 ## MK_PART_OUTSIDE_PARENT
 
@@ -51,7 +52,7 @@ way around.
   `SearchBar`, `SearchView` and `SearchSuggestion` (Search); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`;
   `BottomSheetTitle` and `BottomSheetHandle`; `RichTooltipTrigger`, `RichTooltipContent`,
   `RichTooltipSubhead`, `RichTooltipSupporting` and `RichTooltipActions`; `RangeSliderStart` and
-  `RangeSliderEnd`.
+  `RangeSliderEnd`; `ButtonGroupItem` and `ButtonGroupIconItem`.
 - **Details:** `parent`, the missing component.
 - **Cause:** the part was rendered outside its component, often because it lives in another
   component that is not rendered inside it.
@@ -329,3 +330,35 @@ queue.show({ message: 'Saved', duration: 'short' })
 
 - **Related:** [ADR-0030](adr/0030-scaffold-de-paneles-con-una-grilla-por-media-queries-paneles-montados-y-bottom-sheet-standard.md)
   and the JSDoc of `PaneScaffold` and `Pane`.
+
+## MK_BUTTON_GROUP_FOREIGN_CHILD
+
+- **Kind:** warning (development only, once per group).
+- **Components:** `ButtonGroup` with `variant="connected"`.
+- **Details:** `tags`, the tag names of the direct children that are not a `Button` or `IconButton`.
+- **Cause:** a direct child of the connected group is not a matekit button (usually a wrapper
+  `<span>` or `<div>` from another component). The shape by position (round outer corners, small
+  inner corners, round when selected) is applied to the group's direct children, so it lands on the
+  wrapper and the button inside keeps its own shape.
+- **Fix:** render `Button`, `IconButton`, `ButtonGroupItem` or `ButtonGroupIconItem` as the direct
+  children. A `Tooltip` around them is fine: it adds no element. Move other wrappers outside the
+  group.
+- **Limit:** the check runs on the DOM after rendering, so it also sees what your own components
+  render; a plain `<button>` without matekit classes counts as foreign too (it still gets the shape,
+  but not the colors or the state shapes).
+- **Related:** [ADR-0031](adr/0031-button-group-toolbar-con-foco-itinerante-seleccion-por-contexto-forma-sobre-group-y-ensanche-medido.md)
+  and [ADR-0017](adr/0017-stack-y-group.md) (the corner contract of `Group`).
+
+```tsx
+// Warns: [matekit] ButtonGroup: a connected group has a child that is not a Button or IconButton … (MK_BUTTON_GROUP_FOREIGN_CHILD)
+<ButtonGroup variant="connected" label="View">
+  <span><Button>Day</Button></span>
+  <Button>Week</Button>
+</ButtonGroup>
+
+// Fixed: the buttons are the direct children.
+<ButtonGroup variant="connected" label="View">
+  <Button>Day</Button>
+  <Button>Week</Button>
+</ButtonGroup>
+```
