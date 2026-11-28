@@ -54,7 +54,8 @@
   - **Conflicto con el kit en las esquinas interiores** (el kit las agranda con hover, foco y presionado;
     Compose, los tokens y labs de `@material/web` las achican al presionar y no cambian con hover ni
     foco): se siguen las otras tres fuentes (`07-jetpack-compose.md` § Button groups). Es la única
-    decisión de este ADR contra el kit; revertirla son dos variables por tamaño en `button-group.css`.
+    decisión de este ADR contra el kit, confirmada con el autor el 2026-11-28; revertirla son dos
+    variables por tamaño en `button-group.css`.
   - **Separación del standard por el tamaño de los hijos** (`:has(> [data-size=…])`, 18 / 12 / 8 / 8 /
     8, como labs de `@material/web`): el grupo no repite `size`, y cada botón lo lleva, como en Compose.
     El standard envuelve a anchos chicos; el connected no (rompería las esquinas).
