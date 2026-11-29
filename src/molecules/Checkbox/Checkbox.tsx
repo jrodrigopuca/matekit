@@ -9,27 +9,27 @@ import { Ripple } from '../../atoms/Ripple/Ripple.tsx'
 import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children'> {
-  /** Texto o contenido de la etiqueta. Hacer clic en él también marca la casilla. */
+  /** Label text or content. Clicking it also toggles the checkbox. */
   children?: ReactNode
-  /** Estado "en parte marcado" (por ejemplo, cuando solo algunos elementos de un grupo lo están). */
+  /** "Partially checked" state (for example, when only some items of a group are checked). */
   indeterminate?: boolean | undefined
-  /** Estado de error: colores de error y `aria-invalid` en el input. */
+  /** Error state: error colors and `aria-invalid` on the input. */
   error?: boolean | undefined
-  /** Referencia al `<input>` nativo. */
+  /** Ref to the native `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined
 }
 
 /**
- * Casilla de verificación de Material 3, sobre un `<input type="checkbox">` nativo: funciona
- * en formularios, con el teclado (Espacio) y con lectores de pantalla sin código extra.
+ * Material 3 checkbox, on a native `<input type="checkbox">`: it works in forms, with the
+ * keyboard (Space) and with screen readers with no extra code.
  *
- * Las props del input (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,
- * `required`…) se pasan tal cual. `className` y `style` van al contenedor (`<label>`).
+ * The input's props (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,
+ * `required`…) are passed through. `className` and `style` go to the container (`<label>`).
  *
  * ```tsx
- * <Checkbox defaultChecked>Recordarme</Checkbox>
+ * <Checkbox defaultChecked>Remember me</Checkbox>
  * <Checkbox checked={all} indeterminate={some} onChange={(e) => setAll(e.target.checked)}>
- *   Seleccionar todo
+ *   Select all
  * </Checkbox>
  * ```
  */

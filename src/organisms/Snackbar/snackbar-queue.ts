@@ -10,70 +10,74 @@
 import { mkError } from '../../internal/diagnostics.ts'
 
 /**
- * Cuánto queda visible: `short` 4 s y `long` 10 s (`SnackbarDuration.toMillis` de Compose), o
- * `indefinite` (hasta que se lo descarta o se usa la acción), o milisegundos. El tiempo se detiene
- * mientras el puntero está encima, el foco adentro o la pestaña oculta.
+ * How long it stays visible: `short` 4 s and `long` 10 s (Compose's `SnackbarDuration.toMillis`),
+ * `indefinite` (until it is dismissed or its action is used), or milliseconds. The timer pauses
+ * while the pointer is over it, focus is inside it or the tab is hidden.
  */
 export type SnackbarDuration = 'short' | 'long' | 'indefinite' | number
 
-/** Por qué se fue: la acción, el botón de cerrar o Escape (`dismiss`), el tiempo o `cancel`. */
+/** Why it went away: the action, the close button or Escape (`dismiss`), the timer or `cancel`. */
 export type SnackbarResult = 'action' | 'dismiss' | 'timeout' | 'cancel'
 
 export const SNACKBAR_DURATION_MS = { short: 4000, long: 10000 } as const
 
 export interface SnackbarOptions {
-  /** El texto. Se anuncia una vez al aparecer (región viva `role="status"`). */
+  /** The text. Announced once when it appears (`role="status"` live region). */
   message: string
-  /** Texto del botón de acción (uno solo, como en Material 3). La promesa da `'action'`. */
+  /** Text of the action button (only one, as in Material 3). The promise resolves to `'action'`. */
   action?: string | undefined
   /**
-   * Botón de cerrar. Por defecto, sí cuando la duración es `indefinite` (Compose lo recomienda:
-   * es la forma de descartarlo sin usar la acción).
+   * Close button. Defaults to `true` when the duration is `indefinite` (Compose recommends it: it
+   * is the way to dismiss it without using the action).
    */
   dismissible?: boolean | undefined
   /**
-   * Por defecto `short` sin acción e `indefinite` con acción (Compose, y WCAG 2.2.1: una acción que
-   * desaparece sola puede no dar tiempo a llegar a ella con el teclado o el lector de pantalla).
+   * Defaults to `short` without an action and `indefinite` with one (Compose, and WCAG 2.2.1: an
+   * action that goes away by itself may not leave time to reach it with the keyboard or a screen
+   * reader).
    */
   duration?: SnackbarDuration | undefined
-  /** La acción debajo del texto, alineada al final: para textos de acción largos (kit, Compose). */
+  /** The action below the text, aligned to the end: for long action texts (kit, Compose). */
   actionOnNewLine?: boolean | undefined
-  /** Nombre del botón de cerrar. Por defecto, el `closeLabel` del host ("Close"). */
+  /** Name of the close button. Defaults to the host's `closeLabel` ("Close"). */
   closeLabel?: string | undefined
-  /** Al abortarse, lo quita de la pantalla o de la cola; la promesa da `'cancel'`. */
+  /** When aborted, removes it from the screen or the queue; the promise resolves to `'cancel'`. */
   signal?: AbortSignal | undefined
 }
 
-/** Un snackbar de la cola, con las opciones resueltas. Lo dibuja el host. */
+/** A snackbar in the queue, with its options resolved. The host renders it. */
 export interface SnackbarEntry {
-  /** Único dentro de la cola (clave de React). */
+  /** Unique within the queue (React key). */
   readonly id: number
   readonly message: string
   readonly action: string | undefined
   readonly dismissible: boolean
-  /** En milisegundos; `Infinity` si es `indefinite`. */
+  /** In milliseconds; `Infinity` when `indefinite`. */
   readonly duration: number
   readonly actionOnNewLine: boolean
   readonly closeLabel: string | undefined
-  /** Lo saca de la pantalla y cumple su promesa con `result`. Una segunda llamada no hace nada. */
+  /** Removes it from the screen and resolves its promise with `result`. A second call does nothing. */
   close(result: SnackbarResult): void
 }
 
 export interface SnackbarQueue {
   /**
-   * Muestra un snackbar o lo encola detrás de los que ya hay. Se cumple cuando se fue, con el
-   * motivo. Un texto solo es `{ message }`.
+   * Shows a snackbar, or queues it behind the ones already there. Resolves when it has gone, with
+   * the reason. A plain string is `{ message }`.
    */
   show(options: SnackbarOptions | string): Promise<SnackbarResult>
-  /** Descarta el visible (`'dismiss'`); el siguiente de la cola pasa a mostrarse. */
+  /** Dismisses the visible one (`'dismiss'`); the next in the queue is shown. */
   dismiss(): void
-  /** Cancela el visible y los que esperan (`'cancel'`). */
+  /** Cancels the visible one and those waiting (`'cancel'`). */
   clear(): void
-  /** El que se está mostrando, o `null`. */
+  /** The one being shown, or `null`. */
   readonly current: SnackbarEntry | null
-  /** Cuántos esperan detrás del visible. */
+  /** How many are waiting behind the visible one. */
   readonly pending: number
-  /** Avisa cada vez que cambia `current` (para `useSyncExternalStore`). Devuelve la baja. */
+  /**
+   * Notifies every time `current` changes (for `useSyncExternalStore`). Returns a function that
+   * unsubscribes.
+   */
   subscribe(listener: () => void): () => void
 }
 
@@ -97,13 +101,13 @@ function toMillis(duration: SnackbarDuration): number {
 }
 
 /**
- * Crea una cola de snackbars. Cada `SnackbarHost` dibuja una; sin `queue`, el host crea la suya.
- * Crearla dentro del árbol de React (`useState(createSnackbarQueue)`) o por pedido: una cola a
- * nivel de módulo se compartiría entre pedidos en el servidor.
+ * Creates a snackbar queue. Each `SnackbarHost` renders one; without `queue`, the host creates its
+ * own. Create it inside the React tree (`useState(createSnackbarQueue)`) or per request: a
+ * module-level queue would be shared between requests on the server.
  *
  * ```ts
  * const queue = createSnackbarQueue()
- * const result = await queue.show({ message: 'Foto archivada', action: 'Deshacer' })
+ * const result = await queue.show({ message: 'Photo archived', action: 'Undo' })
  * if (result === 'action') restore()
  * ```
  */

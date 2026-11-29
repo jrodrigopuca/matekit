@@ -21,93 +21,93 @@ import {
 } from 'react'
 import { assertRenderElement } from '../../internal/interactive.tsx'
 
-/** Props que el elemento de `render` recibe al clonarse (las de un `<a>`, más lo que pida el enrutador). */
+/** Props the `render` element receives when cloned (those of an `<a>`, plus whatever the router asks for). */
 export type RenderedProps = {
   className?: string | ((...args: never[]) => string | undefined) | undefined
   children?: ReactNode
   ref?: Ref<HTMLElement> | undefined
 }
 
-/** Con `href`, el elemento es un `<a>`. */
+/** With `href`, the element is an `<a>`. */
 export type LinkElementProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> & {
   href: string
   render?: undefined
-  /** Referencia al `<a>`. */
+  /** Ref to the `<a>`. */
   ref?: Ref<HTMLAnchorElement> | undefined
 }
 
-/** Sin `href`, el elemento es un `<button type="button">`. */
+/** Without `href`, the element is a `<button type="button">`. */
 export type ButtonElementProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
   href?: undefined
   render?: undefined
-  /** Referencia al `<button>`. */
+  /** Ref to the `<button>`. */
   ref?: Ref<HTMLButtonElement> | undefined
 }
 
-/** Con `render`, el elemento que se pase (el `Link` del enrutador). */
+/** With `render`, the element you pass (the router's `Link`). */
 export type RenderElementProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   /**
-   * El elemento que se dibuja en lugar del `<a>`: por ejemplo `<Link href="/" />` de Next.js o
-   * de React Router. Se clona agregándole las clases (las suyas se conservan), las demás props
-   * y el contenido como hijos; sus propias props ganan. Tiene que pasar `className`, `aria-*`,
-   * `ref` y los hijos al `<a>` que dibuja, como hacen esos dos. Sus hijos se reemplazan.
+   * The element rendered instead of the `<a>`: for example `<Link href="/" />` from Next.js or
+   * React Router. It is cloned, adding the classes (its own are kept), the other props and the
+   * content as children; its own props win. It must pass `className`, `aria-*`, `ref` and the
+   * children on to the `<a>` it renders, as those two do. Its children are replaced.
    */
   render: ReactElement<RenderedProps>
   href?: undefined
-  /** Referencia al elemento que dibuje `render`, si ese elemento no trae la suya. */
+  /** Ref to the element `render` renders, if that element does not bring its own. */
   ref?: Ref<HTMLElement> | undefined
 }
 
 /**
- * Props de `Interactive`: una de tres formas, más `className` y el contenido.
- * - Con `href`: un `<a>` con sus atributos (`target`, `download`…) y `ref` al `<a>`.
- * - Sin `href` ni `render`: un `<button>` con sus atributos (`disabled`, `type`…) y `ref` al
- *   `<button>`. `type` es `"button"` salvo que se pase otro.
- * - Con `render`: el elemento que se pase, clonado (ver `render`).
- * `href` y `render` no van juntos.
+ * Props of `Interactive`: one of three forms, plus `className` and the content.
+ * - With `href`: an `<a>` with its attributes (`target`, `download`…) and `ref` to the `<a>`.
+ * - Without `href` or `render`: a `<button>` with its attributes (`disabled`, `type`…) and `ref`
+ *   to the `<button>`. `type` is `"button"` unless you pass another.
+ * - With `render`: the element you pass, cloned (see `render`).
+ * `href` and `render` don't go together.
  */
 export type InteractiveProps = (LinkElementProps | ButtonElementProps | RenderElementProps) & {
-  /** Contenido del elemento (los átomos y el texto o los iconos del control). */
+  /** The element's content (the atoms and the control's text or icons). */
   children?: ReactNode
 }
 
-/** Une dos listas de clases; sin ninguna, `undefined` (el elemento queda sin `class`). */
+// Une dos listas de clases; sin ninguna, `undefined` (el elemento queda sin `class`).
 const joinClasses = (a: string | undefined, b: string | undefined) => (a && b ? `${a} ${b}` : a || b || undefined)
 
 /**
- * El elemento interactivo de un control: un `<a>`, un `<button>` o el elemento de `render`. Sirve
- * de base para controles propios que se comporten como los de matekit: los átomos `StateLayer`,
- * `Ripple` y `FocusRing` van como hijos y se activan solos con las pseudo-clases del elemento
- * (`:hover`, `:focus-visible`, `:active`, `:disabled`). No agrega estilos ni átomos, ni estado
- * activo o deshabilitado: eso lo decide el control. El CSS del control pone forma y color, y
- * `outline: none` (el anillo lo dibuja `FocusRing`; si no, el navegador suma el suyo).
+ * A control's interactive element: an `<a>`, a `<button>` or the `render` element. Use it as the
+ * base for your own controls that behave like matekit's: the `StateLayer`, `Ripple` and
+ * `FocusRing` atoms go as children and activate on their own with the element's pseudo-classes
+ * (`:hover`, `:focus-visible`, `:active`, `:disabled`). It adds no styles or atoms, and no active
+ * or disabled state: the control decides that. The control's CSS sets shape and color, and
+ * `outline: none` (`FocusRing` draws the ring; otherwise the browser adds its own).
  *
- * **Las tres formas** (ADR-0010, ADR-0020):
- * - Con `href`, un `<a href>` real: se abre en otra pestaña, se copia, el lector lo anuncia como
- *   enlace.
- * - Sin `href` ni `render`, un `<button type="button">` (no envía formularios; `type="submit"` sí,
- *   si se pasa). `type={undefined}` también queda en `"button"`.
- * - Con `render`, el elemento que se pase, por ejemplo el `Link` de Next.js o de React Router,
- *   para navegar sin recargar. `href` y `render` no van juntos (los tipos lo rechazan).
+ * **The three forms** (ADR-0010, ADR-0020):
+ * - With `href`, a real `<a href>`: it opens in another tab, can be copied, and screen readers
+ *   announce it as a link.
+ * - Without `href` or `render`, a `<button type="button">` (it doesn't submit forms;
+ *   `type="submit"` does, if you pass it). `type={undefined}` also stays `"button"`.
+ * - With `render`, the element you pass, for example the Next.js or React Router `Link`, to
+ *   navigate without reloading. `href` and `render` don't go together (the types reject it).
  *
- * **Contrato de `render`** (API pública):
- * - Recibe un **elemento** (`render={<Link href="/" />}`), no un componente (`render={Link}`):
- *   con otra cosa, lanza un error que lo explica.
- * - Se clona con `cloneElement`. Recibe las demás props de `Interactive` (atributos, `aria-*`,
- *   `data-*`, eventos, `ref`) y **sus propias props ganan**, incluida su `ref`: si los dos traen
- *   una, llega la del elemento (no se combinan, para no usar hooks en un átomo universal).
- * - Las clases **se combinan**: las de `Interactive` primero, después las del elemento. Si la
- *   `className` del elemento es una función de su estado (el `NavLink` de React Router), se
- *   envuelve: la función recibe lo mismo y su resultado se suma a las clases de `Interactive`.
- * - **Sus hijos se reemplazan** por los de `Interactive`, sin aviso.
- * - El elemento tiene que pasar `className`, `aria-*`, `ref` y los hijos al `<a>` (o lo que
- *   dibuje), como hacen el `Link` de Next.js y el de React Router; si no, matekit no lo detecta.
+ * **The `render` contract** (public API):
+ * - It takes an **element** (`render={<Link href="/" />}`), not a component (`render={Link}`):
+ *   anything else throws an error that explains it.
+ * - It is cloned with `cloneElement`. It receives the other props of `Interactive` (attributes,
+ *   `aria-*`, `data-*`, events, `ref`) and **its own props win**, including its `ref`: if both
+ *   have one, the element's arrives (they are not combined, to avoid hooks in a universal atom).
+ * - Classes **are combined**: `Interactive`'s first, then the element's. If the element's
+ *   `className` is a function of its state (React Router's `NavLink`), it is wrapped: the function
+ *   receives the same arguments and its result is added to `Interactive`'s classes.
+ * - **Its children are replaced** by `Interactive`'s, without a warning.
+ * - The element must pass `className`, `aria-*`, `ref` and the children on to the `<a>` (or
+ *   whatever it renders), as the Next.js and React Router `Link` do; otherwise matekit can't tell.
  *
  * ```tsx
- * // Un control propio: .mi-control define forma, color y `outline: none`; los átomos, los estados.
- * function MiControl({ className, children, ...props }: InteractiveProps) {
+ * // A custom control: .my-control sets shape, color and `outline: none`; the atoms, the states.
+ * function MyControl({ className, children, ...props }: InteractiveProps) {
  *   return (
- *     <Interactive {...props} className={['mi-control', className].filter(Boolean).join(' ')}>
+ *     <Interactive {...props} className={['my-control', className].filter(Boolean).join(' ')}>
  *       <StateLayer />
  *       <Ripple />
  *       <FocusRing />
@@ -116,12 +116,12 @@ const joinClasses = (a: string | undefined, b: string | undefined) => (a && b ? 
  *   )
  * }
  *
- * <MiControl href="/ayuda">Ayuda</MiControl>                       // <a href="/ayuda">
- * <MiControl onClick={guardar}>Guardar</MiControl>                 // <button type="button">
- * <MiControl render={<Link href="/pedidos" />}>Pedidos</MiControl> // el <a> del Link de Next.js
- * <MiControl render={<NavLink to="/pedidos" className={({ isActive }) => (isActive ? 'on' : '')} />}>
- *   Pedidos
- * </MiControl>                                                     // NavLink de React Router
+ * <MyControl href="/help">Help</MyControl>                       // <a href="/help">
+ * <MyControl onClick={save}>Save</MyControl>                     // <button type="button">
+ * <MyControl render={<Link href="/orders" />}>Orders</MyControl> // the Next.js Link's <a>
+ * <MyControl render={<NavLink to="/orders" className={({ isActive }) => (isActive ? 'on' : '')} />}>
+ *   Orders
+ * </MyControl>                                                   // React Router NavLink
  * ```
  */
 export function Interactive(props: InteractiveProps): ReactElement {

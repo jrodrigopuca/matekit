@@ -19,69 +19,70 @@ import { cx } from '../../internal/interactive.tsx'
 import { layoutElement, type LayoutRenderedProps } from '../../internal/layout-element.tsx'
 import { TopAppBarScroll } from './TopAppBarScroll.tsx'
 
-/** Tamaño del kit: small (64), medium (112, o 136 con subtítulo) y large (120, o 152). */
+/** Kit size: small (64), medium (112, or 136 with a subtitle) and large (120, or 152). */
 export type TopAppBarSize = 'sm' | 'md' | 'lg'
 
 /**
- * Qué hace la barra cuando se desplaza el contenido (los tres de Compose, `TopAppBarDefaults`):
- * - `pinned`: queda fija arriba y pasa a `surface-container` cuando hay contenido debajo.
- * - `enter-always`: se va al bajar y vuelve apenas se sube. El small se esconde entero; el medium
- *   y el large se colapsan al alto del small (como Compose). Necesita JavaScript (la dirección).
- * - `exit-until-collapsed`: el medium y el large se colapsan al alto del small al bajar y se
- *   expanden solo al volver al principio; el small se va con el contenido.
- * - `none`: ni fija ni cambia de color (por ejemplo, fuera de un contenedor que se desplaza).
+ * What the bar does when the content scrolls (Compose's three, `TopAppBarDefaults`):
+ * - `pinned`: it stays fixed at the top and turns `surface-container` when there is content
+ *   under it.
+ * - `enter-always`: it leaves when scrolling down and comes back as soon as you scroll up. The
+ *   small one hides entirely; the medium and large ones collapse to the small height (as in
+ *   Compose). Needs JavaScript (the direction).
+ * - `exit-until-collapsed`: the medium and large ones collapse to the small height when scrolling
+ *   down and expand only when back at the top; the small one scrolls away with the content.
+ * - `none`: neither fixed nor changing color (for example, outside a scrolling container).
  */
 export type TopAppBarScrollBehavior = 'pinned' | 'enter-always' | 'exit-until-collapsed' | 'none'
 
 export interface TopAppBarProps extends HTMLAttributes<HTMLElement> {
-  /** Tamaño. Por defecto `sm`. */
+  /** Size. Defaults to `sm`. */
   size?: TopAppBarSize | undefined
-  /** Centra el título y el subtítulo (en el medium y el large, también los expandidos). */
+  /** Centers the title and the subtitle (in the medium and large ones, the expanded ones too). */
   centered?: boolean | undefined
   /**
-   * Comportamiento al desplazar. Por defecto `pinned` en el small y `exit-until-collapsed` en el
-   * medium y el large (lo que muestra Material para cada uno).
+   * Behavior on scroll. Defaults to `pinned` for the small one and `exit-until-collapsed` for the
+   * medium and large ones (what Material shows for each).
    */
   scrollBehavior?: TopAppBarScrollBehavior | undefined
-  /** Referencia al `<header>` (o al elemento de `render`). */
+  /** Ref to the `<header>` (or to the `render` element). */
   ref?: Ref<HTMLElement> | undefined
   /**
-   * El elemento que se dibuja en lugar del `<header>`, por ejemplo `render={<div />}`. Se clona
-   * con la clase, los atributos y los hijos de la barra; sus propias props ganan.
+   * The element rendered instead of the `<header>`, for example `render={<div />}`. It is cloned
+   * with the bar's class, attributes and children; its own props win.
    */
   render?: ReactElement<LayoutRenderedProps> | undefined
 }
 
 /**
- * Barra superior de Material 3 Expressive: título, subtítulo opcional, icono de navegación y
- * acciones.
+ * Material 3 Expressive top app bar: title, optional subtitle, navigation icon and actions.
  *
- * Va como **primer hijo del elemento que se desplaza**: la ventana (en el `<body>` o el `<main>`
- * que no se desplaza) o un elemento con `overflow: auto`, como un panel. No hace falta conectarla:
- * usa el contenedor más cercano que se desplaza (el mismo que `scroll(nearest)` de CSS). Entre la
- * barra y ese contenedor no puede haber otro elemento con `overflow` distinto de `visible`
- * (`position: sticky` y la línea de tiempo se quedarían con ese).
+ * It goes as the **first child of the scrolling element**: the window (in the `<body>` or a
+ * `<main>` that doesn't scroll) or an element with `overflow: auto`, such as a pane. No wiring
+ * needed: it uses the nearest scrolling container (the same as CSS `scroll(nearest)`). There can't
+ * be another element with `overflow` other than `visible` between the bar and that container
+ * (`position: sticky` and the timeline would attach to that one).
  *
- * Es un `<header>`: en el `<body>` es la región `banner` de la página; dentro de `<main>`,
- * `<article>` u otra sección, es solo el encabezado de esa parte (sin rol de región).
+ * It is a `<header>`: in the `<body>` it is the page's `banner` region; inside `<main>`,
+ * `<article>` or another section, it is just the header of that part (no region role).
  *
  * ```tsx
  * <main style={{ height: '100dvh', overflow: 'auto' }}>
  *   <TopAppBar size="md">
- *     <TopAppBarLeading><IconButton label="Volver" href="/"><ArrowBackIcon /></IconButton></TopAppBarLeading>
- *     <TopAppBarTitle>Bandeja de entrada</TopAppBarTitle>
- *     <TopAppBarSubtitle>3 sin leer</TopAppBarSubtitle>
+ *     <TopAppBarLeading><IconButton label="Back" href="/"><ArrowBackIcon /></IconButton></TopAppBarLeading>
+ *     <TopAppBarTitle>Inbox</TopAppBarTitle>
+ *     <TopAppBarSubtitle>3 unread</TopAppBarSubtitle>
  *     <TopAppBarActions>
- *       <IconButton label="Buscar"><SearchIcon /></IconButton>
+ *       <IconButton label="Search"><SearchIcon /></IconButton>
  *       <MenuTrigger>…</MenuTrigger>
  *     </TopAppBarActions>
  *   </TopAppBar>
- *   …contenido…
+ *   …content…
  * </main>
  * ```
  *
- * Personalización con variables CSS: `--mk-top-app-bar-z-index` (por defecto 1, sobre el
- * contenido que se desplaza debajo).
+ * Customization with CSS variables: `--mk-top-app-bar-z-index` (defaults to 1, above the content
+ * scrolling under it).
  */
 export function TopAppBar({ size = 'sm', centered = false, scrollBehavior, className, style, children, ...rest }: TopAppBarProps) {
   const behavior = scrollBehavior ?? (size === 'sm' ? 'pinned' : 'exit-until-collapsed')
@@ -104,44 +105,44 @@ export function TopAppBar({ size = 'sm', centered = false, scrollBehavior, class
 }
 
 export interface TopAppBarPartProps extends HTMLAttributes<HTMLDivElement> {
-  /** Referencia al elemento de la parte. */
+  /** Ref to the part's element. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * El inicio de la barra: normalmente un `IconButton` de navegación (volver, menú) con `label`.
- * También puede ser un avatar o un logo.
+ * The start of the bar: usually a navigation `IconButton` (back, menu) with `label`. It can also
+ * be an avatar or a logo.
  */
 export function TopAppBarLeading({ className, ...props }: TopAppBarPartProps) {
   return <div {...props} className={cx('mk-top-app-bar-leading', className)} />
 }
 
 /**
- * Las acciones del final: `IconButton` con `label` (y `Tooltip` si hace falta mostrar el nombre).
- * En pantallas chicas, hasta tres visibles y el resto en un `Menu` de más opciones
- * (`<MenuTrigger><IconButton label="Más opciones"><MoreVertIcon /></IconButton></MenuTrigger>`).
+ * The actions at the end: `IconButton`s with `label` (and `Tooltip` if the name needs to show). On
+ * small screens, up to three visible and the rest in a more-options `Menu`
+ * (`<MenuTrigger><IconButton label="More options"><MoreVertIcon /></IconButton></MenuTrigger>`).
  */
 export function TopAppBarActions({ className, ...props }: TopAppBarPartProps) {
   return <div {...props} className={cx('mk-top-app-bar-actions', className)} />
 }
 
 export interface TopAppBarTitleProps extends HTMLAttributes<HTMLHeadingElement> {
-  /** Nivel del encabezado. Por defecto 1: la barra suele llevar el título de la página. */
+  /** Heading level. Defaults to `1`: the bar usually carries the page title. */
   level?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
-  /** El título: texto, o una imagen con `alt` (el logo del small con imagen). */
+  /** The title: text, or an image with `alt` (the small bar's logo image). */
   children?: ReactNode
-  /** Referencia al encabezado. */
+  /** Ref to the heading. */
   ref?: Ref<HTMLHeadingElement> | undefined
 }
 
 /**
- * El título. En el small va en una línea con puntos suspensivos (el encabezado conserva el texto
- * completo para los lectores); en el medium y el large ocupa las líneas que necesite y la barra
- * crece (las "flexible" de Expressive).
+ * The title. In the small bar it stays on one line with an ellipsis (the heading keeps the full
+ * text for screen readers); in the medium and large ones it takes the lines it needs and the bar
+ * grows (Expressive's "flexible" bars).
  *
- * En el medium y el large el texto se repite en una copia que se ve en la barra colapsada (como
- * Compose, que cruza dos títulos); la copia está oculta para la accesibilidad (`aria-hidden` e
- * `inert`), así que el título se lee una vez. Por eso los hijos no deberían llevar `id`.
+ * In the medium and large ones the text is repeated in a copy shown in the collapsed bar (like
+ * Compose, which crossfades two titles); the copy is hidden from accessibility (`aria-hidden` and
+ * `inert`), so the title is read once. That's why the children shouldn't carry an `id`.
  */
 export function TopAppBarTitle({ level = 1, className, children, ...props }: TopAppBarTitleProps) {
   const Tag = `h${level}` as const
@@ -154,13 +155,13 @@ export function TopAppBarTitle({ level = 1, className, children, ...props }: Top
 }
 
 export interface TopAppBarSubtitleProps extends HTMLAttributes<HTMLParagraphElement> {
-  /** Referencia al párrafo. */
+  /** Ref to the paragraph. */
   ref?: Ref<HTMLParagraphElement> | undefined
 }
 
 /**
- * El subtítulo, debajo del título (un `<p>`). Como el título, tiene una copia oculta para la
- * accesibilidad en la barra colapsada.
+ * The subtitle, below the title (a `<p>`). Like the title, it has a copy, hidden from
+ * accessibility, in the collapsed bar.
  */
 export function TopAppBarSubtitle({ className, children, ...props }: TopAppBarSubtitleProps) {
   return (

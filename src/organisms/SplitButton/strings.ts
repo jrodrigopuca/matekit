@@ -3,9 +3,9 @@
 
 export interface SplitButtonStrings {
   /**
-   * Nombre accesible del botón que abre el menú (`SplitButtonTrigger` `label`), que solo muestra
-   * una flecha. Conviene uno que nombre las opciones ("More send options") si hay varios en la
-   * pantalla.
+   * Accessible name of the button that opens the menu (`SplitButtonTrigger` `label`), which only
+   * shows an arrow. Prefer one that names the options ("More send options") when there are several
+   * on the screen.
    */
   label: string
 }

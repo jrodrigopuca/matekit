@@ -39,40 +39,40 @@ export interface ToolbarLayoutContextValue {
   requestExpanded: (expanded: boolean, reason: ToolbarLayoutExpandedChangeReason) => void
 }
 
-/** Estado del ToolbarLayout para la Toolbar de adentro (no se exporta desde el índice). */
+// Estado del ToolbarLayout para la Toolbar de adentro (no se exporta desde el índice).
 export const ToolbarLayoutContext = createContext<ToolbarLayoutContextValue | null>(null)
 
 export interface ToolbarLayoutProps extends HTMLAttributes<HTMLDivElement> {
-  /** Una `Toolbar` floating y un `Fab` (el tamaño `sm`, de 56, como Compose con la barra expandida). */
+  /** A floating `Toolbar` and a `Fab` (size `sm`, 56, as in Compose with the toolbar expanded). */
   children?: ReactNode
-  /** Barra expandida (controlado). Contraída, solo se ve el FAB. */
+  /** Toolbar expanded (controlled). When collapsed, only the FAB shows. */
   expanded?: boolean | undefined
-  /** Barra expandida al principio (no controlado). Por defecto `true`. */
+  /** Toolbar initially expanded (uncontrolled). Defaults to `true`. */
   defaultExpanded?: boolean | undefined
   /**
-   * Se llama cuando el desplazamiento (`scrollBehavior="collapse"` en la Toolbar) o el foco de
-   * teclado que llega al FAB con la barra contraída piden otro estado.
+   * Called when scrolling (`scrollBehavior="collapse"` on the Toolbar) or keyboard focus reaching
+   * the FAB while the toolbar is collapsed requests the other state.
    */
   onExpandedChange?: ((expanded: boolean, reason: ToolbarLayoutExpandedChangeReason) => void) | undefined
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Una Toolbar floating con un FAB al lado. Va donde iría la barra sola: último hijo del contenedor
- * que se desplaza (horizontal) o primero (vertical).
+ * A floating Toolbar with a FAB next to it. It goes where the toolbar alone would go: the last child
+ * of the scrolling container (horizontal) or the first (vertical).
  *
  * ```tsx
  * <ToolbarLayout>
- *   <Toolbar label="Edición" scrollBehavior="collapse">…</Toolbar>
- *   <Fab label="Nuevo" color="secondary-container"><AddIcon /></Fab>
+ *   <Toolbar label="Editing" scrollBehavior="collapse">…</Toolbar>
+ *   <Fab label="New" color="secondary-container"><AddIcon /></Fab>
  * </ToolbarLayout>
  * ```
  *
- * Con la barra contraída, el foco de teclado que llega al FAB la vuelve a expandir (así los botones
- * de la barra quedan a un Mayús+Tab). Controlado (`expanded`), eso es un pedido:
- * `onExpandedChange(true, 'focus')`. Si la app no lo acepta, la barra sigue contraída e inerte y sus
- * botones quedan fuera del alcance del teclado; en desarrollo se avisa por consola
- * (`MK_TOOLBAR_EXPAND_IGNORED`, una vez por ToolbarLayout; docs/diagnostics.md).
+ * With the toolbar collapsed, keyboard focus reaching the FAB expands it again (so the toolbar's
+ * buttons are one Shift+Tab away). When controlled (`expanded`), that is a request:
+ * `onExpandedChange(true, 'focus')`. If the app doesn't accept it, the toolbar stays collapsed and
+ * inert and its buttons are out of keyboard reach; development builds warn in the console
+ * (`MK_TOOLBAR_EXPAND_IGNORED`, once per ToolbarLayout; docs/diagnostics.md).
  */
 export function ToolbarLayout(props: ToolbarLayoutProps) {
   const { className, children, expanded: expandedProp, defaultExpanded = true, onExpandedChange, onFocus, ...rest } = props

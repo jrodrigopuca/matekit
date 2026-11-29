@@ -69,52 +69,52 @@ function useTabsContext(name: string): TabsContextValue {
 }
 
 interface TabsBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
-  /** `TabList` y los `TabPanel`. */
+  /** `TabList` and the `TabPanel`s. */
   children?: ReactNode
   /**
-   * `automatic` (por defecto): mover el foco con las flechas elige la pestaña. `manual`: las flechas
-   * solo mueven el foco y Enter o Espacio eligen (para paneles que tardan en mostrarse).
+   * `automatic`: moving focus with the arrow keys selects the tab. `manual`: the arrows only move
+   * focus and Enter or Space select (for panels that are slow to show). Defaults to `automatic`.
    */
   activation?: TabsActivation | undefined
-  /** Se llama al elegir otra pestaña, con su valor y el evento (clic o tecla). */
+  /** Called when another tab is selected, with its value and the event (click or key). */
   onValueChange?: ((value: string, event: TabsChangeEvent) => void) | undefined
-  /** Referencia al `<div>` que contiene la lista y los paneles. */
+  /** Ref to the `<div>` that contains the list and the panels. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 interface ControlledTabs {
-  /** Valor de la pestaña elegida (controlado). */
+  /** Value of the selected tab (controlled). */
   value: string
   defaultValue?: undefined
 }
 interface UncontrolledTabs {
   value?: undefined
-  /** Valor de la pestaña elegida al principio (no controlado). */
+  /** Value of the initially selected tab (uncontrolled). */
   defaultValue: string
 }
 
 export type TabsProps = TabsBaseProps & (ControlledTabs | UncontrolledTabs)
 
-/** Un `id` válido a partir del valor (sin espacios, que romperían las listas de `aria-controls`). */
+// Un `id` válido a partir del valor (sin espacios, que romperían las listas de `aria-controls`).
 const idPart = (value: string) => encodeURIComponent(value)
 
 /**
- * Pestañas de contenido (patrón APG "Tabs"): una lista de pestañas y un panel por pestaña, del
- * que se muestra el de la elegida.
+ * Content tabs (APG "Tabs" pattern): a list of tabs and one panel per tab, of which the selected
+ * tab's panel is shown.
  *
  * ```tsx
- * <Tabs defaultValue="vuelos">
- *   <TabList aria-label="Viaje">
- *     <Tab value="vuelos"><FlightIcon />Vuelos</Tab>
- *     <Tab value="hoteles"><HotelIcon />Hoteles</Tab>
+ * <Tabs defaultValue="flights">
+ *   <TabList aria-label="Trip">
+ *     <Tab value="flights"><FlightIcon />Flights</Tab>
+ *     <Tab value="hotels"><HotelIcon />Hotels</Tab>
  *   </TabList>
- *   <TabPanel value="vuelos">…</TabPanel>
- *   <TabPanel value="hoteles">…</TabPanel>
+ *   <TabPanel value="flights">…</TabPanel>
+ *   <TabPanel value="hotels">…</TabPanel>
  * </Tabs>
  * ```
  *
- * Para navegar entre páginas (cada pestaña es una URL), `TabNav` con `TabLink`: son enlaces, no
- * pestañas.
+ * To navigate between pages (each tab is a URL), use `TabNav` with `TabLink`: they are links, not
+ * tabs.
  */
 export function Tabs(props: TabsProps) {
   const { value: valueProp, defaultValue, onValueChange, activation = 'automatic', className, ...rest } = props
@@ -148,42 +148,42 @@ export function Tabs(props: TabsProps) {
   )
 }
 
-/** Props de la barra, comunes a `TabList` y `TabNav`. */
+/** Bar props, shared by `TabList` and `TabNav`. */
 export interface TabBarProps {
   /**
-   * `primary` (por defecto): debajo de la barra superior, para las secciones principales; el
-   * indicador mide el ancho del contenido. `secondary`: dentro del contenido, para subdividirlo;
-   * el indicador mide el ancho de la pestaña.
+   * `primary`: below the top app bar, for the main sections; the indicator is as wide as the
+   * content. `secondary`: inside the content, to subdivide it; the indicator is as wide as the tab.
+   * Defaults to `primary`.
    */
   variant?: TabsVariant | undefined
   /**
-   * `fixed` (default): equal-width tabs that fill the bar; a label that does not fit is cut off with
+   * `fixed`: equal-width tabs that fill the bar; a label that does not fit is cut off with
    * an ellipsis, and development builds warn (`MK_TAB_LABEL_TRUNCATED`, measured after layout and on
    * resize). For more than four tabs or long labels, `scrollable`: each tab as wide as its content
    * (at least 90), the bar scrolls horizontally without a scrollbar and the selected tab is brought
-   * into view.
+   * into view. Defaults to `fixed`.
    */
   layout?: TabsLayout | undefined
 }
 
 export interface TabListProps extends TabBarProps, Omit<HTMLAttributes<HTMLDivElement>, 'role'> {
-  /** Las pestañas (`Tab`). */
+  /** The tabs (`Tab`). */
   children?: ReactNode
-  /** Referencia al `<div role="tablist">`. */
+  /** Ref to the `<div role="tablist">`. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 const ROVING: RovingFocusOptions = { stop: '[role="tab"]', scope: '[role="tablist"]' }
 
-/** Pestaña elegida de la lista (sin las de una lista anidada). */
+// Pestaña elegida de la lista (sin las de una lista anidada).
 const selectedTab = (list: HTMLElement) =>
   [...list.querySelectorAll<HTMLElement>('[role="tab"][aria-selected="true"]')].find((el) => el.closest('[role="tablist"]') === list) ??
   null
 
 /**
- * Lista de pestañas: un `<div role="tablist">` con fondo `surface` y un divisor de 1 abajo. Una
- * sola parada de Tab (la pestaña elegida), flechas izquierda y derecha (en RTL, al revés) con
- * vuelta, Inicio y Fin. Conviene darle nombre con `aria-label` o `aria-labelledby`.
+ * Tab list: a `<div role="tablist">` with a `surface` background and a 1 divider at the bottom. A
+ * single Tab stop (the selected tab), Arrow Left and Arrow Right (reversed in RTL) with wrapping,
+ * Home and End. Give it a name with `aria-label` or `aria-labelledby`.
  */
 export function TabList(props: TabListProps) {
   const { variant = 'primary', layout = 'fixed', className, onKeyDown, onFocus, onBlur, ref, ...rest } = props
@@ -243,23 +243,23 @@ export function TabList(props: TabListProps) {
   )
 }
 
-/** Sin `id` ni `aria-controls`: los genera el componente para relacionar la pestaña con su panel. */
+/** No `id` or `aria-controls`: the component generates them to relate the tab to its panel. */
 export interface TabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'role' | 'type' | 'id' | 'aria-controls'> {
-  /** Valor de la pestaña; el `TabPanel` con el mismo valor es su panel. */
+  /** The tab's value; the `TabPanel` with the same value is its panel. */
   value: string
   /**
-   * Icono, etiqueta (texto o `TabLabel`) y, si hace falta, `Badge`. Solo icono: hace falta
-   * `aria-label`.
+   * Icon, label (text or `TabLabel`) and, if needed, a `Badge`. Icon only: `aria-label` is
+   * required.
    */
   children?: ReactNode
-  /** Referencia al `<button role="tab">`. */
+  /** Ref to the `<button role="tab">`. */
   ref?: Ref<HTMLButtonElement> | undefined
 }
 
 /**
- * Pestaña: un `<button role="tab">` con `aria-selected` y `aria-controls` (su panel). El nombre
- * accesible sale de la etiqueta (y del `label` de la insignia); sin etiqueta visible, `aria-label`.
- * `disabled` la deshabilita y las flechas la saltean.
+ * Tab: a `<button role="tab">` with `aria-selected` and `aria-controls` (its panel). The accessible
+ * name comes from the label (and the badge's `label`); without a visible label, `aria-label`.
+ * `disabled` disables it and the arrow keys skip it.
  */
 export function Tab(props: TabProps) {
   const { value, children, className, onClick, ...rest } = props
@@ -288,27 +288,26 @@ export function Tab(props: TabProps) {
   )
 }
 
-/** Sin `id` ni `aria-labelledby`: los genera el componente a partir de su pestaña. */
+/** No `id` or `aria-labelledby`: the component generates them from its tab. */
 export interface TabPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'aria-labelledby'> {
-  /** Valor de la pestaña de este panel. */
+  /** Value of this panel's tab. */
   value: string
   /**
-   * Desmonta el contenido mientras la pestaña no está elegida (el panel vacío queda, oculto). Por
-   * defecto el contenido queda montado y oculto con `hidden`: conserva lo escrito en un formulario
-   * y el estado de sus componentes. Para un panel pesado que no hace falta conservar. Ojo: un campo
-   * `required` en un panel oculto y montado frena el envío del formulario sin poder mostrarse;
-   * validar por pestaña o desmontar lo que no es del formulario.
+   * Unmounts the content while the tab is not selected (the empty panel stays, hidden). By default
+   * the content stays mounted and hidden with `hidden`: it keeps what was typed in a form and the
+   * state of its components. For a heavy panel that doesn't need to be kept. Watch out: a
+   * `required` field in a hidden, mounted panel blocks form submission without being able to show
+   * itself; validate per tab or unmount what is not part of the form. Defaults to `false`.
    */
   unmount?: boolean | undefined
-  /** Referencia al `<div role="tabpanel">`. */
+  /** Ref to the `<div role="tabpanel">`. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Panel de una pestaña: un `<div role="tabpanel">` nombrado por su pestaña (`aria-labelledby`),
- * oculto con `hidden` mientras no está elegida. Entra en el orden de Tab (`tabIndex={0}`, como
- * recomienda APG cuando el panel no empieza con un elemento enfocable; se puede cambiar con
- * `tabIndex`).
+ * A tab's panel: a `<div role="tabpanel">` named by its tab (`aria-labelledby`), hidden with
+ * `hidden` while the tab is not selected. It is in the Tab order (`tabIndex={0}`, as APG recommends
+ * when the panel doesn't start with a focusable element; `tabIndex` changes it).
  */
 export function TabPanel(props: TabPanelProps) {
   const { value, unmount = false, children, className, ...rest } = props

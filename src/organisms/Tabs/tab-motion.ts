@@ -16,7 +16,7 @@
 
 const INDICATOR = '.mk-tab-indicator'
 
-/** Duración en ms de un token de movimiento (`440ms` o `0.44s`). */
+// Duración en ms de un token de movimiento (`440ms` o `0.44s`).
 function duration(style: CSSStyleDeclaration, token: string): number {
   const raw = style.getPropertyValue(token).trim()
   const value = Number.parseFloat(raw)
@@ -24,7 +24,7 @@ function duration(style: CSSStyleDeclaration, token: string): number {
   return raw.endsWith('ms') ? value : value * 1000
 }
 
-/** Anima el indicador de `to` desde donde está el de `from` (o lo hace aparecer, sin `from`). */
+// Anima el indicador de `to` desde donde está el de `from` (o lo hace aparecer, sin `from`).
 export function slideIndicator(from: HTMLElement | null, to: HTMLElement) {
   const target = to.querySelector<HTMLElement>(INDICATOR)
   if (!target) return
@@ -51,12 +51,10 @@ export function slideIndicator(from: HTMLElement | null, to: HTMLElement) {
   }
 }
 
-/**
- * Trae la pestaña a la vista dentro de la barra, lo más centrada que se pueda (Compose,
- * ScrollableTabData.calculateTabOffset). Desplaza solo la barra (`scrollTo` en ella, no
- * `scrollIntoView`, que también movería la página en vertical). `smooth`: con desplazamiento
- * suave, salvo movimiento reducido.
- */
+// Trae la pestaña a la vista dentro de la barra, lo más centrada que se pueda (Compose,
+// ScrollableTabData.calculateTabOffset). Desplaza solo la barra (`scrollTo` en ella, no
+// `scrollIntoView`, que también movería la página en vertical). `smooth`: con desplazamiento
+// suave, salvo movimiento reducido.
 export function scrollTabIntoView(list: HTMLElement, tab: HTMLElement, smooth: boolean) {
   if (list.scrollWidth <= list.clientWidth) return
   const l = list.getBoundingClientRect()

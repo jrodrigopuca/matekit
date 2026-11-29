@@ -12,25 +12,25 @@ import { snackbarStrings } from './strings.ts'
 
 export interface SnackbarProps extends HTMLAttributes<HTMLDivElement> {
   /**
-   * La acción debajo del texto, alineada al final (la "longer action" del kit, `actionOnNewLine`
-   * de Compose). Es una decisión de quien escribe el texto, no una medida: Compose tampoco lo
-   * decide solo.
+   * The action below the text, aligned to the end (the kit's "longer action", Compose's
+   * `actionOnNewLine`). It is a decision of whoever writes the text, not a measurement: Compose
+   * doesn't decide it on its own either.
    */
   actionOnNewLine?: boolean | undefined
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Snackbar de Material 3: el contenedor (radio 4, Inverse Surface, elevación 3). Hijos:
- * `SnackbarMessage`, y opcionalmente `SnackbarAction` y `SnackbarClose`, en ese orden.
+ * Material 3 snackbar: the container (radius 4, Inverse Surface, elevation 3). Children:
+ * `SnackbarMessage`, and optionally `SnackbarAction` and `SnackbarClose`, in that order.
  *
- * Para mostrar mensajes pasajeros, usar `SnackbarHost` y su cola (`useSnackbar().show(…)`), que
- * agrega la capa superior, la región viva, la duración y el foco. Este componente solo dibuja.
+ * To show transient messages, use `SnackbarHost` and its queue (`useSnackbar().show(…)`), which
+ * adds the top layer, the live region, the duration and focus handling. This component only draws.
  *
  * ```tsx
  * <Snackbar>
- *   <SnackbarMessage>Foto archivada</SnackbarMessage>
- *   <SnackbarAction>Deshacer</SnackbarAction>
+ *   <SnackbarMessage>Photo archived</SnackbarMessage>
+ *   <SnackbarAction>Undo</SnackbarAction>
  *   <SnackbarClose />
  * </Snackbar>
  * ```
@@ -50,7 +50,7 @@ export interface SnackbarMessageProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined
 }
 
-/** El texto del snackbar (Body Medium, Inverse On Surface). Material recomienda hasta dos líneas. */
+/** The snackbar text (Body Medium, Inverse On Surface). Material recommends up to two lines. */
 export function SnackbarMessage({ className, ...rest }: SnackbarMessageProps) {
   return <div {...rest} className={cx('mk-snackbar-message', className)} />
 }
@@ -59,19 +59,19 @@ export interface SnackbarActionProps extends ButtonHTMLAttributes<HTMLButtonElem
   ref?: Ref<HTMLButtonElement> | undefined
 }
 
-/** La acción: un botón de texto en Inverse Primary. Una sola por snackbar. */
+/** The action: a text button in Inverse Primary. Only one per snackbar. */
 export function SnackbarAction({ className, ...rest }: SnackbarActionProps) {
   return <Button {...rest} variant="text" className={cx('mk-snackbar-action', className)} />
 }
 
 export interface SnackbarCloseProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {
-  /** Nombre accesible del botón (su `aria-label`). Por defecto "Close". */
+  /** Accessible name of the button (its `aria-label`). Defaults to "Close". */
   label?: string | undefined
   'aria-label'?: never
   ref?: Ref<HTMLButtonElement> | undefined
 }
 
-/** El botón de cerrar: icono `close` de 24 en un círculo de 40, en un área de 48 al final. */
+/** The close button: a 24 `close` icon in a 40 circle, in a 48 target at the end. */
 export function SnackbarClose({ label = snackbarStrings.closeLabel, className, ...rest }: SnackbarCloseProps) {
   return (
     <IconButton {...rest} label={label} className={cx('mk-snackbar-close', className)}>

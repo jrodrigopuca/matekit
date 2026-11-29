@@ -37,44 +37,44 @@ import { inputChipStrings } from './strings.ts'
 export type InputChipRemoveEvent = KeyboardEvent<HTMLElement> | MouseEvent<HTMLButtonElement>
 
 interface InputChipOwnProps {
-  /** Icono o `ChipAvatar` opcional y el texto: `<ChipAvatar><img alt="" src="…" /></ChipAvatar>Ana`. */
+  /** Optional icon or `ChipAvatar` and the text: `<ChipAvatar><img alt="" src="…" /></ChipAvatar>Ana`. */
   children?: ReactNode
   /**
-   * Se llama al pedir quitar el chip (botón de quitar, Supr o Retroceso). El uso lo saca de su
-   * lista; el chip no se esconde solo.
+   * Called when removing the chip is requested (remove button, Delete or Backspace). You remove it
+   * from your list; the chip doesn't hide itself.
    */
   onRemove: (event: InputChipRemoveEvent) => void
   /**
-   * Primera parte del nombre del botón de quitar, que sigue con la etiqueta del chip ("Remove
-   * Ana"). Por defecto, "Remove". Si el chip tiene `aria-label`, se usa ese en lugar de la etiqueta.
+   * First part of the remove button's name, followed by the chip's label ("Remove Ana"). Defaults
+   * to "Remove". If the chip has an `aria-label`, that is used instead of the label.
    */
   removeLabel?: string | undefined
-  /** Deshabilita las dos acciones. */
+  /** Disables both actions. */
   disabled?: boolean | undefined
-  /** Clase del contenedor del chip. */
+  /** Class of the chip's container. */
   className?: string | undefined
-  /** Estilo del contenedor del chip. */
+  /** Style of the chip's container. */
   style?: CSSProperties | undefined
 }
 
-/** La acción principal es un `<button>` (seleccionable con `selected`). */
+/** The primary action is a `<button>` (selectable with `selected`). */
 interface InputChipButtonProps
   extends InputChipOwnProps,
     Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof InputChipOwnProps> {
   removeOnly?: false | undefined
-  /** Seleccionado: `aria-pressed` en la acción principal y el relleno `secondary-container`. */
+  /** Selected: `aria-pressed` on the primary action and the `secondary-container` fill. */
   selected?: boolean | undefined
-  /** Referencia al `<button>` principal. */
+  /** Ref to the primary `<button>`. */
   ref?: Ref<HTMLButtonElement> | undefined
 }
 
-/** Sin acción principal: el chip solo se puede quitar (la etiqueta es texto). */
+/** No primary action: the chip can only be removed (the label is text). */
 interface InputChipRemoveOnlyProps
   extends InputChipOwnProps,
     Omit<HTMLAttributes<HTMLSpanElement>, keyof InputChipOwnProps> {
   removeOnly: true
   selected?: undefined
-  /** Referencia al `<span>` de la etiqueta. */
+  /** Ref to the label's `<span>`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
@@ -82,7 +82,7 @@ export type InputChipProps = InputChipButtonProps | InputChipRemoveOnlyProps
 
 const FOCUSABLE = '[data-chip-stop]:not(:disabled)'
 
-/** El primer elemento enfocable del chip vecino (siguiente, o anterior si no hay), o el grupo. */
+// El primer elemento enfocable del chip vecino (siguiente, o anterior si no hay), o el grupo.
 function focusTargetAfterRemoving(chip: HTMLElement): HTMLElement | null {
   const group = chip.closest<HTMLElement>('.mk-chip-group')
   const scope = group ?? chip.parentElement
@@ -106,21 +106,24 @@ function focusTargetAfterRemoving(chip: HTMLElement): HTMLElement | null {
 const focusLost = () => document.activeElement === null || document.activeElement === document.body
 
 /**
- * Chip de entrada: un dato que ingresó el usuario (un destinatario, una etiqueta), con un botón
- * para quitarlo. La lista la maneja el uso:
+ * Input chip: a piece of data the user entered (a recipient, a tag), with a button to remove it.
+ * You manage the list:
  *
  * ```tsx
- * <ChipGroup aria-label="Destinatarios">
- *   {personas.map((p) => (
- *     <InputChip key={p.id} onRemove={() => setPersonas((l) => l.filter((x) => x !== p))}>
- *       <ChipAvatar><img alt="" src={p.foto} /></ChipAvatar>{p.nombre}
+ * <ChipGroup aria-label="Recipients">
+ *   {people.map((p) => (
+ *     <InputChip key={p.id} onRemove={() => setPeople((l) => l.filter((x) => x !== p))}>
+ *       <ChipAvatar><img alt="" src={p.photo} /></ChipAvatar>{p.name}
  *     </InputChip>
  *   ))}
  * </ChipGroup>
  * ```
  *
- * Con `removeOnly`, la etiqueta no es un botón (solo se puede quitar). Las props nativas y la `ref`
- * van a la acción principal; `className` y `style`, al contenedor.
+ * With `removeOnly`, the label is not a button (it can only be removed). Native props and the
+ * `ref` go to the primary action; `className` and `style`, to the container.
+ *
+ * After removal, if focus was lost with the chip, it moves to the next chip, or the previous one
+ * if it was the last, or to the group if no chips are left; focus you move in `onRemove` is kept.
  */
 export function InputChip(props: InputChipProps) {
   const {

@@ -9,24 +9,24 @@ import type { ChipVariant } from './chip-content.tsx'
 import { chipElement } from './chip-element.tsx'
 
 interface SuggestionChipOwnProps {
-  /** `outlined` (por defecto) o `elevated`. */
+  /** `outlined` or `elevated`. Defaults to `outlined`. */
   variant?: ChipVariant | undefined
-  /** Un icono opcional y el texto. */
+  /** An optional icon and the text. */
   children?: ReactNode
 }
 
 /**
- * Props del SuggestionChip: las propias más una de las tres formas de ADR-0010. Solo el
- * `<button>` acepta `selected` (toggle) y `disabled`.
+ * SuggestionChip props: its own plus one of the three forms of ADR-0010. Only the `<button>`
+ * accepts `selected` (toggle) and `disabled`.
  */
 export type SuggestionChipProps = ToggleButtonOrLinkProps<SuggestionChipOwnProps>
 
 /**
- * Chip de sugerencia: una respuesta o búsqueda sugerida que el usuario elige ("Me parece bien").
+ * Suggestion chip: a suggested reply or search the user picks ("Sounds good").
  *
  * ```tsx
- * <SuggestionChip onClick={() => responder('Dale')}>Dale</SuggestionChip>
- * <SuggestionChip href="/buscar?q=empanadas">Empanadas</SuggestionChip>
+ * <SuggestionChip onClick={() => reply('Sure')}>Sure</SuggestionChip>
+ * <SuggestionChip href="/search?q=empanadas">Empanadas</SuggestionChip>
  * ```
  */
 export function SuggestionChip(props: SuggestionChipProps) {

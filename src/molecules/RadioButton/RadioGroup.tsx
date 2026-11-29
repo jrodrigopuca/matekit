@@ -31,13 +31,13 @@ import {
   type Ref,
 } from 'react'
 
-/** Lo que `useRadioGroup()` expone de un grupo. */
+/** What `useRadioGroup()` exposes about a group. */
 export interface RadioGroupState {
-  /** `name` compartido por los radios (el de la prop o uno generado). */
+  /** `name` shared by the radios (the prop's or a generated one). */
   name: string
-  /** Valor elegido, o `null` si no hay ninguno. */
+  /** Selected value, or `null` if there is none. */
   value: string | null
-  /** Si el grupo está deshabilitado. */
+  /** Whether the group is disabled. */
   disabled: boolean
 }
 
@@ -48,16 +48,16 @@ interface RadioGroupContextValue extends RadioGroupState {
 
 const RadioGroupContext = createContext<RadioGroupContextValue | null>(null)
 
-/** Contexto completo del grupo, para RadioButton (no se exporta desde el índice). */
+// Contexto completo del grupo, para RadioButton (no se exporta desde el índice).
 export const useRadioGroupContext = (): RadioGroupContextValue | null => use(RadioGroupContext)
 
 /**
- * Estado del `RadioGroup` que contiene al componente: `{ name, value, disabled }`, o `null`
- * fuera de un grupo. Sirve para componer radios propios, por ejemplo un elemento de lista que
- * se resalta cuando su opción está elegida:
+ * State of the `RadioGroup` that contains the component: `{ name, value, disabled }`, or `null`
+ * outside a group. Useful to compose custom radios, for example a list item that highlights when
+ * its option is selected:
  *
  * ```tsx
- * function Opcion({ value, children }: { value: string; children: ReactNode }) {
+ * function Option({ value, children }: { value: string; children: ReactNode }) {
  *   const group = useRadioGroup()
  *   return <div data-selected={group?.value === value || undefined}><RadioButton value={value}>{children}</RadioButton></div>
  * }
@@ -78,41 +78,41 @@ export type RadioGroupOrientation = 'vertical' | 'horizontal'
 
 export interface RadioGroupProps
   extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 'role' | 'name' | 'defaultValue'> {
-  /** `RadioGroupLabel` (opcional, si se usa `aria-label` o `aria-labelledby`) y los `RadioButton`. */
+  /** `RadioGroupLabel` (optional, if `aria-label` or `aria-labelledby` is used) and the `RadioButton`s. */
   children?: ReactNode
-  /** `name` de los radios, para el formulario. Si falta, se genera uno. */
+  /** `name` of the radios, for the form. If missing, one is generated. */
   name?: string | undefined
-  /** Valor elegido (controlado). `null`: ninguno. */
+  /** Selected value (controlled). `null`: none. */
   value?: string | null | undefined
-  /** Valor elegido al principio (no controlado). */
+  /** Initially selected value (uncontrolled). */
   defaultValue?: string | undefined
-  /** Se llama cuando el usuario elige una opción, con su `value` y el evento del radio. */
+  /** Called when the user picks an option, with its `value` and the radio's event. */
   onValueChange?: ((value: string, event: ChangeEvent<HTMLInputElement>) => void) | undefined
-  /** Deshabilita todas las opciones. */
+  /** Disables all the options. */
   disabled?: boolean | undefined
-  /** Obliga a elegir una opción para enviar el formulario. */
+  /** Requires picking an option to submit the form. */
   required?: boolean | undefined
-  /** Disposición de las opciones: en columna (por defecto) o en fila. Las flechas funcionan igual. */
+  /** Layout of the options: a column or a row; the arrows work the same. Defaults to `vertical`. */
   orientation?: RadioGroupOrientation | undefined
-  /** Referencia al `<fieldset>`. */
+  /** Ref to the `<fieldset>`. */
   ref?: Ref<HTMLFieldSetElement> | undefined
 }
 
 /**
- * Grupo de botones de opción: un `<fieldset role="radiogroup">` que reparte a sus
- * `RadioButton` el `name`, el valor elegido y el estado deshabilitado. Necesita un nombre
- * accesible: `RadioGroupLabel` como primer hijo, o `aria-label` / `aria-labelledby`.
+ * Group of radio buttons: a `<fieldset role="radiogroup">` that hands its `RadioButton`s the
+ * `name`, the selected value and the disabled state. It needs an accessible name:
+ * `RadioGroupLabel` as the first child, or `aria-label` / `aria-labelledby`.
  *
  * ```tsx
- * <RadioGroup value={envio} onValueChange={setEnvio}>
- *   <RadioGroupLabel>Envío</RadioGroupLabel>
- *   <RadioButton value="retiro">Retiro en el local</RadioButton>
- *   <RadioButton value="domicilio">A domicilio</RadioButton>
+ * <RadioGroup value={delivery} onValueChange={setDelivery}>
+ *   <RadioGroupLabel>Delivery</RadioGroupLabel>
+ *   <RadioButton value="pickup">Pick up in store</RadioButton>
+ *   <RadioButton value="home">Home delivery</RadioButton>
  * </RadioGroup>
  * ```
  *
- * No controlado: `defaultValue="retiro"`. Un radio con `checked`, `defaultChecked` o `name`
- * propios no toma esos datos del grupo.
+ * Uncontrolled: `defaultValue="pickup"`. A radio with its own `checked`, `defaultChecked` or `name`
+ * does not take that data from the group.
  */
 export function RadioGroup({
   children,
@@ -165,11 +165,11 @@ export function RadioGroup({
 }
 
 export interface RadioGroupLabelProps extends HTMLAttributes<HTMLLegendElement> {
-  /** Referencia al `<legend>`. */
+  /** Ref to the `<legend>`. */
   ref?: Ref<HTMLLegendElement> | undefined
 }
 
-/** Título visible del grupo: un `<legend>`, que da el nombre accesible al `RadioGroup`. Va primero. */
+/** Visible title of the group: a `<legend>`, which gives the `RadioGroup` its accessible name. Goes first. */
 export function RadioGroupLabel({ className, ...props }: RadioGroupLabelProps) {
   return <legend {...props} className={className ? `mk-radio-group-label ${className}` : 'mk-radio-group-label'} />
 }

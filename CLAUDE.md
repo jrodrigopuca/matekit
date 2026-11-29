@@ -12,8 +12,14 @@ Antes de decidir algo que cueste revertir, leer `docs/adr/README.md` y aplicar l
   defecto de los componentes y el **JSDoc de todo lo exportado**: componentes, props, tipos y
   funciones públicas, que es lo que se ve en el editor) en inglés (ADR-0028). Los comentarios de
   implementación (dentro de funciones, CSS, pruebas, `src/internal/`) siguen en español. Decidido con
-  el autor el 2026-11-28: el código nuevo ya escribe el JSDoc público en inglés; el existente se pasa
-  en el ítem 33 del plan.
+  el autor el 2026-11-28 y pasado en el ítem 33 del plan (2026-11-29). La forma del comentario dice
+  cuál es cuál: en `src/` (fuera de `src/internal/`, salvo los archivos con tipos públicos que lista
+  `PUBLIC_INTERNAL` en la prueba) todo `/** … */` es JSDoc público, en inglés; un comentario de
+  implementación, también el de una función o un tipo que no se exporta, va con `//` o `/* … */`.
+  Los valores por defecto se escriben ``Defaults to `x`.`` (un texto: `Defaults to "Close".`).
+  `tests/jsdoc-language.test.ts` (Node) falla si un `/** … */` de esos archivos tiene letras del
+  español o una palabra muy común del español fuera del código entre comillas invertidas. Los
+  generadores (`scripts/build-icons.ts`, `build-shapes.ts`, `build-tokens.ts`) siguen la misma regla.
 - **Herramientas:** pnpm (no npm), Node 24 o superior, TypeScript 7 en modo estricto.
 - **Dependencias:** no agregar ninguna sin pedirlo. Si hace falta una, versión exacta con al
   menos dos semanas de publicada.
@@ -25,7 +31,7 @@ Antes de decidir algo que cueste revertir, leer `docs/adr/README.md` y aplicar l
 | `pnpm dev` | Playground en `http://localhost:5175` (usa `src/` directamente) |
 | `pnpm typecheck` | Verificación de tipos |
 | `pnpm lint:css` | Revisa que el CSS de componentes use tokens para color, movimiento, tipografía y espaciado (este último salvo en los archivos de `SPACING_PENDING`, ADR-0016) |
-| `pnpm test` | Pruebas de tokens, diagnósticos y textos por defecto (Node) y de componentes (Vitest en Chrome) |
+| `pnpm test` | Pruebas de tokens, diagnósticos, textos por defecto e idioma del JSDoc público (Node) y de componentes (Vitest en Chrome) |
 | `pnpm test:browser` | Solo las pruebas de componentes, en el Chrome del sistema; `MK_BROWSERS=firefox` o `webkit` (separados por coma) los corre en esos motores, que el CI prueba en cada push |
 | `pnpm tokens` | Regenera `src/tokens/*.css`, `src/tokens/palettes/*.css` y `src/tokens/space.ts` y `breakpoints.ts` desde `tokens/*.json` (paletas: ADR-0008; espaciado y cortes de ventana: ADR-0016) |
 | `pnpm icons` / `pnpm icons:fetch` | Regenera los iconos (ver ADR-0006) |
@@ -396,6 +402,11 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
   - `:hover` desde un popover abierto (Select, comprobado el 2026-11-29): Firefox lo pasa a los ancestros
     del DOM del popover aunque esté en la capa superior (el campo que contiene la lista toma su hover);
     Chrome y WebKit no. Un `:has([popover]:hover)` en la exclusión lo resuelve en los tres.
+- axe en Firefox (Select, comprobado el 2026-11-29): `axe.commons.text.accessibleText` (la regla
+  `aria-input-field-name`) sobre un combobox **abierto** nombrado por `aria-labelledby` deja a Firefox sin
+  memoria y tira abajo la página entera de pruebas: la corrida se corta con "The firefox page crashed" y
+  todas las pruebas en verde. Cerrado, sin `aria-labelledby`, o en Chrome y WebKit, no pasa. La galería
+  de `a11y.test.tsx` saltea esa regla solo en Firefox y solo con el Select abierto.
 - Snackbar (comprobado el 2026-11-26): un `popover` dentro de un `<dialog>` modal abierto se puede
   usar en los tres motores (fuera del diálogo queda inerte). Un F6 real que la página no atrapa
   saca el foco del documento en Firefox: para probar que un componente no atrapa una tecla, despachar

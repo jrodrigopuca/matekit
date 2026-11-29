@@ -11,16 +11,14 @@ const toMs = (value: string): number =>
   value.endsWith('ms') ? parseFloat(value) : value.endsWith('s') ? parseFloat(value) * 1000 : 0
 
 /**
- * Onda de Material 3: al presionar con el puntero, un círculo crece desde el punto de
- * contacto (500 ms) y se desvanece al soltar (200 ms). Con el teclado no aparece; ahí basta la
- * capa de estado.
+ * Material 3 ripple: on a pointer press, a circle grows from the contact point (500 ms) and fades
+ * out on release (200 ms). It does not appear with the keyboard; the state layer is enough there.
  *
- * Se coloca como hijo directo del elemento interactivo y escucha los eventos de ese padre.
- * No se activa si el padre está deshabilitado o contiene, como hijo directo, un control
- * deshabilitado. Con movimiento reducido, la onda no crece:
- * aparece completa y se desvanece.
+ * Place it as a direct child of the interactive element; it listens to that parent's events. It
+ * does not activate if the parent is disabled or contains a disabled control as a direct child.
+ * With reduced motion, the ripple does not grow: it appears in full and fades out.
  *
- * Personalización: `--mk-ripple-color` (por defecto, `currentColor`).
+ * Customization: `--mk-ripple-color`. Defaults to `currentColor`.
  */
 export function Ripple({ className, ...props }: RippleProps) {
   const ref = useRef<HTMLSpanElement>(null)

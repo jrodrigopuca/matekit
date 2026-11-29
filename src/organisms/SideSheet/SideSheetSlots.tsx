@@ -14,12 +14,12 @@ export interface SideSheetPartProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Cabecera de 76: `SideSheetBack` opcional, `SideSheetTitle` y `SideSheetClose`, en ese orden.
+ * The 76 header: an optional `SideSheetBack`, `SideSheetTitle` and `SideSheetClose`, in that order.
  *
  * ```tsx
  * <SideSheetHeader>
  *   <SideSheetBack onClick={back} />
- *   <SideSheetTitle>Detalle</SideSheetTitle>
+ *   <SideSheetTitle>Details</SideSheetTitle>
  *   <SideSheetClose />
  * </SideSheetHeader>
  * ```
@@ -28,17 +28,17 @@ export function SideSheetHeader({ className, ...props }: SideSheetPartProps) {
   return <div {...props} className={cx('mk-side-sheet-header', className)} />
 }
 
-/** Omit que se reparte sobre cada forma de la unión (botón, enlace, `render`). */
+// Omit que se reparte sobre cada forma de la unión (botón, enlace, `render`).
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
 export type SideSheetBackProps = DistributiveOmit<IconButtonProps, 'label' | 'children' | 'width'> & {
-  /** Nombre accesible del botón. Por defecto "Back". */
+  /** The button's accessible name. Defaults to "Back". */
   label?: string | undefined
 }
 
 /**
- * Botón de volver de la cabecera (icon button standard angosto con `arrow_back`, que en RTL apunta
- * a la derecha). Lo que hace lo decide el `onClick`, o `href`/`render` si es un enlace.
+ * The header's back button (a narrow standard icon button with `arrow_back`, which points right in
+ * RTL). What it does is up to its `onClick`, or `href`/`render` if it is a link.
  */
 export function SideSheetBack({ label = sideSheetStrings.backLabel, className, ...props }: SideSheetBackProps) {
   return (
@@ -48,14 +48,14 @@ export function SideSheetBack({ label = sideSheetStrings.backLabel, className, .
   )
 }
 
-/** Contenido libre, sin relleno propio; la única parte que se desplaza. */
+/** Free content, with no padding of its own; the only part that scrolls. */
 export function SideSheetContent({ className, ...props }: SideSheetPartProps) {
   return <div {...props} className={cx('mk-side-sheet-content', className)} />
 }
 
 /**
- * Acciones al pie, con un divisor arriba: botones `Button` chicos (por ejemplo uno filled y uno
- * outlined), alineados al inicio con 8 entre sí.
+ * Actions at the bottom, with a divider above: small `Button`s (for example one filled and one
+ * outlined), aligned to the start with 8 between them.
  */
 export function SideSheetActions({ className, ...props }: SideSheetPartProps) {
   return <div {...props} className={cx('mk-side-sheet-actions', className)} />

@@ -3,22 +3,23 @@
 // Universal: sin 'use client', sin estado ni llamadas al cargar el módulo.
 
 export interface SearchStrings {
-  /** `SearchBar` `clearLabel`: el botón de borrar el texto. */
+  /** `SearchBar` `clearLabel`: the button that clears the text. */
   clearLabel: string
-  /** `SearchView` `closeLabel`: el botón que cierra la vista a pantalla completa. */
+  /** `SearchView` `closeLabel`: the button that closes the full-screen view. */
   closeLabel: string
-  /** `SearchView` `loadingLabel`: la barra de progreso y el anuncio de la carga. */
+  /** `SearchView` `loadingLabel`: the progress bar and the loading announcement. */
   loadingLabel: string
-  /** `SearchView` `emptyLabel`: el texto sin sugerencias para un texto escrito. */
+  /** `SearchView` `emptyLabel`: the text shown when typed text has no suggestions. */
   emptyLabel: string
-  /** `SearchView` `removeHint`: la descripción oculta de las sugerencias que se pueden quitar. */
+  /** `SearchView` `removeHint`: the hidden description of suggestions that can be removed. */
   removeHint: string
   /**
-   * `SearchView` `formatCount`: el anuncio de la cantidad de sugerencias. Una función por idioma,
-   * para que cada uno arme sus plurales (con `Intl.PluralRules` si tiene más de dos formas).
+   * `SearchView` `formatCount`: the announcement of the number of suggestions. A function per
+   * language, so each one builds its own plurals (with `Intl.PluralRules` if it has more than two
+   * forms).
    */
   formatCount: (count: number) => string
-  /** `SearchView` `formatRemoved`: el anuncio al quitar una sugerencia, con su texto. */
+  /** `SearchView` `formatRemoved`: the announcement when a suggestion is removed, with its text. */
   formatRemoved: (text: string) => string
 }
 

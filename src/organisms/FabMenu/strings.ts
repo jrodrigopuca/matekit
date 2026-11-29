@@ -3,9 +3,9 @@
 
 export interface FabMenuStrings {
   /**
-   * Nombre accesible del FAB que abre y cierra el menú (`FabMenuTrigger` `label`), que solo muestra
-   * un icono; también nombra al menú. No cambia al abrir: el estado lo anuncia `aria-expanded`
-   * (ADR-0033). Conviene uno que nombre las acciones ("Create").
+   * Accessible name of the FAB that opens and closes the menu (`FabMenuTrigger` `label`), which only
+   * shows an icon; it also names the menu. It does not change on open: `aria-expanded` announces the
+   * state (ADR-0033). Prefer one that names the actions ("Create").
    */
   label: string
 }

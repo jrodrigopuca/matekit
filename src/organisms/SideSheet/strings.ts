@@ -2,9 +2,9 @@
 // src/strings/index.ts los reúne con los demás.
 
 export interface SideSheetStrings {
-  /** `SideSheetClose` `label`: el botón de cerrar. */
+  /** `SideSheetClose` `label`: the close button. */
   closeLabel: string
-  /** `SideSheetBack` `label`: el botón de volver. */
+  /** `SideSheetBack` `label`: the back button. */
   backLabel: string
 }
 

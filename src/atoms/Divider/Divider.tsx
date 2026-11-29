@@ -5,28 +5,31 @@ import type { HTMLAttributes, Ref } from 'react'
 const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extra}` : base)
 
 export type DividerOrientation = 'horizontal' | 'vertical'
-/** `start`: sangría al inicio (Inset del kit). `both`: a ambos lados (Middle-inset). */
+/** `start`: inset at the start (the kit's Inset). `both`: on both sides (Middle-inset). */
 export type DividerInset = 'start' | 'both'
 
 export interface DividerProps extends HTMLAttributes<HTMLHRElement> {
   ref?: Ref<HTMLHRElement> | undefined
-  /** Horizontal (por defecto) o vertical, que se estira al alto de un contenedor flex o grid. */
+  /**
+   * Horizontal, or vertical (stretches to the height of a flex or grid container). Defaults to
+   * `horizontal`.
+   */
   orientation?: DividerOrientation | undefined
   /**
-   * Sangría de 16 px (`--mk-divider-inset`): al inicio de la línea (a la izquierda, o a la
-   * derecha en RTL; arriba en la vertical) o a ambos lados. Sin definir, ocupa todo el largo.
+   * 16 px inset (`--mk-divider-inset`): at the start of the line (left, or right in RTL; top in
+   * the vertical one) or on both sides. When undefined, it spans the full length.
    */
   inset?: DividerInset | undefined
   /**
-   * Oculta el divisor a los lectores de pantalla. Usarlo cuando la línea solo acompaña una
-   * separación que ya se entiende de otra forma (un título de sección, el borde de una
-   * tarjeta); sin él, se anuncia como separador (`<hr>`, `role="separator"`).
+   * Hides the divider from screen readers. Use it when the line only accompanies a separation
+   * that is already clear in another way (a section heading, a card's edge); without it, it is
+   * announced as a separator (`<hr>`, `role="separator"`).
    */
   decorative?: boolean | undefined
 }
 
 /**
- * Divisor: una línea de 1 px en `outline-variant` sobre un `<hr>` (rol `separator`).
+ * Divider: a 1 px line in `outline-variant` on an `<hr>` (role `separator`).
  *
  * ```tsx
  * <Divider />
@@ -51,16 +54,15 @@ export interface DividerSubheadProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Divisor con subtítulo ("Divider with subhead" del kit): la línea y, debajo, el título de la
- * sección que empieza, en Title Small y `on-surface-variant`, con 16 px a ambos lados.
+ * Divider with subhead (the kit's "Divider with subhead"): the line and, below it, the heading
+ * of the section that starts, in Title Small and `on-surface-variant`, with 16 px on both sides.
  *
- * El título es el hijo y su elemento lo elige quien lo usa (`<h2>`…`<h6>` según el nivel en
- * la página), para que la sección quede en la navegación por encabezados. La línea queda
- * decorativa: el encabezado ya marca dónde empieza la sección, y anunciar además un separador
- * sería repetirlo.
+ * The heading is the child, and you choose its element (`<h2>`…`<h6>` by its level on the page)
+ * so the section shows up in heading navigation. The line is decorative: the heading already
+ * marks where the section starts, and announcing a separator too would repeat it.
  *
  * ```tsx
- * <DividerSubhead><h3>Recientes</h3></DividerSubhead>
+ * <DividerSubhead><h3>Recent</h3></DividerSubhead>
  * ```
  */
 export function DividerSubhead({ className, children, ...props }: DividerSubheadProps) {

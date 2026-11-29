@@ -2,15 +2,15 @@
 // Fuente: tokens/breakpoints.json (ADR-0016).
 
 /**
- * Cortes de ancho de las clases de tamaño de ventana de Material 3 (Compose
- * `WindowSizeClass`, BREAKPOINTS_V2): el límite inferior de cada clase, en px. Compact es lo que
- * queda debajo de `medium`. Es un "al menos": la clase expanded es `ancho >= expanded`.
+ * Width breakpoints of the Material 3 window size classes (Compose
+ * `WindowSizeClass`, BREAKPOINTS_V2): the lower bound of each class, in px. Compact is whatever
+ * is below `medium`. It is an "at least": the expanded class is `width >= expanded`.
  *
- * Solo para la disposición de la página (cuántos paneles, barra o rail): los componentes se
- * adaptan al espacio de su contenedor con container queries, no a la ventana.
+ * Only for page layout (how many panes, bar or rail): components adapt to the space of their
+ * container with container queries, not to the window.
  *
- * Las condiciones de `@media` y `@container` no aceptan `var()`, así que en CSS se escriben
- * literales, en rem (base 16, como el resto de matekit): 37.5rem, 52.5rem, 75rem y 100rem.
+ * `@media` and `@container` conditions do not accept `var()`, so in CSS they are written as
+ * literals, in rem (base 16, like the rest of matekit): 37.5rem, 52.5rem, 75rem and 100rem.
  *
  * ```ts
  * const twoPanes = matchMedia(`(min-width: ${WINDOW_WIDTH.expanded / 16}rem)`) // 52.5rem
@@ -24,15 +24,15 @@ export const WINDOW_WIDTH = {
 } as const
 
 /**
- * Cortes de alto de las clases de tamaño de ventana (límite inferior, en px): compact bajo 480
- * (teléfono en horizontal: dos paneles no entran) y expanded desde 900. En CSS: 30rem y 56.25rem.
+ * Height breakpoints of the window size classes (lower bound, in px): compact below 480 (a phone
+ * in landscape: two panes do not fit) and expanded from 900. In CSS: 30rem and 56.25rem.
  */
 export const WINDOW_HEIGHT = {
   medium: 480,
   expanded: 900,
 } as const
 
-/** Clase de ancho de ventana con límite inferior propio (compact es la de abajo). */
+/** A window width class with its own lower bound (compact is the one below). */
 export type WindowWidthClass = keyof typeof WINDOW_WIDTH
-/** Clase de alto de ventana con límite inferior propio. */
+/** A window height class with its own lower bound. */
 export type WindowHeightClass = keyof typeof WINDOW_HEIGHT

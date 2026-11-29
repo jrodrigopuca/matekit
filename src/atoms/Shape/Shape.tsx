@@ -7,19 +7,21 @@ import type { HTMLAttributes, Ref } from 'react'
 import type { ShapeName } from './shapes.ts'
 
 export interface ShapeProps extends HTMLAttributes<HTMLDivElement> {
-  /** Una de las 35 formas decorativas de Material 3 Expressive (`SHAPES` las lista). */
+  /** One of the 35 decorative shapes of Material 3 Expressive (`SHAPES` lists them). */
   shape: ShapeName
-  /** Referencia al `<div>`. */
+  /** Ref to the `<div>`. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Recorta su contenido (una imagen, un fondo de color, un icono) con una de las formas
- * decorativas de Material 3 Expressive. La forma se estira al tamaño del elemento, como en
- * Compose: en un elemento cuadrado se ve como en el kit.
+ * Clips its content (an image, a color background, an icon) with one of the decorative shapes of
+ * Material 3 Expressive. The shape stretches to the element's size, as in Compose: on a square
+ * element it looks as in the kit.
  *
- * El recorte es visual: el área que recibe el puntero sigue siendo el rectángulo del elemento.
- * Es decoración: para una imagen con significado, el `alt` va en la imagen.
+ * The clip is visual: the area that receives the pointer is still the element's rectangle. It is
+ * decoration: for a meaningful image, the `alt` goes on the image.
+ *
+ * Requires the optional `@matekit/react/shapes.css` stylesheet in addition to `styles.css`.
  *
  * ```tsx
  * <Shape shape="cookie-9-sided" style={{ width: 96, height: 96 }}><img src="…" alt="Ana" /></Shape>

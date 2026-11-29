@@ -22,36 +22,36 @@ import {
 } from './progress.ts'
 
 /**
- * El nombre accesible es obligatorio (ARIA lo exige en un `progressbar` y el indicador no tiene
- * texto visible): `label` (se vuelve `aria-label`), `aria-labelledby` (el id de una etiqueta
- * visible) o `aria-label`. TypeScript exige al menos uno (AccessibleNameProps).
+ * The accessible name is required (ARIA requires it on a `progressbar` and the indicator has no
+ * visible text): `label` (becomes `aria-label`), `aria-labelledby` (the id of a visible label) or
+ * `aria-label`. TypeScript requires at least one (AccessibleNameProps).
  */
 export type CircularProgressIndicatorProps = Omit<HTMLAttributes<HTMLSpanElement>, 'aria-label' | 'aria-labelledby' | 'role' | 'children'> &
   AccessibleNameProps & {
   /**
-   * Progreso de 0 a 1 (fuera de eso se acota). Sin `value`, el indicador es indeterminado. Los
-   * cambios se animan (500 ms lineales), salvo con movimiento reducido.
+   * Progress from 0 to 1 (clamped outside that range). Without `value`, the indicator is
+   * indeterminate. Changes animate (500 ms linear), except with reduced motion.
    */
   value?: number | undefined
-  /** Onda de Material 3 Expressive (en el determinado, entre el 10 % y el 95 %). */
+  /** Material 3 Expressive wave (when determinate, between 10 % and 95 %). */
   wavy?: boolean | undefined
-  /** Grosor del indicador y de la pista, en px: 4 (por defecto) u 8. */
+  /** Thickness of the indicator and the track, in px: 4 or 8. Defaults to `4`. */
   thickness?: ProgressIndicatorThickness | undefined
-  /** Referencia al `<span>` con `role="progressbar"`. */
+  /** Ref to the `<span>` with `role="progressbar"`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
 /**
- * Indicador de progreso circular de Material 3 (Expressive): pista `secondary-container` e
- * indicador `primary` con extremos redondos, separados por 4, que avanza en sentido horario desde
- * las 12. Mide 40 × 40 (44 con grosor 8), o 48 × 48 (52) con onda.
+ * Material 3 (Expressive) circular progress indicator: `secondary-container` track and `primary`
+ * indicator with round ends, 4 apart, advancing clockwise from 12 o'clock. It measures 40 × 40 (44
+ * with thickness 8), or 48 × 48 (52) with the wave.
  *
- * Con movimiento reducido, no gira, la onda no se desplaza y los cambios de valor no se animan; el
- * indeterminado queda quieto en un cuarto de vuelta con el indicador latiendo (opacidad).
+ * With reduced motion, it does not spin, the wave does not move and value changes do not animate;
+ * the indeterminate indicator stays still at a quarter turn, pulsing (opacity).
  *
  * ```tsx
- * <CircularProgressIndicator label="Actualizando" />
- * <CircularProgressIndicator label="Descargando" value={0.6} wavy />
+ * <CircularProgressIndicator label="Refreshing" />
+ * <CircularProgressIndicator label="Downloading" value={0.6} wavy />
  * ```
  */
 export function CircularProgressIndicator({

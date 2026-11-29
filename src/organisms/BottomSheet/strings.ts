@@ -3,11 +3,11 @@
 // reúne con los demás.
 
 export interface BottomSheetStrings {
-  /** `BottomSheetHandle` `expandLabel`: el asa cuando expande el sheet parcial. */
+  /** `BottomSheetHandle` `expandLabel`: the handle when it expands the partial sheet. */
   expandLabel: string
-  /** `BottomSheetHandle` `collapseLabel`: el asa cuando lleva el sheet expandido al parcial. */
+  /** `BottomSheetHandle` `collapseLabel`: the handle when it takes the expanded sheet to partial. */
   collapseLabel: string
-  /** `BottomSheetHandle` `closeLabel`: el asa cuando cierra (sin estado parcial). */
+  /** `BottomSheetHandle` `closeLabel`: the handle when it closes the sheet (no partial state). */
   closeLabel: string
 }
 

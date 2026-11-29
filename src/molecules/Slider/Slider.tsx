@@ -34,52 +34,53 @@ type NativeInputProps = Omit<
 >
 
 export interface SliderOwnProps {
-  /** Valor (controlado). */
+  /** Value (controlled). */
   value?: number | undefined
-  /** Valor inicial (no controlado). Sin él, el punto medio, como el input nativo. */
+  /** Initial value (uncontrolled). Without it, the midpoint, like the native input. */
   defaultValue?: number | undefined
-  /** Se llama con el valor nuevo y el evento del input en cada cambio. */
+  /** Called with the new value and the input's event on every change. */
   onValueChange?: ((value: number, event: ChangeEvent<HTMLInputElement>) => void) | undefined
-  /** Mínimo. Por defecto 0. */
+  /** Minimum. Defaults to `0`. */
   min?: number | undefined
-  /** Máximo. Por defecto 100. */
+  /** Maximum. Defaults to `100`. */
   max?: number | undefined
-  /** Paso. Por defecto 1. */
+  /** Step. Defaults to `1`. */
   step?: number | undefined
-  /** Tamaño de Material 3 Expressive: pista de 16, 24, 40, 56 o 96. Por defecto `xs`. */
+  /** Material 3 Expressive size: track of 16, 24, 40, 56 or 96. Defaults to `xs`. */
   size?: SliderSize | undefined
-  /** `vertical`: el mínimo abajo. Por defecto `horizontal`. */
+  /** `vertical`: the minimum at the bottom. Defaults to `horizontal`. */
   orientation?: SliderOrientation | undefined
-  /** La pista activa va del centro al valor, con puntos de parada en los dos extremos. */
+  /** The active track goes from the center to the value, with stop dots at both ends. */
   centered?: boolean | undefined
-  /** Un punto en cada paso. Pensado para pocos pasos (uno por elemento). */
+  /** A dot at every step. Meant for few steps (one per item). */
   ticks?: boolean | undefined
-  /** Indicador de valor al presionar, al arrastrar y con foco de teclado. Por defecto `true`. */
+  /** Value indicator while pressing, dragging and with keyboard focus. Defaults to `true`. */
   valueIndicator?: boolean | undefined
   /**
-   * Texto del valor en el indicador y en `aria-valuetext`: una función o un `Intl.NumberFormat`.
-   * Sin él, el número tal cual (y sin `aria-valuetext`: el lector anuncia el número).
+   * Text of the value in the indicator and in `aria-valuetext`: a function or an
+   * `Intl.NumberFormat`. Without it, the plain number (and no `aria-valuetext`: the screen reader
+   * announces the number).
    */
   format?: SliderFormat | undefined
-  /** Referencia al `<input type="range">` nativo. */
+  /** Ref to the native `<input type="range">`. */
   ref?: Ref<HTMLInputElement> | undefined
 }
 
 export type SliderProps = NativeInputProps & SliderOwnProps & AccessibleNameProps
 
 /**
- * Slider de Material 3 Expressive sobre un `<input type="range">` nativo e invisible que cubre el
- * control dibujado: teclado, arrastre, formularios y lectores de pantalla son los del navegador.
+ * Material 3 Expressive slider on a native, invisible `<input type="range">` that covers the drawn
+ * control: keyboard, dragging, forms and screen readers are the browser's.
  *
- * Necesita nombre accesible: `label`, `aria-labelledby` o `aria-label`. Las props del input
- * (`name`, `disabled`, `onChange`, `onInput`, `id`, `form`…) se pasan tal cual; `className` y
- * `style` van al contenedor.
+ * It needs an accessible name: `label`, `aria-labelledby` or `aria-label`. The input props
+ * (`name`, `disabled`, `onChange`, `onInput`, `id`, `form`…) pass through as they are; `className`
+ * and `style` go to the container.
  *
  * ```tsx
- * <Slider label="Volumen" defaultValue={40} />
- * <Slider label="Brillo" value={v} onValueChange={setV} size="md" />
+ * <Slider label="Volume" defaultValue={40} />
+ * <Slider label="Brightness" value={v} onValueChange={setV} size="md" />
  * <Slider label="Balance" min={-50} max={50} defaultValue={0} centered />
- * <Slider label="Precio" step={10} ticks format={new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' })} />
+ * <Slider label="Price" step={10} ticks format={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} />
  * ```
  */
 export function Slider({

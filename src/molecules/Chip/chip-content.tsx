@@ -25,28 +25,28 @@ import { cx } from '../../internal/interactive.tsx'
 export type ChipVariant = 'outlined' | 'elevated'
 
 export interface ChipLabelProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Referencia al `<span>`. */
+  /** Ref to the `<span>`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
 /**
- * Etiqueta del chip, para cuando no es solo texto (un texto con formato o un componente de
- * traducción). El texto suelto ya se envuelve solo: `<FilterChip>Vegano</FilterChip>`. Si no
- * entra, se recorta con puntos suspensivos; el nombre accesible sigue siendo el texto completo.
+ * The chip's label, for when it isn't plain text (formatted text or a translation component).
+ * Plain text is already wrapped automatically: `<FilterChip>Vegan</FilterChip>`. If it doesn't
+ * fit, it is truncated with an ellipsis; the accessible name is still the full text.
  */
 export function ChipLabel({ className, ...props }: ChipLabelProps) {
   return <span {...props} className={cx('mk-chip-label', className)} />
 }
 
 export interface ChipAvatarProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Referencia al `<span>`. */
+  /** Ref to the `<span>`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
 /**
- * Avatar del input chip: un círculo de 24 px con una imagen (`<img alt="">`, decorativa si el
- * nombre ya está en la etiqueta) o iniciales. Va antes de la etiqueta y hace redondo el chip,
- * como en el kit. Seleccionado, muestra una marca en su lugar.
+ * The input chip's avatar: a 24 px circle with an image (`<img alt="">`, decorative if the name
+ * is already in the label) or initials. It goes before the label and makes the chip round, as in
+ * the kit. When selected, it shows a check mark instead.
  */
 export function ChipAvatar({ className, ...props }: ChipAvatarProps) {
   return <span {...props} className={cx('mk-chip-avatar', className)} />
@@ -60,16 +60,16 @@ export interface ChipContent {
 }
 
 interface ChipContentOptions {
-  /** Muestra la marca en lugar del icono de inicio (filter seleccionado) o dentro del avatar. */
+  // Muestra la marca en lugar del icono de inicio (filter seleccionado) o dentro del avatar.
   check?: boolean | undefined
-  /** `id` de la etiqueta, para nombrar el botón de quitar del input chip. */
+  // `id` de la etiqueta, para nombrar el botón de quitar del input chip.
   labelId?: string | undefined
 }
 
 const isLabel = (el: ReactElement) => el.type === ChipLabel
 const isAvatar = (el: ReactElement) => el.type === ChipAvatar
 
-/** Reparte los hijos de un chip en inicio, etiqueta y final, con los atributos para el CSS. */
+// Reparte los hijos de un chip en inicio, etiqueta y final, con los atributos para el CSS.
 export function chipContent(children: ReactNode, { check = false, labelId }: ChipContentOptions = {}): ChipContent {
   const leading: ReactNode[] = []
   const label: ReactNode[] = []
@@ -134,7 +134,7 @@ export function chipContent(children: ReactNode, { check = false, labelId }: Chi
   }
 }
 
-/** Atributos de configuración del chip, para los rellenos y la forma (chip.css). */
+// Atributos de configuración del chip, para los rellenos y la forma (chip.css).
 export const chipDataAttributes = (c: ChipContent) => ({
   'data-leading': c.leading ? '' : undefined,
   'data-trailing': c.trailing ? '' : undefined,

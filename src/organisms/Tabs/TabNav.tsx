@@ -17,7 +17,7 @@ import type { TabBarProps } from './Tabs.tsx'
 import { useTruncatedLabelWarning } from './tab-fit.ts'
 
 export interface TabNavProps extends TabBarProps, HTMLAttributes<HTMLElement> {
-  /** Referencia al `<nav>`. */
+  /** Ref to the `<nav>`. */
   ref?: Ref<HTMLElement> | undefined
 }
 
@@ -27,14 +27,14 @@ const currentLink = (nav: HTMLElement) =>
   ) ?? null
 
 /**
- * Barra de pestañas para navegar entre páginas: un `<nav>` con `TabLink`, con el mismo aspecto que
- * `TabList` (primary o secondary, fixed o scrollable). Si la página tiene más de un `<nav>`,
- * conviene darle nombre con `aria-label`.
+ * Tab bar to navigate between pages: a `<nav>` with `TabLink`s, with the same look as `TabList`
+ * (primary or secondary, fixed or scrollable). If the page has more than one `<nav>`, give it a
+ * name with `aria-label`.
  *
  * ```tsx
- * <TabNav aria-label="Cuenta">
- *   <TabLink href="/cuenta/perfil" current>Perfil</TabLink>
- *   <TabLink href="/cuenta/seguridad">Seguridad</TabLink>
+ * <TabNav aria-label="Account">
+ *   <TabLink href="/account/profile" current>Profile</TabLink>
+ *   <TabLink href="/account/security">Security</TabLink>
  * </TabNav>
  * ```
  */

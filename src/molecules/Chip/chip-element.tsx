@@ -18,7 +18,7 @@ interface ChipElementOptions {
   type: ChipType
   variant: ChipVariant
   selected: boolean | undefined
-  /** Marca en lugar del icono de inicio cuando está seleccionado (filter). */
+  // Marca en lugar del icono de inicio cuando está seleccionado (filter).
   checkWhenSelected: boolean
   className: string | undefined
   children: ReactNode

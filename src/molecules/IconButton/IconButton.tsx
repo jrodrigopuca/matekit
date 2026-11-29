@@ -21,56 +21,56 @@ export type IconButtonWidth = 'narrow' | 'default' | 'wide'
 export type IconButtonShape = 'round' | 'square'
 
 interface IconButtonOwnProps {
-  /** Nombre accesible (se vuelve `aria-label`). Obligatorio: el botón no tiene texto visible. */
+  /** Accessible name (becomes `aria-label`). Required: the button has no visible text. */
   label: string
   'aria-label'?: never
-  /** Estilo de color. Por defecto `standard` (sin contenedor). */
+  /** Color style. Defaults to `standard` (no container). */
   variant?: IconButtonVariant | undefined
-  /** Tamaño de Material 3 Expressive: 32, 40, 56, 96 o 136 px de alto. Por defecto `sm`. */
+  /** Material 3 Expressive size: 32, 40, 56, 96 or 136 px tall. Defaults to `sm`. */
   size?: IconButtonSize | undefined
-  /** Ancho del contenedor: más angosto, igual al alto (por defecto) o más ancho. */
+  /** Container width: narrower, equal to the height, or wider. Defaults to `default` (equal to the height). */
   width?: IconButtonWidth | undefined
   /**
-   * Forma en reposo. Al presionar pasa a una forma más cuadrada; al seleccionar un toggle, la
-   * redonda pasa a cuadrada y la cuadrada a redonda.
+   * Resting shape. When pressed it becomes squarer; when a toggle is selected, round becomes
+   * square and square becomes round.
    */
   shape?: IconButtonShape | undefined
-  /** El icono. */
+  /** The icon. */
   children?: ReactNode
 }
 
 /**
- * Props del IconButton: las propias más una de tres formas (ADR-0010), como `ButtonProps`.
- * - Sin `href` ni `render`: un `<button type="button">` con `ref` al `<button>`, `disabled` y
- *   `selected`, que lo convierte en un toggle (`aria-pressed`; sin definir, es un botón común).
- * - Con `href`: un `<a>` (`ref` al `<a>`). Con `render`: el `Link` del enrutador.
- * Las dos formas de enlace no aceptan `selected`, `disabled` ni `aria-disabled`.
+ * IconButton props: its own plus one of three forms (ADR-0010), like `ButtonProps`.
+ * - Without `href` or `render`: a `<button type="button">` with `ref` to the `<button>`, `disabled`
+ *   and `selected`, which makes it a toggle (`aria-pressed`; when undefined, a plain button).
+ * - With `href`: an `<a>` (`ref` to the `<a>`). With `render`: the router's `Link`.
+ * The two link forms do not accept `selected`, `disabled` or `aria-disabled`.
  */
 export type IconButtonProps = ToggleButtonOrLinkProps<IconButtonOwnProps>
 
 /**
- * Botón de icono de Material 3 Expressive.
+ * Material 3 Expressive icon button.
  *
- * El icono es el hijo; el componente le da el tamaño con `--mk-icon-size` (20 a 40 px según
- * el tamaño). `label` es el nombre que anuncian los lectores de pantalla. Con `href` o
- * `render` es un enlace que se ve igual (un icono que abre otra página).
+ * The icon is the child; the component sizes it with `--mk-icon-size` (20 to 40 px depending on
+ * the size). `label` is the name screen readers announce. With `href` or `render` it is a link
+ * that looks the same (an icon that opens another page).
  *
- * Personalización con variables CSS:
- * - `--mk-icon-button-color`: color del icono del estilo `standard` sin seleccionar (por
- *   defecto, `on-surface-variant`). Se hereda: definida en un contenedor, afecta a los
- *   botones de adentro. Seleccionado y deshabilitado conservan sus colores.
- * - `--mk-icon-button-selected-container` y `--mk-icon-button-selected-color`: fondo (por defecto,
- *   ninguno) y color del icono (`primary`) del toggle `standard` seleccionado. También se heredan;
- *   la Toolbar las define para sus botones.
- * - `--mk-icon-button-selected-round`: `1` deja redondo al toggle seleccionado (por defecto pasa a
- *   cuadrado); la Toolbar lo usa, como el kit.
+ * Customization with CSS variables:
+ * - `--mk-icon-button-color`: icon color of the unselected `standard` style (defaults to
+ *   `on-surface-variant`). Inherited: set on a container, it affects the buttons inside.
+ *   Selected and disabled keep their colors.
+ * - `--mk-icon-button-selected-container` and `--mk-icon-button-selected-color`: background
+ *   (defaults to none) and icon color (`primary`) of the selected `standard` toggle. Also
+ *   inherited; the Toolbar sets them for its buttons.
+ * - `--mk-icon-button-selected-round`: `1` keeps the selected toggle round (by default it turns
+ *   square); the Toolbar uses it, as in the kit.
  *
  * ```tsx
- * <IconButton label="Buscar"><SearchIcon /></IconButton>
- * <IconButton variant="filled" width="wide" label="Favorito" selected={fav} onClick={() => setFav(!fav)}>
+ * <IconButton label="Search"><SearchIcon /></IconButton>
+ * <IconButton variant="filled" width="wide" label="Favorite" selected={fav} onClick={() => setFav(!fav)}>
  *   <StarIcon filled={fav} />
  * </IconButton>
- * <IconButton label="Ajustes" render={<Link href="/ajustes" />}><SettingsIcon /></IconButton>
+ * <IconButton label="Settings" render={<Link href="/settings" />}><SettingsIcon /></IconButton>
  * ```
  */
 export function IconButton(props: IconButtonProps) {

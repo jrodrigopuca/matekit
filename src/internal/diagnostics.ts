@@ -15,12 +15,10 @@
 
 import { isDevelopment } from './dev.ts'
 
-/**
- * Códigos de error. Nombran la causa, no el componente, salvo que la causa exista en uno solo: el
- * componente va en `details.component`. Un código publicado no cambia de nombre (lo puede buscar una
- * app o un agente); cada uno tiene su entrada en docs/diagnostics.md (lo comprueba
- * tests/diagnostics.test.ts).
- */
+// Códigos de error. Nombran la causa, no el componente, salvo que la causa exista en uno solo: el
+// componente va en `details.component`. Un código publicado no cambia de nombre (lo puede buscar una
+// app o un agente); cada uno tiene su entrada en docs/diagnostics.md (lo comprueba
+// tests/diagnostics.test.ts).
 export const MATEKIT_ERROR_CODES = [
   'MK_PART_OUTSIDE_PARENT',
   'MK_RENDER_NOT_ELEMENT',
@@ -31,7 +29,7 @@ export const MATEKIT_ERROR_CODES = [
   'MK_INTERNAL_INVARIANT',
 ] as const
 
-/** Códigos de aviso (solo en desarrollo), con las mismas reglas que los de error. */
+// Códigos de aviso (solo en desarrollo), con las mismas reglas que los de error.
 export const MATEKIT_WARNING_CODES = [
   'MK_TAB_UNNAMED',
   'MK_TOOLBAR_EXPAND_IGNORED',
@@ -44,43 +42,41 @@ export const MATEKIT_WARNING_CODES = [
   'MK_OPTION_TEXT_UNRESOLVED',
 ] as const
 
-/** Código de un `MatekitError`: estable, para distinguir el error con `error.code`. */
+/** Code of a `MatekitError`: stable, to tell the error apart with `error.code`. */
 export type MatekitErrorCode = (typeof MATEKIT_ERROR_CODES)[number]
-/** Código de un aviso de matekit por consola (solo en desarrollo). */
+/** Code of a matekit console warning (development only). */
 export type MatekitWarningCode = (typeof MATEKIT_WARNING_CODES)[number]
 
-/** Catálogo publicado; cada código es un título `## MK_…`, y GitHub arma el ancla en minúsculas. */
+// Catálogo publicado; cada código es un título `## MK_…`, y GitHub arma el ancla en minúsculas.
 const CATALOG_URL = 'https://github.com/jrodrigopuca/matekit/blob/main/docs/diagnostics.md'
 
-/** Enlace a la entrada del catálogo de un código. */
+// Enlace a la entrada del catálogo de un código.
 export function docsFor(code: MatekitErrorCode | MatekitWarningCode): string {
   return `${CATALOG_URL}#${code.toLowerCase()}`
 }
 
-/** Las partes del mensaje, en inglés. Sin punto final: el formato lo agrega. */
+// Las partes del mensaje, en inglés. Sin punto final: el formato lo agrega.
 export interface DiagnosticMessage {
-  /** Lo que escribió quien usa la librería (`DialogHeadline`, `useSnackbar`), no la pieza interna. */
+  // Lo que escribió quien usa la librería (`DialogHeadline`, `useSnackbar`), no la pieza interna.
   component: string
-  /** Qué pasó. */
+  // Qué pasó.
   problem: string
-  /** Cómo arreglarlo, con el código concreto cuando se puede. */
+  // Cómo arreglarlo, con el código concreto cuando se puede.
   fix: string
 }
 
-/**
- * Datos de la ocurrencia, para depurar o para que un agente los lea sin interpretar el texto. Las
- * claves del formato quedan reservadas.
- */
+// Datos de la ocurrencia, para depurar o para que un agente los lea sin interpretar el texto. Las
+// claves del formato quedan reservadas.
 export type DiagnosticDetails = { [key: string]: unknown } & { component?: never; code?: never; docs?: never }
 
-/** El objeto estructurado de un aviso o error. */
+/** The structured object of a warning or error. */
 export type DiagnosticInfo<C extends string = MatekitErrorCode | MatekitWarningCode> = Readonly<
   { component: string; code: C; docs: string } & Record<string, unknown>
 >
 
 const withoutPeriod = (text: string) => text.trim().replace(/\.+$/, '')
 
-/** El texto con el formato único. */
+// El texto con el formato único.
 export function formatDiagnostic(code: string, { component, problem, fix }: DiagnosticMessage): string {
   return `[matekit] ${component}: ${withoutPeriod(problem)}. Fix: ${withoutPeriod(fix)}. (${code})`
 }
@@ -94,10 +90,10 @@ function info<C extends MatekitErrorCode | MatekitWarningCode>(
 }
 
 /**
- * Error de matekit: un uso que no puede funcionar (o, con `MK_INTERNAL_INVARIANT`, una falla de la
- * librería). `code` es estable; `details` trae el componente, el enlace al catálogo y los datos del
- * caso. Con varias copias del paquete, `instanceof` puede fallar: `error.name === 'MatekitError'` o
- * `error.code` no dependen de la copia.
+ * matekit error: a usage that cannot work (or, with `MK_INTERNAL_INVARIANT`, a bug in the library).
+ * `code` is stable; `details` carries the component, the link to the catalog and the data of the
+ * case. With several copies of the package, `instanceof` can fail: `error.name === 'MatekitError'`
+ * and `error.code` do not depend on the copy.
  */
 export class MatekitError extends Error {
   override name = 'MatekitError'
@@ -111,11 +107,9 @@ export class MatekitError extends Error {
   }
 }
 
-/**
- * Crea (no lanza) el error: se usa como `throw mkError(…)`, así el `throw` queda a la vista en el
- * componente y TypeScript corta el flujo ahí sin depender de un tipo `never`. Siempre, también en
- * producción: el uso no funciona en ningún modo.
- */
+// Crea (no lanza) el error: se usa como `throw mkError(…)`, así el `throw` queda a la vista en el
+// componente y TypeScript corta el flujo ahí sin depender de un tipo `never`. Siempre, también en
+// producción: el uso no funciona en ningún modo.
 export function mkError(code: MatekitErrorCode, message: DiagnosticMessage, details?: DiagnosticDetails): MatekitError {
   return new MatekitError(code, formatDiagnostic(code, message), info(code, message.component, details))
 }
@@ -127,17 +121,13 @@ const warnedObjects = new WeakSet<object>()
 const warnedMessages = new Set<string>()
 
 export interface WarnOptions {
-  /**
-   * Una vez por esta clave (por ejemplo un objeto de `useRef` por instancia). Sin ella, una vez por
-   * texto: alcanza para los componentes universales, que no tienen dónde guardar una instancia.
-   */
+  // Una vez por esta clave (por ejemplo un objeto de `useRef` por instancia). Sin ella, una vez por
+  // texto: alcanza para los componentes universales, que no tienen dónde guardar una instancia.
   once?: object | undefined
 }
 
-/**
- * Aviso por consola de un uso que funciona pero está mal (accesibilidad, un pedido ignorado). Solo en
- * desarrollo (`isDevelopment()`) y una vez. Devuelve si avisó.
- */
+// Aviso por consola de un uso que funciona pero está mal (accesibilidad, un pedido ignorado). Solo en
+// desarrollo (`isDevelopment()`) y una vez. Devuelve si avisó.
 export function mkWarn(
   code: MatekitWarningCode,
   message: DiagnosticMessage,
@@ -157,7 +147,7 @@ export function mkWarn(
 // Errores que comparten varios componentes: el texto se arma en un solo lugar para que sea igual en
 // todos.
 
-/** Una parte que lee el contexto de su componente (`DialogHeadline` sin `<Dialog>`). */
+// Una parte que lee el contexto de su componente (`DialogHeadline` sin `<Dialog>`).
 export function partOutsideParent(part: string, parent: string): MatekitError {
   return mkError(
     'MK_PART_OUTSIDE_PARENT',
@@ -170,7 +160,7 @@ export function partOutsideParent(part: string, parent: string): MatekitError {
   )
 }
 
-/** Un disparador que envuelve a su hijo y le pasa props y `ref` (`Tooltip`, `MenuTrigger`). */
+// Un disparador que envuelve a su hijo y le pasa props y `ref` (`Tooltip`, `MenuTrigger`).
 export function triggerNotElement(component: string, received: unknown): MatekitError {
   return mkError(
     'MK_TRIGGER_NOT_ELEMENT',
@@ -183,7 +173,7 @@ export function triggerNotElement(component: string, received: unknown): Matekit
   )
 }
 
-/** `render` con algo que no es un elemento de React (ADR-0010, ADR-0020). */
+// `render` con algo que no es un elemento de React (ADR-0010, ADR-0020).
 export function renderNotElement(component: string, received: unknown, example: string): MatekitError {
   return mkError(
     'MK_RENDER_NOT_ELEMENT',

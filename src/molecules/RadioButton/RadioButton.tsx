@@ -50,29 +50,29 @@ function clearFocusMark(event: FocusEvent<HTMLInputElement> | PointerEvent<HTMLI
 }
 
 export interface RadioButtonProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children'> {
-  /** Texto o contenido de la etiqueta; es el nombre accesible. Hacer clic en él también lo selecciona. */
+  /** Text or content of the label; it is the accessible name. Clicking it also selects the radio. */
   children?: ReactNode
-  /** Referencia al `<input>` nativo. */
+  /** Ref to the native `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined
 }
 
 /**
- * Botón de opción (radio button) de Material 3, sobre un `<input type="radio">` nativo:
- * funciona en formularios, con el teclado (flechas entre las opciones del grupo, Espacio para
- * seleccionar la enfocada) y con lectores de pantalla, que anuncian la posición en el grupo.
+ * Material 3 radio button, on a native `<input type="radio">`: it works in forms, with the
+ * keyboard (arrows between the group's options, Space to select the focused one) and with screen
+ * readers, which announce the position in the group.
  *
- * Dentro de un `RadioGroup` alcanza con `value`: el radio toma del grupo el `name` y queda
- * seleccionado cuando el valor del grupo es el suyo (comparados como texto). `checked`,
- * `defaultChecked` o `name` propios ganan sobre el grupo, y el `onChange` propio se llama antes
- * del aviso del grupo. Suelto, las props del input se pasan tal cual. `className` y `style` van
- * al contenedor (`<label>`).
+ * Inside a `RadioGroup`, `value` is enough: the radio takes the `name` from the group and is
+ * selected when the group's value is its own (compared as text). Its own `checked`,
+ * `defaultChecked` or `name` win over the group, and its own `onChange` is called before the
+ * group's notification. Standalone, the input props pass through as they are. `className` and
+ * `style` go to the container (`<label>`).
  *
  * ```tsx
- * <RadioGroup defaultValue="retiro" aria-label="Envío">
- *   <RadioButton value="retiro">Retiro en el local</RadioButton>
- *   <RadioButton value="domicilio">A domicilio</RadioButton>
+ * <RadioGroup defaultValue="pickup" aria-label="Delivery">
+ *   <RadioButton value="pickup">Pick up in store</RadioButton>
+ *   <RadioButton value="home">Home delivery</RadioButton>
  * </RadioGroup>
- * <RadioButton name="talle" value="m" defaultChecked>Mediano</RadioButton>
+ * <RadioButton name="size" value="m" defaultChecked>Medium</RadioButton>
  * ```
  */
 export function RadioButton({

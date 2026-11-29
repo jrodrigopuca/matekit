@@ -37,11 +37,11 @@ import { useRovingFocus } from '../../internal/roving-focus.ts'
 export type ChipGroupSelectionMode = 'none' | 'single' | 'multiple'
 export type ChipGroupLayout = 'wrap' | 'scroll'
 
-/** Lo que `useChipGroup()` expone del grupo. */
+/** What `useChipGroup()` exposes about the group. */
 export interface ChipGroupState {
-  /** `none` si el grupo no maneja selección. */
+  /** `none` if the group doesn't manage selection. */
   selectionMode: ChipGroupSelectionMode
-  /** Valores elegidos (en `single`, cero o uno). */
+  /** Selected values (in `single`, zero or one). */
   value: readonly string[]
 }
 
@@ -51,12 +51,12 @@ interface ChipGroupContextValue extends ChipGroupState {
 
 const ChipGroupContext = createContext<ChipGroupContextValue | null>(null)
 
-/** Contexto completo, para FilterChip (no se exporta desde el índice). */
+// Contexto completo, para FilterChip (no se exporta desde el índice).
 export const useChipGroupContext = (): ChipGroupContextValue | null => use(ChipGroupContext)
 
 /**
- * Estado del `ChipGroup` que contiene al componente, o `null` fuera de un grupo. Sirve para
- * componer chips propios que se marcan según la selección del grupo.
+ * State of the `ChipGroup` that contains the component, or `null` outside a group. Use it to
+ * compose your own chips that are marked according to the group's selection.
  */
 export function useChipGroup(): ChipGroupState | null {
   const ctx = use(ChipGroupContext)
@@ -66,19 +66,19 @@ export function useChipGroup(): ChipGroupState | null {
 }
 
 interface ChipGroupBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'defaultValue' | 'aria-label' | 'aria-labelledby'> {
-  /** Los chips. */
+  /** The chips. */
   children?: ReactNode
   /**
-   * `wrap` (por defecto): varias filas, con 8 px entre chips y 16 entre filas. `scroll`: una sola
-   * fila que se desplaza a lo ancho (la barra, fina, va en el relleno de abajo y no tapa los
-   * chips; el chip enfocado se trae a la vista).
+   * `wrap`: several rows, with 8 px between chips and 16 between rows. `scroll`: a single row that
+   * scrolls horizontally (the thin scrollbar sits in the bottom padding and doesn't cover the
+   * chips; the focused chip is scrolled into view). Defaults to `wrap`.
    */
   layout?: ChipGroupLayout | undefined
-  /** Referencia al `<div role="toolbar">`. */
+  /** Ref to the `<div role="toolbar">`. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
-/** Nombre accesible obligatorio, como pide @material/web para el chip-set. */
+/** Required accessible name, as @material/web asks for the chip set. */
 type ChipGroupNameProps =
   | { 'aria-label': string; 'aria-labelledby'?: string | undefined }
   | { 'aria-label'?: string | undefined; 'aria-labelledby': string }
@@ -90,23 +90,23 @@ interface NoSelection {
   onValueChange?: undefined
 }
 interface SingleSelection {
-  /** Un FilterChip elegido a la vez (o ninguno: volver a tocarlo lo desmarca). */
+  /** One FilterChip selected at a time (or none: tapping it again deselects it). */
   selectionMode: 'single'
-  /** Valor elegido (controlado); `null`, ninguno. */
+  /** Selected value (controlled); `null`, none. */
   value?: string | null | undefined
-  /** Valor elegido al principio (no controlado). */
+  /** Initially selected value (uncontrolled). */
   defaultValue?: string | null | undefined
-  /** Se llama al elegir o desmarcar, con el valor nuevo y el evento del chip. */
+  /** Called on selecting or deselecting, with the new value and the chip's event. */
   onValueChange?: ((value: string | null, event: MouseEvent<HTMLButtonElement>) => void) | undefined
 }
 interface MultipleSelection {
-  /** Cualquier cantidad de FilterChip elegidos. */
+  /** Any number of FilterChips selected. */
   selectionMode: 'multiple'
-  /** Valores elegidos (controlado). */
+  /** Selected values (controlled). */
   value?: readonly string[] | undefined
-  /** Valores elegidos al principio (no controlado). */
+  /** Initially selected values (uncontrolled). */
   defaultValue?: readonly string[] | undefined
-  /** Se llama al marcar o desmarcar, con la lista nueva (en el orden de los clics) y el evento. */
+  /** Called on selecting or deselecting, with the new list (in click order) and the event. */
   onValueChange?: ((value: string[], event: MouseEvent<HTMLButtonElement>) => void) | undefined
 }
 
@@ -120,22 +120,21 @@ const toArray = (v: string | null | readonly string[] | undefined): readonly str
   v == null ? [] : typeof v === 'string' ? [v] : v
 
 /**
- * Grupo de chips: un `<div role="toolbar">` con nombre (`aria-label` o `aria-labelledby`), una
- * sola parada de Tab y flechas izquierda y derecha entre chips (también entre la acción y el
- * botón de quitar de un input chip), Inicio y Fin. Dispone los chips con `Stack`.
+ * Chip group: a named `<div role="toolbar">` (`aria-label` or `aria-labelledby`) with a single
+ * Tab stop and Left and Right arrows between chips (also between an input chip's action and its
+ * remove button), Home and End. It lays out the chips with `Stack`.
  *
- * Con `selectionMode`, maneja la selección de los `FilterChip` que tienen `value`:
+ * With `selectionMode`, it manages the selection of the `FilterChip`s that have a `value`:
  *
  * ```tsx
- * <ChipGroup aria-label="Dieta" selectionMode="multiple" value={dieta} onValueChange={setDieta}>
- *   <FilterChip value="vegano">Vegano</FilterChip>
- *   <FilterChip value="sin-tacc">Sin TACC</FilterChip>
+ * <ChipGroup aria-label="Diet" selectionMode="multiple" value={diet} onValueChange={setDiet}>
+ *   <FilterChip value="vegan">Vegan</FilterChip>
+ *   <FilterChip value="gluten-free">Gluten-free</FilterChip>
  * </ChipGroup>
  * ```
  *
- * Los filtros siguen siendo botones toggle (`aria-pressed`) en los dos modos, como en
- * @material/web: en `single`, elegir uno desmarca el anterior. Para una elección obligatoria de
- * formulario, `RadioGroup`.
+ * Filters stay toggle buttons (`aria-pressed`) in both modes, as in @material/web: in `single`,
+ * selecting one deselects the previous one. For a required form choice, use `RadioGroup`.
  */
 export function ChipGroup(props: ChipGroupProps) {
   const {

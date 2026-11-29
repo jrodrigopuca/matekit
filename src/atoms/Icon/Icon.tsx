@@ -4,24 +4,24 @@ import type { CSSProperties, HTMLAttributes } from 'react'
 
 export interface IconProps extends HTMLAttributes<HTMLSpanElement> {
   /**
-   * Texto que anuncian los lectores de pantalla. Sin él, el icono es decorativo y queda
-   * oculto (lo normal cuando acompaña a un texto, como en un botón con etiqueta).
+   * Text announced by screen readers. Without it, the icon is decorative and hidden (the usual
+   * case when it accompanies text, as in a button with a label).
    */
   label?: string | undefined
-  /** Tamaño en px o cualquier medida CSS. Sin definir, usa el del componente que lo contiene. */
+  /** Size in px or any CSS length. When undefined, uses the size of the component that contains it. */
   size?: number | string | undefined
 }
 
 /**
- * Contenedor de iconos: da tamaño, color (el del texto) y accesibilidad a cualquier SVG.
- * Funciona con los iconos de matekit, con SVG propios o con los de otra librería.
+ * Icon container: gives size, color (the text color) and accessibility to any SVG. Works with
+ * matekit's icons, your own SVGs or another library's.
  *
- * El tamaño sale de `--mk-icon-size`, que definen los componentes (20 px en un botón chico,
- * 40 en uno XL); fuera de ellos, 24 px.
+ * The size comes from `--mk-icon-size`, set by components (20 px in a small button, 40 in an XL
+ * one); outside them, 24 px.
  *
  * ```tsx
  * <Icon><svg viewBox="0 0 24 24">…</svg></Icon>
- * <Icon label="Favorito" size={32}><MiEstrella /></Icon>
+ * <Icon label="Favorite" size={32}><MyStar /></Icon>
  * ```
  */
 export function Icon({ label, size, className, style, children, ...props }: IconProps) {

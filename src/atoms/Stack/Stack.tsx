@@ -7,40 +7,40 @@ import { layoutElement, type LayoutElementProps } from '../../internal/layout-el
 import type { SpaceStep } from '../../tokens/space.ts'
 
 export type StackDirection = 'row' | 'column'
-/** `align-items`: en una columna, el eje horizontal; en una fila, el vertical. */
+/** `align-items`: in a column, the horizontal axis; in a row, the vertical one. */
 export type StackAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline'
-/** `justify-content`: `between`, `around` y `evenly` son `space-between`, `space-around` y `space-evenly`. */
+/** `justify-content`: `between`, `around` and `evenly` are `space-between`, `space-around` and `space-evenly`. */
 export type StackJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly'
 
 interface StackOwnProps {
   /**
-   * Separación entre hijos (`gap`), como paso de la escala de Material 3: `gap={200}` es
-   * `--md-sys-space-200`, 16 px. El número es el del token (centésimas de 8), no px: los tipos
-   * solo aceptan los 18 pasos. Sin definir, 0 (como en CSS).
+   * Gap between children (`gap`), as a step of the Material 3 scale: `gap={200}` is
+   * `--md-sys-space-200`, 16 px. The number is the token's (hundredths of 8), not px: the types
+   * only accept the 18 steps. When undefined, 0 (as in CSS).
    */
   gap?: SpaceStep | undefined
-  /** Alineación en el eje cruzado (`align-items`). Sin definir, la de CSS: `stretch`. */
+  /** Alignment on the cross axis (`align-items`). When undefined, the CSS default: `stretch`. */
   align?: StackAlign | undefined
-  /** Reparto en el eje principal (`justify-content`). Sin definir, la de CSS: al inicio. */
+  /** Distribution on the main axis (`justify-content`). When undefined, the CSS default: at the start. */
   justify?: StackJustify | undefined
 }
 
-/** Dirección fija. */
+/** Fixed direction. */
 interface StackFixedProps {
-  /** Columna (por defecto) o fila. Las dos siguen la dirección del texto (RTL). */
+  /** Column or row. Both follow the text direction (RTL). Defaults to `column`. */
   direction?: StackDirection | undefined
-  /** Deja que los hijos pasen a la línea siguiente cuando no entran (`flex-wrap: wrap`). */
+  /** Lets children wrap to the next line when they don't fit (`flex-wrap: wrap`). */
   wrap?: boolean | undefined
   switchAt?: undefined
 }
 
-/** Dirección según el espacio disponible (patrón "switcher"). */
+/** Direction by available space (the "switcher" pattern). */
 interface StackSwitchProps {
   /**
-   * Ancho del Stack (una longitud CSS, mejor en rem: `"30rem"`) desde el que los hijos van en
-   * fila, repartiéndose el ancho en partes iguales; por debajo, en columna, cada uno a todo el
-   * ancho. Mide el propio Stack (el espacio que le da su contenedor), no la ventana, y no
-   * necesita un contenedor extra. Queda en `--mk-stack-switch-at`.
+   * Width of the Stack (a CSS length, preferably in rem: `"30rem"`) from which the children go in
+   * a row, sharing the width equally; below it, in a column, each at full width. It measures the
+   * Stack itself (the space its container gives it), not the window, and needs no extra
+   * container. Stored in `--mk-stack-switch-at`.
    */
   switchAt: string
   direction?: undefined
@@ -50,13 +50,13 @@ interface StackSwitchProps {
 export type StackProps = LayoutElementProps & StackOwnProps & (StackFixedProps | StackSwitchProps)
 
 /**
- * Pila: los hijos en columna o en fila con `display: flex`, separados por un paso de la escala
- * de espaciado. Es una capa delgada sobre flex (ADR-0017): lo que no está acá se escribe en CSS
- * con `className` o `style`.
+ * Stack: the children in a column or a row with `display: flex`, separated by a step of the
+ * spacing scale. It is a thin layer over flex (ADR-0017): anything not here is written in CSS with
+ * `className` or `style`.
  *
- * Para que un hijo tome el espacio que sobra (el `weight` de Compose), se le pone
- * `style={{ flex: 1, minInlineSize: 0 }}` (o lo mismo en su CSS): `flex: 1` reparte el sobrante y
- * `minInlineSize: 0` le permite achicarse por debajo de su contenido.
+ * To make a child take the leftover space (Compose's `weight`), give it
+ * `style={{ flex: 1, minInlineSize: 0 }}` (or the same in its CSS): `flex: 1` shares the leftover
+ * and `minInlineSize: 0` lets it shrink below its content.
  *
  * ```tsx
  * <Stack gap={200}>…</Stack>

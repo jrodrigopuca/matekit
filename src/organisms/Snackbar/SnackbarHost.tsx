@@ -31,14 +31,14 @@ import { snackbarStrings } from './strings.ts'
 const SnackbarContext = createContext<SnackbarQueue | null>(null)
 
 /**
- * La cola del `SnackbarHost` más cercano que envuelve al componente. Con hosts anidados (uno por
- * panel, uno dentro de un Dialog), gana el más cercano.
+ * The queue of the nearest `SnackbarHost` wrapping the component. With nested hosts (one per pane,
+ * one inside a Dialog), the nearest one wins.
  *
  * ```tsx
  * const snackbar = useSnackbar()
  * const onArchive = async () => {
  *   archive()
- *   if ((await snackbar.show({ message: 'Foto archivada', action: 'Deshacer' })) === 'action') restore()
+ *   if ((await snackbar.show({ message: 'Photo archived', action: 'Undo' })) === 'action') restore()
  * }
  * ```
  */
@@ -58,31 +58,32 @@ export type SnackbarAlign = 'center' | 'start'
 
 export interface SnackbarHostProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /**
-   * La cola que dibuja. Sin definir, el host crea la suya. Una cola, un host: dos hosts con la
-   * misma cola mostrarían el mismo snackbar dos veces.
+   * The queue it renders. When undefined, the host creates its own. One queue, one host: two hosts
+   * with the same queue would show the same snackbar twice.
    */
   queue?: SnackbarQueue | undefined
-  /** El contenido que puede usar `useSnackbar()`. Puede ser de servidor. */
+  /** The content that can call `useSnackbar()`. It can include Server Components. */
   children?: ReactNode
-  /** Nombre del botón de cerrar si el snackbar no trae `closeLabel`. Por defecto "Close". */
+  /** Name of the close button when the snackbar has no `closeLabel`. Defaults to "Close". */
   closeLabel?: string | undefined
   /**
-   * Abajo y centrado (por defecto, Compose) o abajo al inicio, que Material admite en ventanas
-   * anchas. Debajo de 600 px ocupa siempre el ancho de la ventana menos los márgenes.
+   * Bottom and centered (as in Compose) or bottom at the start, which Material allows in wide
+   * windows. Below 600 px it always takes the window width minus the margins. Defaults to
+   * `center`.
    */
   align?: SnackbarAlign | undefined
-  /** Llega al snackbar visible (el popover). `className`, `style` y las props nativas también. */
+  /** Goes to the visible snackbar (the popover). So do `className`, `style` and the native props. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
-/** El snackbar contiene al elemento (o es él). */
+// El snackbar contiene al elemento (o es él).
 const holds = (el: HTMLElement | null, node: EventTarget | Node | null) =>
   !!el && node instanceof Node && el.contains(node)
 
 /**
- * Muestra los snackbars de una cola, de a uno, en la capa superior (Popover), abajo de la ventana.
- * Se monta una vez (por ejemplo en el layout, envolviendo la app) y los componentes de adentro
- * muestran mensajes con `useSnackbar().show(…)`, que devuelve una promesa con el resultado.
+ * Shows the snackbars of a queue, one at a time, in the top layer (Popover), at the bottom of the
+ * window. Mount it once (for example in the layout, wrapping the app); the components inside show
+ * messages with `useSnackbar().show(…)`, which returns a promise with the result.
  *
  * ```tsx
  * <SnackbarHost>
@@ -90,15 +91,15 @@ const holds = (el: HTMLElement | null, node: EventTarget | Node | null) =>
  * </SnackbarHost>
  * ```
  *
- * - **Anuncio:** una región viva (`role="status"`) que existe siempre en el host recibe el texto
- *   cuando el snackbar aparece, así se anuncia una vez en todos los lectores de pantalla.
- * - **Foco:** no se mueve al aparecer. F6 lleva el foco a la acción (o al cerrar) y F6 otra vez lo
- *   devuelve; también se llega con Tab, porque el snackbar queda en el orden del documento donde
- *   está el host. Al irse con el foco adentro, el foco vuelve a donde estaba.
- * - **Tiempo:** se detiene con el puntero encima, el foco adentro o la pestaña oculta. Escape lo
- *   descarta si el foco está adentro.
- * - **Posición:** `--mk-snackbar-offset` lo sube (por ejemplo, el alto de una NavigationBar o un
- *   FAB).
+ * - **Announcement:** a live region (`role="status"`) that always exists in the host receives the
+ *   text when the snackbar appears, so it is announced once in every screen reader.
+ * - **Focus:** it doesn't move when the snackbar appears. F6 moves focus to the action (or the close
+ *   button) and F6 again moves it back; Tab also reaches it, because the snackbar sits in document
+ *   order where the host is. When it goes away with focus inside, focus returns to where it was.
+ * - **Timer:** pauses with the pointer over it, focus inside it or the tab hidden. Escape dismisses
+ *   it when focus is inside.
+ * - **Position:** `--mk-snackbar-offset` raises it (for example, by the height of a NavigationBar
+ *   or a FAB).
  */
 export function SnackbarHost({
   queue: given,
@@ -121,7 +122,7 @@ export function SnackbarHost({
     () => null,
   )
 
-  /** El que se dibuja: sigue siendo el anterior mientras sale, aunque la cola ya avanzó. */
+  // El que se dibuja: sigue siendo el anterior mientras sale, aunque la cola ya avanzó.
   const [shown, setShown] = useState<SnackbarEntry | null>(null)
   const [announcement, setAnnouncement] = useState<SnackbarEntry | null>(null)
   const [hovered, setHovered] = useState(false)
@@ -131,7 +132,7 @@ export function SnackbarHost({
 
   const elRef = useRef<HTMLDivElement | null>(null)
   const mergedRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elRef), [ref])
-  /** Dónde estaba el foco antes de entrar al snackbar, para devolverlo. */
+  // Dónde estaba el foco antes de entrar al snackbar, para devolverlo.
   const returnTo = useRef<HTMLElement | null>(null)
   const timing = useRef<{ id: number; remaining: number }>({ id: 0, remaining: 0 })
 

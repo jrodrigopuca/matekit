@@ -56,18 +56,18 @@ import { settleAnimations } from '../../internal/settle-animations.ts'
 import { WINDOW_WIDTH } from '../../tokens/breakpoints.ts'
 import { searchStrings } from './strings.ts'
 
-/** Cómo se muestran las sugerencias: debajo de la barra (`docked`) o en una vista modal que ocupa la pantalla. */
+/** How the suggestions are shown: below the bar (`docked`) or in a modal view that fills the screen. */
 export type SearchViewMode = 'docked' | 'full-screen'
 
 /**
- * Qué vista usa la búsqueda. `auto` (por defecto) elige por el ancho de la ventana: a pantalla
- * completa en la clase compact (menos de 600 px, `WINDOW_WIDTH.medium`) y docked desde la medium.
+ * Which view the search uses. `auto` (the default) chooses by the window width: full screen in the
+ * compact class (under 600 px, `WINDOW_WIDTH.medium`) and docked from medium.
  */
 export type SearchViewChoice = 'auto' | SearchViewMode
 
-/** Demora antes de anunciar la cantidad de sugerencias: no se repite en cada tecla. */
+// Demora antes de anunciar la cantidad de sugerencias: no se repite en cada tecla.
 const ANNOUNCE_DELAY_MS = 500
-/** Tras `formatRemoved` ("Removed …"), el anuncio de la cantidad nueva se calla este tiempo (no lo pisa). */
+// Tras `formatRemoved` ("Removed …"), el anuncio de la cantidad nueva se calla este tiempo (no lo pisa).
 const REMOVAL_QUIET_MS = 1000
 
 // Ventana medium o más ancha: `min-width` en rem (base 16), como los demás cortes (ADR-0016).
@@ -79,7 +79,7 @@ function subscribeWideWindow(onChange: () => void) {
   return () => query.removeEventListener('change', onChange)
 }
 
-/** Si la ventana es medium o más ancha. En el servidor, sí (la vista docked no cambia el HTML de la barra). */
+// Si la ventana es medium o más ancha. En el servidor, sí (la vista docked no cambia el HTML de la barra).
 function useWideWindow(): boolean {
   return useSyncExternalStore(
     subscribeWideWindow,
@@ -95,13 +95,13 @@ interface OptionData {
   onRemove: ((value: string) => void) | undefined
 }
 
-/** El quitado pedido con Supr: la opción quitada y su vecina, la próxima activa si la quitada desaparece. */
+// El quitado pedido con Supr: la opción quitada y su vecina, la próxima activa si la quitada desaparece.
 interface PendingRemoval {
   removed: string
   next: string | null
 }
 
-/** El nombre accesible del input, que la vista a pantalla completa copia en su propio campo. */
+// El nombre accesible del input, que la vista a pantalla completa copia en su propio campo.
 interface InputName {
   'aria-label'?: string | undefined
   'aria-labelledby'?: string | undefined
@@ -118,7 +118,7 @@ type InputLocation = 'bar' | 'view'
 interface SearchContextValue {
   mode: SearchViewMode
   open: boolean
-  /** La lista se ve: docked, abierta y con algo que mostrar; a pantalla completa, la vista abierta. */
+  // La lista se ve: docked, abierta y con algo que mostrar; a pantalla completa, la vista abierta.
   expanded: boolean
   value: string
   activeId: string | null
@@ -134,9 +134,9 @@ interface SearchContextValue {
   listboxRef: RefObject<HTMLUListElement | null>
   options: RefObject<Map<string, OptionData>>
   pendingRemoval: RefObject<PendingRemoval | null>
-  /** Lo registra SearchView: anuncia `formatRemoved` ("Removed …") en su región viva. */
+  // Lo registra SearchView: anuncia `formatRemoved` ("Removed …") en su región viva.
   announceRemoval: RefObject<((text: string) => void) | null>
-  /** Id del texto oculto `removeHint` ("Press Delete to remove"; lo dibuja SearchView), descripción de las que se quitan. */
+  // Id del texto oculto `removeHint` ("Press Delete to remove"; lo dibuja SearchView), descripción de las que se quitan.
   removeHintId: string
   setHasView: (present: boolean) => void
   setExpanded: (expanded: boolean) => void
@@ -158,10 +158,8 @@ function useSearch(part: string): SearchContextValue {
   return ctx
 }
 
-/**
- * Un gesto de puntero en curso: desde el `pointerdown` hasta después del `click` que sigue al
- * `pointerup` (o el `pointercancel`), estén donde estén (un arrastre puede soltarse afuera).
- */
+// Un gesto de puntero en curso: desde el `pointerdown` hasta después del `click` que sigue al
+// `pointerup` (o el `pointercancel`), estén donde estén (un arrastre puede soltarse afuera).
 function usePointerGesture() {
   const active = useRef(false)
   return useMemo(
@@ -201,16 +199,14 @@ function markPointerFocus(root: HTMLElement, pointer: boolean) {
   root.toggleAttribute('data-pointer-focus', pointer)
 }
 
-/** Opciones que las flechas recorren, en el orden del DOM (las deshabilitadas se saltean). */
+// Opciones que las flechas recorren, en el orden del DOM (las deshabilitadas se saltean).
 function enabledOptions(listbox: HTMLElement | null): HTMLElement[] {
   if (!listbox) return []
   return [...listbox.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])')]
 }
 
-/**
- * El botón que el navegador usaría para el envío implícito con Enter: el primer botón de envío del
- * formulario. Si está deshabilitado, el envío implícito no ocurre (HTML, "implicit submission").
- */
+// El botón que el navegador usaría para el envío implícito con Enter: el primer botón de envío del
+// formulario. Si está deshabilitado, el envío implícito no ocurre (HTML, "implicit submission").
 function defaultSubmitter(form: HTMLFormElement): HTMLButtonElement | HTMLInputElement | null | 'blocked' {
   for (const el of form.elements) {
     const submit =
@@ -228,9 +224,9 @@ function defaultSubmitter(form: HTMLFormElement): HTMLButtonElement | HTMLInputE
 export type SearchChangeEvent = ChangeEvent<HTMLInputElement> | KeyboardEvent<HTMLInputElement> | MouseEvent<HTMLElement>
 
 export interface SearchProps extends Omit<HTMLAttributes<HTMLElement>, 'onSubmit' | 'onSelect' | 'defaultValue'> {
-  /** Texto buscado (controlado). Con `onValueChange`. */
+  /** The search text, controlled. With `onValueChange`. */
   value?: string | undefined
-  /** Texto inicial si no se controla. */
+  /** The initial text when uncontrolled. */
   defaultValue?: string | undefined
   /**
    * The text changed, with the event as second argument like `RadioGroup`, `Slider` or `Tabs`
@@ -238,44 +234,45 @@ export interface SearchProps extends Omit<HTMLAttributes<HTMLElement>, 'onSubmit
    */
   onValueChange?: ((value: string, event: SearchChangeEvent) => void) | undefined
   /**
-   * Enter sin sugerencia activa: buscar el texto. Si la barra está dentro de un `<form>`, después
-   * se envía el formulario (como el Enter de un campo nativo).
+   * Enter with no active suggestion: search for the text. If the bar is inside a `<form>`, the form
+   * is submitted afterwards (like Enter in a native field).
    */
   onSubmit?: ((value: string) => void) | undefined
-  /** Se eligió una sugerencia (Enter sobre la activa, o clic): recibe su `value`. */
+  /** A suggestion was chosen (Enter on the active one, or a click): receives its `value`. */
   onSelect?: ((value: string) => void) | undefined
-  /** Vista de las sugerencias. Por defecto `auto` (por el ancho de la ventana). */
+  /** The suggestions view (`auto` chooses by the window width). Defaults to `auto`. */
   view?: SearchViewChoice | undefined
-  /** Referencia al `<search>`. Para el input, usar `ref` en `SearchBar`. */
+  /** Ref to the `<search>`. For the input, use `ref` on `SearchBar`. */
   ref?: Ref<HTMLElement> | undefined
 }
 
 /**
- * Búsqueda de Material 3 Expressive: la raíz, un `<search>` (la región de búsqueda de la página)
- * que comparte el estado entre la barra y las sugerencias. Va con un `SearchBar` y, si hay
- * sugerencias, un `SearchView`.
+ * Material 3 Expressive search: the root, a `<search>` (the page's search region) that shares the
+ * state between the bar and the suggestions. It goes with a `SearchBar` and, if there are
+ * suggestions, a `SearchView`.
  *
- * Las sugerencias las provee el uso: no se filtran adentro (el filtrado local o la búsqueda remota
- * es de quien usa el componente, con el texto de `value`/`onValueChange`).
+ * The app provides the suggestions: they are not filtered inside (local filtering or a remote
+ * search is up to the app, with the text from `value`/`onValueChange`).
  *
  * ```tsx
  * const [q, setQ] = useState('')
- * const results = FRUTAS.filter((f) => matches(f, q))
- * <Search value={q} onValueChange={setQ} onSubmit={buscar} onSelect={abrir}>
- *   <SearchBar label="Buscar frutas" placeholder="Buscar frutas">
+ * const results = FRUITS.filter((f) => matches(f, q))
+ * <Search value={q} onValueChange={setQ} onSubmit={search} onSelect={open}>
+ *   <SearchBar label="Search fruits" placeholder="Search fruits">
  *     <SearchBarLeading><SearchIcon /></SearchBarLeading>
  *   </SearchBar>
- *   <SearchView loading={cargando}>
- *     {results.map((f) => <SearchSuggestion key={f.id} value={f.nombre} />)}
+ *   <SearchView loading={loading}>
+ *     {results.map((f) => <SearchSuggestion key={f.id} value={f.name} />)}
  *   </SearchView>
  * </Search>
  * ```
  *
- * Teclado (APG combobox): flechas para la sugerencia activa (con vuelta), Enter elige la activa o
- * busca, Escape cierra las sugerencias y, cerradas, borra el texto; Alt+Flecha abajo las abre.
+ * Keyboard (APG combobox): arrows move the active suggestion (wrapping), Enter chooses the active
+ * one or searches, Escape closes the suggestions and, when closed, clears the text; Alt+Down Arrow
+ * opens them.
  *
- * Es un bloque que toma el ancho de su contenedor, hasta 720 px (Compose `SearchBarMaxWidth`).
- * Dentro de un `TopAppBar` (como hijo directo) ocupa el lugar del título.
+ * It is a block that takes its container's width, up to 720 px (Compose `SearchBarMaxWidth`).
+ * Inside a `TopAppBar` (as a direct child) it takes the title's place.
  */
 export function Search({
   value: valueProp,
@@ -546,30 +543,30 @@ export function Search({
   )
 }
 
-/** Props del input que la barra no deja cambiar (las maneja la búsqueda). */
+/** Input props the bar does not let you change (the search manages them). */
 type ManagedInputProps = 'type' | 'value' | 'defaultValue' | 'children' | 'aria-label' | 'aria-labelledby' | 'role'
 
 export type SearchBarProps = Omit<InputHTMLAttributes<HTMLInputElement>, ManagedInputProps> &
   AccessibleNameProps & {
-    /** Nombre del botón de borrar, que aparece mientras hay texto. Por defecto "Clear search". */
+    /** Name of the clear button, shown while there is text. Defaults to "Clear search". */
     clearLabel?: string | undefined
-    /** Las partes: `SearchBarLeading` y `SearchBarTrailing`. */
+    /** The parts: `SearchBarLeading` and `SearchBarTrailing`. */
     children?: ReactNode
-    /** Referencia al `<input>`. */
+    /** Ref to the `<input>`. */
     ref?: Ref<HTMLInputElement> | undefined
   }
 
 /**
- * La barra de búsqueda: una píldora de 56 (kit) con el `<input type="search">`, el inicio y el
- * final (`SearchBarLeading`, `SearchBarTrailing`) y un botón de borrar mientras hay texto.
+ * The search bar: a 56 pill (kit) with the `<input type="search">`, the start and end parts
+ * (`SearchBarLeading`, `SearchBarTrailing`) and a clear button while there is text.
  *
- * El nombre accesible es obligatorio (`label`, `aria-labelledby` o `aria-label`): el texto de
- * ayuda (`placeholder`) no es un nombre. Las props nativas (`name`, `placeholder`, `disabled`,
- * `autoFocus`, `onFocus`…) y `ref` van al `<input>`; `className` y `style`, a la píldora. Con un
- * `SearchView` en la misma `Search`, el input es un `combobox` (APG); sin él, un campo de búsqueda
- * común.
+ * The accessible name is required (`label`, `aria-labelledby` or `aria-label`): the hint text
+ * (`placeholder`) is not a name. Native props (`name`, `placeholder`, `disabled`, `autoFocus`,
+ * `onFocus`…) and `ref` go to the `<input>`; `className` and `style`, to the pill. With a
+ * `SearchView` in the same `Search`, the input is a `combobox` (APG); without one, a plain search
+ * field.
  *
- * Dentro de un `<form>`, Enter envía el formulario (con `name`, el texto viaja como un campo más).
+ * Inside a `<form>`, Enter submits the form (with `name`, the text is sent like any other field).
  */
 export function SearchBar({
   label,
@@ -701,39 +698,39 @@ function ClearButton({ label, onClear }: { label: string; onClear: (e: MouseEven
 }
 
 export interface SearchViewProps extends HTMLAttributes<HTMLUListElement> {
-  /** Buscando: una barra de progreso arriba de la lista y `loadingLabel` en la región viva. */
+  /** Searching: a progress bar above the list and `loadingLabel` in the live region. */
   loading?: boolean | undefined
-  /** Texto de la carga (nombre de la barra de progreso y anuncio). Por defecto "Searching…". */
+  /** The loading text (the progress bar's name and the announcement). Defaults to "Searching…". */
   loadingLabel?: string | undefined
-  /** Texto sin sugerencias para un texto escrito. Por defecto "No results". */
+  /** The text shown when typed text has no suggestions. Defaults to "No results". */
   emptyLabel?: string | undefined
-  /** Anuncio de la cantidad de sugerencias. Por defecto "1 suggestion" / "N suggestions". */
+  /** Announcement of the number of suggestions. Defaults to "1 suggestion" / "N suggestions". */
   formatCount?: ((count: number) => string) | undefined
-  /** Nombre del botón que cierra la vista a pantalla completa. Por defecto "Close search". */
+  /** Name of the button that closes the full-screen view. Defaults to "Close search". */
   closeLabel?: string | undefined
-  /** Anuncio al quitar una sugerencia con Supr. Por defecto "Removed …" con su texto. */
+  /** Announcement when a suggestion is removed with Delete. Defaults to "Removed …" with its text. */
   formatRemoved?: ((text: string) => string) | undefined
-  /** Descripción de las sugerencias que se pueden quitar (`onRemove`). Por defecto "Press Delete to remove". */
+  /** Description of suggestions that can be removed (`onRemove`). Defaults to "Press Delete to remove". */
   removeHint?: string | undefined
-  /** Referencia al `<ul role="listbox">`. */
+  /** Ref to the `<ul role="listbox">`. */
   ref?: Ref<HTMLUListElement> | undefined
 }
 
 /**
- * Las sugerencias de la búsqueda: un `listbox` con `SearchSuggestion` y `SearchSuggestionGroup`
- * como hijos. Las props nativas y `ref` van al `<ul role="listbox">`; `className` y `style`, a la
- * capa que lo contiene.
+ * The search suggestions: a `listbox` with `SearchSuggestion` and `SearchSuggestionGroup` as
+ * children. Native props and `ref` go to the `<ul role="listbox">`; `className` and `style`, to the
+ * layer that contains it.
  *
- * - **Docked** (ventanas medium o más anchas, o `view="docked"`): una capa superior (popover)
- *   anclada debajo de la barra, separada 2 px, del ancho de la barra, Surface Container High y
- *   radio 12 (kit). Se abre al escribir, con un clic en la barra o con las flechas, y se cierra con
- *   Escape, al elegir, al buscar o cuando el foco sale de la búsqueda.
- * - **Pantalla completa** (ventanas compact, o `view="full-screen"`): un `<dialog>` modal con su
- *   propia barra (volver, el campo y borrar) y la lista debajo; foco atrapado, Escape y el botón de
- *   volver cierran, y el foco vuelve a la barra.
+ * - **Docked** (medium or wider windows, or `view="docked"`): a top-layer popover anchored below
+ *   the bar, 2 px apart, as wide as the bar, Surface Container High with a 12 radius (kit). It opens
+ *   on typing, on a click in the bar or with the arrows, and closes with Escape, on choosing, on
+ *   searching or when focus leaves the search.
+ * - **Full screen** (compact windows, or `view="full-screen"`): a modal `<dialog>` with its own bar
+ *   (back, the field and clear) and the list below; focus is trapped, Escape and the back button
+ *   close it, and focus returns to the bar.
  *
- * Con texto y sin sugerencias (ni carga), muestra `emptyLabel`. La cantidad se anuncia en una
- * región viva cortés medio segundo después del último cambio.
+ * With text and no suggestions (and not loading), it shows `emptyLabel`. The count is announced in
+ * a polite live region half a second after the last change.
  */
 export function SearchView({
   loading = false,
@@ -984,7 +981,7 @@ export function SearchView({
   )
 }
 
-/** El campo de la vista a pantalla completa: el combobox con la lista, sin `name` (el valor viaja en el de la barra). */
+// El campo de la vista a pantalla completa: el combobox con la lista, sin `name` (el valor viaja en el de la barra).
 function ViewInput() {
   const ctx = useSearch('SearchView')
   return (
@@ -1010,11 +1007,9 @@ function ViewInput() {
   )
 }
 
-/**
- * La barra de la vista sale del lugar de la barra colapsada y se estira hasta el suyo (FLIP con la
- * Web Animations API, el resorte FastSpatial de Compose `rememberContainedSearchBarState`). Con
- * movimiento reducido, el resorte spatial vale 0: sin desplazamiento.
- */
+// La barra de la vista sale del lugar de la barra colapsada y se estira hasta el suyo (FLIP con la
+// Web Animations API, el resorte FastSpatial de Compose `rememberContainedSearchBarState`). Con
+// movimiento reducido, el resorte spatial vale 0: sin desplazamiento.
 function expandFromBar(from: HTMLElement | null, to: HTMLElement | null) {
   if (!from || !to) return
   const css = getComputedStyle(to)
@@ -1037,37 +1032,40 @@ function expandFromBar(from: HTMLElement | null, to: HTMLElement | null) {
 }
 
 export interface SearchSuggestionProps extends Omit<ListItemProps, 'value' | 'role'> {
-  /** Lo que recibe `onSelect` al elegirla. */
+  /** What `onSelect` receives when it is chosen. */
   value: string
-  /** El texto que pasa a la barra al elegirla. Por defecto, `value`. */
+  /** The text that goes into the bar when it is chosen. Defaults to `value`. */
   textValue?: string | undefined
-  /** No se puede elegir; las flechas la saltean (`aria-disabled`). */
+  /** It cannot be chosen; the arrows skip it (`aria-disabled`). */
   disabled?: boolean | undefined
   /**
-   * Se pidió quitarla (Supr con la sugerencia activa): recibe su `value`. La búsqueda no guarda
-   * nada: el uso la saca de su lista (y de donde la guarde). Sin `onRemove`, no se puede quitar.
+   * Removal was requested (Delete with the suggestion active): receives its `value`. The search
+   * stores nothing: the app takes it out of its list (and wherever it keeps it). Without
+   * `onRemove`, it cannot be removed.
    */
   onRemove?: ((value: string) => void) | undefined
 }
 
 /**
- * Una sugerencia: una opción del `listbox` (`<li role="option">`) con el aspecto de un elemento de
- * lista (`ListItem`, ADR-0018): sus partes `ListItemLeading`, `ListItemHeadline`,
- * `ListItemSupporting` y `ListItemTrailing` van como hijos. Sin hijos (o con solo texto), muestra el
- * texto como `ListItemHeadline`.
+ * A suggestion: a `listbox` option (`<li role="option">`) that looks like a list item (`ListItem`,
+ * ADR-0018): its parts `ListItemLeading`, `ListItemHeadline`, `ListItemSupporting` and
+ * `ListItemTrailing` go as children. Without children (or with only text), it shows the text as a
+ * `ListItemHeadline`.
  *
- * No se enfoca: la activa la marcan las flechas con `aria-activedescendant` y `aria-selected`, y se
- * elige con Enter o con un clic. Sin controles adentro (una opción no puede tener interactivos).
+ * It does not take focus: the arrows mark the active one with `aria-activedescendant` and
+ * `aria-selected`, and it is chosen with Enter or a click. No controls inside (an option cannot
+ * contain interactive elements).
  *
- * Quitar (por ejemplo, búsquedas recientes): con `onRemove`, Supr sobre la activa la pide, se anuncia
- * `formatRemoved` ("Removed …") y la activa pasa a la siguiente cuando el uso la saca. La búsqueda avisa; la app
- * guarda y borra (como `onRemove` del InputChip). Con el puntero no hay un botón en la opción: la app
- * ofrece aparte una acción como "Borrar historial".
+ * Removing (for example, recent searches): with `onRemove`, Delete on the active one requests it,
+ * `formatRemoved` ("Removed …") is announced and the active one moves to the next when the app
+ * removes it. The search notifies; the app stores and deletes (like `InputChip`'s `onRemove`). There
+ * is no button in the option for the pointer: the app offers a separate action such as "Clear
+ * history".
  *
  * ```tsx
- * const { recent, add, remove } = useRecentSearches('busquedas') // del uso (localStorage, por ejemplo)
+ * const { recent, add, remove } = useRecentSearches('searches') // the app's (localStorage, for example)
  * <Search onSubmit={add} onSelect={add} …>
- *   <SearchBar label="Buscar" />
+ *   <SearchBar label="Search" />
  *   <SearchView>
  *     {recent.map((r) => <SearchSuggestion key={r} value={r} onRemove={remove} />)}
  *   </SearchView>
@@ -1079,7 +1077,7 @@ export interface SearchSuggestionProps extends Omit<ListItemProps, 'value' | 'ro
  * <SearchSuggestion value="p-17" textValue="Yerba">
  *   <ListItemLeading><HistoryIcon /></ListItemLeading>
  *   <ListItemHeadline>Yerba</ListItemHeadline>
- *   <ListItemSupporting>Almacén</ListItemSupporting>
+ *   <ListItemSupporting>Grocery</ListItemSupporting>
  * </SearchSuggestion>
  * ```
  */
@@ -1135,17 +1133,17 @@ export function SearchSuggestion({
 }
 
 export interface SearchSuggestionGroupProps extends HTMLAttributes<HTMLUListElement> {
-  /** El nombre del grupo, visible arriba de sus sugerencias (por ejemplo "Recientes"). */
+  /** The group's name, visible above its suggestions (for example "Recent"). */
   label: string
-  /** Referencia al `<ul role="group">`. */
+  /** Ref to the `<ul role="group">`. */
   ref?: Ref<HTMLUListElement> | undefined
 }
 
 /**
- * Un grupo de sugerencias con nombre: por ejemplo las búsquedas recientes y las sugeridas. Sus
- * hijos son `SearchSuggestion`. Es un `<ul role="group">` nombrado por su encabezado visible (el
- * patrón del listbox agrupado de APG), dentro de un `<li role="none">` (un `<li>` no admite el rol
- * `group`). Las props nativas y `ref` van al `<ul>`.
+ * A named group of suggestions: for example recent searches and suggested ones. Its children are
+ * `SearchSuggestion`s. It is a `<ul role="group">` named by its visible heading (APG's grouped
+ * listbox pattern), inside an `<li role="none">` (an `<li>` does not allow the `group` role). Native
+ * props and `ref` go to the `<ul>`.
  */
 export function SearchSuggestionGroup({ label, className, children, ...rest }: SearchSuggestionGroupProps) {
   const labelId = `${useId()}label`

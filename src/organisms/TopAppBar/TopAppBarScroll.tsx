@@ -18,12 +18,12 @@ import { useEffect, useRef } from 'react'
 import { nearestScroller } from '../../internal/nearest-scroller.ts'
 import type { TopAppBarScrollBehavior, TopAppBarSize } from './TopAppBar.tsx'
 
-/** Sin `scrollend` (Safari, según conocimiento previo), el desplazamiento terminó tras esta pausa. */
+// Sin `scrollend` (Safari, según conocimiento previo), el desplazamiento terminó tras esta pausa.
 const SCROLL_END_FALLBACK_MS = 150
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 
-/** Un número de una variable CSS en px (`--_keep: 64px`), o el respaldo. */
+// Un número de una variable CSS en px (`--_keep: 64px`), o el respaldo.
 function cssPx(el: HTMLElement, name: string, fallback: number): number {
   const value = Number.parseFloat(getComputedStyle(el).getPropertyValue(name))
   return Number.isFinite(value) ? value : fallback

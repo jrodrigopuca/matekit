@@ -21,22 +21,22 @@ interface TabLinkOwnProps {
    * (React Router's `NavLink`). The same name as the navigation destinations and `ListItemAction`.
    */
   current?: boolean | undefined
-  /** Icono, etiqueta (texto o `TabLabel`) y, si hace falta, `Badge`. Solo icono: `aria-label`. */
+  /** Icon, label (text or `TabLabel`) and, if needed, a `Badge`. Icon only: `aria-label`. */
   children?: ReactNode
 }
 
-/** Con `href`, un `<a>`. */
+/** With `href`, an `<a>`. */
 export type TabLinkAnchorProps = TabLinkOwnProps & LinkElementProps
-/** Con `render`, el elemento que se pase (el `Link` del enrutador), clonado con las clases y el contenido. */
+/** With `render`, the element passed (the router's `Link`), cloned with the classes and the content. */
 export type TabLinkRenderProps = TabLinkOwnProps & RenderElementProps
 export type TabLinkProps = TabLinkAnchorProps | TabLinkRenderProps
 
 /**
- * Enlace de una `TabNav`, con el aspecto de una pestaña.
+ * A `TabNav` link, with the look of a tab.
  *
  * ```tsx
- * // Next.js (App Router): el enlace puede ser de servidor.
- * <TabLink current={pathname === '/cuenta/perfil'} render={<Link href="/cuenta/perfil" />}>Perfil</TabLink>
+ * // Next.js (App Router): the link can be a Server Component.
+ * <TabLink current={pathname === '/account/profile'} render={<Link href="/account/profile" />}>Profile</TabLink>
  * ```
  */
 export function TabLink(props: TabLinkProps) {

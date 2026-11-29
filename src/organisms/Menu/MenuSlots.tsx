@@ -20,13 +20,12 @@ export interface MenuItemLeadingProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /**
- * Icono inicial de un `MenuItem` (20 px, `on-surface-variant`). Vacío, deja la sangría de un
- * icono para alinear el texto con los elementos que tienen uno. Va primero aunque se escriba
- * después del texto. Seleccionado, el kit usa la versión rellena del icono
- * (`<StarIcon filled />`).
+ * Leading icon of a `MenuItem` (20 px, `on-surface-variant`). Empty, it leaves an icon's indent to
+ * align the text with the items that have one. It goes first even if written after the text. When
+ * selected, the kit uses the filled version of the icon (`<StarIcon filled />`).
  *
  * ```tsx
- * <MenuItem><MenuItemLeading><EditIcon /></MenuItemLeading>Editar</MenuItem>
+ * <MenuItem><MenuItemLeading><EditIcon /></MenuItemLeading>Edit</MenuItem>
  * ```
  */
 export function MenuItemLeading({ className, ...props }: MenuItemLeadingProps) {
@@ -38,12 +37,12 @@ export interface MenuItemTrailingProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /**
- * Contenido final de un `MenuItem`, pegado al borde derecho: un atajo de teclado, un icono o
- * una insignia, en `on-surface-variant`. Es parte del nombre accesible del elemento; si es un
- * atajo, conviene además `aria-keyshortcuts` en el `MenuItem`.
+ * Trailing content of a `MenuItem`, against the end edge: a keyboard shortcut, an icon or a badge,
+ * in `on-surface-variant`. It is part of the item's accessible name; if it is a shortcut, also add
+ * `aria-keyshortcuts` to the `MenuItem`.
  *
  * ```tsx
- * <MenuItem aria-keyshortcuts="Control+C">Copiar<MenuItemTrailing>Ctrl+C</MenuItemTrailing></MenuItem>
+ * <MenuItem aria-keyshortcuts="Control+C">Copy<MenuItemTrailing>Ctrl+C</MenuItemTrailing></MenuItem>
  * ```
  */
 export function MenuItemTrailing({ className, ...props }: MenuItemTrailingProps) {
@@ -55,9 +54,9 @@ export function MenuItemTrailing({ className, ...props }: MenuItemTrailingProps)
 export type MenuDividerProps = Omit<DividerProps, 'orientation' | 'decorative'>
 
 /**
- * Divisor entre grupos de elementos (`role="separator"`): el átomo `Divider` con 6 px de
- * margen arriba y abajo. No se enfoca. Para un grupo de `type="radio"`, separarlo del resto
- * con divisores, como pide APG.
+ * Divider between groups of items (`role="separator"`): the `Divider` atom with a 6 px margin above
+ * and below. It is not focusable. Separate a group of `type="radio"` items from the rest with
+ * dividers, as APG asks.
  */
 export function MenuDivider({ className, ...props }: MenuDividerProps) {
   // El rol explícito repite el implícito del <hr>, como antes de usar el átomo.

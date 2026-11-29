@@ -13,35 +13,35 @@ import { chipElement } from './chip-element.tsx'
 import { useChipGroupContext } from './ChipGroup.tsx'
 
 export interface FilterChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value'> {
-  /** `outlined` (por defecto) o `elevated`. */
+  /** `outlined` or `elevated`. Defaults to `outlined`. */
   variant?: ChipVariant | undefined
   /**
-   * Seleccionado (controlado). Sin definir: lo decide el `ChipGroup` con selección según `value`,
-   * o `false` fuera de un grupo. Seleccionado, el icono de inicio pasa a una marca.
+   * Selected (controlled). When undefined: the `ChipGroup` with selection decides by `value`, or
+   * `false` outside a group. When selected, the leading icon becomes a check mark.
    */
   selected?: boolean | undefined
-  /** Valor del filtro en el `ChipGroup` con `selectionMode`. También va al `value` del botón. */
+  /** The filter's value in a `ChipGroup` with `selectionMode`. Also goes to the button's `value`. */
   value?: string | undefined
-  /** Un icono opcional, el texto y, si hace falta, un icono final (un desplegable). */
+  /** An optional icon, the text and, if needed, a trailing icon (a dropdown). */
   children?: ReactNode
-  /** Referencia al `<button>`. */
+  /** Ref to the `<button>`. */
   ref?: Ref<HTMLButtonElement> | undefined
 }
 
 /**
- * Chip de filtro: un toggle que filtra contenido ("Vegano", "Con envío"). Seleccionado, se
- * rellena en `secondary-container` y muestra una marca al inicio.
+ * Filter chip: a toggle that filters content ("Vegan", "Free shipping"). When selected, it is
+ * filled in `secondary-container` and shows a check mark at the start.
  *
  * ```tsx
- * <FilterChip selected={vegano} onClick={() => setVegano(!vegano)}>Vegano</FilterChip>
- * <ChipGroup aria-label="Dieta" selectionMode="multiple" defaultValue={['vegano']}>
- *   <FilterChip value="vegano">Vegano</FilterChip>
- *   <FilterChip value="sin-tacc">Sin TACC</FilterChip>
+ * <FilterChip selected={vegan} onClick={() => setVegan(!vegan)}>Vegan</FilterChip>
+ * <ChipGroup aria-label="Diet" selectionMode="multiple" defaultValue={['vegan']}>
+ *   <FilterChip value="vegan">Vegan</FilterChip>
+ *   <FilterChip value="gluten-free">Gluten-free</FilterChip>
  * </ChipGroup>
  * ```
  *
- * El `onClick` propio se llama antes que el aviso del grupo; con `event.preventDefault()`, el
- * grupo no cambia la selección.
+ * Your own `onClick` is called before the group is notified; with `event.preventDefault()`, the
+ * group doesn't change the selection.
  */
 export function FilterChip(props: FilterChipProps) {
   const { variant = 'outlined', selected: selectedProp, value, onClick, className, children, ...rest } = props

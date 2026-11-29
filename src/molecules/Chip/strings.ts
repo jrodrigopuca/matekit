@@ -3,8 +3,8 @@
 
 export interface InputChipStrings {
   /**
-   * `InputChip` `removeLabel`: el botón de quitar. Su nombre accesible es este texto seguido de la
-   * etiqueta del chip ("Remove Ana").
+   * `InputChip` `removeLabel`: the remove button. Its accessible name is this text followed by the
+   * chip's label ("Remove Ana").
    */
   removeLabel: string
 }

@@ -25,9 +25,9 @@ export const HIDE_DELAY_MS = 600
 export const LONG_PRESS_MS = 500
 export const TOUCH_DURATION_MS = 1500
 
-/** Separación con el ancla: GapTrigger de PlainTooltipTokens.kt (Space50 = 4). Igual en tooltip.css. */
+// Separación con el ancla: GapTrigger de PlainTooltipTokens.kt (Space50 = 4). Igual en tooltip.css.
 const GAP = 4
-/** Arriba y centrado, y abajo si arriba no entra (TooltipAnchorPosition.Above de Compose). */
+// Arriba y centrado, y abajo si arriba no entra (TooltipAnchorPosition.Above de Compose).
 export const TOOLTIP_PLACEMENT: PlacementOptions = { side: 'top', align: 'center', gap: GAP }
 
 // --- Coordinador: un solo tooltip a la vez (como el GlobalMutatorMutex de Compose) ---
@@ -39,19 +39,17 @@ interface Owner {
 let transient: Owner | null = null
 let persistent: Owner | null = null
 
-/** Hay un tooltip pasajero visible (o esperando su demora de salida): el siguiente aparece ya. */
+// Hay un tooltip pasajero visible (o esperando su demora de salida): el siguiente aparece ya.
 export const isWarm = () => transient !== null
 
-/**
- * Un tooltip pasajero se muestra: cierra el pasajero anterior. No cierra un rich con acciones
- * abierto: ese lo cerró la persona con un clic y se cierra solo con Escape, otro clic o el foco.
- */
+// Un tooltip pasajero se muestra: cierra el pasajero anterior. No cierra un rich con acciones
+// abierto: ese lo cerró la persona con un clic y se cierra solo con Escape, otro clic o el foco.
 function claimTransient(owner: Owner) {
   if (transient && transient !== owner) transient.close()
   transient = owner
 }
 
-/** Un rich con acciones se abre: cierra cualquier otro tooltip, pasajero o con acciones. */
+// Un rich con acciones se abre: cierra cualquier otro tooltip, pasajero o con acciones.
 function claimPersistent(owner: Owner) {
   if (transient && transient !== owner) transient.close()
   if (persistent && persistent !== owner) persistent.close()
@@ -108,13 +106,11 @@ export interface OpenStateProps {
   onOpenChange?: ((open: boolean, reason: TooltipOpenChangeReason) => void) | undefined
 }
 
-/** `setOpen` de los tooltips: el estado nuevo y el motivo. */
+// `setOpen` de los tooltips: el estado nuevo y el motivo.
 export type SetTooltipOpen = (open: boolean, reason: TooltipOpenChangeReason) => void
 
-/**
- * Registra el tooltip en el coordinador mientras está abierto: al abrirse cierra el anterior
- * (pasajero, o cualquiera si `persistent`), y al cerrarse libera el lugar.
- */
+// Registra el tooltip en el coordinador mientras está abierto: al abrirse cierra el anterior
+// (pasajero, o cualquiera si `persistent`), y al cerrarse libera el lugar.
 export function useCoordinator(open: boolean, persistentMode: boolean, setOpen: SetTooltipOpen) {
   const owner = useRef<Owner>({ close: () => setOpen(false, 'replaced') })
   owner.current.close = () => setOpen(false, 'replaced')
@@ -129,11 +125,9 @@ export function useCoordinator(open: boolean, persistentMode: boolean, setOpen: 
 
 // --- Popover: mostrar, ubicar y ocultar después de la salida ---
 
-/**
- * Muestra el popover (capa superior) al abrir y lo ubica junto al disparador; al cerrar pone
- * `data-closing` (la salida en tooltip.css) y lo oculta cuando terminan las transiciones. Mismo
- * patrón que Menu y Dialog. Sin anchor positioning, lo sigue al desplazarse la página.
- */
+// Muestra el popover (capa superior) al abrir y lo ubica junto al disparador; al cerrar pone
+// `data-closing` (la salida en tooltip.css) y lo oculta cuando terminan las transiciones. Mismo
+// patrón que Menu y Dialog. Sin anchor positioning, lo sigue al desplazarse la página.
 export function usePopover(
   open: boolean,
   contentRef: RefObject<HTMLElement | null>,
@@ -193,18 +187,16 @@ export function usePopover(
 
 const isTouch = (e: PointerEvent) => e.pointerType === 'touch'
 
-/**
- * Escucha el disparador y el tooltip, con eventos nativos (así funciona con cualquier elemento que
- * pase la `ref`, sin pedirle que reparta manejadores):
- * - Puntero (mouse o lápiz) sobre el disparador: aparece tras SHOW_DELAY_MS, o enseguida si ya hay
- *   otro tooltip visible. Al salir del disparador o del tooltip, se oculta tras HIDE_DELAY_MS si el
- *   puntero no volvió a ninguno de los dos (se puede pasar el puntero sobre el tooltip).
- * - Foco de teclado (`:focus-visible`): aparece enseguida y queda mientras dure el foco.
- * - Presionar el disparador lo oculta y no vuelve hasta que el puntero salga y entre de nuevo.
- * - Escape lo oculta sin mover el foco ni el puntero; no vuelve hasta salir y entrar o reenfocar.
- * - Táctil: pulsación larga de LONG_PRESS_MS (sin el menú contextual ni el clic al soltar);
- *   se oculta TOUCH_DURATION_MS después de levantar el dedo. Un toque común no lo muestra.
- */
+// Escucha el disparador y el tooltip, con eventos nativos (así funciona con cualquier elemento que
+// pase la `ref`, sin pedirle que reparta manejadores):
+// - Puntero (mouse o lápiz) sobre el disparador: aparece tras SHOW_DELAY_MS, o enseguida si ya hay
+//   otro tooltip visible. Al salir del disparador o del tooltip, se oculta tras HIDE_DELAY_MS si el
+//   puntero no volvió a ninguno de los dos (se puede pasar el puntero sobre el tooltip).
+// - Foco de teclado (`:focus-visible`): aparece enseguida y queda mientras dure el foco.
+// - Presionar el disparador lo oculta y no vuelve hasta que el puntero salga y entre de nuevo.
+// - Escape lo oculta sin mover el foco ni el puntero; no vuelve hasta salir y entrar o reenfocar.
+// - Táctil: pulsación larga de LONG_PRESS_MS (sin el menú contextual ni el clic al soltar);
+//   se oculta TOUCH_DURATION_MS después de levantar el dedo. Un toque común no lo muestra.
 export function useTransientTriggers(
   enabled: boolean,
   triggerRef: RefObject<HTMLElement | null>,
@@ -222,7 +214,7 @@ export function useTransientTriggers(
     let pressTimer: ReturnType<typeof setTimeout> | undefined
     let hovered = false
     let focused = false
-    /** Tras presionar o Escape: no vuelve a aparecer por el puntero hasta que salga y entre. */
+    // Tras presionar o Escape: no vuelve a aparecer por el puntero hasta que salga y entre.
     let suppressed = false
     let longPressed = false
     let eatClick: ((e: MouseEvent) => void) | undefined
@@ -360,11 +352,11 @@ export function useTransientTriggers(
 
 // --- Utilidades de las partes ---
 
-/** Une listas separadas por espacios o comas (ids de `aria-describedby`, nombres de ancla). */
+// Une listas separadas por espacios o comas (ids de `aria-describedby`, nombres de ancla).
 export function joinList(sep: ', ' | ' ', ...items: Array<string | undefined | null | false>): string | undefined {
   const parts = items.filter((x): x is string => typeof x === 'string' && x.trim() !== '')
   return parts.length ? parts.join(sep) : undefined
 }
 
-/** `anchor-name` tiene que ser un <dashed-ident>: sin los caracteres que pone useId. */
+// `anchor-name` tiene que ser un <dashed-ident>: sin los caracteres que pone useId.
 export const anchorNameFor = (id: string) => `--mk-tooltip-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`

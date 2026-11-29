@@ -42,7 +42,7 @@ import { followAnchor, placeNextTo } from '../../internal/anchor-position.ts'
 import { useOpenState } from '../../internal/open-state.ts'
 import { createTypeahead, typeaheadMatch } from '../../internal/typeahead.ts'
 
-/** Elemento que recibe el foco al abrir. */
+// Elemento que recibe el foco al abrir.
 type FocusTarget = 'first' | 'last'
 /**
  * Why a menu asked to open or close (`onOpenChange(open, reason)`):
@@ -57,13 +57,13 @@ export type MenuOpenChangeReason = 'trigger' | 'escape' | 'select' | 'tab' | 'ou
 
 interface MenuContextValue {
   open: boolean
-  /** Abre (o, si ya está abierto, enfoca) y lleva el foco al primer o al último elemento. */
+  // Abre (o, si ya está abierto, enfoca) y lleva el foco al primer o al último elemento.
   requestOpen: (focus: FocusTarget) => void
   requestClose: (reason: MenuOpenChangeReason) => void
-  /** Cambia en cada pedido de apertura, para volver a enfocar aunque `open` no cambie. */
+  // Cambia en cada pedido de apertura, para volver a enfocar aunque `open` no cambie.
   focusRequest: number
   focusTarget: RefObject<FocusTarget>
-  /** Devolver el foco al disparador al cerrar (no tras un clic afuera). */
+  // Devolver el foco al disparador al cerrar (no tras un clic afuera).
   returnFocus: RefObject<boolean>
   triggerRef: RefObject<HTMLElement | null>
   contentRef: RefObject<HTMLDivElement | null>
@@ -76,11 +76,9 @@ interface MenuContextValue {
 
 const MenuContext = createContext<MenuContextValue | null>(null)
 
-/**
- * El estado del Menu más cercano; fuera de uno lanza `MK_PART_OUTSIDE_PARENT` con el nombre de la
- * parte. Exportado para las partes de otros componentes que van dentro de un Menu
- * (`SplitButtonTrigger`), que así nombran su propio error; no está en el índice público.
- */
+// El estado del Menu más cercano; fuera de uno lanza `MK_PART_OUTSIDE_PARENT` con el nombre de la
+// parte. Exportado para las partes de otros componentes que van dentro de un Menu
+// (`SplitButtonTrigger`), que así nombran su propio error; no está en el índice público.
 export function useMenu(part: string): MenuContextValue {
   const ctx = use(MenuContext)
   if (!ctx) throw partOutsideParent(part, 'Menu')
@@ -91,7 +89,7 @@ const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extr
 
 const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]'
 
-/** Elementos del menú en orden, incluidos los deshabilitados (APG: se enfocan, no se activan). */
+// Elementos del menú en orden, incluidos los deshabilitados (APG: se enfocan, no se activan).
 function menuItems(menu: HTMLElement): HTMLElement[] {
   return [...menu.querySelectorAll<HTMLElement>(ITEM_SELECTOR)].filter((el) => el.checkVisibility())
 }
@@ -112,27 +110,27 @@ export interface MenuProps {
 }
 
 /**
- * Menú de Material 3 Expressive, con el patrón "menu button" de WAI-ARIA APG. No dibuja ningún
- * elemento: agrupa el disparador (`MenuTrigger`) y el menú (`MenuContent`).
+ * Material 3 Expressive menu, with the WAI-ARIA APG "menu button" pattern. It renders no element:
+ * it groups the trigger (`MenuTrigger`) and the menu (`MenuContent`).
  *
  * ```tsx
  * <Menu>
- *   <MenuTrigger><IconButton label="Más opciones"><MoreVertIcon /></IconButton></MenuTrigger>
+ *   <MenuTrigger><IconButton label="More options"><MoreVertIcon /></IconButton></MenuTrigger>
  *   <MenuContent>
- *     <MenuItem onSelect={edit}><MenuItemLeading><EditIcon /></MenuItemLeading>Editar</MenuItem>
+ *     <MenuItem onSelect={edit}><MenuItemLeading><EditIcon /></MenuItemLeading>Edit</MenuItem>
  *     <MenuDivider />
- *     <MenuItem onSelect={remove}><MenuItemLeading><DeleteIcon /></MenuItemLeading>Eliminar</MenuItem>
+ *     <MenuItem onSelect={remove}><MenuItemLeading><DeleteIcon /></MenuItemLeading>Delete</MenuItem>
  *   </MenuContent>
  * </Menu>
  * ```
  *
- * - **Teclado:** en el disparador, Enter, Espacio y flecha abajo abren y enfocan el primer
- *   elemento; flecha arriba abre y enfoca el último. En el menú, las flechas recorren con vuelta,
- *   Inicio y Fin van a los extremos, una letra enfoca el siguiente elemento que empieza con ella,
- *   Escape cierra y devuelve el foco al disparador, y Tab cierra y sigue al próximo enfocable.
- * - **Elegir** un elemento llama a su `onSelect` y cierra el menú; `event.preventDefault()` en
- *   `onSelect` lo deja abierto (por ejemplo, en un `menuitemcheckbox`).
- * - Un clic fuera del menú y del disparador lo cierra, sin mover el foco.
+ * - **Keyboard:** on the trigger, Enter, Space and Down Arrow open the menu and focus the first
+ *   item; Up Arrow opens it and focuses the last one. In the menu, the arrows move with
+ *   wrap-around, Home and End go to the ends, a letter focuses the next item that starts with it,
+ *   Escape closes and returns focus to the trigger, and Tab closes and moves to the next focusable.
+ * - **Choosing** an item calls its `onSelect` and closes the menu; `event.preventDefault()` in
+ *   `onSelect` keeps it open (for example, in a `menuitemcheckbox`).
+ * - A click outside the menu and the trigger closes it, without moving focus.
  */
 export function Menu({ open, defaultOpen, onOpenChange, children }: MenuProps) {
   // Abierto controlado o no, con el motivo (src/internal/open-state.ts, ADR-0034).
@@ -185,7 +183,7 @@ export function Menu({ open, defaultOpen, onOpenChange, children }: MenuProps) {
   return <MenuContext value={ctx}>{children}</MenuContext>
 }
 
-/** Props que MenuTrigger agrega o combina en el elemento disparador. */
+// Props que MenuTrigger agrega o combina en el elemento disparador.
 interface TriggerChildProps {
   id?: string | undefined
   style?: CSSProperties | undefined
@@ -196,22 +194,22 @@ interface TriggerChildProps {
 
 export interface MenuTriggerProps {
   /**
-   * El disparador: un único elemento, que tiene que ser (o dibujar) un `<button>` y pasar a ese
-   * botón `id`, `style`, `ref`, `onClick`, `onKeyDown` y los `aria-*`; `Button` e `IconButton`
-   * lo hacen.
+   * The trigger: a single element, which must be (or render) a `<button>` and pass `id`, `style`,
+   * `ref`, `onClick`, `onKeyDown` and the `aria-*` attributes to that button; `Button` and
+   * `IconButton` do.
    */
   children: ReactElement<TriggerChildProps>
 }
 
 /**
- * Convierte el botón hijo en el disparador del menú, sin agregar elementos: le suma
- * `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`, un `id` (si no tiene uno), el
- * `anchor-name` con el que el menú se ubica a su lado y los eventos que lo abren. Sus propios
- * `onClick`, `onKeyDown`, `style` y `ref` se conservan; un `onClick` que llama a
- * `preventDefault()` evita que el menú se abra o se cierre.
+ * Turns the child button into the menu's trigger, without adding elements: it adds
+ * `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`, an `id` (if it has none), the
+ * `anchor-name` the menu uses to sit next to it and the events that open it. Its own `onClick`,
+ * `onKeyDown`, `style` and `ref` are kept; an `onClick` that calls `preventDefault()` keeps the menu
+ * from opening or closing.
  *
  * ```tsx
- * <MenuTrigger><Button variant="tonal">Ordenar</Button></MenuTrigger>
+ * <MenuTrigger><Button variant="tonal">Sort</Button></MenuTrigger>
  * ```
  */
 export function MenuTrigger({ children }: MenuTriggerProps) {
@@ -258,28 +256,28 @@ export function MenuTrigger({ children }: MenuTriggerProps) {
   } as Partial<TriggerChildProps> & Record<`aria-${string}`, unknown>)
 }
 
-/** The kit's colour scheme of a menu, the same names as `ToolbarColor`. */
+/** The kit's color scheme of a menu, the same names as `ToolbarColor`. */
 export type MenuColor = 'standard' | 'vibrant'
 
 export interface MenuContentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
   /**
-   * The kit's colour scheme: `standard` (`surface-container-low` container, selected items in
+   * The kit's color scheme: `standard` (`surface-container-low` container, selected items in
    * `tertiary-container`) or `vibrant` (`tertiary-container` container, selected in `tertiary`).
    * Defaults to `standard`.
    */
   color?: MenuColor | undefined
-  /** Referencia al contenedor (`role="menu"`, un popover). */
+  /** Ref to the container (`role="menu"`, a popover). */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * El menú: un popover (`popover="manual"`, en la capa superior) con `role="menu"`, ubicado junto
- * al disparador con CSS anchor positioning: debajo y alineado al inicio; si no entra, arriba o
- * hacia el otro lado. Su nombre accesible es el del disparador (`aria-labelledby`).
+ * The menu: a popover (`popover="manual"`, in the top layer) with `role="menu"`, placed next to the
+ * trigger with CSS anchor positioning: below and start-aligned; if it does not fit, above or
+ * towards the other side. Its accessible name is the trigger's (`aria-labelledby`).
  *
- * Está siempre montado y oculto mientras el menú está cerrado. Al cerrar, anima la salida y
- * recién después se oculta. Las props nativas, `className`, `style` y `ref` llegan al
- * contenedor. Ancho entre 112 y 280 px según el contenido.
+ * It is always mounted, and hidden while the menu is closed. On close, it animates its exit and
+ * only then hides. Native props, `className`, `style` and `ref` reach the container. Width between
+ * 112 and 280 px depending on the content.
  */
 export function MenuContent({
   color = 'standard',
@@ -432,30 +430,30 @@ export function MenuContent({
 interface MenuItemBaseProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'onSelect' | 'disabled' | 'role'> {
   /**
-   * Deshabilitado: se anuncia (`aria-disabled`) y se puede enfocar con las flechas, como pide
-   * APG para los menús, pero no se activa.
+   * Disabled: announced (`aria-disabled`) and focusable with the arrows, as APG asks for menus, but
+   * it does not activate.
    */
   disabled?: boolean | undefined
   /**
-   * Se eligió el elemento (clic, Enter o Espacio). Después el menú se cierra y el foco vuelve al
-   * disparador; `event.preventDefault()` lo deja abierto.
+   * The item was chosen (click, Enter or Space). Then the menu closes and focus returns to the
+   * trigger; `event.preventDefault()` keeps it open.
    */
   onSelect?: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined
-  /** Referencia al `<button>`. */
+  /** Ref to the `<button>`. */
   ref?: Ref<HTMLButtonElement> | undefined
 }
 
-/** Elemento común (`role="menuitem"`): una acción. */
+/** Regular item (`role="menuitem"`): an action. */
 interface MenuItemActionProps extends MenuItemBaseProps {
   type?: 'item' | undefined
   selected?: undefined
 }
 
 /**
- * Elemento seleccionable: el "selected" de Material 3. `radio` es una opción entre varias
- * (`menuitemradio`, como `SelectableDropdownMenuItem` de Compose, rol RadioButton);
- * `checkbox` se activa y desactiva solo (`menuitemcheckbox`, como `CheckableDropdownMenuItem`,
- * rol Checkbox). `selected` se anuncia como `aria-checked`.
+ * Selectable item: Material 3's "selected". `radio` is one option among several (`menuitemradio`,
+ * like Compose's `SelectableDropdownMenuItem`, role RadioButton); `checkbox` toggles on its own
+ * (`menuitemcheckbox`, like `CheckableDropdownMenuItem`, role Checkbox). `selected` is announced as
+ * `aria-checked`.
  */
 interface MenuItemSelectableProps extends MenuItemBaseProps {
   type: 'radio' | 'checkbox'
@@ -467,18 +465,17 @@ export type MenuItemProps = MenuItemActionProps | MenuItemSelectableProps
 const ROLES = { item: 'menuitem', radio: 'menuitemradio', checkbox: 'menuitemcheckbox' } as const
 
 /**
- * Elemento del menú, sobre un `<button>` fuera del orden de Tab (`tabindex="-1"`): el foco se
- * mueve con las flechas. 44 px de alto con 2 px arriba y abajo (filas de 48), capa de estado,
- * onda y anillo de foco.
+ * Menu item, on a `<button>` out of the Tab order (`tabindex="-1"`): focus moves with the arrows.
+ * 44 px tall with 2 px above and below (48 px rows), state layer, ripple and focus ring.
  *
- * El texto va como hijo; el icono inicial, en `MenuItemLeading`, y el contenido final (atajo,
- * icono), en `MenuItemTrailing`. Si el texto mezcla elementos (`Abrir <b>todo</b>`), conviene
- * envolverlo en un `<span>`.
+ * The text goes as a child; the leading icon, in `MenuItemLeading`, and the trailing content
+ * (shortcut, icon), in `MenuItemTrailing`. If the text mixes elements (`Open <b>all</b>`), wrap it
+ * in a `<span>`.
  *
  * ```tsx
  * <MenuItem type="radio" selected={sort === 'name'} onSelect={() => setSort('name')}>
  *   <MenuItemLeading>{sort === 'name' ? <CheckIcon /> : null}</MenuItemLeading>
- *   Nombre
+ *   Name
  * </MenuItem>
  * ```
  */

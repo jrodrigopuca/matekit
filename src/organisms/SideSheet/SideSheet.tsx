@@ -59,59 +59,59 @@ interface SideSheetCommonProps {
 
 export interface SideSheetModalProps
   extends SideSheetCommonProps, Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'onClose'> {
-  /** Modal (por defecto): sobre el contenido, desde el borde final, con scrim y foco atrapado. */
+  /** Modal: over the content, from the end edge, with a scrim and trapped focus. Defaults to `true`. */
   modal?: true | undefined
   /** Open (modal) or closed, controlled by the app (the sheet has no trigger of its own). Defaults to closed. */
   open?: boolean | undefined
   /** Whether a click on the scrim asks to close. Defaults to `true`. */
   closeOnScrimClick?: boolean | undefined
-  /** Referencia al `<dialog>` nativo. */
+  /** Ref to the native `<dialog>`. */
   ref?: Ref<HTMLDialogElement> | undefined
 }
 
 export interface SideSheetStandardProps extends SideSheetCommonProps, HTMLAttributes<HTMLElement> {
-  /** Standard: en el flujo de la página, al lado del contenido, sin scrim ni foco atrapado. */
+  /** Standard: in the page flow, beside the content, with no scrim or trapped focus. */
   modal: false
   /** Shown or hidden (`hidden`), controlled by the app. Defaults to shown. */
   open?: boolean | undefined
   closeOnScrimClick?: never
-  /** Referencia al `<aside>`. */
+  /** Ref to the `<aside>`. */
   ref?: Ref<HTMLElement> | undefined
 }
 
 export type SideSheetProps = SideSheetModalProps | SideSheetStandardProps
 
 /**
- * Side sheet de Material 3: contenido o controles secundarios junto al borde final de la ventana.
+ * Material 3 side sheet: secondary content or controls along the end edge of the window.
  *
  * ```tsx
  * <SideSheet open={open} onClose={() => setOpen(false)}>
  *   <SideSheetHeader>
- *     <SideSheetTitle>Filtros</SideSheetTitle>
+ *     <SideSheetTitle>Filters</SideSheetTitle>
  *     <SideSheetClose />
  *   </SideSheetHeader>
  *   <SideSheetContent>…</SideSheetContent>
  *   <SideSheetActions>
- *     <Button onClick={apply}>Aplicar</Button>
- *     <Button variant="outlined" onClick={() => setOpen(false)}>Cancelar</Button>
+ *     <Button onClick={apply}>Apply</Button>
+ *     <Button variant="outlined" onClick={() => setOpen(false)}>Cancel</Button>
  *   </SideSheetActions>
  * </SideSheet>
  * ```
  *
- * - **Modal** (por defecto): un `<dialog>` con `showModal()`, como el `Dialog` (foco atrapado,
- *   página inerte, scrim, Escape y clic en el scrim piden cerrar con `onClose(reason)`, salida animada, foco
- *   devuelto). Entra desde el borde final (en RTL, el izquierdo), de alto completo, con radio 16
- *   del lado del contenido. 320 px de ancho (`--mk-side-sheet-width`), y en una ventana angosta
- *   deja al menos 48 px de scrim para tocar y cerrar.
- * - **Standard** (`modal={false}`): un `<aside>` (región complementaria) en el flujo de la
- *   página, sin radio y con un divisor del lado del contenido (el inicio: va al final de la fila).
- *   Con `open={false}` queda oculto, y `SideSheetClose` lo pide como en el modal.
+ * - **Modal** (the default): a `<dialog>` with `showModal()`, like `Dialog` (trapped focus, inert
+ *   page, scrim, Escape and a click on the scrim ask to close with `onClose(reason)`, animated exit,
+ *   focus returned). It enters from the end edge (the left one in RTL), full height, with a 16
+ *   radius on the content side. 320 px wide (`--mk-side-sheet-width`), and in a narrow window it
+ *   leaves at least 48 px of scrim to tap and close.
+ * - **Standard** (`modal={false}`): an `<aside>` (complementary region) in the page flow, with no
+ *   radius and a divider on the content side (the start: it goes at the end of the row). With
+ *   `open={false}` it is hidden, and `SideSheetClose` asks for that as in the modal.
  * - **Name:** from `SideSheetTitle` (`aria-labelledby`); without a title, pass `aria-label` or
  *   `aria-labelledby`. A modal sheet with none of them warns in development (`MK_SURFACE_UNNAMED`)
  *   once it opens. There is no description by default: point `aria-describedby` at a paragraph of
  *   your own if the sheet needs one.
  *
- * Las props nativas y `ref` llegan al `<dialog>` o al `<aside>`; `className` y `style` también.
+ * Native props and `ref` reach the `<dialog>` or the `<aside>`; so do `className` and `style`.
  */
 export function SideSheet(props: SideSheetProps) {
   return props.modal === false ? <StandardSideSheet {...props} /> : <ModalSideSheet {...props} />
@@ -196,11 +196,11 @@ function StandardSideSheet({ modal: _modal, open = true, onClose, className, chi
 }
 
 export interface SideSheetTitleProps extends HTMLAttributes<HTMLHeadingElement> {
-  /** Referencia al `<h2>`. */
+  /** Ref to the `<h2>`. */
   ref?: Ref<HTMLHeadingElement> | undefined
 }
 
-/** Título del sheet (Title Large, `on-surface-variant`), en un `<h2>`. Es su nombre accesible. */
+/** The sheet's title (Title Large, `on-surface-variant`), in an `<h2>`. It is the sheet's accessible name. */
 export function SideSheetTitle({ id, className, ...props }: SideSheetTitleProps) {
   const ctx = useSideSheet('SideSheetTitle')
   const ownId = useRegisteredId(id, ctx.titleId, ctx.setTitleId)
@@ -208,7 +208,7 @@ export function SideSheetTitle({ id, className, ...props }: SideSheetTitleProps)
 }
 
 export interface SideSheetCloseProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {
-  /** Nombre accesible del botón (su `aria-label`). Por defecto "Close". */
+  /** The button's accessible name (its `aria-label`). Defaults to "Close". */
   label?: string | undefined
   'aria-label'?: never
   ref?: Ref<HTMLButtonElement> | undefined

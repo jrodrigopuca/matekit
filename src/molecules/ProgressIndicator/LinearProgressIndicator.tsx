@@ -24,26 +24,26 @@ import {
 } from './progress.ts'
 
 /**
- * El nombre accesible es obligatorio (ARIA lo exige en un `progressbar` y el indicador no tiene
- * texto visible): `label` (se vuelve `aria-label`), `aria-labelledby` (el id de una etiqueta
- * visible) o `aria-label`. TypeScript exige al menos uno (AccessibleNameProps).
+ * The accessible name is required (ARIA requires it on a `progressbar` and the indicator has no
+ * visible text): `label` (becomes `aria-label`), `aria-labelledby` (the id of a visible label) or
+ * `aria-label`. TypeScript requires at least one (AccessibleNameProps).
  */
 export type LinearProgressIndicatorProps = Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'aria-labelledby' | 'role' | 'children'> &
   AccessibleNameProps & {
   /**
-   * Progreso de 0 a 1 (fuera de eso se acota). Sin `value`, el indicador es indeterminado. Los
-   * cambios se animan (500 ms lineales, la recomendación de Compose para los indicadores de
-   * Expressive), salvo con movimiento reducido.
+   * Progress from 0 to 1 (clamped outside that range). Without `value`, the indicator is
+   * indeterminate. Changes animate (500 ms linear, Compose's recommendation for the Expressive
+   * indicators), except with reduced motion.
    */
   value?: number | undefined
   /**
-   * Onda de Material 3 Expressive. En el determinado aparece entre el 10 % y el 95 % (fuera de eso
-   * el indicador se aplana) y se desplaza una longitud de onda por segundo.
+   * Material 3 Expressive wave. In the determinate indicator it shows between 10 % and 95 %
+   * (outside that range the indicator flattens) and moves one wavelength per second.
    */
   wavy?: boolean | undefined
-  /** Grosor del indicador y de la pista, en px: 4 (por defecto) u 8. */
+  /** Thickness of the indicator and the track, in px: 4 or 8. Defaults to `4`. */
   thickness?: ProgressIndicatorThickness | undefined
-  /** Referencia al `<div>` con `role="progressbar"`. */
+  /** Ref to the `<div>` with `role="progressbar"`. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
@@ -53,19 +53,19 @@ const WAVE_PATHS = {
 }
 
 /**
- * Indicador de progreso lineal de Material 3 (Expressive): pista `secondary-container`, indicador
- * `primary` con extremos redondos, separación de 4 entre ambos y, en el determinado, un punto al
- * final de la pista. Ocupa el ancho de su contenedor (en una fila flex, darle `flex: 1` o un
- * ancho); el alto lo da el grosor (4 u 8, y 10 o 14 con onda). Respeta la dirección del texto
- * (en RTL avanza de derecha a izquierda).
+ * Material 3 (Expressive) linear progress indicator: `secondary-container` track, `primary`
+ * indicator with round ends, a gap of 4 between them and, when determinate, a stop dot at the end
+ * of the track. It takes the width of its container (in a flex row, give it `flex: 1` or a
+ * width); the height comes from the thickness (4 or 8, and 10 or 14 with the wave). It follows the
+ * text direction (in RTL it advances from right to left).
  *
- * Con movimiento reducido, la onda no se desplaza, los cambios de valor no se animan y el
- * indeterminado queda quieto con el indicador latiendo (opacidad).
+ * With reduced motion, the wave does not move, value changes do not animate and the indeterminate
+ * indicator stays still, pulsing (opacity).
  *
  * ```tsx
- * <LinearProgressIndicator label="Subiendo foto" value={0.4} />
- * <LinearProgressIndicator label="Cargando" wavy />
- * <LinearProgressIndicator label="Copiando" value={progress} wavy thickness={8} />
+ * <LinearProgressIndicator label="Uploading photo" value={0.4} />
+ * <LinearProgressIndicator label="Loading" wavy />
+ * <LinearProgressIndicator label="Copying" value={progress} wavy thickness={8} />
  * ```
  */
 export function LinearProgressIndicator({

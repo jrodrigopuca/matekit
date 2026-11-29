@@ -28,9 +28,9 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { nearestScroller } from '../../internal/nearest-scroller.ts'
 import type { ToolbarLayoutContextValue } from './ToolbarLayout.tsx'
 
-/** Sin `scrollend` (Safari, según conocimiento previo), el desplazamiento terminó tras esta pausa. */
+// Sin `scrollend` (Safari, según conocimiento previo), el desplazamiento terminó tras esta pausa.
 const SCROLL_END_FALLBACK_MS = 150
-/** `FloatingToolbarDefaults.ScrollDistanceThreshold` (40 dp). */
+// `FloatingToolbarDefaults.ScrollDistanceThreshold` (40 dp).
 const COLLAPSE_THRESHOLD = 40
 
 const px = (value: string) => {
@@ -39,11 +39,11 @@ const px = (value: string) => {
 }
 
 interface ToolbarScrollProps {
-  /** `exit-always`. */
+  // `exit-always`.
   hide: boolean
-  /** `collapse`: el estado del ToolbarLayout (`null` si no hay o no se pidió). */
+  // `collapse`: el estado del ToolbarLayout (`null` si no hay o no se pidió).
   collapse: ToolbarLayoutContextValue | null
-  /** Medir el alto visible del contenedor (la vertical). */
+  // Medir el alto visible del contenedor (la vertical).
   measure: boolean
 }
 

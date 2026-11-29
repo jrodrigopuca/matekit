@@ -35,63 +35,62 @@ import {
 } from '../../atoms/Interactive/Interactive.tsx'
 import { assertRenderElement, cx } from '../../internal/interactive.tsx'
 
-/** Estilo de Material 3: con sombra, relleno o con borde. */
+/** Material 3 style: with a shadow, filled or with a border. */
 export type CardVariant = 'elevated' | 'filled' | 'outlined'
 
 /**
- * Disposición del kit: `vertical` ("Stacked": imagen a todo el ancho entre las partes) u
- * `horizontal` (imagen al costado, al final o al inicio según su lugar entre los hijos).
+ * The kit's layout: `vertical` ("Stacked": full-width image between the parts) or `horizontal`
+ * (image on the side, at the end or the start depending on its place among the children).
  */
 export type CardOrientation = 'vertical' | 'horizontal'
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  /** Estilo. Por defecto `elevated`. */
+  /** Style. Defaults to `elevated`. */
   variant?: CardVariant | undefined
-  /** Disposición del kit. Por defecto `vertical`. */
+  /** The kit's layout. Defaults to `vertical`. */
   orientation?: CardOrientation | undefined
   /**
-   * Con `true` (por defecto), la disposición se adapta al ancho de la propia tarjeta (container
-   * queries), no al de la ventana:
-   * - `vertical` con 600 px (37,5rem) o más: la imagen pasa al costado (40 % del ancho).
-   * - `horizontal` con menos de 320 px (20rem): se apila, con la imagen arriba.
-   * - Con menos de 240 px (15rem): las acciones se apilan a todo el ancho.
+   * With `true`, the layout adapts to the card's own width (container queries), not the window's:
+   * - `vertical` at 600 px (37.5rem) or more: the image moves to the side (40 % of the width).
+   * - `horizontal` below 320 px (20rem): it stacks, with the image on top.
+   * - Below 240 px (15rem): the actions stack at full width.
    *
-   * Con `false`, la tarjeta queda en la disposición del kit a cualquier ancho. Los umbrales no se
-   * pueden cambiar con variables CSS (una condición de `@container` no admite `var()`): para
-   * otros, `adaptive={false}` y elegir `orientation` desde la aplicación.
+   * With `false`, the card keeps the kit's layout at any width. The thresholds can't be changed
+   * with CSS variables (an `@container` condition doesn't accept `var()`): for others, use
+   * `adaptive={false}` and choose `orientation` from the app. Defaults to `true`.
    */
   adaptive?: boolean | undefined
-  /** Referencia al contenedor de la tarjeta. */
+  /** Ref to the card's container. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Tarjeta de Material 3: una superficie que agrupa contenido y acciones sobre un tema.
+ * Material 3 card: a surface that groups content and actions about one subject.
  *
- * Por sí sola no es interactiva. Para que toda la tarjeta lleve a un destino o haga una acción,
- * poné un `CardPrimaryAction` (enlace o botón) dentro, normalmente envolviendo el título: su área
- * cubre la tarjeta y los botones de `CardActions` siguen funcionando por separado.
+ * On its own it is not interactive. To make the whole card lead to a destination or perform an
+ * action, put a `CardPrimaryAction` (link or button) inside, usually wrapping the headline: its
+ * area covers the card and the buttons in `CardActions` still work separately.
  *
- * Toma el ancho de su contenedor y el alto de su contenido. Como mide su propio ancho
- * (`container-type: inline-size`), su ancho no puede salir del contenido: en una fila flex,
- * darle `flex: 1` o un ancho; en una grilla, la celda ya se lo da. Para una grilla de tarjetas,
- * CSS grid alcanza (las tarjetas de una fila quedan del mismo alto, con las acciones abajo):
+ * It takes its container's width and its content's height. Since it measures its own width
+ * (`container-type: inline-size`), its width can't come from its content: in a flex row, give it
+ * `flex: 1` or a width; in a grid, the cell already gives it one. For a grid of cards, CSS grid is
+ * enough (cards in a row get the same height, with the actions at the bottom):
  *
  * ```css
- * .tarjetas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+ * .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
  * ```
  *
  * ```tsx
  * <Card variant="outlined">
  *   <CardHeader>
  *     <img src="/ana.jpg" alt="" width={40} height={40} />
- *     <CardHeadline><CardPrimaryAction href="/notas/1">Notas del viaje</CardPrimaryAction></CardHeadline>
- *     <CardSubhead>Ana · hace 2 horas</CardSubhead>
+ *     <CardHeadline><CardPrimaryAction href="/notes/1">Trip notes</CardPrimaryAction></CardHeadline>
+ *     <CardSubhead>Ana · 2 hours ago</CardSubhead>
  *   </CardHeader>
- *   <CardMedia><img src="/foto.jpg" alt="" /></CardMedia>
+ *   <CardMedia><img src="/photo.jpg" alt="" /></CardMedia>
  *   <CardContent>
- *     <p>Texto de apoyo.</p>
- *     <CardActions><Button variant="outlined" size="sm">Compartir</Button></CardActions>
+ *     <p>Supporting text.</p>
+ *     <CardActions><Button variant="outlined" size="sm">Share</Button></CardActions>
  *   </CardContent>
  * </Card>
  * ```
@@ -113,14 +112,14 @@ export function Card({ variant = 'elevated', orientation = 'vertical', adaptive 
 }
 
 interface CardPrimaryActionOwnProps {
-  /** El texto del destino o la acción (normalmente el título): es el nombre accesible. */
+  /** The text of the destination or action (usually the headline): it is the accessible name. */
   children?: ReactNode
 }
 
 /**
- * Props de `CardPrimaryAction`: con `href`, un `<a>`; con `render`, el elemento que se pase
- * (`<Link href="…" />` del enrutador, ADR-0010); sin ninguno, un `<button type="button">` con
- * sus atributos nativos.
+ * Props of `CardPrimaryAction`: with `href`, an `<a>`; with `render`, the element you pass (the
+ * router's `<Link href="…" />`, ADR-0010); with neither, a `<button type="button">` with its
+ * native attributes.
  */
 export type CardPrimaryActionProps =
   | (CardPrimaryActionOwnProps & Omit<ButtonElementProps, keyof CardPrimaryActionOwnProps>)
@@ -128,21 +127,21 @@ export type CardPrimaryActionProps =
   | (CardPrimaryActionOwnProps & Omit<RenderElementProps, keyof CardPrimaryActionOwnProps>)
 
 /**
- * La acción principal de la tarjeta: un enlace o botón cuyo área cubre toda la tarjeta (con un
- * pseudoelemento), con la capa de estado, la onda y el anillo de foco dibujados en el borde de la
- * tarjeta. Los otros controles de la tarjeta quedan por encima y se enfocan por separado.
+ * The card's primary action: a link or button whose area covers the whole card (with a
+ * pseudo-element), with the state layer, ripple and focus ring drawn on the card's edge. The
+ * card's other controls sit on top and are focused separately.
  *
- * Va una por tarjeta, normalmente envolviendo el texto del título. La tarjeta no tiene estado
- * deshabilitado (el kit no lo tiene): si hace falta, se deshabilita el control concreto. Como
- * botón, el `disabled` nativo hace que la tarjeta deje de reaccionar al puntero (sin capa, onda
- * ni cambio de elevación), sin cambiar sus colores.
+ * Use one per card, usually wrapping the headline text. The card has no disabled state (the kit
+ * has none): if needed, disable the specific control. As a button, the native `disabled` makes
+ * the card stop reacting to the pointer (no layer, ripple or elevation change), without changing
+ * its colors.
  *
- * Mientras cubre la tarjeta, el texto de la tarjeta no se puede seleccionar con el puntero
- * (sí el de los controles de encima).
+ * While it covers the card, the card's text can't be selected with the pointer (the text of the
+ * controls on top can).
  *
  * ```tsx
- * <CardHeadline><CardPrimaryAction href="/notas/1">Notas del viaje</CardPrimaryAction></CardHeadline>
- * <CardHeadline><CardPrimaryAction onClick={abrir}>Notas del viaje</CardPrimaryAction></CardHeadline>
+ * <CardHeadline><CardPrimaryAction href="/notes/1">Trip notes</CardPrimaryAction></CardHeadline>
+ * <CardHeadline><CardPrimaryAction onClick={open}>Trip notes</CardPrimaryAction></CardHeadline>
  * ```
  */
 export function CardPrimaryAction(props: CardPrimaryActionProps) {
@@ -159,32 +158,32 @@ export function CardPrimaryAction(props: CardPrimaryActionProps) {
 }
 
 export interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {
-  /** Referencia a la cabecera. */
+  /** Ref to the header. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Cabecera de la tarjeta: una fila con lo que vaya antes del título (un avatar de 40), el título
- * y el subtítulo (`CardHeadline` y `CardSubhead`, uno debajo del otro) y lo que vaya después
- * (por ejemplo un `IconButton`). Lo que no sea título ni subtítulo va antes si está antes del
- * título en el código, y después si está después.
+ * Card header: a row with whatever goes before the headline (a 40 avatar), the headline and
+ * subhead (`CardHeadline` and `CardSubhead`, one below the other) and whatever goes after (for
+ * example an `IconButton`). Anything that isn't the headline or subhead goes before if it comes
+ * before the headline in the code, and after if it comes after.
  */
 export function CardHeader({ className, ...props }: CardHeaderProps) {
   return <div {...props} className={cx('mk-card-header', className)} />
 }
 
 export interface CardHeadlineProps extends HTMLAttributes<HTMLHeadingElement> {
-  /** Nivel del encabezado (`<h1>` a `<h6>`), según la página. Por defecto 3. */
+  /** Heading level (`<h1>` to `<h6>`), by the page. Defaults to `3`. */
   level?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
-  /** Referencia al encabezado. */
+  /** Ref to the heading. */
   ref?: Ref<HTMLHeadingElement> | undefined
 }
 
 /**
- * Título de la tarjeta, como encabezado (`<h3>` por defecto) para que el lector permita saltar de
- * tarjeta en tarjeta. En la cabecera, Title Medium; en el contenido, Body Large (kit). Corta
- * línea en vez de desbordar, también con palabras largas; no se recorta (el título es el nombre
- * de la acción principal y recortarlo escondería información).
+ * Card headline, as a heading (`<h3>` by default) so screen readers can jump from card to card.
+ * In the header, Title Medium; in the content, Body Large (kit). It wraps instead of overflowing,
+ * also with long words; it is not truncated (the headline is the primary action's name and
+ * truncating it would hide information).
  */
 export function CardHeadline({ level = 3, className, ...props }: CardHeadlineProps) {
   const Tag = `h${level}` as const
@@ -192,62 +191,61 @@ export function CardHeadline({ level = 3, className, ...props }: CardHeadlinePro
 }
 
 export interface CardSubheadProps extends HTMLAttributes<HTMLParagraphElement> {
-  /** Referencia al párrafo. */
+  /** Ref to the paragraph. */
   ref?: Ref<HTMLParagraphElement> | undefined
 }
 
-/** Subtítulo, debajo de `CardHeadline` (Body Medium; en el contenido, On Surface Variant). */
+/** Subhead, below `CardHeadline` (Body Medium; in the content, On Surface Variant). */
 export function CardSubhead({ className, ...props }: CardSubheadProps) {
   return <p {...props} className={cx('mk-card-subhead', className)} />
 }
 
 export interface CardMediaProps extends HTMLAttributes<HTMLDivElement> {
-  /** Referencia al contenedor de la imagen. */
+  /** Ref to the media container. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Imagen o video de la tarjeta: el hijo (`<img>`, `<video>`, `<picture>` o el `Image` de Next.js)
- * cubre el contenedor con `object-fit: cover`.
+ * The card's image or video: the child (`<img>`, `<video>`, `<picture>` or the Next.js `Image`)
+ * covers the container with `object-fit: cover`.
  *
- * - Apilada: a todo el ancho, con la proporción `--mk-card-media-aspect-ratio` (por defecto
- *   360 / 188, la del kit), así escala con el ancho; con las esquinas de la tarjeta si es la
- *   primera o la última parte.
- * - Al costado (horizontal, o vertical ancha): del alto de la tarjeta y del ancho
- *   `--mk-card-media-size` (80 px en la horizontal, 40 % en la vertical ancha); al final, o al
- *   inicio si es la primera parte.
+ * - Stacked: at full width, with the `--mk-card-media-aspect-ratio` aspect ratio (defaults to
+ *   360 / 188, the kit's), so it scales with the width; with the card's corners if it is the
+ *   first or last part.
+ * - On the side (horizontal, or wide vertical): as tall as the card and `--mk-card-media-size`
+ *   wide (80 px in the horizontal one, 40 % in the wide vertical one); at the end, or at the start
+ *   if it is the first part.
  *
- * Una imagen decorativa lleva `alt=""`; si la imagen informa algo, su texto alternativo.
+ * A decorative image takes `alt=""`; if the image conveys something, its alternative text.
  */
 export function CardMedia({ className, ...props }: CardMediaProps) {
   return <div {...props} className={cx('mk-card-media', className)} />
 }
 
 export interface CardContentProps extends HTMLAttributes<HTMLDivElement> {
-  /** Referencia al contenido. */
+  /** Ref to the content. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Contenido de la tarjeta, con relleno de 16. El texto libre (`<p>`) es el texto de apoyo del
- * kit (Body Medium, On Surface Variant). Entre bloques hay 32 (`--mk-card-content-gap`), salvo
- * entre el título y su subtítulo. Crece para llenar la tarjeta, así `CardActions` queda abajo
- * cuando la tarjeta es más alta que su contenido (en una fila de una grilla).
+ * Card content, with 16 padding. Free text (`<p>`) is the kit's supporting text (Body Medium, On
+ * Surface Variant). There are 32 between blocks (`--mk-card-content-gap`), except between the
+ * headline and its subhead. It grows to fill the card, so `CardActions` stays at the bottom when
+ * the card is taller than its content (in a grid row).
  */
 export function CardContent({ className, ...props }: CardContentProps) {
   return <div {...props} className={cx('mk-card-content', className)} />
 }
 
 export interface CardActionsProps extends HTMLAttributes<HTMLDivElement> {
-  /** Referencia al contenedor de las acciones. */
+  /** Ref to the actions container. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Acciones de la tarjeta (botones), alineadas al final con 8 de separación. Se envuelven cuando no
- * entran en una línea, y en una tarjeta de menos de 240 px se apilan a todo el ancho. Van al final
- * de `CardContent` (como en el kit) o directamente en la tarjeta. Quedan por encima del área de
- * `CardPrimaryAction`.
+ * Card actions (buttons), aligned to the end with 8 between them. They wrap when they don't fit
+ * on one line, and in a card narrower than 240 px they stack at full width. They go at the end of
+ * `CardContent` (as in the kit) or directly in the card. They sit above `CardPrimaryAction`'s area.
  */
 export function CardActions({ className, ...props }: CardActionsProps) {
   return <div {...props} className={cx('mk-card-actions', className)} />

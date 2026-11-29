@@ -9,8 +9,8 @@ export interface DialogIconProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /**
- * Icono opcional sobre el título: 24 px, color `secondary`. Con icono, el icono y el título
- * se centran (el texto sigue alineado al inicio, como en Compose).
+ * Optional icon above the headline: 24 px, `secondary` color. With an icon, the icon and the
+ * headline are centered (the body text stays start-aligned, as in Compose).
  *
  * ```tsx
  * <DialogIcon><DeleteIcon /></DialogIcon>
@@ -39,13 +39,13 @@ export interface DialogActionsProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Acciones del diálogo, alineadas a la derecha con 8 px entre sí; si no entran en una fila,
- * pasan a la siguiente. Se usan `Button` de estilo `text`. La acción que confirma va última.
+ * The dialog's actions, aligned to the end with 8 px between them; if they do not fit in one row,
+ * they wrap to the next. Use `text` style `Button`s. The confirming action goes last.
  *
  * ```tsx
  * <DialogActions>
- *   <Button variant="text" onClick={cancel}>Cancelar</Button>
- *   <Button variant="text" onClick={confirm}>Aceptar</Button>
+ *   <Button variant="text" onClick={cancel}>Cancel</Button>
+ *   <Button variant="text" onClick={confirm}>OK</Button>
  * </DialogActions>
  * ```
  */

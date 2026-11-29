@@ -93,7 +93,7 @@ interface SelectContextValue {
   listboxRef: RefObject<HTMLDivElement | null>
   listboxId: string
   anchorName: string
-  /** Nombre de la lista: el mismo que el del campo. */
+  // Nombre de la lista: el mismo que el del campo.
   listName: { 'aria-labelledby'?: string | undefined; 'aria-label'?: string | undefined }
 }
 
@@ -108,19 +108,19 @@ function useSelect(part: string): SelectContextValue {
 const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extra}` : base)
 
 const OPTION_SELECTOR = '[role="option"]'
-/** Saltos de Re Pág y Av Pág (APG). */
+// Saltos de Re Pág y Av Pág (APG).
 const PAGE_STEP = 10
 
-/** Opciones habilitadas, en el orden del DOM (así valen los grupos). */
+// Opciones habilitadas, en el orden del DOM (así valen los grupos).
 function enabledOptions(listbox: HTMLElement | null): HTMLElement[] {
   if (!listbox) return []
   return [...listbox.querySelectorAll<HTMLElement>(`${OPTION_SELECTOR}:not([aria-disabled="true"])`)]
 }
 
-/** Texto de una opción en el DOM: el que busca la búsqueda por letra (y el respaldo del campo). */
+// Texto de una opción en el DOM: el que busca la búsqueda por letra (y el respaldo del campo).
 const optionText = (option: HTMLElement) => option.dataset['textValue'] ?? option.textContent?.trim() ?? ''
 
-/** Texto simple de unos hijos (textos y números, también en un arreglo); `undefined` si hay elementos. */
+// Texto simple de unos hijos (textos y números, también en un arreglo); `undefined` si hay elementos.
 function plainText(children: ReactNode): string | undefined {
   let text = ''
   let plain = true
@@ -131,20 +131,18 @@ function plainText(children: ReactNode): string | undefined {
   return plain ? text.trim() : undefined
 }
 
-/** Lo que el render sabe de los hijos: las partes del campo y el texto de la opción con el valor. */
+// Lo que el render sabe de los hijos: las partes del campo y el texto de la opción con el valor.
 interface Scan {
   labelId: string | null
   supportingId: string | null
-  /** Hay una opción con el valor y su texto se pudo sacar de las props. */
+  // Hay una opción con el valor y su texto se pudo sacar de las props.
   text: string | undefined
 }
 
-/**
- * Recorre los hijos de Select (y los de SelectContent y SelectGroup, a través de fragmentos) sin
- * renderizar: así la etiqueta, la ayuda y el texto del valor ya están en el HTML del servidor. Un
- * componente propio que envuelve una parte no se ve; para eso están el registro de las partes y la
- * lectura del DOM (ver arriba).
- */
+// Recorre los hijos de Select (y los de SelectContent y SelectGroup, a través de fragmentos) sin
+// renderizar: así la etiqueta, la ayuda y el texto del valor ya están en el HTML del servidor. Un
+// componente propio que envuelve una parte no se ve; para eso están el registro de las partes y la
+// lectura del DOM (ver arriba).
 function scanChildren(children: ReactNode, value: string, ids: { label: string; supporting: string }, scan: Scan) {
   Children.forEach(children, (child) => {
     if (!isValidElement<{ children?: ReactNode; id?: string; value?: string; textValue?: string }>(child)) return
@@ -166,7 +164,7 @@ export interface SelectProps
     HTMLAttributes<HTMLDivElement>,
     'color' | 'defaultValue' | 'onChange' | 'onInvalid' | 'role' | 'placeholder'
   > {
-  /** `filled` (default, with a container and a bottom indicator) or `outlined` (with a border). */
+  /** `filled` (with a container and a bottom indicator) or `outlined` (with a border). Defaults to `filled`. */
   variant?: SelectVariant | undefined
   /**
    * Shown in the field while no option is chosen: with a `SelectLabel`, only once the label floats
@@ -188,7 +186,7 @@ export interface SelectProps
   defaultOpen?: boolean | undefined
   /** The user asked to open or close the list, with the reason (`SelectOpenChangeReason`). */
   onOpenChange?: ((open: boolean, reason: SelectOpenChangeReason) => void) | undefined
-  /** Error state: error colours and `aria-invalid`. Put the message in `SelectSupporting`. */
+  /** Error state: error colors and `aria-invalid`. Put the message in `SelectSupporting`. */
   error?: boolean | undefined
   /** Disabled: not focusable, not submitted and not validated, like a disabled `<select>`. */
   disabled?: boolean | undefined
@@ -700,7 +698,7 @@ export function Select({
   )
 }
 
-/** Registra en el Select el id de una parte del campo (para las que vienen envueltas en otro componente). */
+// Registra en el Select el id de una parte del campo (para las que vienen envueltas en otro componente).
 function useRegisteredId(id: string, register: (id: string | null) => void) {
   useLayoutEffect(() => {
     register(id)
@@ -745,7 +743,7 @@ export interface SelectSupportingProps extends HTMLAttributes<HTMLDivElement> {}
 
 /**
  * Text below the field (Body Small), the same as `TextFieldSupporting`: the field's description
- * (`aria-describedby`). With `error` on the `Select` it takes the error colour: to show the error
+ * (`aria-describedby`). With `error` on the `Select` it takes the error color: to show the error
  * message, change its content.
  */
 export function SelectSupporting({ id, className, ...props }: SelectSupportingProps) {

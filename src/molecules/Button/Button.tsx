@@ -23,46 +23,46 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 export type ButtonShape = 'round' | 'square'
 
 interface ButtonOwnProps {
-  /** Estilo de color. Por defecto `filled`. */
+  /** Color style. Defaults to `filled`. */
   variant?: ButtonVariant | undefined
-  /** Tamaño de Material 3 Expressive: 32, 40, 56, 96 o 136 px de alto. Por defecto `sm`. */
+  /** Material 3 Expressive size: 32, 40, 56, 96 or 136 px tall. Defaults to `sm`. */
   size?: ButtonSize | undefined
-  /** Forma en reposo. Al presionar, y al seleccionar un toggle, pasa a una forma cuadrada. */
+  /** Resting shape. When pressed, and when a toggle is selected, it turns square. */
   shape?: ButtonShape | undefined
-  /** Iconos y texto. */
+  /** Icons and text. */
   children?: ReactNode
 }
 
 /**
- * Props del Button: las propias más una de tres formas (ADR-0010).
- * - Sin `href` ni `render`: un `<button type="button">` con sus atributos nativos, `ref` al
- *   `<button>`, `disabled` y `selected`, que lo convierte en un toggle (`aria-pressed`; sin
- *   definir, es un botón común; el estilo `text` no tiene versión toggle en Material 3).
- * - Con `href`: un `<a>` con sus atributos (`target`, `download`…) y `ref` al `<a>`.
- * - Con `render`: el `Link` del enrutador.
- * Las dos formas de enlace no aceptan `selected`, `disabled` ni `aria-disabled`.
+ * Button props: its own plus one of three forms (ADR-0010).
+ * - Without `href` or `render`: a `<button type="button">` with its native attributes, `ref` to
+ *   the `<button>`, `disabled` and `selected`, which makes it a toggle (`aria-pressed`; when
+ *   undefined, it is a plain button; the `text` style has no toggle version in Material 3).
+ * - With `href`: an `<a>` with its attributes (`target`, `download`…) and `ref` to the `<a>`.
+ * - With `render`: the router's `Link`.
+ * The two link forms don't accept `selected`, `disabled` or `aria-disabled`.
  */
 export type ButtonProps = ToggleButtonOrLinkProps<ButtonOwnProps>
 
 /**
- * Botón de Material 3 Expressive.
+ * Material 3 Expressive button.
  *
- * Los iconos se pasan como hijos, sin propiedades especiales: el CSS les da el tamaño del
- * botón y la separación. Con `href` o `render` es un enlace que se ve igual.
+ * Icons are passed as children, with no special props: the CSS gives them the button's size and
+ * spacing. With `href` or `render` it is a link that looks the same.
  *
- * Personalización con variables CSS (se heredan; las define la Toolbar para sus botones):
+ * Customization with CSS variables (inherited; the Toolbar sets them for its buttons):
  * `--mk-button-unselected-container`, `--mk-button-unselected-color`,
- * `--mk-button-selected-container` y `--mk-button-selected-color` cambian los colores del toggle
- * del estilo `filled` (el de por defecto) sin seleccionar y seleccionado. Deshabilitado conserva
- * los suyos. `--mk-button-selected-round: 1` deja redondo al toggle seleccionado (de cualquier
- * estilo; por defecto pasa a cuadrado).
+ * `--mk-button-selected-container` and `--mk-button-selected-color` change the toggle colors of
+ * the `filled` style (the default) when unselected and selected. Disabled keeps its own.
+ * `--mk-button-selected-round: 1` keeps the selected toggle round (in any style; by default it
+ * turns square).
  *
  * ```tsx
- * <Button>Guardar</Button>
- * <Button variant="tonal" size="md"><svg …/>Crear</Button>
- * <Button variant="outlined" selected={on} onClick={() => setOn(!on)}>Favorito</Button>
- * <Button variant="text" href="/pedidos/42">Ver detalle</Button>
- * <Button render={<Link href="/pedidos/42" />}>Ver detalle</Button>
+ * <Button>Save</Button>
+ * <Button variant="tonal" size="md"><svg …/>Create</Button>
+ * <Button variant="outlined" selected={on} onClick={() => setOn(!on)}>Favorite</Button>
+ * <Button variant="text" href="/orders/42">View details</Button>
+ * <Button render={<Link href="/orders/42" />}>View details</Button>
  * ```
  */
 export function Button(props: ButtonProps) {

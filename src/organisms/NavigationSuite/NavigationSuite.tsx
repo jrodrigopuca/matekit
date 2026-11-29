@@ -26,64 +26,67 @@ import { navigationItem, type NavigationItemOwnProps } from '../../internal/navi
 import { warnTooManyDestinations } from '../../internal/navigation-count.ts'
 
 /**
- * Qué presentación usa. `auto` (por defecto) la elige la ventana, con la regla de Compose
- * (`NavigationSuiteScaffoldDefaults.navigationSuiteType`):
- * - ancho compact (menos de 600 px, `WINDOW_WIDTH.medium`): barra con destinos verticales;
- * - si no, alto compact (menos de 480 px, `WINDOW_HEIGHT.medium`; un teléfono acostado): barra con
- *   destinos horizontales;
- * - si no: rail contraído (también desde 1200 px: matekit, como Compose, no expande el rail solo).
+ * Which presentation it uses. With `auto` (the default) the window chooses, following Compose's
+ * rule (`NavigationSuiteScaffoldDefaults.navigationSuiteType`):
+ * - compact width (under 600 px, `WINDOW_WIDTH.medium`): a bar with vertical destinations;
+ * - otherwise, compact height (under 480 px, `WINDOW_HEIGHT.medium`; a phone in landscape): a bar
+ *   with horizontal destinations;
+ * - otherwise: a collapsed rail (also from 1200 px: matekit, like Compose, does not expand the rail
+ *   by itself).
  *
- * `bar` fija la barra (destinos verticales en ancho compact, horizontales desde 600) y `rail`, el
- * rail contraído, en cualquier ventana.
+ * `bar` always uses the bar (vertical destinations at compact width, horizontal from 600) and
+ * `rail` the collapsed rail, in any window.
  */
 export type NavigationSuiteLayout = 'auto' | 'bar' | 'rail'
 
 export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
-  /** Presentación: `auto` (por defecto, por la ventana), `bar` o `rail`. Ver `NavigationSuiteLayout`. */
+  /** Presentation: `auto` (by the window), `bar` or `rail`. See `NavigationSuiteLayout`. Defaults to `auto`. */
   layout?: NavigationSuiteLayout | undefined
-  /** Referencia al `<nav>`. */
+  /** Ref to the `<nav>`. */
   ref?: Ref<HTMLElement> | undefined
 }
 
 /**
- * Navegación adaptable: los destinos se escriben una vez y se presentan como `NavigationBar` o como
- * `NavigationRail` contraído según la ventana, como `NavigationSuiteScaffold` de Compose. Para
- * elegir a mano, usar `NavigationBar` y `NavigationRail` directamente.
+ * Adaptive navigation: the destinations are written once and shown as a `NavigationBar` or as a
+ * collapsed `NavigationRail` depending on the window, like Compose's `NavigationSuiteScaffold`. To
+ * choose by hand, use `NavigationBar` and `NavigationRail` directly.
  *
  * ```tsx
- * <NavigationSuite aria-label="Principal">
+ * <NavigationSuite aria-label="Main">
  *   <NavigationSuiteHeader>
- *     <Fab label="Redactar"><EditIcon /></Fab>
+ *     <Fab label="Write"><EditIcon /></Fab>
  *   </NavigationSuiteHeader>
  *   <NavigationSuiteItem href="/" current>
  *     <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
- *     <NavigationSuiteItemLabel>Inicio</NavigationSuiteItemLabel>
+ *     <NavigationSuiteItemLabel>Home</NavigationSuiteItemLabel>
  *   </NavigationSuiteItem>
  *   …
  * </NavigationSuite>
  * ```
  *
- * - **Sin JavaScript:** la elección es CSS (media queries con los cortes de `WINDOW_WIDTH` y
- *   `WINDOW_HEIGHT`), así que sirve desde un Server Component y no cambia al hidratar.
- * - **Barra:** 64 de alto en `surface-container`, destinos repartidos, zona segura abajo y a los
- *   costados. **Rail:** 96 de ancho, sin fondo, alto de su contenedor (se desplaza si no entra),
- *   44 arriba y 56 abajo, 4 entre destinos, zona segura arriba, abajo y al inicio.
- * - **Ubicación:** la aplicación la pone en su disposición (abajo para la barra, al inicio para el
- *   rail) con las mismas media queries; ver la página del playground.
- * - **Rail expandido:** no hay. Para expandir, el botón de menú del bloque superior abre un
- *   `ModalNavigationRail` con los mismos destinos (como el `ModalWideNavigationRail` de Compose), o
- *   la aplicación usa `NavigationRail` con `expanded`.
+ * - **No JavaScript:** the choice is CSS (media queries with the `WINDOW_WIDTH` and
+ *   `WINDOW_HEIGHT` breakpoints), so it works from a Server Component and does not change on
+ *   hydration.
+ * - **Bar:** 64 tall on `surface-container`, destinations spread out, safe area at the bottom and
+ *   the sides. **Rail:** 96 wide, no background, as tall as its container (scrolls if it does not
+ *   fit), 44 at the top and 56 at the bottom, 4 between destinations, safe area at the top, bottom
+ *   and start.
+ * - **Placement:** the app places it in its layout (at the bottom for the bar, at the start for the
+ *   rail) with the same media queries; see the playground page.
+ * - **Expanded rail:** there is none. To expand, the menu button in the header opens a
+ *   `ModalNavigationRail` with the same destinations (like Compose's `ModalWideNavigationRail`), or
+ *   the app uses `NavigationRail` with `expanded`.
  *
- * Las props nativas y `ref` llegan al `<nav>`. Si la página tiene más de un `<nav>`, darle nombre con
+ * Native props and `ref` reach the `<nav>`. If the page has more than one `<nav>`, name it with
  * `aria-label`.
  *
- * **Destinos: de 3 a 5** en cualquier ventana, porque en una compacta (o baja) se presenta como barra
- * (guía de Material); con `layout="rail"`, que nunca es una barra, **de 3 a 7**. Como barra, los
- * destinos se reparten el ancho y se achican hasta 24 px sin desbordar (como `NavigationBar`); como
- * rail, se desplaza en vertical si no entran. Por arriba del límite avisa en desarrollo
- * (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`). Cuenta los
- * `NavigationSuiteItem` hijos (también en arrays, fragmentos o envueltos de a uno, como en un
- * `Tooltip`); no ve los que dibuja otro componente.
+ * **Destinations: 3 to 5** in any window, because in a compact (or short) one it is shown as a bar
+ * (Material guidance); with `layout="rail"`, which is never a bar, **3 to 7**. As a bar, the
+ * destinations share the width and shrink down to 24 px without overflowing (like `NavigationBar`);
+ * as a rail, it scrolls vertically if they do not fit. Above the limit it warns in development
+ * (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`). It counts the child `NavigationSuiteItem`s (also in
+ * arrays, fragments or wrapped one by one, as in a `Tooltip`); it does not see those rendered by
+ * another component.
  */
 export function NavigationSuite({ layout = 'auto', className, ...props }: NavigationSuiteProps) {
   warnTooManyDestinations(layout === 'rail' ? 'NavigationSuiteRail' : 'NavigationSuite', props.children, NavigationSuiteItem)
@@ -95,24 +98,24 @@ export interface NavigationSuiteHeaderProps extends HTMLAttributes<HTMLDivElemen
 }
 
 /**
- * Bloque superior del rail (el `primaryActionContent` de Compose): el botón de menú y el `Fab`, uno
- * debajo del otro con 4 de separación y 40 hasta los destinos, como `NavigationRailHeader`. En la
- * barra no se muestra (Compose tampoco lo pone en la barra): si la acción tiene que estar siempre,
- * la aplicación la ubica también fuera de la barra.
+ * The rail's header (Compose's `primaryActionContent`): the menu button and the `Fab`, one below
+ * the other with 4 between them and 40 to the destinations, like `NavigationRailHeader`. It is not
+ * shown in the bar (Compose does not put it in the bar either): if the action must always be
+ * available, the app also places it outside the bar.
  */
 export function NavigationSuiteHeader({ className, ...props }: NavigationSuiteHeaderProps) {
   return <div {...props} className={cx('mk-navigation-rail-header mk-navigation-suite-header', className)} />
 }
 
-/** Con `href`, el elemento es un `<a>`. */
+/** With `href`, the element is an `<a>`. */
 export type NavigationSuiteItemLinkProps = NavigationItemOwnProps & LinkElementProps
 
-/** Sin `href`, el elemento es un `<button type="button">`. */
+/** Without `href`, the element is a `<button type="button">`. */
 export type NavigationSuiteItemButtonProps = NavigationItemOwnProps & ButtonElementProps
 
 /**
- * Con `render`, el elemento que se pase (el `Link` del enrutador), clonado con las clases,
- * `aria-current` y las partes como hijos.
+ * With `render`, the element passed (the router's `Link`), cloned with the classes,
+ * `aria-current` and the parts as children.
  */
 export type NavigationSuiteItemRenderProps = NavigationItemOwnProps & RenderElementProps
 
@@ -122,13 +125,13 @@ export type NavigationSuiteItemProps =
   | NavigationSuiteItemRenderProps
 
 /**
- * Destino. Un `<a>` si recibe `href`, un `<button type="button">` si no, o el elemento de `render`
- * (el `Link` del enrutador). El activo lleva `aria-current="page"`. Es el destino de la
- * `NavigationBar` (comparten el código y el CSS): icono sobre la etiqueta en la barra de un teléfono
- * y en el rail, al lado en la barra de una ventana baja.
+ * A destination. An `<a>` when given `href`, a `<button type="button">` otherwise, or the `render`
+ * element (the router's `Link`). The current one gets `aria-current="page"`. It is the
+ * `NavigationBar` destination (they share code and CSS): icon above the label in a phone's bar and
+ * in the rail, beside it in the bar of a short window.
  *
- * El nombre accesible sale del contenido (la etiqueta y el `label` de la insignia); sin etiqueta,
- * hace falta `aria-label`.
+ * The accessible name comes from the content (the label and the badge's `label`); without a label,
+ * `aria-label` is required.
  */
 export function NavigationSuiteItem(props: NavigationSuiteItemProps) {
   return navigationItem('NavigationSuiteItem', 'mk-navigation-bar-item', {
@@ -142,8 +145,8 @@ export interface NavigationSuiteItemIconProps extends HTMLAttributes<HTMLSpanEle
 }
 
 /**
- * Icono del destino (24 px), dentro del indicador; decorativo. Para el icono relleno del activo,
- * pasarle el mismo booleano que a `current`: `<StarIcon filled={current} />`.
+ * The destination's icon (24 px), inside the indicator; decorative. For the filled icon of the
+ * current destination, pass it the same boolean as `current`: `<StarIcon filled={current} />`.
  */
 export function NavigationSuiteItemIcon({ className, ...props }: NavigationSuiteItemIconProps) {
   return (
@@ -159,7 +162,7 @@ export interface NavigationSuiteItemLabelProps extends HTMLAttributes<HTMLSpanEl
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
-/** Etiqueta del destino (Label Medium), en una línea, recortada con puntos suspensivos si no entra. */
+/** The destination's label (Label Medium), on one line, truncated with an ellipsis if it does not fit. */
 export function NavigationSuiteItemLabel({ className, ...props }: NavigationSuiteItemLabelProps) {
   return <span {...props} className={cx('mk-navigation-bar-item-label mk-navigation-suite-item-label', className)} />
 }

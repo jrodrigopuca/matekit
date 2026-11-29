@@ -33,7 +33,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger, useMenu, type MenuItemProps, 
 import { fabMenuStrings } from './strings.ts'
 
 /**
- * The kit's colour sets, named like `FabColor` after the colour of the closed FAB: the closed FAB
+ * The kit's color sets, named like `FabColor` after the color of the closed FAB: the closed FAB
  * and the items in `X-container` with `on-X-container`; open, the close button in `X` with `on-X`.
  */
 export type FabMenuColor = Extract<FabColor, 'primary-container' | 'secondary-container' | 'tertiary-container'>
@@ -46,7 +46,7 @@ function useFabMenu(part: string): FabMenuColor {
   return color
 }
 
-/** Demoras de entrada y salida de un elemento, en ms. */
+// Demoras de entrada y salida de un elemento, en ms.
 export interface FabMenuItemDelay {
   enter: number
   exit: number
@@ -58,10 +58,8 @@ const StaggerContext = createContext<FabMenuItemDelay>({ enter: 0, exit: 0 })
 // rigidez 800, amortiguación 1 (crítica). Compose anima con él la cantidad de elementos visibles.
 const SLOW_EFFECTS_OMEGA = Math.sqrt(800)
 
-/**
- * Primer instante (ms) en que la envolvente del resorte crítico, (1 + ωt)·e^(−ωt), baja a `c` o
- * menos (0 < c ≤ 1). Es decreciente, así que alcanza con bisección.
- */
+// Primer instante (ms) en que la envolvente del resorte crítico, (1 + ωt)·e^(−ωt), baja a `c` o
+// menos (0 < c ≤ 1). Es decreciente, así que alcanza con bisección.
 function crossing(c: number): number {
   if (c >= 1) return 0
   const envelope = (u: number) => (1 + u) * Math.exp(-u)
@@ -75,16 +73,14 @@ function crossing(c: number): number {
   return Math.round((hi / SLOW_EFFECTS_OMEGA) * 1000)
 }
 
-/**
- * Demoras del escalonado de Compose (`FloatingActionButtonMenuItemColumn`, ADR-0033) para `count`
- * elementos, en el orden del DOM (el primero es el de arriba, el último el más cercano al FAB).
- *
- * Compose anima un entero de 0 a N (abrir) o de N a 0 (cerrar) con SlowEffects; el valor se trunca
- * (`Int.VectorConverter`) y el elemento de índice i se ve si i ≥ N − valor. Cada uno, al aparecer o
- * desaparecer, anima su ancho (FastSpatial) y su opacidad (FastEffects): eso es CSS. El resorte
- * termina cuando le falta menos de 1 (`visibilityThreshold = 1`), así que al abrir los dos de arriba
- * aparecen juntos; al cerrar, el de arriba se va enseguida.
- */
+// Demoras del escalonado de Compose (`FloatingActionButtonMenuItemColumn`, ADR-0033) para `count`
+// elementos, en el orden del DOM (el primero es el de arriba, el último el más cercano al FAB).
+//
+// Compose anima un entero de 0 a N (abrir) o de N a 0 (cerrar) con SlowEffects; el valor se trunca
+// (`Int.VectorConverter`) y el elemento de índice i se ve si i ≥ N − valor. Cada uno, al aparecer o
+// desaparecer, anima su ancho (FastSpatial) y su opacidad (FastEffects): eso es CSS. El resorte
+// termina cuando le falta menos de 1 (`visibilityThreshold = 1`), así que al abrir los dos de arriba
+// aparecen juntos; al cerrar, el de arriba se va enseguida.
 export function fabMenuStagger(count: number): FabMenuItemDelay[] {
   return Array.from({ length: count }, (_, i) => {
     const needed = Math.min(count - i, count - 1)
@@ -96,37 +92,37 @@ export function fabMenuStagger(count: number): FabMenuItemDelay[] {
 
 export interface FabMenuProps extends MenuProps {
   /**
-   * Colour set of the FAB and the items, named after the closed FAB's colour, the same values as
+   * Color set of the FAB and the items, named after the closed FAB's color, the same values as
    * `Fab`'s `color` (`FabMenuColor`). Defaults to `primary-container`.
    */
   color?: FabMenuColor | undefined
 }
 
 /**
- * FAB menu de Material 3 Expressive: un FAB que se transforma en el botón de cerrar y muestra encima
- * una columna de acciones, alineadas a su borde final. Es el `Menu` de matekit (patrón "menu button"
- * de WAI-ARIA APG) con otra presentación: no dibuja ningún elemento, agrupa el FAB
- * (`FabMenuTrigger`) y la columna (`FabMenuContent`). Acepta las props del `Menu` (`open`,
- * `defaultOpen`, `onOpenChange(open, reason)` with `MenuOpenChangeReason`).
+ * Material 3 Expressive FAB menu: a FAB that morphs into the close button and shows a column of
+ * actions above it, aligned to its end edge. It is matekit's `Menu` (the WAI-ARIA APG "menu button"
+ * pattern) with another presentation: it renders no element, it groups the FAB (`FabMenuTrigger`)
+ * and the column (`FabMenuContent`). It takes the `Menu` props (`open`, `defaultOpen`,
+ * `onOpenChange(open, reason)` with `MenuOpenChangeReason`).
  *
- * **No se posiciona solo**, como `Fab`: la aplicación ubica el `FabMenuTrigger` (por ejemplo en la
- * esquina inferior final, a 16 px de los bordes); la columna aparece en la capa superior, 8 px por
- * encima del FAB.
+ * **It does not position itself**, like `Fab`: the app places the `FabMenuTrigger` (for example in
+ * the bottom end corner, 16 px from the edges); the column appears in the top layer, 8 px above the
+ * FAB.
  *
  * ```tsx
  * <FabMenu color="tertiary-container">
- *   <FabMenuTrigger label="Crear"><AddIcon /></FabMenuTrigger>
+ *   <FabMenuTrigger label="Create"><AddIcon /></FabMenuTrigger>
  *   <FabMenuContent>
- *     <FabMenuItem onSelect={newNote}><EditIcon />Nota</FabMenuItem>
- *     <FabMenuItem onSelect={newList}><CheckIcon />Lista</FabMenuItem>
+ *     <FabMenuItem onSelect={newNote}><EditIcon />Note</FabMenuItem>
+ *     <FabMenuItem onSelect={newList}><CheckIcon />List</FabMenuItem>
  *   </FabMenuContent>
  * </FabMenu>
  * ```
  *
- * - **Teclado** (el del Menu): en el FAB, Enter, Espacio y flecha abajo abren y enfocan el primer
- *   elemento (el de arriba); flecha arriba, el último (el más cercano al FAB). Adentro, flechas con
- *   vuelta, Inicio, Fin y letra; Escape cierra y devuelve el foco al FAB; Tab cierra y sigue.
- * - Un clic en el FAB abierto, o fuera de la columna, la cierra.
+ * - **Keyboard** (the Menu's): on the FAB, Enter, Space and Down Arrow open it and focus the first
+ *   item (the top one); Up Arrow, the last one (closest to the FAB). Inside, arrows with wrap-around,
+ *   Home, End and typeahead; Escape closes and returns focus to the FAB; Tab closes and moves on.
+ * - A click on the open FAB, or outside the column, closes it.
  */
 export function FabMenu({ color = 'primary-container', children, ...props }: FabMenuProps) {
   return (
@@ -139,9 +135,9 @@ export function FabMenu({ color = 'primary-container', children, ...props }: Fab
 export interface FabMenuTriggerProps
   extends Omit<ButtonElementProps, 'aria-label' | 'disabled' | 'aria-haspopup' | 'aria-expanded' | 'aria-controls'> {
   /**
-   * Nombre accesible del FAB (se vuelve `aria-label`), que también nombra al menú. Por defecto
-   * `"More actions"`; conviene uno que nombre las acciones ("Crear"). No cambia al abrir: el estado
-   * lo anuncia `aria-expanded`.
+   * Accessible name of the FAB (becomes `aria-label`), which also names the menu. Defaults to
+   * "More actions"; prefer one that names the actions ("Create"). It does not change on open:
+   * `aria-expanded` announces the state.
    */
   label?: string | undefined
   /**
@@ -151,9 +147,9 @@ export interface FabMenuTriggerProps
    * change. Defaults to `sm`.
    */
   size?: FabSize | undefined
-  /** Elevación más baja, como `Fab` (`lowered`). */
+  /** Lower elevation, as in `Fab` (`lowered`). */
   lowered?: boolean | undefined
-  /** El icono del FAB cerrado (`<AddIcon />`); abierto, se cruza con el de cerrar. */
+  /** The closed FAB's icon (`<AddIcon />`); when open, it crossfades with the close icon. */
   children?: ReactNode
 }
 
@@ -193,20 +189,20 @@ export function FabMenuTrigger({
 }
 
 export interface FabMenuContentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'color'> {
-  /** Referencia al contenedor (`role="menu"`, un popover). */
+  /** Ref to the container (`role="menu"`, a popover). */
   ref?: Ref<HTMLDivElement> | undefined
-  /** Los `FabMenuItem`, de arriba hacia el FAB. */
+  /** The `FabMenuItem`s, from the top down to the FAB. */
   children?: ReactNode
 }
 
 /**
- * La columna de acciones: el `MenuContent` del Menu (`role="menu"`, un popover en la capa superior
- * con el nombre del FAB), sin fondo ni sombra, ubicado encima del FAB y alineado a su borde final
- * (CSS anchor positioning), con 4 px entre elementos y 8 hasta el FAB. Cada elemento aparece
- * escalonado, desde el FAB hacia arriba, creciendo desde el borde final.
+ * The column of actions: the Menu's `MenuContent` (`role="menu"`, a popover in the top layer named
+ * after the FAB), with no background or shadow, placed above the FAB and aligned to its end edge
+ * (CSS anchor positioning), with 4 px between items and 8 to the FAB. Each item appears staggered,
+ * from the FAB upwards, growing from the end edge.
  *
- * Los elementos tienen que ser hijos directos (el escalonado cuenta los hijos). Props nativas,
- * `className`, `style` y `ref` llegan al contenedor.
+ * The items must be direct children (the stagger counts the children). Native props, `className`,
+ * `style` and `ref` reach the container.
  */
 export function FabMenuContent({ className, children, ...props }: FabMenuContentProps) {
   useFabMenu('FabMenuContent')
@@ -225,15 +221,15 @@ export function FabMenuContent({ className, children, ...props }: FabMenuContent
   )
 }
 
-/** Props de `FabMenuItem`: las de un `MenuItem` común (una acción, sin selección). */
+/** `FabMenuItem` props: those of a regular `MenuItem` (an action, no selection). */
 export type FabMenuItemProps = Omit<Extract<MenuItemProps, { type?: 'item' | undefined }>, 'type' | 'selected'>
 
 /**
- * Una acción del FAB menu: un `MenuItem` (`role="menuitem"`, fuera del orden de Tab) con forma de
- * píldora de 56 px, en `X-container` con `on-X-container`, icono de 24 y etiqueta en Title Medium,
- * escritos como hijos (`<EditIcon />Nota`). Elegirlo llama a `onSelect` y cierra el menú;
- * `disabled` lo anuncia y lo deja enfocable sin activarlo (APG), atenuado. Props nativas y `ref`
- * llegan al `<button>`.
+ * An action of the FAB menu: a `MenuItem` (`role="menuitem"`, out of the Tab order) shaped as a
+ * 56 px pill, in `X-container` with `on-X-container`, a 24 px icon and a Title Medium label, written
+ * as children (`<EditIcon />Note`). Choosing it calls `onSelect` and closes the menu; `disabled`
+ * announces it and keeps it focusable without activating it (APG), dimmed. Native props and `ref`
+ * reach the `<button>`.
  */
 export function FabMenuItem({ className, style, ...props }: FabMenuItemProps) {
   const color = useFabMenu('FabMenuItem')

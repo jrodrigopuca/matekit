@@ -3,9 +3,9 @@
 // strings.xml: m3c_wide_navigation_rail_pane_title y m3c_wide_navigation_rail_close_rail).
 
 export interface ModalNavigationRailStrings {
-  /** `ModalNavigationRail` `label`: el nombre del diálogo. */
+  /** `ModalNavigationRail` `label`: the dialog's name. */
   label: string
-  /** `ModalNavigationRailClose` `label`: el botón que cierra el rail. */
+  /** `ModalNavigationRailClose` `label`: the button that closes the rail. */
   closeLabel: string
 }
 

@@ -23,20 +23,18 @@ export interface NavigationItemOwnProps {
    * `aria-current` (React Router's `NavLink`). The same name as `ListItemAction` and `TabLink`.
    */
   current?: boolean | undefined
-  /** Icono, etiqueta y, si hace falta, `Badge`. */
+  /** Icon, label and, when needed, a `Badge`. */
   children?: ReactNode
 }
 
 export type NavigationItemProps = NavigationItemOwnProps &
   (LinkElementProps | ButtonElementProps | RenderElementProps)
 
-/**
- * Dibuja un destino de navegación.
- *
- * @param name nombre del componente, para el mensaje de error de `render`.
- * @param base clase base (`mk-navigation-bar-item`, `mk-navigation-rail-item`); el indicador
- *   lleva `${base}-indicator`.
- */
+// Dibuja un destino de navegación.
+//
+// name: nombre del componente, para el mensaje de error de `render`.
+// base: clase base (`mk-navigation-bar-item`, `mk-navigation-rail-item`); el indicador
+//   lleva `${base}-indicator`.
 export function navigationItem(name: string, base: string, props: NavigationItemProps) {
   const { current, className, children, ...rest } = props
   const ariaCurrent = current ? { 'aria-current': 'page' as const } : {}

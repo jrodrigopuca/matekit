@@ -73,48 +73,48 @@ const RangeSliderContext = createContext<RangeSliderContextValue | null>(null)
 
 export interface RangeSliderProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'children'> {
-  /** Valores (controlado): inicio y fin. */
+  /** Values (controlled): start and end. */
   value?: RangeSliderValue | undefined
-  /** Valores iniciales (no controlado). Sin ellos, un tercio y dos tercios del recorrido. */
+  /** Initial values (uncontrolled). Without them, one third and two thirds of the range. */
   defaultValue?: RangeSliderValue | undefined
-  /** Se llama con los dos valores y el evento del input que cambió. */
+  /** Called with both values and the event of the input that changed. */
   onValueChange?: ((value: RangeSliderValue, event: ChangeEvent<HTMLInputElement>) => void) | undefined
-  /** Mínimo. Por defecto 0. */
+  /** Minimum. Defaults to `0`. */
   min?: number | undefined
-  /** Máximo. Por defecto 100. */
+  /** Maximum. Defaults to `100`. */
   max?: number | undefined
-  /** Paso. Por defecto 1. */
+  /** Step. Defaults to `1`. */
   step?: number | undefined
-  /** Deshabilita los dos handles. */
+  /** Disables both handles. */
   disabled?: boolean | undefined
-  /** Tamaño de Material 3 Expressive: pista de 16, 24, 40, 56 o 96. Por defecto `xs`. */
+  /** Material 3 Expressive size: track of 16, 24, 40, 56 or 96. Defaults to `xs`. */
   size?: SliderSize | undefined
-  /** `vertical`: el mínimo abajo. Por defecto `horizontal`. */
+  /** `vertical`: the minimum at the bottom. Defaults to `horizontal`. */
   orientation?: SliderOrientation | undefined
-  /** Un punto en cada paso. Pensado para pocos pasos. */
+  /** A dot at every step. Meant for few steps. */
   ticks?: boolean | undefined
-  /** Indicador de valor al presionar, al arrastrar y con foco de teclado. Por defecto `true`. */
+  /** Value indicator while pressing, dragging and with keyboard focus. Defaults to `true`. */
   valueIndicator?: boolean | undefined
-  /** Texto de los valores en el indicador y en `aria-valuetext`: una función o un `Intl.NumberFormat`. */
+  /** Text of the values in the indicator and in `aria-valuetext`: a function or an `Intl.NumberFormat`. */
   format?: SliderFormat | undefined
-  /** `RangeSliderStart` y `RangeSliderEnd`. */
+  /** `RangeSliderStart` and `RangeSliderEnd`. */
   children?: ReactNode
-  /** Referencia al contenedor. */
+  /** Ref to the container. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Slider de rango de Material 3 Expressive: dos handles, cada uno un `<input type="range">`
- * nativo (`RangeSliderStart` y `RangeSliderEnd`, con su nombre accesible y su `name`). Los
- * handles no se cruzan.
+ * Material 3 Expressive range slider: two handles, each a native `<input type="range">`
+ * (`RangeSliderStart` and `RangeSliderEnd`, with their own accessible name and `name`). The
+ * handles do not cross.
  *
- * Las props del contenedor (`className`, `style`, `id`, `aria-*`…) van al `<div>`; con
- * `aria-label` o `aria-labelledby` el contenedor pasa a ser un grupo (`role="group"`).
+ * The container props (`className`, `style`, `id`, `aria-*`…) go to the `<div>`; with
+ * `aria-label` or `aria-labelledby` the container becomes a group (`role="group"`).
  *
  * ```tsx
- * <RangeSlider defaultValue={[20, 80]} aria-label="Precio">
- *   <RangeSliderStart label="Precio mínimo" name="desde" />
- *   <RangeSliderEnd label="Precio máximo" name="hasta" />
+ * <RangeSlider defaultValue={[20, 80]} aria-label="Price">
+ *   <RangeSliderStart label="Minimum price" name="from" />
+ *   <RangeSliderEnd label="Maximum price" name="to" />
  * </RangeSlider>
  * ```
  */
@@ -263,7 +263,7 @@ type ThumbInputProps = Omit<
 
 export type RangeSliderThumbProps = ThumbInputProps &
   AccessibleNameProps & {
-    /** Referencia al `<input type="range">` nativo. */
+    /** Ref to the native `<input type="range">`. */
     ref?: Ref<HTMLInputElement> | undefined
   }
 
@@ -326,12 +326,12 @@ function RangeSliderThumb({
   )
 }
 
-/** Handle del inicio del rango (el valor menor), dentro de un `RangeSlider`. Necesita nombre accesible. */
+/** Handle for the start of the range (the lower value), inside a `RangeSlider`. Needs an accessible name. */
 export function RangeSliderStart(props: RangeSliderThumbProps) {
   return <RangeSliderThumb {...props} index={0} />
 }
 
-/** Handle del final del rango (el valor mayor), dentro de un `RangeSlider`. Necesita nombre accesible. */
+/** Handle for the end of the range (the higher value), inside a `RangeSlider`. Needs an accessible name. */
 export function RangeSliderEnd(props: RangeSliderThumbProps) {
   return <RangeSliderThumb {...props} index={1} />
 }

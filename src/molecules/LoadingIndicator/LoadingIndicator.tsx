@@ -29,39 +29,39 @@ import {
 } from './loading-indicator-data.ts'
 
 /**
- * El nombre accesible es obligatorio (ARIA lo exige en un `progressbar` y el indicador no tiene
- * texto visible): `label` (se vuelve `aria-label`), `aria-labelledby` (el id de una etiqueta
- * visible) o `aria-label`. TypeScript exige al menos uno (AccessibleNameProps).
+ * The accessible name is required (ARIA requires it on a `progressbar` and the indicator has no
+ * visible text): `label` (becomes `aria-label`), `aria-labelledby` (the id of a visible label) or
+ * `aria-label`. TypeScript requires at least one (AccessibleNameProps).
  */
 export type LoadingIndicatorProps = Omit<HTMLAttributes<HTMLSpanElement>, 'aria-label' | 'aria-labelledby' | 'role' | 'children'> &
   AccessibleNameProps & {
-  /** Con contenedor: un círculo `primary-container` con la forma en `on-primary-container`. */
+  /** With a container: a `primary-container` circle with the shape in `on-primary-container`. */
   contained?: boolean | undefined
   /**
-   * Progreso de 0 a 1 (fuera de eso se acota). Sin `value`, el indicador es indeterminado: gira
-   * y cambia de forma solo. Con `value`, es determinado: pasa del círculo a la forma de
-   * SoftBurst y gira media vuelta a medida que avanza.
+   * Progress from 0 to 1 (clamped outside that range). Without `value`, the indicator is
+   * indeterminate: it spins and changes shape on its own. With `value`, it is determinate: it goes
+   * from the circle to the SoftBurst shape and turns half a revolution as it advances.
    */
   value?: number | undefined
-  /** Referencia al `<span>` con `role="progressbar"`. */
+  /** Ref to the `<span>` with `role="progressbar"`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
 const repeat = { repeatCount: 'indefinite' } as const
 
 /**
- * Indicador de carga de Material 3 Expressive: una forma que gira y pasa por siete formas
- * (indeterminado) o que avanza con `value` (determinado). Mide 48 × 48; otro tamaño se da con
- * `width` y `height` en CSS y la forma se escala.
+ * Material 3 Expressive loading indicator: a shape that spins and morphs through seven shapes
+ * (indeterminate) or advances with `value` (determinate). It measures 48 × 48; set another size
+ * with `width` and `height` in CSS and the shape scales.
  *
- * Con movimiento reducido (`prefers-reduced-motion: reduce`), el indeterminado se muestra quieto
- * en la primera forma, latiendo en opacidad (la misma señal de actividad que los indicadores de
- * progreso indeterminados); el determinado queda quieto.
+ * With reduced motion (`prefers-reduced-motion: reduce`), the indeterminate one stays still on
+ * the first shape, pulsing in opacity (the same activity signal as the indeterminate progress
+ * indicators); the determinate one stays still.
  *
  * ```tsx
- * <LoadingIndicator label="Cargando mensajes" />
- * <LoadingIndicator contained label="Actualizando" />
- * <LoadingIndicator value={0.4} label="Subiendo foto" />
+ * <LoadingIndicator label="Loading messages" />
+ * <LoadingIndicator contained label="Refreshing" />
+ * <LoadingIndicator value={0.4} label="Uploading photo" />
  * ```
  */
 export function LoadingIndicator({

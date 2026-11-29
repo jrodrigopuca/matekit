@@ -37,10 +37,10 @@ import {
 
 const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extra}` : base)
 
-/** Campos donde el mouse selecciona o edita: ahí no empieza un arrastre con mouse. */
+// Campos donde el mouse selecciona o edita: ahí no empieza un arrastre con mouse.
 const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
 
-/** Hay un elemento con desplazamiento vertical, ya desplazado, entre `target` y el sheet. */
+// Hay un elemento con desplazamiento vertical, ya desplazado, entre `target` y el sheet.
 function scrolledBetween(target: Element, sheet: Element): boolean {
   for (let el: Element | null = target; el && el !== sheet; el = el.parentElement) {
     if (el.scrollTop > 0 && el.scrollHeight > el.clientHeight) {
@@ -66,10 +66,10 @@ interface Drag {
 
 export interface BottomSheetStandardProps extends Omit<HTMLAttributes<HTMLElement>, 'onClose'> {
   /**
-   * Standard (no modal): convive con el contenido, asomado (por defecto el asa y la primera línea
-   * del título, 80 px; sin título, 56 px; `--mk-bottom-sheet-peek-height` lo cambia) o expandido,
-   * sin scrim ni foco atrapado. Va como hijo de un `PaneScaffold` (o de un elemento con
-   * `position: relative`), contra su borde de abajo.
+   * Standard (non-modal): lives alongside the content, peeking (by default the handle and the first
+   * line of the title, 80 px; without a title, 56 px; `--mk-bottom-sheet-peek-height` changes it) or
+   * expanded, with no scrim or trapped focus. Goes as a child of a `PaneScaffold` (or of an element
+   * with `position: relative`), against its bottom edge.
    */
   modal: false
   /**
@@ -83,22 +83,23 @@ export interface BottomSheetStandardProps extends Omit<HTMLAttributes<HTMLElemen
    * refuses by keeping `open` (the sheet goes back to the peek).
    */
   onClose?: ((reason: BottomSheetCloseReason) => void) | undefined
-  /** Estado controlado: `partial` (asomado) o `expanded`. Ver `onStateChange`. */
+  /** Controlled state: `partial` (peeking) or `expanded`. See `onStateChange`. */
   state?: BottomSheetState | undefined
-  /** Estado inicial sin controlarlo. Por defecto `partial` (asomado), como Compose. */
+  /** Initial state, uncontrolled. Defaults to `partial` (peeking), as in Compose. */
   defaultState?: BottomSheetState | undefined
   /**
-   * El estado se asentó en otro valor (o, controlado, se pidió): al soltar un arrastre (`drag`), con
-   * el asa (`handle`) o al llegar el foco a algo que el asomo deja fuera de la vista (`focus`).
+   * The state settled on another value (or, when controlled, was requested): on releasing a drag
+   * (`drag`), with the handle (`handle`) or when focus reaches something the peek leaves out of view
+   * (`focus`).
    */
   onStateChange?: ((state: BottomSheetState, reason: BottomSheetStateChangeReason) => void) | undefined
   closeOnScrimClick?: never
   skipPartiallyExpanded?: never
-  /** Referencia al `<aside>`. */
+  /** Ref to the `<aside>`. */
   ref?: Ref<HTMLElement> | undefined
 }
 
-/** El sheet standard; lo dibuja `BottomSheet` con `modal={false}`. */
+// El sheet standard; lo dibuja `BottomSheet` con `modal={false}`.
 export function StandardBottomSheet({
   modal: _modal,
   open = true,
@@ -148,14 +149,14 @@ export function StandardBottomSheet({
     return () => sheet.removeEventListener('touchmove', onTouchMove)
   }, [])
 
-  /** Desplazamiento actual hacia abajo desde expandido, medido en pantalla (incluye el corrimiento). */
+  // Desplazamiento actual hacia abajo desde expandido, medido en pantalla (incluye el corrimiento).
   const currentOffset = (sheet: HTMLElement) => {
     const parent = sheet.offsetParent
     const top = parent ? parent.getBoundingClientRect().top + parent.clientTop : 0
     return sheet.getBoundingClientRect().top - top - sheet.offsetTop
   }
 
-  /** Anclas del arrastre: expandido en 0, asomado y, si se puede ocultar, oculto. */
+  // Anclas del arrastre: expandido en 0, asomado y, si se puede ocultar, oculto.
   const anchors = (sheet: HTMLElement): Anchor<BottomSheetState | 'hidden'>[] => {
     const height = sheet.offsetHeight
     // --_bottom-sheet-peek está registrada como <length>: su valor calculado ya viene en px.

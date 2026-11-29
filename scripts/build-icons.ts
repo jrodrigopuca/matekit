@@ -40,8 +40,8 @@ for (const [group, names] of Object.entries(list.groups)) {
     const fillable = icon.fill !== icon.outline
     index.push(`  { name: '${name}', component: ${component}, group: '${group}', fillable: ${fillable} },`)
     const doc = fillable
-      ? `/** Material Symbols "${name}". Con \`filled\`, la versión rellena (estado activo o seleccionado). */`
-      : `/** Material Symbols "${name}". No tiene versión rellena distinta: \`filled\` no lo cambia. */`
+      ? `/** Material Symbols "${name}". With \`filled\`, the filled version (active or selected state). */`
+      : `/** Material Symbols "${name}". It has no distinct filled version: \`filled\` does not change it. */`
     const args = fillable ? '{ filled = false, ...props }' : '{ filled: _filled, ...props }'
     blocks.push(`${doc}
 export function ${component}(${args}: FillableIconProps) {
@@ -72,16 +72,16 @@ const VIEWBOX = '${paths.viewBox}'
 
 export interface FillableIconProps extends IconProps {
   /**
-   * Versión rellena del icono, para el estado activo o seleccionado (destino actual de una
-   * barra de navegación, toggle seleccionado). En los iconos sin superficie que rellenar
-   * (\`fillable: false\` en \`ICONS\`), no cambia nada.
+   * Filled version of the icon, for the active or selected state (the current destination of a
+   * navigation bar, a selected toggle). Icons with no surface to fill (\`fillable: false\` in
+   * \`ICONS\`) do not change.
    */
   filled?: boolean | undefined
 }
 
 ${blocks.join('\n\n')}
 
-/** Lista de los iconos incluidos, para catálogos y pruebas. */
+/** The included icons, for catalogs and tests. */
 export const ICONS: ReadonlyArray<{
   name: string
   component: ComponentType<FillableIconProps>

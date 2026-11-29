@@ -48,7 +48,7 @@ type Part = 'subhead' | 'supporting' | 'actions'
 
 interface RichTooltipContextValue {
   open: boolean
-  /** Tiene acciones: diálogo no modal que se abre con un clic. */
+  // Tiene acciones: diálogo no modal que se abre con un clic.
   persistent: boolean
   parts: Record<Part, number>
   register: (part: Part) => () => void
@@ -71,7 +71,7 @@ function useRichTooltip(part: string): RichTooltipContextValue {
   return ctx
 }
 
-/** Registra una parte mientras está montada. */
+// Registra una parte mientras está montada.
 function usePart(part: Part, register: (part: Part) => () => void) {
   useLayoutEffect(() => register(part), [part, register])
 }
@@ -79,18 +79,16 @@ function usePart(part: Part, register: (part: Part) => () => void) {
 const TABBABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]'
 
-/** Elementos del contenido alcanzables con Tab, en orden. */
+// Elementos del contenido alcanzables con Tab, en orden.
 function tabbables(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => el.tabIndex >= 0 && el.checkVisibility())
 }
 
-/**
- * Con acciones: el disparador alterna el diálogo con un clic (Enter y Espacio en un botón también
- * llegan como clic); un clic afuera lo cierra sin mover el foco; Escape lo cierra y, si el foco
- * estaba adentro, lo devuelve al disparador; Tab desde el disparador entra a la primera acción,
- * Mayús+Tab desde la primera vuelve al disparador y Tab desde la última sigue después del
- * disparador (el diálogo se cierra). Si el foco se va a otro lado, se cierra.
- */
+// Con acciones: el disparador alterna el diálogo con un clic (Enter y Espacio en un botón también
+// llegan como clic); un clic afuera lo cierra sin mover el foco; Escape lo cierra y, si el foco
+// estaba adentro, lo devuelve al disparador; Tab desde el disparador entra a la primera acción,
+// Mayús+Tab desde la primera vuelve al disparador y Tab desde la última sigue después del
+// disparador (el diálogo se cierra). Si el foco se va a otro lado, se cierra.
 function usePersistentTriggers(
   enabled: boolean,
   triggerRef: RefObject<HTMLElement | null>,
@@ -175,26 +173,26 @@ export interface RichTooltipProps extends OpenStateProps {
 }
 
 /**
- * Rich tooltip de Material 3: subtítulo, texto y acciones opcionales. No dibuja ningún elemento:
- * agrupa el disparador (`RichTooltipTrigger`) y el contenido (`RichTooltipContent`).
+ * Material 3 rich tooltip: a subhead, text and optional actions. It renders no element: it groups
+ * the trigger (`RichTooltipTrigger`) and the content (`RichTooltipContent`).
  *
  * ```tsx
  * <RichTooltip>
- *   <RichTooltipTrigger><IconButton label="Ayuda"><HelpIcon /></IconButton></RichTooltipTrigger>
+ *   <RichTooltipTrigger><IconButton label="Help"><HelpIcon /></IconButton></RichTooltipTrigger>
  *   <RichTooltipContent>
- *     <RichTooltipSubhead>Copias automáticas</RichTooltipSubhead>
- *     <RichTooltipSupporting>Se guardan cada noche en tu cuenta.</RichTooltipSupporting>
- *     <RichTooltipActions><Button variant="text" size="sm">Configurar</Button></RichTooltipActions>
+ *     <RichTooltipSubhead>Automatic backups</RichTooltipSubhead>
+ *     <RichTooltipSupporting>They are saved every night to your account.</RichTooltipSupporting>
+ *     <RichTooltipActions><Button variant="text" size="sm">Configure</Button></RichTooltipActions>
  *   </RichTooltipContent>
  * </RichTooltip>
  * ```
  *
- * - **Sin acciones** es un tooltip: describe al disparador (`aria-describedby`) y aparece y se
- *   oculta como el plain (`Tooltip`).
- * - **Con acciones** es un diálogo no modal (`role="dialog"`, con el subtítulo como nombre): un
- *   clic en el disparador lo abre y lo cierra (`aria-expanded`); Tab entra a las acciones desde el
- *   disparador; Escape lo cierra y devuelve el foco al disparador; un clic afuera o llevar el foco
- *   a otro lado lo cierran.
+ * - **Without actions** it is a tooltip: it describes the trigger (`aria-describedby`) and shows
+ *   and hides like the plain one (`Tooltip`).
+ * - **With actions** it is a non-modal dialog (`role="dialog"`, named by the subhead): a click on
+ *   the trigger opens and closes it (`aria-expanded`); Tab from the trigger enters the actions;
+ *   Escape closes it and returns focus to the trigger; a click outside or moving focus elsewhere
+ *   closes it.
  */
 export function RichTooltip({ open, defaultOpen, onOpenChange, children }: RichTooltipProps) {
   const { isOpen, setOpen, isOpenNow } = useOpenState({ open, defaultOpen, onOpenChange })
@@ -246,18 +244,18 @@ interface TriggerChildProps {
 
 export interface RichTooltipTriggerProps {
   /**
-   * El disparador: un único elemento que pase `id`, `style`, `ref` y los `aria-*` a su elemento
-   * interactivo (IconButton, Button, los chips, `Interactive`). Con acciones, tiene que ser un
-   * botón: se abre con su clic.
+   * The trigger: a single element that passes `id`, `style`, `ref` and the `aria-*` props to its
+   * interactive element (IconButton, Button, the chips, `Interactive`). With actions, it must be a
+   * button: it opens with its click.
    */
   children: ReactElement<TriggerChildProps>
 }
 
 /**
- * Convierte el hijo en el disparador del rich tooltip, sin agregar elementos: le suma un `id` (si
- * no tiene uno), la `ref`, el `anchor-name` con el que el tooltip se ubica a su lado y, sin
- * acciones, `aria-describedby`; con acciones, `aria-haspopup="dialog"`, `aria-expanded` y
- * `aria-controls`. Un `onClick` propio que llama a `preventDefault()` evita que se abra o cierre.
+ * Turns the child into the rich tooltip's trigger, without adding elements: it adds an `id` (if it
+ * has none), the `ref`, the `anchor-name` the tooltip is placed next to and, without actions,
+ * `aria-describedby`; with actions, `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`.
+ * An own `onClick` that calls `preventDefault()` keeps it from opening or closing.
  */
 export function RichTooltipTrigger({ children }: RichTooltipTriggerProps) {
   const ctx = useRichTooltip('RichTooltipTrigger')
@@ -289,15 +287,15 @@ export function RichTooltipTrigger({ children }: RichTooltipTriggerProps) {
 }
 
 export interface RichTooltipContentProps extends HTMLAttributes<HTMLDivElement> {
-  /** Referencia al contenedor (el popover). */
+  /** Ref to the container (the popover). */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * El rich tooltip: un popover (`popover="manual"`, en la capa superior) arriba del disparador y
- * centrado, o debajo si arriba no entra, dentro de la ventana. Hasta 312 px de ancho (kit). Está
- * siempre montado y oculto mientras está cerrado (así la descripción existe aunque no se vea). Las
- * props nativas, `className`, `style` y `ref` llegan al contenedor.
+ * The rich tooltip: a popover (`popover="manual"`, in the top layer) above the trigger and
+ * centered, or below if it doesn't fit above, within the window. Up to 312 px wide (kit). It is
+ * always mounted and hidden while closed (so the description exists even when not visible). Native
+ * props, `className`, `style` and `ref` go to the container.
  */
 export function RichTooltipContent({ className, style, children, ref, ...props }: RichTooltipContentProps) {
   const ctx = useRichTooltip('RichTooltipContent')
@@ -332,14 +330,14 @@ export interface RichTooltipPartProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined
 }
 
-/** Subtítulo (Title Small). Con acciones, es el nombre del diálogo. */
+/** Subhead (Title Small). With actions, it is the dialog's name. */
 export function RichTooltipSubhead({ className, ...props }: RichTooltipPartProps) {
   const ctx = useRichTooltip('RichTooltipSubhead')
   usePart('subhead', ctx.register)
   return <div id={ctx.subheadId} {...props} className={cx('mk-rich-tooltip-subhead', className)} />
 }
 
-/** Texto de apoyo (Body Medium). Con acciones, es la descripción del diálogo. */
+/** Supporting text (Body Medium). With actions, it is the dialog's description. */
 export function RichTooltipSupporting({ className, ...props }: RichTooltipPartProps) {
   const ctx = useRichTooltip('RichTooltipSupporting')
   usePart('supporting', ctx.register)
@@ -347,8 +345,8 @@ export function RichTooltipSupporting({ className, ...props }: RichTooltipPartPr
 }
 
 /**
- * Fila de acciones: botones de texto (en el kit, `Button variant="text" size="sm"`). Su presencia
- * convierte el rich tooltip en un diálogo no modal que se abre con un clic.
+ * Actions row: text buttons (in the kit, `Button variant="text" size="sm"`). Its presence turns
+ * the rich tooltip into a non-modal dialog that opens with a click.
  */
 export function RichTooltipActions({ className, ...props }: RichTooltipPartProps) {
   const ctx = useRichTooltip('RichTooltipActions')

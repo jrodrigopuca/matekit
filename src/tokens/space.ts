@@ -2,8 +2,8 @@
 // Fuente: tokens/space.json (ADR-0016).
 
 /**
- * Escala de espaciado de Material 3: paso → px. El paso es el número del token
- * (`--md-sys-space-200` = 16 px), centésimas de 8: no son px.
+ * Material 3 spacing scale: step → px. The step is the token number
+ * (`--md-sys-space-200` = 16 px), in hundredths of 8: not px.
  */
 export const SPACE = {
   0: 0,
@@ -26,5 +26,5 @@ export const SPACE = {
   900: 72,
 } as const
 
-/** Un paso de la escala de espaciado (`0`, `25`, `50`… `900`). */
+/** A step of the spacing scale (`0`, `25`, `50`… `900`). */
 export type SpaceStep = keyof typeof SPACE

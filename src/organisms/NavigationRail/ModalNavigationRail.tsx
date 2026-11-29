@@ -63,14 +63,12 @@ const ModalNavigationRailContext = createContext<ModalNavigationRailContextValue
 const ITEM = '.mk-navigation-rail-item'
 const CURRENT = `${ITEM}[aria-current]:not([aria-current='false'])`
 
-/** Campos donde un arrastre con mouse selecciona texto: no arrastran el rail. */
+// Campos donde un arrastre con mouse selecciona texto: no arrastran el rail.
 const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
 
-/**
- * Umbral de distancia del rail en Compose: la mitad del recorrido (ModalWideNavigationRailContent,
- * `positionalThreshold = { distance -> distance * 0.5f }`). El de velocidad es el de
- * AnchoredDraggable, 125 px/s, igual que el del BottomSheet.
- */
+// Umbral de distancia del rail en Compose: la mitad del recorrido (ModalWideNavigationRailContent,
+// `positionalThreshold = { distance -> distance * 0.5f }`). El de velocidad es el de
+// AnchoredDraggable, 125 px/s, igual que el del BottomSheet.
 const POSITIONAL_FRACTION = 0.5
 
 interface Drag {
@@ -78,16 +76,16 @@ interface Drag {
   mouse: boolean
   startX: number
   startY: number
-  /** -1 si el borde de inicio está a la izquierda (LTR), 1 si a la derecha (RTL). */
+  // -1 si el borde de inicio está a la izquierda (LTR), 1 si a la derecha (RTL).
   dir: number
   width: number
-  /** Distancia arrastrada hacia el borde, de 0 (abierto) al ancho (escondido). */
+  // Distancia arrastrada hacia el borde, de 0 (abierto) al ancho (escondido).
   offset: number
   active: boolean
   tracker: VelocityTracker
 }
 
-/** Clic que el navegador manda a otra pestaña o ventana: no cierra el rail. */
+// Clic que el navegador manda a otra pestaña o ventana: no cierra el rail.
 const opensElsewhere = (e: MouseEvent) => e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
 
 export interface ModalNavigationRailProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'onClose'> {
@@ -105,13 +103,14 @@ export interface ModalNavigationRailProps extends Omit<DialogHTMLAttributes<HTML
    */
   onClose?: ((reason: ModalNavigationRailCloseReason) => void) | undefined
   /**
-   * Si elegir un destino (`NavigationRailItem`) pide cerrar (`'select'`). Por defecto `true`: al navegar, el rail
-   * deja ver la página nueva. No cuenta un clic que abre otra pestaña (con Ctrl, Cmd, Mayúsculas o
-   * Alt, o con el botón del medio) ni un destino con `aria-disabled`. Con `false`, la aplicación
-   * cierra cuando quiera (como en Compose, donde el cierre lo pide el `onClick` del destino).
+   * Whether choosing a destination (`NavigationRailItem`) asks to close (`'select'`). Defaults to
+   * `true`: on navigating, the rail reveals the new page. A click that opens another tab (with Ctrl,
+   * Cmd, Shift or Alt, or with the middle button) does not count, nor does a destination with
+   * `aria-disabled`. With `false`, the app closes whenever it wants (as in Compose, where the
+   * destination's `onClick` requests the close).
    */
   closeOnSelect?: boolean | undefined
-  /** Si el clic en el scrim pide cerrar. Por defecto `true`. */
+  /** Whether a click on the scrim asks to close. Defaults to `true`. */
   closeOnScrimClick?: boolean | undefined
   /**
    * Accessible name of the dialog (its `aria-label`). Defaults to "Navigation rail". With
@@ -120,18 +119,18 @@ export interface ModalNavigationRailProps extends Omit<DialogHTMLAttributes<HTML
    */
   label?: string | undefined
   'aria-label'?: never
-  /** Alineación de los destinos, como en `NavigationRail`. Por defecto `top`. */
+  /** Alignment of the destinations, as in `NavigationRail`. Defaults to `top`. */
   align?: NavigationRailAlign | undefined
-  /** Referencia al `<dialog>` nativo. */
+  /** Ref to the native `<dialog>`. */
   ref?: Ref<HTMLDialogElement> | undefined
 }
 
 /**
- * Variante modal del NavigationRail: el rail expandido sobre el contenido, desde el borde de inicio
- * (en RTL, el derecho), de alto completo, con scrim y foco atrapado. Es el `ModalWideNavigationRail`
- * de Compose que entra desde fuera de la pantalla, el reemplazo Expressive del navigation drawer:
- * para pantallas chicas con más destinos de los que entran en una barra, o para expandir un rail
- * contraído sin correr el contenido.
+ * Modal variant of the NavigationRail: the expanded rail over the content, from the start edge (in
+ * RTL, the right one), full height, with a scrim and trapped focus. It is Compose's
+ * `ModalWideNavigationRail` coming in from off screen, the Expressive replacement for the navigation
+ * drawer: for small screens with more destinations than fit in a bar, or to expand a collapsed rail
+ * without shifting the content.
  *
  * ```tsx
  * const [open, setOpen] = useState(false)
@@ -145,30 +144,30 @@ export interface ModalNavigationRailProps extends Omit<DialogHTMLAttributes<HTML
  *   </NavigationRailHeader>
  *   <NavigationRailItem href="/" current>
  *     <NavigationRailItemIcon><HomeIcon filled /></NavigationRailItemIcon>
- *     <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
+ *     <NavigationRailItemLabel>Home</NavigationRailItemLabel>
  *   </NavigationRailItem>
  *   …
  * </ModalNavigationRail>
  * ```
  *
- * - **Contenido:** las partes del `NavigationRail` expandido (`NavigationRailHeader`,
- *   `NavigationRailItem`, `NavigationRailItemIcon`, `NavigationRailItemLabel`, `Badge`), dentro de
- *   un `<nav>`. También cualquier otro contenido (un título, un filtro, encabezados de grupo).
- * - **Foco:** al abrir, el destino actual (`current`); si no hay, el elemento con `data-autofocus`
- *   o el primer enfocable. Tab da la vuelta adentro. Al cerrar, vuelve a quien lo tenía (el botón
- *   de menú).
- * - **Cierre:** Escape, el scrim, `ModalNavigationRailClose`, arrastrar hacia el borde (sigue al
- *   puntero; al soltar cierra si pasó la mitad del ancho o iba rápido, y si el padre no cierra
- *   vuelve) y, con `closeOnSelect` (por defecto), elegir un destino: todos piden cerrar con
- *   `onClose(reason)`, con el motivo de cada uno.
- * - **Destinos:** sin límite: si no entran a lo alto, el rail se desplaza en vertical (no avisa nunca).
- *   Es donde van los destinos que no entran en una `NavigationBar` o un rail contraído.
- * - **Medidas:** el ancho del rail expandido (220, `--mk-navigation-rail-expanded-width` hasta 360),
- *   sin pasar de la ventana menos 48 (para tocar el scrim y cerrar); `surface-container` con radio
- *   16 del lado del contenido (contra el borde, 0). Suma las zonas seguras arriba, abajo y del lado
- *   del borde.
+ * - **Content:** the parts of the expanded `NavigationRail` (`NavigationRailHeader`,
+ *   `NavigationRailItem`, `NavigationRailItemIcon`, `NavigationRailItemLabel`, `Badge`), inside a
+ *   `<nav>`. Also any other content (a title, a filter, group headings).
+ * - **Focus:** on open, the current destination (`current`); if there is none, the element with
+ *   `data-autofocus` or the first focusable. Tab wraps around inside. On close, it returns to
+ *   whoever had it (the menu button).
+ * - **Closing:** Escape, the scrim, `ModalNavigationRailClose`, dragging towards the edge (it
+ *   follows the pointer; on release it closes if it went past half the width or was fast, and goes
+ *   back if the parent does not close it) and, with `closeOnSelect` (the default), choosing a
+ *   destination: all of them ask to close with `onClose(reason)`, each with its reason.
+ * - **Destinations:** no limit: if they do not fit in height, the rail scrolls vertically (it never
+ *   warns). It is where the destinations that do not fit in a `NavigationBar` or a collapsed rail go.
+ * - **Measurements:** the expanded rail's width (220, `--mk-navigation-rail-expanded-width` up to
+ *   360), no wider than the window minus 48 (to tap the scrim and close); `surface-container` with
+ *   radius 16 on the content side (0 against the edge). It adds the safe areas at the top, the
+ *   bottom and the edge side.
  *
- * Las props nativas, `className`, `style` y `ref` llegan al `<dialog>`.
+ * Native props, `className`, `style` and `ref` reach the `<dialog>`.
  */
 export function ModalNavigationRail({
   open = false,
@@ -383,16 +382,16 @@ export function ModalNavigationRail({
 
 export interface ModalNavigationRailCloseProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {
-  /** Nombre accesible del botón (su `aria-label`). Por defecto "Close rail". */
+  /** The button's accessible name (its `aria-label`). Defaults to "Close rail". */
   label?: string | undefined
   'aria-label'?: never
   ref?: Ref<HTMLButtonElement> | undefined
 }
 
 /**
- * Botón de menú del rail abierto, dentro de `NavigationRailHeader`: el icon button cuadrado de 56
- * del kit con `menu_open` (espejado en RTL, como el `AutoMirrored` de Compose). Pide cerrar al
- * `ModalNavigationRail` (`onClose('close-button')`), salvo que el `onClick` propio llame a
+ * Menu button of the open rail, inside `NavigationRailHeader`: the kit's 56 px square icon button
+ * with `menu_open` (mirrored in RTL, like Compose's `AutoMirrored`). It asks the
+ * `ModalNavigationRail` to close (`onClose('close-button')`), unless your own `onClick` calls
  * `preventDefault()`.
  */
 export function ModalNavigationRailClose({

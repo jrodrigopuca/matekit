@@ -1,7 +1,7 @@
 // Generado por scripts/build-shapes.ts. No editar a mano.
 // Fuente: androidx/androidx@b842c5b3a5, compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MaterialShapes.kt
 
-/** Nombre de una de las 35 formas decorativas de Material 3 Expressive. */
+/** Name of one of the 35 Material 3 Expressive decorative shapes. */
 export type ShapeName =
   | 'circle'
   | 'square'
@@ -39,7 +39,7 @@ export type ShapeName =
   | 'bun'
   | 'heart'
 
-/** Las 35 formas, en el orden del kit, con su nombre en el kit y en Compose (catálogos y pruebas). */
+/** The 35 shapes, in the kit's order, with their kit and Compose names (for catalogs and tests). */
 export const SHAPES: ReadonlyArray<{ name: ShapeName; label: string; compose: string }> = [
   { name: 'circle', label: 'Circle', compose: 'Circle' },
   { name: 'square', label: 'Square', compose: 'Square' },

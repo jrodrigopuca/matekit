@@ -13,14 +13,14 @@ const VIEWBOX = '0 -960 960 960'
 
 export interface FillableIconProps extends IconProps {
   /**
-   * Versión rellena del icono, para el estado activo o seleccionado (destino actual de una
-   * barra de navegación, toggle seleccionado). En los iconos sin superficie que rellenar
-   * (`fillable: false` en `ICONS`), no cambia nada.
+   * Filled version of the icon, for the active or selected state (the current destination of a
+   * navigation bar, a selected toggle). Icons with no surface to fill (`fillable: false` in
+   * `ICONS`) do not change.
    */
   filled?: boolean | undefined
 }
 
-/** Material Symbols "add". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "add". It has no distinct filled version: `filled` does not change it. */
 export function AddIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -32,7 +32,7 @@ export function AddIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "close". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "close". It has no distinct filled version: `filled` does not change it. */
 export function CloseIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -44,7 +44,7 @@ export function CloseIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "check". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "check". It has no distinct filled version: `filled` does not change it. */
 export function CheckIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -56,7 +56,7 @@ export function CheckIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "remove". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "remove". It has no distinct filled version: `filled` does not change it. */
 export function RemoveIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -68,7 +68,7 @@ export function RemoveIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "delete". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "delete". With `filled`, the filled version (active or selected state). */
 export function DeleteIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -80,7 +80,7 @@ export function DeleteIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "edit". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "edit". With `filled`, the filled version (active or selected state). */
 export function EditIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -92,7 +92,7 @@ export function EditIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "search". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "search". It has no distinct filled version: `filled` does not change it. */
 export function SearchIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -104,7 +104,7 @@ export function SearchIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "settings". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "settings". With `filled`, the filled version (active or selected state). */
 export function SettingsIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -116,7 +116,7 @@ export function SettingsIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "more_vert". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "more_vert". It has no distinct filled version: `filled` does not change it. */
 export function MoreVertIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -128,7 +128,7 @@ export function MoreVertIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "menu". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "menu". It has no distinct filled version: `filled` does not change it. */
 export function MenuIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -140,7 +140,7 @@ export function MenuIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "menu_open". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "menu_open". It has no distinct filled version: `filled` does not change it. */
 export function MenuOpenIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -152,7 +152,7 @@ export function MenuOpenIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "share". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "share". With `filled`, the filled version (active or selected state). */
 export function ShareIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -164,7 +164,7 @@ export function ShareIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "download". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "download". It has no distinct filled version: `filled` does not change it. */
 export function DownloadIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -176,7 +176,7 @@ export function DownloadIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "refresh". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "refresh". It has no distinct filled version: `filled` does not change it. */
 export function RefreshIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -188,7 +188,7 @@ export function RefreshIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "arrow_back". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "arrow_back". It has no distinct filled version: `filled` does not change it. */
 export function ArrowBackIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -200,7 +200,7 @@ export function ArrowBackIcon({ filled: _filled, ...props }: FillableIconProps) 
   )
 }
 
-/** Material Symbols "arrow_forward". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "arrow_forward". It has no distinct filled version: `filled` does not change it. */
 export function ArrowForwardIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -212,7 +212,7 @@ export function ArrowForwardIcon({ filled: _filled, ...props }: FillableIconProp
   )
 }
 
-/** Material Symbols "chevron_left". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "chevron_left". It has no distinct filled version: `filled` does not change it. */
 export function ChevronLeftIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -224,7 +224,7 @@ export function ChevronLeftIcon({ filled: _filled, ...props }: FillableIconProps
   )
 }
 
-/** Material Symbols "chevron_right". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "chevron_right". It has no distinct filled version: `filled` does not change it. */
 export function ChevronRightIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -236,7 +236,7 @@ export function ChevronRightIcon({ filled: _filled, ...props }: FillableIconProp
   )
 }
 
-/** Material Symbols "expand_more". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "expand_more". It has no distinct filled version: `filled` does not change it. */
 export function ExpandMoreIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -248,7 +248,7 @@ export function ExpandMoreIcon({ filled: _filled, ...props }: FillableIconProps)
   )
 }
 
-/** Material Symbols "expand_less". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "expand_less". It has no distinct filled version: `filled` does not change it. */
 export function ExpandLessIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -260,7 +260,7 @@ export function ExpandLessIcon({ filled: _filled, ...props }: FillableIconProps)
   )
 }
 
-/** Material Symbols "arrow_drop_down". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "arrow_drop_down". It has no distinct filled version: `filled` does not change it. */
 export function ArrowDropDownIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -272,7 +272,7 @@ export function ArrowDropDownIcon({ filled: _filled, ...props }: FillableIconPro
   )
 }
 
-/** Material Symbols "home". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "home". With `filled`, the filled version (active or selected state). */
 export function HomeIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -284,7 +284,7 @@ export function HomeIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "open_in_new". No tiene versión rellena distinta: `filled` no lo cambia. */
+/** Material Symbols "open_in_new". It has no distinct filled version: `filled` does not change it. */
 export function OpenInNewIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -296,7 +296,7 @@ export function OpenInNewIcon({ filled: _filled, ...props }: FillableIconProps) 
   )
 }
 
-/** Material Symbols "info". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "info". With `filled`, the filled version (active or selected state). */
 export function InfoIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -308,7 +308,7 @@ export function InfoIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "warning". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "warning". With `filled`, the filled version (active or selected state). */
 export function WarningIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -320,7 +320,7 @@ export function WarningIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "error". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "error". With `filled`, the filled version (active or selected state). */
 export function ErrorIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -332,7 +332,7 @@ export function ErrorIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "check_circle". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "check_circle". With `filled`, the filled version (active or selected state). */
 export function CheckCircleIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -344,7 +344,7 @@ export function CheckCircleIcon({ filled = false, ...props }: FillableIconProps)
   )
 }
 
-/** Material Symbols "cancel". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "cancel". With `filled`, the filled version (active or selected state). */
 export function CancelIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -356,7 +356,7 @@ export function CancelIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "visibility". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "visibility". With `filled`, the filled version (active or selected state). */
 export function VisibilityIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -368,7 +368,7 @@ export function VisibilityIcon({ filled = false, ...props }: FillableIconProps) 
   )
 }
 
-/** Material Symbols "visibility_off". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "visibility_off". With `filled`, the filled version (active or selected state). */
 export function VisibilityOffIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -380,7 +380,7 @@ export function VisibilityOffIcon({ filled = false, ...props }: FillableIconProp
   )
 }
 
-/** Material Symbols "star". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "star". With `filled`, the filled version (active or selected state). */
 export function StarIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -392,7 +392,7 @@ export function StarIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "favorite". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "favorite". With `filled`, the filled version (active or selected state). */
 export function FavoriteIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -404,7 +404,7 @@ export function FavoriteIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Material Symbols "bookmark". Con `filled`, la versión rellena (estado activo o seleccionado). */
+/** Material Symbols "bookmark". With `filled`, the filled version (active or selected state). */
 export function BookmarkIcon({ filled = false, ...props }: FillableIconProps) {
   return (
     <Icon {...props}>
@@ -416,7 +416,7 @@ export function BookmarkIcon({ filled = false, ...props }: FillableIconProps) {
   )
 }
 
-/** Lista de los iconos incluidos, para catálogos y pruebas. */
+/** The included icons, for catalogs and tests. */
 export const ICONS: ReadonlyArray<{
   name: string
   component: ComponentType<FillableIconProps>

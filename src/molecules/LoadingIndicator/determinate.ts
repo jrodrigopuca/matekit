@@ -6,15 +6,13 @@
 
 import { DETERMINATE } from './loading-indicator-data.ts'
 
-/** `value` acotado a [0, 1]; NaN cuenta como 0, como en Compose. */
+// `value` acotado a [0, 1]; NaN cuenta como 0, como en Compose.
 export function clampProgress(value: number): number {
   return Number.isNaN(value) ? 0 : Math.min(1, Math.max(0, value))
 }
 
-/**
- * Atributo `d` (relativo, en las unidades del viewBox) del indicador determinado en `value`, ya
- * acotado. Coordenadas enteras: 0,05 dp de error a 48 dp.
- */
+// Atributo `d` (relativo, en las unidades del viewBox) del indicador determinado en `value`, ya
+// acotado. Coordenadas enteras: 0,05 dp de error a 48 dp.
 export function determinatePathData(value: number): string {
   const { start, end } = DETERMINATE
   const points = start.map((s, i) => s + (end[i]! - s) * value)
@@ -47,7 +45,7 @@ export function determinatePathData(value: number): string {
   return d + 'z'
 }
 
-/** Giro del indicador determinado en `value`: media vuelta en sentido antihorario hasta 1. */
+// Giro del indicador determinado en `value`: media vuelta en sentido antihorario hasta 1.
 export function determinateRotation(value: number): number {
   return -value * 180
 }

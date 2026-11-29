@@ -46,15 +46,15 @@ import { StandardBottomSheet, type BottomSheetStandardProps } from './StandardBo
 export type { BottomSheetCloseReason, BottomSheetState, BottomSheetStateChangeReason } from './bottom-sheet-context.ts'
 export type { BottomSheetStandardProps } from './StandardBottomSheet.tsx'
 
-/** Variable CSS con el avance del sheet: lo visible de su alto, de 0 (cerrado) a 1 (expandido). */
+// Variable CSS con el avance del sheet: lo visible de su alto, de 0 (cerrado) a 1 (expandido).
 const PROGRESS = '--mk-bottom-sheet-progress'
 
 const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extra}` : base)
 
-/** Campos donde el mouse selecciona o edita: ahí no empieza un arrastre con mouse. */
+// Campos donde el mouse selecciona o edita: ahí no empieza un arrastre con mouse.
 const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
 
-/** Hay un elemento con desplazamiento vertical, ya desplazado, entre `target` y el sheet. */
+// Hay un elemento con desplazamiento vertical, ya desplazado, entre `target` y el sheet.
 function scrolledBetween(target: Element, sheet: Element): boolean {
   for (let el: Element | null = target; el && el !== sheet; el = el.parentElement) {
     if (el.scrollTop > 0 && el.scrollHeight > el.clientHeight) {
@@ -65,7 +65,7 @@ function scrolledBetween(target: Element, sheet: Element): boolean {
   return false
 }
 
-/** Alto del bloque que contiene al sheet: la ventana, sin barras de desplazamiento. */
+// Alto del bloque que contiene al sheet: la ventana, sin barras de desplazamiento.
 const viewportHeight = () => document.documentElement.clientHeight
 
 interface Drag {
@@ -75,7 +75,7 @@ interface Drag {
   target: Element
   startX: number
   startY: number
-  /** Desplazamiento del sheet al empezar (px hacia abajo desde expandido). */
+  // Desplazamiento del sheet al empezar (px hacia abajo desde expandido).
   from: number
   offset: number
   active: boolean
@@ -83,7 +83,7 @@ interface Drag {
 }
 
 export interface BottomSheetModalProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'onClose'> {
-  /** Modal (por defecto): un `<dialog>` sobre el contenido, con scrim y foco atrapado. */
+  /** Modal (the default): a `<dialog>` over the content, with a scrim and trapped focus. */
   modal?: true | undefined
   /**
    * Open (modal) or closed. Controlled: the app opens the sheet (it has no trigger of its own) and
@@ -101,88 +101,88 @@ export interface BottomSheetModalProps extends Omit<DialogHTMLAttributes<HTMLDia
   /** Whether a click on the scrim asks to close. Defaults to `true`, as in Compose. */
   closeOnScrimClick?: boolean | undefined
   /**
-   * Sin estado parcial: abre expandido y, al bajar, se cierra (`skipPartiallyExpanded` de
-   * Compose). Por defecto `false`: si el sheet es más alto que la mitad de la ventana, abre en
-   * el parcial (la mitad de la ventana) y se expande con el asa o arrastrando hacia arriba.
+   * No partial state: opens expanded and closes when dragged down (Compose's
+   * `skipPartiallyExpanded`). Defaults to `false`: if the sheet is taller than half the window, it
+   * opens partially expanded (half the window) and expands with the handle or by dragging up.
    */
   skipPartiallyExpanded?: boolean | undefined
   /**
-   * Estado controlado (`partial` o `expanded`). Sin `state`, el sheet maneja el suyo. Con
-   * `state`, manda el padre: el arrastre, el asa y el foco solo piden el cambio con
-   * `onStateChange`, y si el padre no actualiza `state`, el sheet vuelve al anterior (un veto,
-   * como `confirmValueChange` de Compose). `partial` sin parcial disponible (sheet que no pasa la
-   * mitad de la ventana, o `skipPartiallyExpanded`) se muestra expandido y se avisa con
-   * `onStateChange('expanded', 'resize')`; si el parcial vuelve a existir y `state` sigue en
-   * `partial`, vuelve al parcial y avisa `('partial', 'resize')`.
+   * Controlled state (`partial` or `expanded`). Without `state`, the sheet manages its own. With
+   * `state`, the parent is in charge: dragging, the handle and focus only request the change with
+   * `onStateChange`, and if the parent does not update `state`, the sheet goes back to the previous
+   * one (a veto, like Compose's `confirmValueChange`). `partial` with no partial state available (a
+   * sheet no taller than half the window, or `skipPartiallyExpanded`) is shown expanded and reported
+   * with `onStateChange('expanded', 'resize')`; if the partial state becomes available again and
+   * `state` is still `partial`, it goes back to partial and reports `('partial', 'resize')`.
    */
   state?: BottomSheetState | undefined
   /**
-   * Estado con el que abre, sin controlarlo. Por defecto, el parcial si existe y si no,
-   * expandido. Se aplica cada vez que se abre.
+   * The state it opens in, uncontrolled. Defaults to partial if available, otherwise expanded.
+   * Applied every time it opens.
    */
   defaultState?: BottomSheetState | undefined
   /**
-   * El estado se asentó en otro valor (o, controlado, se pidió): una llamada por cambio, al soltar
-   * el arrastre con el destino decidido o al usar el asa, no en cada cuadro. El cambio que hace
-   * el padre con `state` no se avisa. El progreso del arrastre está en la variable CSS
-   * `--mk-bottom-sheet-progress`.
+   * The state settled on another value (or, when controlled, was requested): one call per change,
+   * when a drag is released with its target decided or when the handle is used, not on every frame.
+   * Changes the parent makes through `state` are not reported. The drag progress is in the CSS
+   * variable `--mk-bottom-sheet-progress`.
    */
   onStateChange?: ((state: BottomSheetState, reason: BottomSheetStateChangeReason) => void) | undefined
-  /** Referencia al `<dialog>` nativo. */
+  /** Ref to the native `<dialog>`. */
   ref?: Ref<HTMLDialogElement> | undefined
 }
 
 /**
- * Bottom sheet de Material 3. **Modal** (por defecto): sobre el `<dialog>` nativo con `showModal()` como el `Dialog`
- * (foco atrapado, página inerte, scrim, Escape, salida animada, foco devuelto al cerrar).
+ * Material 3 bottom sheet. **Modal** (the default): on the native `<dialog>` opened with `showModal()`,
+ * like `Dialog` (trapped focus, inert page, scrim, Escape, animated exit, focus returned on close).
  *
  * ```tsx
  * <BottomSheet open={open} onClose={() => setOpen(false)}>
  *   <BottomSheetHandle />
- *   <BottomSheetTitle>Compartir</BottomSheetTitle>
+ *   <BottomSheetTitle>Share</BottomSheetTitle>
  *   <BottomSheetContent>…</BottomSheetContent>
  * </BottomSheet>
  * ```
  *
- * - **Estados:** parcial y expandido, como `SheetState` de Compose. Abre en el parcial si el sheet
- *   es más alto que la mitad de la ventana (y no hay `skipPartiallyExpanded`); si no, expandido.
- *   El estado actual queda en `data-state` (`partial` o `expanded`). Con el foco en algo que el
- *   parcial deja fuera de la ventana, se expande. Controlado con `state` y `onStateChange`, o con
- *   `defaultState` (como `value`/`defaultValue` del `RadioGroup`):
+ * - **States:** partially expanded and expanded, like Compose's `SheetState`. It opens partially
+ *   expanded if the sheet is taller than half the window (and there is no `skipPartiallyExpanded`);
+ *   otherwise, expanded. The current state is in `data-state` (`partial` or `expanded`). When focus
+ *   lands on something the partial state leaves outside the window, it expands. Controlled with
+ *   `state` and `onStateChange`, or with `defaultState` (like `RadioGroup`'s `value`/`defaultValue`):
  *
  *   ```tsx
  *   const [state, setState] = useState<BottomSheetState>('partial')
  *   <BottomSheet open={open} onClose={close} state={state} onStateChange={(next) => setState(next)}>
  *   ```
- * - **Progreso:** `--mk-bottom-sheet-progress` en el `<dialog>`, lo visible de su alto (0 cerrado,
- *   1 expandido; el parcial, la mitad de la ventana sobre el alto del sheet), mientras se arrastra
- *   y durante las animaciones, sin volver a dibujar con React. Lo heredan el contenido y el
- *   `::backdrop` (en los tres motores): sirve para atenuar el scrim o revelar algo al expandir.
- * - **Arrastre:** con mouse, táctil o lápiz desde cualquier parte del sheet (con mouse, no desde
- *   el contenido ni desde campos: ahí selecciona texto), siguiendo al puntero. Al soltar, decide
- *   por velocidad (125 px/s) y distancia (56 px) como Compose: siguiente estado, volver o cerrar.
- *   En el contenido desplazable, deslizar hacia abajo estando arriba de todo mueve el sheet.
+ * - **Progress:** `--mk-bottom-sheet-progress` on the `<dialog>`, the visible part of its height
+ *   (0 closed, 1 expanded; partial, half the window over the sheet's height), while dragging and
+ *   during animations, without re-rendering with React. The content and the `::backdrop` inherit
+ *   it (in all three engines): use it to dim the scrim or reveal something on expand.
+ * - **Drag:** with mouse, touch or pen from anywhere on the sheet (with a mouse, not from the
+ *   content or from fields: there it selects text), following the pointer. On release it decides
+ *   by velocity (125 px/s) and distance (56 px), like Compose: next state, back, or close. In
+ *   scrollable content, swiping down while scrolled to the top moves the sheet.
  * - **Name:** from `BottomSheetTitle` (`aria-labelledby`); without a title, pass `aria-label` or
  *   `aria-labelledby`. A modal sheet with none of them warns in development (`MK_SURFACE_UNNAMED`)
  *   once it opens. There is no description by default: point `aria-describedby` at a paragraph of
  *   your own if the sheet needs one.
- * - Ancho máximo 640 px, centrado (`BottomSheetDefaults.SheetMaxWidth`). Mientras está abierto,
- *   la página no se desplaza.
+ * - Maximum width 640 px, centered (`BottomSheetDefaults.SheetMaxWidth`). While it is open, the
+ *   page does not scroll.
  *
- * **Standard** (`modal={false}`, ADR-0030): el de `BottomSheetScaffold` de Compose, un `<aside>` sin
- * scrim que convive con el contenido, asomado (el asa y la primera línea del título, o 56 px sin
- * título; `--mk-bottom-sheet-peek-height`) o expandido;
- * va como hijo de un `PaneScaffold`, que le da relleno abajo a los paneles. Mismas partes, mismo
- * arrastre y `state`/`defaultState`/`onStateChange`; `open` (por defecto `true`) y, con `onClose`, se
- * puede ocultar arrastrando (`onClose('drag')`). Ver `BottomSheetStandardProps`.
+ * **Standard** (`modal={false}`, ADR-0030): the one in Compose's `BottomSheetScaffold`, an `<aside>`
+ * without a scrim that lives alongside the content, peeking (the handle and the first line of the
+ * title, or 56 px without a title; `--mk-bottom-sheet-peek-height`) or expanded; it goes as a child
+ * of a `PaneScaffold`, which pads the bottom of the panes. Same parts, same drag and
+ * `state`/`defaultState`/`onStateChange`; `open` (defaults to `true`) and, with `onClose`, it can be
+ * hidden by dragging (`onClose('drag')`). See `BottomSheetStandardProps`.
  *
- * Las props nativas y `ref` llegan al `<dialog>` (o al `<aside>`); `className` y `style` también.
+ * Native props and `ref` reach the `<dialog>` (or the `<aside>`); so do `className` and `style`.
  */
 export function BottomSheet(props: BottomSheetProps) {
   return props.modal === false ? <StandardBottomSheet {...props} /> : <ModalBottomSheet {...props} />
 }
 
-/** Modal o standard (`modal={false}`, ADR-0030). */
+/** Modal or standard (`modal={false}`, ADR-0030). */
 export type BottomSheetProps = BottomSheetModalProps | BottomSheetStandardProps
 
 function ModalBottomSheet({
@@ -224,10 +224,8 @@ function ModalBottomSheet({
   const swallowClick = useRef(false)
   const progressFrame = useRef(0)
 
-  /**
-   * Pide otro estado: sin controlar, lo aplica; controlado, solo avisa (si el padre no cambia
-   * `state`, el sheet vuelve al que tenía). Una llamada por cambio.
-   */
+  // Pide otro estado: sin controlar, lo aplica; controlado, solo avisa (si el padre no cambia
+  // `state`, el sheet vuelve al que tenía). Una llamada por cambio.
   const requestState = (next: BottomSheetState, reason: BottomSheetStateChangeReason) => {
     const l = live.current
     if (next === l.state) return
@@ -240,7 +238,7 @@ function ModalBottomSheet({
     l.onStateChange?.(next, reason)
   }
 
-  /** Mide el sheet: si cabe el parcial y dónde queda (`--_partial`). */
+  // Mide el sheet: si cabe el parcial y dónde queda (`--_partial`).
   const measure = (dialog: HTMLDialogElement, opening: boolean) => {
     const l = live.current
     const height = dialog.offsetHeight
@@ -271,7 +269,7 @@ function ModalBottomSheet({
     l.onStateChange?.(shown, 'resize')
   }
 
-  /** Escribe el progreso a partir de la posición en pantalla. */
+  // Escribe el progreso a partir de la posición en pantalla.
   const writeProgress = (dialog: HTMLDialogElement, offset?: number) => {
     const height = dialog.offsetHeight
     if (!dialog.open || height === 0) {
@@ -283,7 +281,7 @@ function ModalBottomSheet({
     dialog.style.setProperty(PROGRESS, String(Math.round(progress * 10000) / 10000))
   }
 
-  /** Sigue el progreso cuadro a cuadro mientras haya arrastre o animaciones del sheet. */
+  // Sigue el progreso cuadro a cuadro mientras haya arrastre o animaciones del sheet.
   const trackProgress = (dialog: HTMLDialogElement) => {
     writeProgress(dialog)
     if (progressFrame.current) return
@@ -383,7 +381,7 @@ function ModalBottomSheet({
     if (dialog?.open) measure(dialog, false)
   }, [skipPartiallyExpanded, dialogRef])
 
-  /** Desplazamiento actual del sheet (px hacia abajo desde expandido), medido en pantalla. */
+  // Desplazamiento actual del sheet (px hacia abajo desde expandido), medido en pantalla.
   const currentOffset = (dialog: HTMLDialogElement) =>
     dialog.getBoundingClientRect().top - (viewportHeight() - dialog.offsetHeight)
 
@@ -545,23 +543,23 @@ function ModalBottomSheet({
 }
 
 export interface BottomSheetHandleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {
-  /** Nombre del asa cuando expande el sheet parcial. Por defecto "Expand". */
+  /** The handle's name when it expands the partial sheet. Defaults to "Expand". */
   expandLabel?: string | undefined
-  /** Nombre del asa cuando lleva el sheet expandido al parcial. Por defecto "Collapse". */
+  /** The handle's name when it takes the expanded sheet to partial. Defaults to "Collapse". */
   collapseLabel?: string | undefined
-  /** Nombre del asa cuando cierra (sin estado parcial). Por defecto "Close". */
+  /** The handle's name when it closes the sheet (no partial state). Defaults to "Close". */
   closeLabel?: string | undefined
   'aria-label'?: never
   ref?: Ref<HTMLButtonElement> | undefined
 }
 
 /**
- * Asa de arrastre (drag handle): la barra de 32 × 4 arriba del sheet, que además es un botón para
- * el teclado y los lectores de pantalla. Como el asa de Compose (que hace lo mismo al tocarla):
- * con el sheet parcial lo expande ("Expand"), expandido lo lleva al parcial ("Collapse") y, sin
- * estado parcial, lo cierra ("Close"). El nombre cambia con la acción.
+ * Drag handle: the 32 × 4 bar at the top of the sheet, which is also a button for keyboard and
+ * screen reader users. Like Compose's handle (which does the same when tapped): with the sheet
+ * partially expanded it expands it ("Expand"), expanded it takes it to partial ("Collapse") and,
+ * without a partial state, it closes it ("Close"). The name changes with the action.
  *
- * Va como primer hijo del `BottomSheet`: recibe el foco al abrir.
+ * Goes as the first child of `BottomSheet`: it receives focus on open.
  */
 export function BottomSheetHandle({
   expandLabel = bottomSheetStrings.expandLabel,
@@ -593,11 +591,11 @@ export function BottomSheetHandle({
 }
 
 export interface BottomSheetTitleProps extends HTMLAttributes<HTMLHeadingElement> {
-  /** Referencia al `<h2>`. */
+  /** Ref to the `<h2>`. */
   ref?: Ref<HTMLHeadingElement> | undefined
 }
 
-/** Título del sheet (Title Large, `on-surface`), en un `<h2>`. Es su nombre accesible. */
+/** The sheet's title (Title Large, `on-surface`), in an `<h2>`. It is the sheet's accessible name. */
 export function BottomSheetTitle({ id, className, ...props }: BottomSheetTitleProps) {
   const ctx = useBottomSheet('BottomSheetTitle')
   const ownId = useRegisteredId(id, ctx.titleId, ctx.setTitleId)

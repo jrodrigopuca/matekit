@@ -9,10 +9,10 @@ export interface BottomSheetContentProps extends HTMLAttributes<HTMLDivElement> 
 }
 
 /**
- * Contenido del sheet: la única parte que se desplaza (el asa y el título quedan fijos). Sin
- * relleno propio (una `List` ya trae el suyo). Con el dedo, deslizar hacia abajo estando arriba
- * de todo mueve el sheet en lugar de desplazar; con el sheet parcial, cualquier deslizamiento
- * vertical lo mueve. Con mouse, el contenido no arrastra el sheet: selecciona texto.
+ * The sheet's content: the only part that scrolls (the handle and the title stay fixed). No padding
+ * of its own (a `List` already has its own). With a finger, swiping down while scrolled to the top
+ * moves the sheet instead of scrolling; with the sheet partially expanded, any vertical swipe moves
+ * it. With a mouse, the content does not drag the sheet: it selects text.
  *
  * ```tsx
  * <BottomSheetContent>

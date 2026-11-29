@@ -15,13 +15,11 @@ import type {
 
 export const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extra}` : base)
 
-/**
- * Lanza el error de `render` inválido (`MK_RENDER_NOT_ELEMENT`) con el nombre del componente que lo
- * recibió. `Interactive`
- * lo llama con su propio nombre; un componente que dibuja un `<Interactive>` lo llama antes con
- * el suyo (`assertRenderElement('Fab', rest.render)`), para que el mensaje nombre lo que escribió
- * quien lo usa. Con `render` sin definir no hace nada.
- */
+// Lanza el error de `render` inválido (`MK_RENDER_NOT_ELEMENT`) con el nombre del componente que lo
+// recibió. `Interactive`
+// lo llama con su propio nombre; un componente que dibuja un `<Interactive>` lo llama antes con
+// el suyo (`assertRenderElement('Fab', rest.render)`), para que el mensaje nombre lo que escribió
+// quien lo usa. Con `render` sin definir no hace nada.
 export function assertRenderElement(
   name: string,
   render: unknown,
@@ -32,11 +30,11 @@ export function assertRenderElement(
 }
 
 /**
- * Lo que solo tiene sentido en la forma `<button>` y los tipos rechazan en un enlace:
- * - `selected` (toggle, `aria-pressed`): un enlace navega, no se activa y desactiva.
- * - `disabled` y `aria-disabled`: un `<a>` no tiene `disabled`, y ARIA in HTML desaconseja
- *   `aria-disabled="true"` en un `<a href>` (el enlace sigue funcionando); para anunciar un
- *   destino no disponible, indica quitar el `href`. Acá eso es la forma `<button disabled>`.
+ * What only makes sense in the `<button>` form, and the types reject on a link:
+ * - `selected` (toggle, `aria-pressed`): a link navigates, it is not switched on and off.
+ * - `disabled` and `aria-disabled`: an `<a>` has no `disabled`, and ARIA in HTML advises against
+ *   `aria-disabled="true"` on an `<a href>` (the link keeps working); to announce an unavailable
+ *   destination, it says to remove the `href`. Here that is the `<button disabled>` form.
  */
 export interface LinkModeExclusions {
   selected?: never
@@ -46,8 +44,8 @@ export interface LinkModeExclusions {
 }
 
 /**
- * Props de un botón que también puede ser enlace (Button, IconButton): las propias (`Own`) más
- * una de las tres formas de ADR-0010. Solo la forma `<button>` acepta `selected` y `disabled`.
+ * Props of a button that can also be a link (Button, IconButton): its own (`Own`) plus one of the
+ * three forms of ADR-0010. Only the `<button>` form accepts `selected` and `disabled`.
  */
 export type ToggleButtonOrLinkProps<Own> =
   | (Own & { selected?: boolean | undefined } & Omit<ButtonElementProps, keyof Own | 'selected'>)

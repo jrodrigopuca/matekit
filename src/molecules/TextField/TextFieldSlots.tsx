@@ -7,8 +7,8 @@ import type { HTMLAttributes } from 'react'
 export interface TextFieldSlotProps extends HTMLAttributes<HTMLSpanElement> {}
 
 /**
- * Icono inicial del campo, en un área de 48 × 48 con el icono de 24 centrado. Puede llevar un
- * icono (decorativo) o un `IconButton`.
+ * Leading icon of the field, in a 48 × 48 area with the 24 icon centered. It can hold an icon
+ * (decorative) or an `IconButton`.
  *
  * ```tsx
  * <TextFieldLeading><SearchIcon /></TextFieldLeading>
@@ -19,12 +19,12 @@ export function TextFieldLeading({ className, ...props }: TextFieldSlotProps) {
 }
 
 /**
- * Icono o botón final del campo, en un área de 48 × 48. En error, un icono o un `IconButton`
- * estándar toman el color de error. Si el campo está deshabilitado, pasar `disabled` también
- * al `IconButton`.
+ * Trailing icon or button of the field, in a 48 × 48 area. In error, an icon or a standard
+ * `IconButton` takes the error color. If the field is disabled, pass `disabled` to the
+ * `IconButton` too.
  *
  * ```tsx
- * <TextFieldTrailing><IconButton label="Borrar" onClick={clear}><CancelIcon /></IconButton></TextFieldTrailing>
+ * <TextFieldTrailing><IconButton label="Clear" onClick={clear}><CancelIcon /></IconButton></TextFieldTrailing>
  * ```
  */
 export function TextFieldTrailing({ className, ...props }: TextFieldSlotProps) {

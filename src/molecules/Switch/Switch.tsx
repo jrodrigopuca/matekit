@@ -12,25 +12,24 @@ import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
 import { CheckIcon, CloseIcon } from '../../icons/icons.tsx'
 
 export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role' | 'children'> {
-  /** Texto o contenido de la etiqueta; es el nombre accesible. Hacer clic en él también lo alterna. */
+  /** Text or content of the label; it is the accessible name. Clicking it also toggles the switch. */
   children?: ReactNode
-  /** Muestra una marca en el control deslizante al activarlo y una cruz al desactivarlo. */
+  /** Shows a check mark on the handle when on and a cross when off. */
   icons?: boolean | undefined
-  /** Referencia al `<input>` nativo. */
+  /** Ref to the native `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined
 }
 
 /**
- * Interruptor (switch) de Material 3, sobre un `<input type="checkbox" role="switch">`
- * nativo: funciona en formularios, con el teclado (Espacio) y con lectores de pantalla, que lo
- * anuncian como interruptor activado o desactivado.
+ * Material 3 switch, on a native `<input type="checkbox" role="switch">`: it works in forms, with
+ * the keyboard (Space) and with screen readers, which announce it as a switch that is on or off.
  *
- * Las props del input (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,
- * `required`…) se pasan tal cual. `className` y `style` van al contenedor (`<label>`).
+ * The input props (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,
+ * `required`…) pass through as they are. `className` and `style` go to the container (`<label>`).
  *
  * ```tsx
  * <Switch defaultChecked>Wi-Fi</Switch>
- * <Switch checked={on} onChange={(e) => setOn(e.target.checked)} icons>Modo avión</Switch>
+ * <Switch checked={on} onChange={(e) => setOn(e.target.checked)} icons>Airplane mode</Switch>
  * ```
  */
 export function Switch({ children, icons = false, className, style, ref, ...inputProps }: SwitchProps) {

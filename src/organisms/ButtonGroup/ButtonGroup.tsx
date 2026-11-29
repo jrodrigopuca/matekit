@@ -41,17 +41,17 @@ import { cx } from '../../internal/interactive.tsx'
 import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useRovingFocus } from '../../internal/roving-focus.ts'
 
-/** `standard`: botones separados que conservan su forma. `connected`: segmentos unidos (el reemplazo de los segmented buttons). */
+/** `standard`: separate buttons that keep their shape. `connected`: joined segments (the replacement for segmented buttons). */
 export type ButtonGroupVariant = 'standard' | 'connected'
 export type ButtonGroupOrientation = 'horizontal' | 'vertical'
 export type ButtonGroupSelectionMode = 'none' | 'single' | 'multiple'
 
-/** Lo que `useButtonGroup()` expone del grupo. */
+/** What `useButtonGroup()` exposes about the group. */
 export interface ButtonGroupState {
   variant: ButtonGroupVariant
-  /** `none` si el grupo no maneja selección. */
+  /** `none` if the group does not handle selection. */
   selectionMode: ButtonGroupSelectionMode
-  /** Valores elegidos (en `single`, cero o uno). */
+  /** Selected values (in `single`, zero or one). */
   value: readonly string[]
 }
 
@@ -61,12 +61,12 @@ interface ButtonGroupContextValue extends ButtonGroupState {
 
 const ButtonGroupContext = createContext<ButtonGroupContextValue | null>(null)
 
-/** Contexto completo, para ButtonGroupItem (no se exporta desde el índice). */
+// Contexto completo, para ButtonGroupItem (no se exporta desde el índice).
 export const useButtonGroupContext = (): ButtonGroupContextValue | null => use(ButtonGroupContext)
 
 /**
- * Estado del `ButtonGroup` que contiene al componente, o `null` fuera de un grupo. Sirve para
- * componer segmentos propios, o para el icono relleno del elegido en un grupo no controlado.
+ * State of the `ButtonGroup` that contains the component, or `null` outside a group. Use it to
+ * compose your own segments, or for the filled icon of the selected one in an uncontrolled group.
  */
 export function useButtonGroup(): ButtonGroupState | null {
   const ctx = use(ButtonGroupContext)
@@ -81,16 +81,16 @@ export function useButtonGroup(): ButtonGroupState | null {
 
 interface ButtonGroupBaseProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'defaultValue' | 'aria-label' | 'aria-labelledby' | 'aria-orientation'> {
-  /** Por defecto `standard`. */
+  /** Defaults to `standard`. */
   variant?: ButtonGroupVariant | undefined
-  /** Botones en fila (por defecto) o en columna. En columna, las flechas son arriba y abajo. */
+  /** Buttons in a row (the default) or in a column. In a column, the arrows are up and down. */
   orientation?: ButtonGroupOrientation | undefined
   /**
-   * Button, IconButton (también envueltos en un Tooltip), ButtonGroupItem o ButtonGroupIconItem,
-   * todos del mismo tamaño. Deben ser los hijos directos: la forma del connected sale de la posición.
+   * Button, IconButton (also wrapped in a Tooltip), ButtonGroupItem or ButtonGroupIconItem, all the
+   * same size. They must be the direct children: the connected shape comes from their position.
    */
   children?: ReactNode
-  /** Referencia al `<div role="toolbar">`. */
+  /** Ref to the `<div role="toolbar">`. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
@@ -102,28 +102,28 @@ interface NoSelection {
   required?: undefined
 }
 interface SingleSelection {
-  /** Un ButtonGroupItem elegido a la vez. */
+  /** One ButtonGroupItem selected at a time. */
   selectionMode: 'single'
-  /** Valor elegido (controlado); `null`, ninguno. */
+  /** Selected value (controlled); `null`, none. */
   value?: string | null | undefined
-  /** Valor elegido al principio (no controlado). */
+  /** Initially selected value (uncontrolled). */
   defaultValue?: string | null | undefined
-  /** Se llama al elegir o desmarcar, con el valor nuevo y el evento del botón. */
+  /** Called on selecting or deselecting, with the new value and the button's event. */
   onValueChange?: ((value: string | null, event: MouseEvent<HTMLButtonElement>) => void) | undefined
   /**
-   * Siempre uno elegido: volver a tocar el elegido no lo desmarca (`required` de @material/web, y
-   * los ejemplos de selección simple de Compose). Por defecto `false`.
+   * Always one selected: pressing the selected one again does not deselect it (`required` in
+   * @material/web, and Compose's single-selection examples). Defaults to `false`.
    */
   required?: boolean | undefined
 }
 interface MultipleSelection {
-  /** Cualquier cantidad de ButtonGroupItem elegidos. */
+  /** Any number of ButtonGroupItem selected. */
   selectionMode: 'multiple'
-  /** Valores elegidos (controlado). */
+  /** Selected values (controlled). */
   value?: readonly string[] | undefined
-  /** Valores elegidos al principio (no controlado). */
+  /** Initially selected values (uncontrolled). */
   defaultValue?: readonly string[] | undefined
-  /** Se llama al marcar o desmarcar, con la lista nueva (en el orden de los clics) y el evento. */
+  /** Called on selecting or deselecting, with the new list (in click order) and the event. */
   onValueChange?: ((value: string[], event: MouseEvent<HTMLButtonElement>) => void) | undefined
   required?: undefined
 }
@@ -137,7 +137,7 @@ const ROVING_SCOPE = '.mk-button-group, [role="toolbar"], [role="menu"], [popove
 const toArray = (v: string | null | readonly string[] | undefined): readonly string[] =>
   v == null ? [] : typeof v === 'string' ? [v] : v
 
-/** Los bloques del grupo: sus hijos directos, sin el popover que un Tooltip deja como hermano. */
+// Los bloques del grupo: sus hijos directos, sin el popover que un Tooltip deja como hermano.
 const blocks = (root: HTMLElement): HTMLElement[] =>
   [...root.children].filter((el): el is HTMLElement => el instanceof HTMLElement && !el.matches('[popover]'))
 
@@ -151,7 +151,7 @@ const PRESSED_RATIO = 0.15
 const GROW_START = '--_bg-grow-start'
 const GROW_END = '--_bg-grow-end'
 
-/** Cuánto puede ceder un bloque: su relleno lateral (Button) o su espacio lateral (IconButton). */
+// Cuánto puede ceder un bloque: su relleno lateral (Button) o su espacio lateral (IconButton).
 function compressionLimit(el: HTMLElement): number {
   const cs = getComputedStyle(el)
   const raw = el.classList.contains('mk-icon-button') ? cs.getPropertyValue('--_space') : el.classList.contains('mk-button') ? cs.getPropertyValue('--_padding') : ''
@@ -166,7 +166,7 @@ function clearWiden(root: HTMLElement) {
   }
 }
 
-/** Ensancha `pressed` y achica sus vecinos (en orden del documento: inicio y final lógicos). */
+// Ensancha `pressed` y achica sus vecinos (en orden del documento: inicio y final lógicos).
 function pressWiden(root: HTMLElement, pressed: HTMLElement) {
   clearWiden(root)
   const items = blocks(root)
@@ -200,27 +200,27 @@ function pressWiden(root: HTMLElement, pressed: HTMLElement) {
 }
 
 /**
- * Grupo de botones de Material 3 Expressive: un `<div role="toolbar">` con nombre accesible
- * obligatorio (`label`, `aria-label` o `aria-labelledby`), una sola parada de Tab y flechas.
+ * Material 3 Expressive button group: a `<div role="toolbar">` with a required accessible name
+ * (`label`, `aria-label` or `aria-labelledby`), a single Tab stop and arrow keys.
  *
- * - `standard`: botones separados (18, 12 u 8 px según el tamaño) que conservan su forma; el que se
- *   presiona se ensancha y achica a sus vecinos.
- * - `connected`: segmentos a 2 px con las esquinas exteriores redondas (o cuadradas con
- *   `shape="square"` en los botones) y las interiores chicas, que se achican al presionar; el
- *   elegido queda redondo entero. Reemplaza a los segmented buttons.
+ * - `standard`: separate buttons (18, 12 or 8 px apart depending on the size) that keep their
+ *   shape; the pressed one widens and shrinks its neighbors.
+ * - `connected`: segments 2 px apart with round outer corners (or square with `shape="square"` on
+ *   the buttons) and small inner ones, which shrink when pressed; the selected one becomes fully
+ *   round. Replaces segmented buttons.
  *
- * Con `selectionMode`, maneja la selección de los `ButtonGroupItem` y `ButtonGroupIconItem`:
+ * With `selectionMode`, it handles the selection of `ButtonGroupItem` and `ButtonGroupIconItem`:
  *
  * ```tsx
- * <ButtonGroup variant="connected" label="Vista" selectionMode="single" required value={view} onValueChange={setView}>
- *   <ButtonGroupItem value="day">Día</ButtonGroupItem>
- *   <ButtonGroupItem value="week">Semana</ButtonGroupItem>
- *   <ButtonGroupItem value="month">Mes</ButtonGroupItem>
+ * <ButtonGroup variant="connected" label="View" selectionMode="single" required value={view} onValueChange={setView}>
+ *   <ButtonGroupItem value="day">Day</ButtonGroupItem>
+ *   <ButtonGroupItem value="week">Week</ButtonGroupItem>
+ *   <ButtonGroupItem value="month">Month</ButtonGroupItem>
  * </ButtonGroup>
  *
- * <ButtonGroup label="Edición">
- *   <Button variant="tonal">Copiar</Button>
- *   <Button variant="tonal">Pegar</Button>
+ * <ButtonGroup label="Editing">
+ *   <Button variant="tonal">Copy</Button>
+ *   <Button variant="tonal">Paste</Button>
  * </ButtonGroup>
  * ```
  */

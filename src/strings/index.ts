@@ -14,7 +14,7 @@ import { sideSheetStrings, type SideSheetStrings } from '../organisms/SideSheet/
 import { snackbarStrings, type SnackbarStrings } from '../organisms/Snackbar/strings.ts'
 import { splitButtonStrings, type SplitButtonStrings } from '../organisms/SplitButton/strings.ts'
 
-/** Los textos de todos los componentes, por componente; cada clave se llama como la prop que lo cambia. */
+/** The texts of every component, grouped by component; each key is named after the prop that changes it. */
 export interface MatekitStrings {
   bottomSheet: BottomSheetStrings
   fabMenu: FabMenuStrings
@@ -27,8 +27,8 @@ export interface MatekitStrings {
 }
 
 /**
- * Los textos por defecto (en inglés) de todos los componentes. Para traducir, una app arma su
- * propio `MatekitStrings` (el tipo avisa si falta un texto nuevo) y lo pasa por las props:
+ * The default (English) texts of every component. To translate, an app builds its own
+ * `MatekitStrings` (the type flags a new text that is missing) and passes it through the props:
  *
  * ```tsx
  * const es: MatekitStrings = { ...defaultStrings, snackbar: { closeLabel: 'Cerrar' }, … }

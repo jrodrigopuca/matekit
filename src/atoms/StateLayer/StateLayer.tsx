@@ -6,17 +6,17 @@ import type { HTMLAttributes } from 'react'
 export interface StateLayerProps extends HTMLAttributes<HTMLSpanElement> {}
 
 /**
- * Capa de estado de Material 3: una superposición del color del contenido que se vuelve
- * visible al pasar el puntero (8 %), con foco de teclado (10 %) y al presionar (10 %).
+ * Material 3 state layer: an overlay in the content color that becomes visible on hover (8 %),
+ * keyboard focus (10 %) and press (10 %).
  *
- * Se coloca como hijo directo del elemento interactivo y reacciona a los estados de ese
- * padre. Hereda su radio de borde. No se muestra si el padre está deshabilitado o contiene,
- * como hijo directo, un control deshabilitado (por ejemplo un `<input>` oculto).
+ * Place it as a direct child of the interactive element; it reacts to that parent's states and
+ * inherits its border radius. It is not shown if the parent is disabled or contains a disabled
+ * control as a direct child (for example a hidden `<input>`).
  *
- * Personalización con variables CSS:
- * - `--mk-state-layer-color`: color de la capa (por defecto, `currentColor`).
- * - `--mk-state-layer-opacity`: opacidad en reposo; sirve para mostrar un estado cuando el
- *   elemento que recibe el puntero o el foco no es el padre directo.
+ * Customization with CSS variables:
+ * - `--mk-state-layer-color`: layer color. Defaults to `currentColor`.
+ * - `--mk-state-layer-opacity`: resting opacity; use it to show a state when the element that
+ *   receives the pointer or focus is not the direct parent.
  */
 export function StateLayer({ className, ...props }: StateLayerProps) {
   return (

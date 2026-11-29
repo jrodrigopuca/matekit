@@ -23,9 +23,9 @@ import { Button, type ButtonProps } from '../../molecules/Button/Button.tsx'
 import { MenuTrigger, useMenu } from '../Menu/Menu.tsx'
 import { splitButtonStrings } from './strings.ts'
 
-/** Estilos del split button (los del Button, sin `text`: el kit y Compose no lo tienen). */
+/** Split button styles (the Button ones, without `text`: neither the kit nor Compose has it). */
 export type SplitButtonVariant = 'filled' | 'tonal' | 'elevated' | 'outlined'
-/** Tamaños de Material 3 Expressive: 32, 40, 56, 96 o 136 px de alto, como el Button. */
+/** Material 3 Expressive sizes: 32, 40, 56, 96 or 136 px tall, like the Button. */
 export type SplitButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
 interface SplitButtonContextValue {
@@ -43,34 +43,34 @@ function useSplitButton(part: string): SplitButtonContextValue {
 }
 
 export interface SplitButtonProps extends HTMLAttributes<HTMLDivElement> {
-  /** Estilo de color de las dos partes. Por defecto `filled`. */
+  /** Color style of both parts. Defaults to `filled`. */
   variant?: SplitButtonVariant | undefined
-  /** Tamaño de las dos partes. Por defecto `sm`. */
+  /** Size of both parts. Defaults to `sm`. */
   size?: SplitButtonSize | undefined
-  /** Deshabilita las dos partes (cada una también acepta su propio `disabled`). */
+  /** Disables both parts (each one also accepts its own `disabled`). */
   disabled?: boolean | undefined
-  /** Referencia al `<div>` que las agrupa. */
+  /** Ref to the `<div>` that groups them. */
   ref?: Ref<HTMLDivElement> | undefined
-  /** `SplitButtonAction` y un `Menu` con `SplitButtonTrigger` y `MenuContent`. */
+  /** `SplitButtonAction` and a `Menu` with `SplitButtonTrigger` and `MenuContent`. */
   children?: ReactNode
 }
 
 /**
- * Split button de Material 3 Expressive: una acción principal y, unido a ella, un botón con una
- * flecha que abre un menú de acciones relacionadas. Son dos botones (dos paradas de Tab); el menú
- * es el `Menu` de matekit, que se escribe alrededor del disparador.
+ * Material 3 Expressive split button: a main action and, joined to it, a button with an arrow that
+ * opens a menu of related actions. They are two buttons (two Tab stops); the menu is matekit's
+ * `Menu`, written around the trigger.
  *
- * Dibuja un `<div>` sin rol (las props nativas, `className`, `style` y `ref` llegan ahí); para
- * agruparlos para un lector de pantalla, pasar `role="group"` y un nombre.
+ * Renders a `<div>` with no role (native props, `className`, `style` and `ref` go there); to group
+ * them for a screen reader, pass `role="group"` and a name.
  *
  * ```tsx
  * <SplitButton variant="tonal">
- *   <SplitButtonAction onClick={send}><ShareIcon />Enviar</SplitButtonAction>
+ *   <SplitButtonAction onClick={send}><ShareIcon />Send</SplitButtonAction>
  *   <Menu>
- *     <SplitButtonTrigger label="Más opciones de envío" />
+ *     <SplitButtonTrigger label="More send options" />
  *     <MenuContent>
- *       <MenuItem onSelect={schedule}>Programar envío</MenuItem>
- *       <MenuItem onSelect={saveDraft}>Guardar borrador</MenuItem>
+ *       <MenuItem onSelect={schedule}>Schedule send</MenuItem>
+ *       <MenuItem onSelect={saveDraft}>Save draft</MenuItem>
  *     </MenuContent>
  *   </Menu>
  * </SplitButton>
@@ -94,17 +94,17 @@ export function SplitButton({
   )
 }
 
-/** La forma `<button>` del Button (sin enlaces: el split button es una acción y su menú). */
+/** The `<button>` form of the Button (no links: the split button is an action and its menu). */
 type ButtonForm = Extract<ButtonProps, { href?: undefined; render?: undefined }>
-/** Lo que pone el split button y no la parte. */
+/** What the split button sets, not the part. */
 type SetByParent = 'variant' | 'size' | 'shape' | 'selected' | 'aria-pressed'
 
-/** Props de `SplitButtonAction`: las de un Button `<button>` sin estilo, tamaño, forma ni toggle. */
+/** `SplitButtonAction` props: those of a `<button>` Button without style, size, shape or toggle. */
 export type SplitButtonActionProps = Omit<ButtonForm, SetByParent>
 
 /**
- * La acción principal (leading): un Button `<button>` con el estilo y el tamaño del split button,
- * etiqueta e icono opcional como hijos. Props nativas y `ref` llegan al `<button>`.
+ * The main (leading) action: a `<button>` Button with the split button's style and size, with a
+ * label and an optional icon as children. Native props and `ref` go to the `<button>`.
  */
 export function SplitButtonAction({ className, disabled, ...props }: SplitButtonActionProps) {
   const ctx = useSplitButton('SplitButtonAction')
@@ -121,20 +121,21 @@ export function SplitButtonAction({ className, disabled, ...props }: SplitButton
 
 export interface SplitButtonTriggerProps extends Omit<ButtonForm, SetByParent | 'aria-label' | 'children'> {
   /**
-   * Nombre accesible (se vuelve `aria-label`): el botón solo muestra la flecha. Por defecto
-   * `"More options"`; con varios split buttons en la pantalla, uno que nombre las opciones.
+   * Accessible name (becomes `aria-label`): the button only shows the arrow. Defaults to
+   * "More options"; with several split buttons on the screen, use one that names the options.
    */
   label?: string | undefined
-  /** Otro icono en lugar de la flecha (gira igual al abrir). */
+  /** Another icon instead of the arrow (it still rotates when opening). */
   children?: ReactNode
 }
 
 /**
- * El botón del menú (trailing), dentro de un `Menu`: un Button con una flecha que abre el menú, con
- * `aria-haspopup="menu"`, `aria-expanded` y los eventos de `MenuTrigger` (Enter, Espacio y flecha
- * abajo abren y enfocan el primer elemento; flecha arriba, el último; Escape y elegir devuelven el
- * foco acá). Abierto queda redondo entero y la flecha gira 180°. Props nativas, `onClick`,
- * `onKeyDown` y `ref` llegan al `<button>` (un `onClick` con `preventDefault()` no abre el menú).
+ * The menu (trailing) button, inside a `Menu`: a Button with an arrow that opens the menu, with
+ * `aria-haspopup="menu"`, `aria-expanded` and the `MenuTrigger` events (Enter, Space and Arrow Down
+ * open it and focus the first item; Arrow Up, the last one; Escape and choosing an item return
+ * focus here). While open it becomes fully round and the arrow rotates 180°. Native props,
+ * `onClick`, `onKeyDown` and `ref` go to the `<button>` (an `onClick` that calls
+ * `preventDefault()` doesn't open the menu).
  */
 export function SplitButtonTrigger({
   label = splitButtonStrings.label,

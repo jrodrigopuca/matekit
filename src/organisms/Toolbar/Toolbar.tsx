@@ -28,55 +28,58 @@ import { useRovingFocus } from '../../internal/roving-focus.ts'
 import { ToolbarLayoutContext } from './ToolbarLayout.tsx'
 import { ToolbarScroll } from './ToolbarScroll.tsx'
 
-/** `docked`: abajo, a todo el ancho (reemplaza al Bottom app bar). `floating`: una píldora que flota. */
+/** `docked`: at the bottom, full width (replaces the Bottom app bar). `floating`: a floating pill. */
 export type ToolbarVariant = 'docked' | 'floating'
-/** Colores del kit: `standard` (Surface Container) o `vibrant` (Primary Container). */
+/** Kit colors: `standard` (Surface Container) or `vibrant` (Primary Container). */
 export type ToolbarColor = 'standard' | 'vibrant'
 export type ToolbarOrientation = 'horizontal' | 'vertical'
-/** Costado de la floating vertical: al principio o al final de la línea (izquierda o derecha en LTR). */
+/** Side of the vertical floating toolbar: the start or the end of the line (left or right in LTR). */
 export type ToolbarSide = 'start' | 'end'
 /**
- * Qué hace la barra cuando se desplaza su contenedor:
- * - `none` (por defecto): queda siempre a la vista.
- * - `exit-always`: se va al bajar y vuelve apenas se sube, como `exitAlwaysScrollBehavior` de
- *   Compose (`FloatingToolbarDefaults` y `BottomAppBarDefaults`). Vuelve también cuando el foco
- *   entra a la barra. Necesita JavaScript (la dirección del desplazamiento).
- * - `collapse`: dentro de un `ToolbarLayout`, la barra se contrae hacia su FAB al bajar 40 px y se
- *   expande al subir 40 px, como `floatingToolbarVerticalNestedScroll` de Compose
- *   (`ScrollDistanceThreshold`). Pide el cambio al `ToolbarLayout` (`onExpandedChange` con
- *   `'scroll'`). Fuera de un `ToolbarLayout` no hace nada.
+ * What the toolbar does when its container scrolls:
+ * - `none` (the default): it always stays in view.
+ * - `exit-always`: it leaves when scrolling down and comes back as soon as you scroll up, like
+ *   Compose's `exitAlwaysScrollBehavior` (`FloatingToolbarDefaults` and `BottomAppBarDefaults`). It
+ *   also comes back when focus enters the toolbar. Needs JavaScript (the scroll direction).
+ * - `collapse`: inside a `ToolbarLayout`, the toolbar collapses into its FAB after scrolling down
+ *   40 px and expands after scrolling up 40 px, like Compose's `floatingToolbarVerticalNestedScroll`
+ *   (`ScrollDistanceThreshold`). It requests the change from the `ToolbarLayout`
+ *   (`onExpandedChange` with `'scroll'`). Outside a `ToolbarLayout` it does nothing.
  */
 export type ToolbarScrollBehavior = 'none' | 'exit-always' | 'collapse'
 
 interface ToolbarBaseProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'color' | 'aria-label' | 'aria-labelledby' | 'aria-orientation'> {
-  /** Colores. Por defecto `standard`. */
+  /** Colors. Defaults to `standard`. */
   color?: ToolbarColor | undefined
-  /** Ocultarse al desplazar. Por defecto `none`. */
+  /** Hiding on scroll. Defaults to `none`. */
   scrollBehavior?: ToolbarScrollBehavior | undefined
-  /** IconButton, Button (también toggles), un MenuTrigger de más acciones, Tooltip… */
+  /** IconButton, Button (toggles too), a MenuTrigger for more actions, Tooltip… */
   children?: ReactNode
-  /** Referencia al `<div role="toolbar">`. */
+  /** Ref to the `<div role="toolbar">`. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * La vertical existe solo en la floating (el kit y Compose no tienen docked vertical), y `side` solo
- * en la vertical. La docked no tiene FAB acompañante (ni el kit ni `FlexibleBottomAppBar` de Compose
- * lo definen; ver `ToolbarLayout`).
+ * Vertical exists only in the floating toolbar (neither the kit nor Compose has a vertical docked
+ * one), and `side` only in the vertical one. The docked toolbar has no companion FAB (neither the kit
+ * nor Compose's `FlexibleBottomAppBar` defines one; see `ToolbarLayout`).
  */
 type ToolbarShapeProps =
   | {
-      /** Por defecto `floating`. */
+      /** Defaults to `floating`. */
       variant?: ToolbarVariant | undefined
-      /** `horizontal` (por defecto): abajo y centrada. `vertical` (solo floating): a un costado. */
+      /**
+       * `horizontal`: at the bottom, centered. `vertical` (floating only): on one side. Defaults to
+       * `horizontal`.
+       */
       orientation?: 'horizontal' | undefined
       side?: undefined
     }
   | {
       variant?: 'floating' | undefined
       orientation: 'vertical'
-      /** Costado: `end` (por defecto, a la derecha en LTR) o `start`. */
+      /** Side: `end` (on the right in LTR) or `start`. Defaults to `end`. */
       side?: ToolbarSide | undefined
     }
 
@@ -89,24 +92,25 @@ const STOP = ':is(button, a[href])'
 const SCOPE = '.mk-toolbar, [role="toolbar"], [role="menu"], [popover], dialog'
 
 /**
- * Barra de herramientas de Material 3 Expressive: un `<div role="toolbar">` con nombre accesible
- * obligatorio (`label`, `aria-label` o `aria-labelledby`), una sola parada de Tab y flechas.
+ * Material 3 Expressive toolbar: a `<div role="toolbar">` with a required accessible name
+ * (`label`, `aria-label` or `aria-labelledby`), a single Tab stop and arrow keys.
  *
- * Va como último hijo del contenedor que se desplaza (la ventana o un panel), salvo la vertical,
- * que va como primer hijo: `position: sticky` la deja abajo (o al costado) mientras se desplaza.
+ * It goes as the last child of the scrolling container (the window or a pane), except the vertical
+ * one, which goes as the first child: `position: sticky` keeps it at the bottom (or on the side)
+ * while scrolling.
  *
  * ```tsx
- * <Toolbar label="Formato" color="vibrant">
- *   <IconButton label="Negrita" selected={bold} onClick={() => setBold(!bold)}><BoldIcon filled={bold} /></IconButton>
- *   <IconButton label="Cursiva"><ItalicIcon /></IconButton>
+ * <Toolbar label="Formatting" color="vibrant">
+ *   <IconButton label="Bold" selected={bold} onClick={() => setBold(!bold)}><BoldIcon filled={bold} /></IconButton>
+ *   <IconButton label="Italic"><ItalicIcon /></IconButton>
  *   <Menu>
- *     <MenuTrigger><IconButton label="Más opciones"><MoreVertIcon /></IconButton></MenuTrigger>
+ *     <MenuTrigger><IconButton label="More options"><MoreVertIcon /></IconButton></MenuTrigger>
  *     <MenuContent>…</MenuContent>
  *   </Menu>
  * </Toolbar>
  * ```
  *
- * Con un FAB al lado, las dos piezas van dentro de `ToolbarLayout` (solo la floating).
+ * With a FAB next to it, both pieces go inside `ToolbarLayout` (floating only).
  */
 export function Toolbar(props: ToolbarProps) {
   const {

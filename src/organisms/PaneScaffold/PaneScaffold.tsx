@@ -19,13 +19,13 @@ import { mkWarn } from '../../internal/diagnostics.ts'
 import { cx } from '../../internal/interactive.tsx'
 import { layoutElement, type LayoutElementProps } from '../../internal/layout-element.tsx'
 
-/** Paneles de lista y detalle: la lista, el detalle del elemento elegido y uno extra opcional. */
+/** List-detail panes: the list, the detail of the chosen item and an optional extra one. */
 export type ListDetailPaneName = 'list' | 'detail' | 'extra'
-/** Paneles de contenido con apoyo: el principal, el de apoyo y uno extra opcional. */
+/** Supporting-pane panes: the main one, the supporting one and an optional extra one. */
 export type SupportingPaneName = 'main' | 'supporting' | 'extra'
-/** Nombre de un panel, en cualquiera de los dos casos. */
+/** A pane's name, in either variant. */
 export type PaneName = ListDetailPaneName | SupportingPaneName
-/** El caso: `list-detail` (`ListDetailPaneScaffold`) o `supporting` (`SupportingPaneScaffold`). */
+/** The variant: `list-detail` (`ListDetailPaneScaffold`) or `supporting` (`SupportingPaneScaffold`). */
 export type PaneScaffoldVariant = 'list-detail' | 'supporting'
 
 const PANES: Record<PaneScaffoldVariant, readonly PaneName[]> = {
@@ -38,7 +38,7 @@ interface PaneScaffoldCommonProps extends LayoutElementProps {
 }
 
 export interface PaneScaffoldListDetailProps extends PaneScaffoldCommonProps {
-  /** Lista y detalle (por defecto). Paneles `list`, `detail` y, opcional, `extra`. */
+  /** List and detail. Panes `list`, `detail` and, optionally, `extra`. Defaults to `list-detail`. */
   variant?: 'list-detail' | undefined
   /**
    * The pane the user is looking at: the only one shown when the scaffold fits one pane, and one of
@@ -49,7 +49,7 @@ export interface PaneScaffoldListDetailProps extends PaneScaffoldCommonProps {
 }
 
 export interface PaneScaffoldSupportingProps extends PaneScaffoldCommonProps {
-  /** Contenido con panel de apoyo. Paneles `main`, `supporting` y, opcional, `extra`. */
+  /** Content with a supporting pane. Panes `main`, `supporting` and, optionally, `extra`. */
   variant: 'supporting'
   /** The pane the user is looking at (see the list-detail `pane`). Defaults to `main`. */
   pane?: SupportingPaneName | undefined
@@ -123,27 +123,27 @@ export function PaneScaffold({ variant = 'list-detail', pane, className, style, 
 
 export interface PaneProps extends LayoutElementProps {
   /**
-   * Qué panel es: `list`, `detail` o `extra` en lista y detalle; `main`, `supporting` o `extra` en
-   * contenido con apoyo. Decide su lugar, su prioridad y su ancho.
+   * Which pane it is: `list`, `detail` or `extra` in list-detail; `main`, `supporting` or `extra` in
+   * supporting. It decides its place, its priority and its width.
    */
   name: PaneName
   /**
-   * Si lleva superficie propia (`surface-container-lowest`, radio 28) desde 600 de ancho. Por defecto
-   * todos menos `list`, que va sobre el fondo como en el kit (sus elementos traen su fondo). En una
-   * ventana compacta ningún panel la lleva.
+   * Whether it has its own surface (`surface-container-lowest`, radius 28) from a width of 600.
+   * Defaults to `true` for every pane except `list`, which sits on the background as in the kit (its
+   * items bring their own background). In a compact window no pane has one.
    */
   surface?: boolean | undefined
   children?: ReactNode
 }
 
 /**
- * Un panel del `PaneScaffold`: un `<div>` que se desplaza por su cuenta (o el elemento de `render`:
- * `<main />` para el detalle, `<nav aria-label="…" />` o `<section aria-label="…" />` para la lista).
- * Va como hijo directo del scaffold, en el orden de inicio a fin (lista, detalle, extra), que es
- * también el orden de lectura y de Tab.
+ * A pane of the `PaneScaffold`: a `<div>` that scrolls on its own (or the `render` element:
+ * `<main />` for the detail, `<nav aria-label="…" />` or `<section aria-label="…" />` for the list).
+ * It goes as a direct child of the scaffold, in start-to-end order (list, detail, extra), which is
+ * also the reading and Tab order.
  *
- * Su primer hijo puede ser un `TopAppBar`: se pega arriba del panel y colapsa con lo que se desplaza
- * adentro. Las props nativas, `ref` y `render` llegan al elemento.
+ * Its first child can be a `TopAppBar`: it sticks to the top of the pane and collapses as the pane
+ * scrolls. Native props, `ref` and `render` reach the element.
  */
 export function Pane({ name, surface = name !== 'list', className, style, children, ...props }: PaneProps) {
   return layoutElement(
@@ -155,7 +155,7 @@ export function Pane({ name, surface = name !== 'list', className, style, childr
   )
 }
 
-/** Los `Pane` entre los hijos: directos, en arrays y en fragmentos. */
+// Los `Pane` entre los hijos: directos, en arrays y en fragmentos.
 function panesIn(children: ReactNode): PaneName[] {
   const names: PaneName[] = []
   for (const child of Children.toArray(children)) {
@@ -166,11 +166,9 @@ function panesIn(children: ReactNode): PaneName[] {
   return names
 }
 
-/**
- * En desarrollo, avisa una vez si un `Pane` tiene un nombre de otro caso (`main` en lista y detalle):
- * nunca se mostraría. Mira los hijos directos, en arrays y en fragmentos; no ve los paneles que
- * dibuja otro componente.
- */
+// En desarrollo, avisa una vez si un `Pane` tiene un nombre de otro caso (`main` en lista y detalle):
+// nunca se mostraría. Mira los hijos directos, en arrays y en fragmentos; no ve los paneles que
+// dibuja otro componente.
 function warnPanesNotInVariant(variant: PaneScaffoldVariant, children: ReactNode) {
   const valid = PANES[variant]
   for (const name of panesIn(children)) {

@@ -23,15 +23,15 @@ import { mkWarn } from '../../internal/diagnostics.ts'
 import { cx } from '../../internal/interactive.tsx'
 
 export interface TabLabelProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Referencia al `<span>`. */
+  /** Ref to the `<span>`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
 /**
- * Etiqueta de la pestaña, para cuando no es solo texto (un texto con formato o un componente de
- * traducción). El texto suelto ya se envuelve solo: `<Tab value="a">Vuelos</Tab>`. Va en una
- * línea; en las fijas, si no entra, se recorta con puntos suspensivos y el nombre accesible sigue
- * siendo el texto completo.
+ * A tab's label, for when it is not just text (formatted text or a translation component). Plain
+ * text is already wrapped on its own: `<Tab value="a">Flights</Tab>`. It stays on one line; in
+ * fixed tabs, if it doesn't fit, it is cut off with an ellipsis and the accessible name is still
+ * the full text.
  */
 export function TabLabel({ className, ...props }: TabLabelProps) {
   return <span {...props} className={cx('mk-tab-label', className)} />
@@ -39,7 +39,7 @@ export function TabLabel({ className, ...props }: TabLabelProps) {
 
 const isLabel = (el: ReactElement) => el.type === TabLabel
 
-/** Hijos en una lista plana: los de un fragmento (`<>{icono}{texto}</>`) cuentan como propios. */
+// Hijos en una lista plana: los de un fragmento (`<>{icono}{texto}</>`) cuentan como propios.
 const flatten = (children: ReactNode, prefix = ''): ReactNode[] =>
   Children.toArray(children).flatMap((child) => {
     if (!isValidElement<{ children?: ReactNode }>(child)) return [child]
@@ -50,15 +50,15 @@ const flatten = (children: ReactNode, prefix = ''): ReactNode[] =>
 const isBadge = (el: ReactElement) => el.type === Badge
 
 interface TabContent {
-  /** Átomos, contenido e indicador, para poner dentro del elemento de la pestaña. */
+  // Átomos, contenido e indicador, para poner dentro del elemento de la pestaña.
   children: ReactNode
-  /** Atributos de configuración para el CSS (alto y disposición). */
+  // Atributos de configuración para el CSS (alto y disposición).
   data: { 'data-icon'?: ''; 'data-label'?: '' }
-  /** Si hay etiqueta visible (si no, la pestaña necesita `aria-label`). */
+  // Si hay etiqueta visible (si no, la pestaña necesita `aria-label`).
   hasLabel: boolean
 }
 
-/** Reparte los hijos de una pestaña en icono, etiqueta e insignia, con el indicador y los átomos. */
+// Reparte los hijos de una pestaña en icono, etiqueta e insignia, con el indicador y los átomos.
 export function tabContent(children: ReactNode): TabContent {
   const icon: ReactNode[] = []
   const label: ReactNode[] = []
@@ -118,12 +118,10 @@ export function tabContent(children: ReactNode): TabContent {
   }
 }
 
-/**
- * Una pestaña sin etiqueta visible (solo icono) necesita nombre accesible. No se puede pedir en los
- * tipos (los hijos no dicen si son un icono o un texto), así que se avisa por consola, como un aviso
- * de React: es un error de accesibilidad del uso, no del componente. Solo en desarrollo y una vez
- * por componente (`MK_TAB_UNNAMED`; este módulo es universal: sin instancia, se deduplica por texto).
- */
+// Una pestaña sin etiqueta visible (solo icono) necesita nombre accesible. No se puede pedir en los
+// tipos (los hijos no dicen si son un icono o un texto), así que se avisa por consola, como un aviso
+// de React: es un error de accesibilidad del uso, no del componente. Solo en desarrollo y una vez
+// por componente (`MK_TAB_UNNAMED`; este módulo es universal: sin instancia, se deduplica por texto).
 export function warnIfUnnamed(name: string, hasLabel: boolean, props: Record<string, unknown>) {
   if (hasLabel || props['aria-label'] || props['aria-labelledby']) return
   mkWarn('MK_TAB_UNNAMED', {

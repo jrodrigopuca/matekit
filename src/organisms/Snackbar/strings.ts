@@ -3,8 +3,8 @@
 
 export interface SnackbarStrings {
   /**
-   * El botón de cerrar: `SnackbarClose` `label`, y `SnackbarHost` `closeLabel` (si el snackbar no
-   * trae el suyo).
+   * The close button: `SnackbarClose` `label`, and `SnackbarHost` `closeLabel` (when the snackbar
+   * doesn't bring its own).
    */
   closeLabel: string
 }

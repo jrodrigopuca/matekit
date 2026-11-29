@@ -7,17 +7,17 @@
 // - `aria-label`: el atributo directo.
 // `label` y `aria-label` juntos no: los dos irían al mismo atributo.
 
-/** Props de nombre accesible: `label`, `aria-labelledby` o `aria-label` (al menos uno). */
+/** Accessible name props: `label`, `aria-labelledby` or `aria-label` (at least one). */
 export type AccessibleNameProps =
   | {
-      /** Nombre accesible (se vuelve `aria-label`), por ejemplo "Subiendo foto". */
+      /** Accessible name (becomes `aria-label`), for example "Uploading photo". */
       label: string
       'aria-labelledby'?: string | undefined
       'aria-label'?: undefined
     }
   | {
       label?: undefined
-      /** Id de la etiqueta visible que nombra al indicador. */
+      /** Id of the visible label that names the indicator. */
       'aria-labelledby': string
       'aria-label'?: string | undefined
     }
@@ -34,16 +34,14 @@ export type AccessibleNameProps =
 // la duda dice que sí (un aviso falso es peor que uno que falta). Sin `window` al cargar: el módulo
 // lo siguen importando componentes universales por sus tipos.
 
-/** Texto de un elemento que nombra a otro (su contenido o su `aria-label`). */
+// Texto de un elemento que nombra a otro (su contenido o su `aria-label`).
 function hasText(el: Element | null): boolean {
   return !!el && (!!el.textContent?.trim() || !!el.getAttribute('aria-label')?.trim())
 }
 
-/**
- * Si el elemento tiene un nombre accesible no vacío: `aria-label`, `aria-labelledby` que apunta a
- * algo con texto, un `<label>` asociado (en los campos) o `title`. El `placeholder` no cuenta: se
- * borra al escribir y no es una etiqueta (WCAG 3.3.2).
- */
+// Si el elemento tiene un nombre accesible no vacío: `aria-label`, `aria-labelledby` que apunta a
+// algo con texto, un `<label>` asociado (en los campos) o `title`. El `placeholder` no cuenta: se
+// borra al escribir y no es una etiqueta (WCAG 3.3.2).
 export function hasAccessibleName(el: Element): boolean {
   if (el.getAttribute('aria-label')?.trim()) return true
   const ids = el.getAttribute('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? []

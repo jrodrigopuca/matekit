@@ -35,7 +35,7 @@ import {
 
 export type { TooltipOpenChangeReason } from './tooltip-behavior.ts'
 
-/** Props del disparador que el tooltip lee o combina. */
+/** Trigger props that the tooltip reads or merges. */
 interface TriggerProps {
   label?: string | undefined
   'aria-label'?: string | undefined
@@ -48,22 +48,22 @@ interface TriggerProps {
 
 export interface TooltipProps extends OpenStateProps, Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /**
-   * Texto que describe el control, distinto de su nombre: queda como su descripción accesible
-   * (`aria-describedby`), que se anuncia después del nombre. Sin `text`, el tooltip muestra el
-   * nombre del disparador (su `label`, su `aria-label` o su texto) y no se vincula: el nombre ya
-   * llega por el propio control, así que el lector de pantalla no lo repite.
+   * Text that describes the control, different from its name: it becomes its accessible description
+   * (`aria-describedby`), announced after the name. Without `text`, the tooltip shows the trigger's
+   * name (its `label`, its `aria-label` or its text) and is not linked: the name already comes from
+   * the control itself, so the screen reader doesn't repeat it.
    */
   text?: string | undefined
   /**
-   * El disparador: un único elemento que pase `ref`, `style` y los `aria-*` a su elemento
-   * interactivo (IconButton, Button, los chips, `Interactive` y los elementos nativos lo hacen).
+   * The trigger: a single element that passes `ref`, `style` and the `aria-*` props to its
+   * interactive element (IconButton, Button, the chips, `Interactive` and native elements do).
    */
   children: ReactElement<TriggerProps>
-  /** Llega al disparador, combinada con la del hijo. */
+  /** Goes to the trigger, merged with the child's own. */
   ref?: Ref<HTMLElement> | undefined
 }
 
-/** Texto plano de los hijos de primer nivel (`'Texto'` o `[<Icono />, 'Texto']`). */
+// Texto plano de los hijos de primer nivel (`'Texto'` o `[<Icono />, 'Texto']`).
 function plainText(children: ReactNode): string {
   return Children.toArray(children)
     .filter((c) => typeof c === 'string' || typeof c === 'number')
@@ -74,26 +74,26 @@ function plainText(children: ReactNode): string {
 const isHandler = (key: string) => /^on[A-Z]/.test(key)
 
 /**
- * Plain tooltip de Material 3: un texto breve sobre el control al que se refiere, típicamente un
- * IconButton. No dibuja ningún elemento alrededor del disparador: le suma los atributos y la
- * `ref`, y dibuja el tooltip (un popover con `role="tooltip"`) a continuación.
+ * Material 3 plain tooltip: a short text about the control it refers to, typically an IconButton.
+ * It renders no element around the trigger: it adds the attributes and the `ref` to it, and
+ * renders the tooltip (a popover with `role="tooltip"`) right after it.
  *
  * ```tsx
- * <Tooltip><IconButton label="Más opciones"><MoreVertIcon /></IconButton></Tooltip>
- * <Tooltip text="Se guarda también en la nube"><Button>Guardar</Button></Tooltip>
+ * <Tooltip><IconButton label="More options"><MoreVertIcon /></IconButton></Tooltip>
+ * <Tooltip text="Also saved to the cloud"><Button>Save</Button></Tooltip>
  * ```
  *
- * - **Nombre o descripción:** sin `text` muestra el nombre del disparador (`label` de IconButton,
- *   `aria-label` o el texto, útil para el texto recortado de un chip) y queda oculto para los
- *   lectores de pantalla, que ya anuncian ese nombre. Con `text`, el tooltip es la descripción
- *   del disparador (`aria-describedby`): no repetir ahí el nombre.
- * - **Aparece** con el puntero tras 500 ms (o enseguida si ya hay otro tooltip visible) y con el
- *   foco de teclado; en táctil, con una pulsación larga. **Se oculta** 600 ms después de que el
- *   puntero sale del disparador y del tooltip (se puede pasar el puntero sobre él), al perder el
- *   foco, al presionar el disparador y con Escape, sin mover el foco. Uno solo a la vez.
- * - **Sin contenido interactivo:** para acciones, `RichTooltip` con `RichTooltipActions`.
- * - Las props nativas, `style` y `ref` llegan al disparador (combinadas con las suyas), así que se
- *   puede anidar con `MenuTrigger`: `<MenuTrigger><Tooltip><IconButton … /></Tooltip></MenuTrigger>`.
+ * - **Name or description:** without `text` it shows the trigger's name (IconButton's `label`,
+ *   `aria-label` or the text, useful for a chip's truncated text) and stays hidden from screen
+ *   readers, which already announce that name. With `text`, the tooltip is the trigger's
+ *   description (`aria-describedby`): don't repeat the name there.
+ * - **Shows** with the pointer after 500 ms (or right away if another tooltip is already visible)
+ *   and with keyboard focus; on touch, with a long press. **Hides** 600 ms after the pointer leaves
+ *   the trigger and the tooltip (the pointer can move over it), on blur, when the trigger is
+ *   pressed and with Escape, without moving focus. Only one at a time.
+ * - **No interactive content:** for actions, use `RichTooltip` with `RichTooltipActions`.
+ * - Native props, `style` and `ref` go to the trigger (merged with its own), so it can be nested in
+ *   `MenuTrigger`: `<MenuTrigger><Tooltip><IconButton … /></Tooltip></MenuTrigger>`.
  */
 export function Tooltip({ text, open, defaultOpen, onOpenChange, children, ref, ...outer }: TooltipProps) {
   // Sin Children.only: su error genérico de React taparía el de matekit (MK_TRIGGER_NOT_ELEMENT),

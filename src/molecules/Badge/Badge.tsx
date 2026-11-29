@@ -10,26 +10,26 @@ import type { HTMLAttributes, Ref } from 'react'
 
 export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'aria-label'> {
   /**
-   * Texto que anuncian los lectores de pantalla, por ejemplo "3 notificaciones nuevas" o
-   * "Novedades". Obligatorio, como el `label` del IconButton, para que el aviso no quede mudo
-   * por olvido: el número visible solo no dice de qué es. Va como texto oculto dentro de la
-   * insignia, así que se suma al nombre del elemento que la contiene (un enlace o un botón).
-   * Con `""`, la insignia queda decorativa (por ejemplo, si el nombre del elemento ya lo dice).
+   * Text announced by screen readers, for example "3 new notifications" or "New". Required, like
+   * the IconButton's `label`, so the badge is never silent by mistake: the visible number alone
+   * doesn't say what it counts. It goes as hidden text inside the badge, so it is added to the
+   * name of the element that contains it (a link or a button). With `""`, the badge is decorative
+   * (for example, if the element's name already says it).
    */
   label: string
-  /** Referencia al `<span>` de la insignia. */
+  /** Ref to the badge's `<span>`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
 /**
- * Insignia (badge) de Material 3: sin hijos es la pequeña, un punto de 6 px; con hijos (un
- * número corto, "99+") es la grande, de 16 px de alto. Fondo `error` y texto `on-error`.
+ * Material 3 badge: without children it is the small one, a 6 px dot; with children (a short
+ * number, "99+") it is the large one, 16 px tall. `error` background and `on-error` text.
  *
- * El contenido visible queda oculto para los lectores de pantalla; lo que anuncian es `label`.
+ * The visible content is hidden from screen readers; what they announce is `label`.
  *
  * ```tsx
- * <Badge label="Novedades" />
- * <Badge label="3 notificaciones nuevas">3</Badge>
+ * <Badge label="New" />
+ * <Badge label="3 new notifications">3</Badge>
  * ```
  */
 export function Badge({ label, className, children, ...props }: BadgeProps) {

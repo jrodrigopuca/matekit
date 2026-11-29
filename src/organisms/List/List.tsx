@@ -38,51 +38,52 @@ import {
 import { assertRenderElement, cx, type LinkModeExclusions } from '../../internal/interactive.tsx'
 
 /**
- * Tipo de lista del kit: `standard` (elementos pegados) o `segmented` (bloques separados 2 px,
- * con las esquinas exteriores de 16 y las interiores de 4, sobre `Group`).
+ * The kit's list type: `standard` (items touching) or `segmented` (blocks 2 px apart, with 16 px
+ * outer corners and 4 px inner ones, on `Group`).
  */
 export type ListVariant = 'standard' | 'segmented'
 
 interface ListOwnProps extends HTMLAttributes<HTMLUListElement> {
-  /** Referencia al `<ul>`. */
+  /** Ref to the `<ul>`. */
   ref?: Ref<HTMLUListElement> | undefined
 }
 
 /**
- * Props de `List`. Los divisores existen solo en la estándar: en la segmentada, la separación
- * entre bloques ya divide.
+ * `List` props. Dividers exist only in the standard list: in the segmented one, the gap between
+ * blocks already divides.
  */
 export type ListProps =
   | (ListOwnProps & {
-      /** Tipo de lista. Por defecto `standard`. */
+      /** List type. Defaults to `standard`. */
       variant?: 'standard' | undefined
       /**
-       * Línea de 1 px (`outline-variant`) entre elementos, con 16 de sangría a cada lado
-       * (`ListTokens.Divider*Space` de Compose). Es un borde dibujado por CSS, no un `<hr>`: un
-       * `<hr>` no puede ser hijo de un `<ul>`, y un separador entre elementos no es contenido.
+       * A 1 px line (`outline-variant`) between items, inset 16 on each side (Compose's
+       * `ListTokens.Divider*Space`). It is a border drawn by CSS, not an `<hr>`: an `<hr>` cannot be
+       * a child of a `<ul>`, and a separator between items is not content.
        */
       dividers?: boolean | undefined
     })
   | (ListOwnProps & { variant: 'segmented'; dividers?: undefined })
 
 /**
- * Lista de Material 3: un índice vertical de elementos (`ListItem`).
+ * Material 3 list: a vertical index of items (`ListItem`).
  *
- * Es un `<ul role="list">`: el rol explícito hace falta porque, sin viñetas (`list-style: none`),
- * Safari deja de anunciar la lista con VoiceOver. Toma el ancho de su contenedor y adapta sus
- * elementos a su propio ancho con container queries (no al de la ventana): está pensada para vivir
- * en un panel de 360 px. Como mide su propio ancho, en una fila flex necesita `flex: 1` o un ancho.
+ * It is a `<ul role="list">`: the explicit role is needed because, without bullets
+ * (`list-style: none`), Safari stops announcing the list with VoiceOver. It takes its container's
+ * width and adapts its items to its own width with container queries (not the window's): it is meant
+ * to live in a 360 px pane. Since it measures its own width, in a flex row it needs `flex: 1` or a
+ * width.
  *
- * Los elementos pueden ser enlaces (`ListItemAction` con `href` o `render`): filas de ajustes que
- * llevan a una subpágina, resultados, o la lista de una pantalla de lista y detalle, donde el
- * elemento abierto lleva `current`. No reemplaza a NavigationBar ni a NavigationRail (la navegación
- * principal). Una lista de opciones con radios va dentro de un `RadioGroup`.
+ * Items can be links (`ListItemAction` with `href` or `render`): settings rows that lead to a
+ * subpage, results, or the list of a list-detail screen, where the open item has `current`. It does
+ * not replace NavigationBar or NavigationRail (the main navigation). A list of options with radios
+ * goes inside a `RadioGroup`.
  *
  * ```tsx
  * <List>
  *   <ListItem>
  *     <ListItemLeading><InboxIcon /></ListItemLeading>
- *     <ListItemHeadline><ListItemAction href="/entrada" current>Entrada</ListItemAction></ListItemHeadline>
+ *     <ListItemHeadline><ListItemAction href="/inbox" current>Inbox</ListItemAction></ListItemHeadline>
  *     <ListItemTrailing>24</ListItemTrailing>
  *   </ListItem>
  * </List>
@@ -107,36 +108,35 @@ export function List({ variant = 'standard', dividers = false, className, childr
   return <ul {...listProps}>{children}</ul>
 }
 
-/** Alineación vertical del inicio y el final: centrados (`middle`) o arriba (`top`). */
+/** Vertical alignment of the leading and trailing content: centered (`middle`) or top (`top`). */
 export type ListItemAlign = 'middle' | 'top'
 
 export interface ListItemProps extends LiHTMLAttributes<HTMLLIElement> {
   /**
-   * Alineación del inicio y el final respecto del texto. Por defecto `middle`; `top` para textos
-   * de tres líneas o más (kit: inicio y final a 10 del borde superior).
+   * Alignment of the leading and trailing content relative to the text. Defaults to `middle`; `top`
+   * for text of three lines or more (kit: leading and trailing 10 from the top edge).
    */
   align?: ListItemAlign | undefined
-  /** Referencia al `<li>`. */
+  /** Ref to the `<li>`. */
   ref?: Ref<HTMLLIElement> | undefined
 }
 
 /**
- * Elemento de la lista (`<li>`). Lleva las partes como hijos, en este orden: `ListItemLeading`,
- * `ListItemOverline`, `ListItemHeadline`, `ListItemSupporting` y `ListItemTrailing` (todas
- * opcionales salvo el texto principal). El alto sale del contenido: 52 con una línea, 64 con dos y
- * 80 con tres, como mínimo (kit).
+ * List item (`<li>`). It takes the parts as children, in this order: `ListItemLeading`,
+ * `ListItemOverline`, `ListItemHeadline`, `ListItemSupporting` and `ListItemTrailing` (all optional
+ * except the headline). The height comes from the content: at least 52 with one line, 64 with two
+ * and 80 with three (kit).
  *
- * Interactivo de tres formas, una por elemento:
- * - **Enlace o botón**: `ListItemAction` dentro del texto principal; cubre todo el elemento. Con
- *   `current`, el elemento abierto (por ejemplo en el panel de detalle) se ve seleccionado.
- * - **Selección**: un `Checkbox`, `RadioButton` o `Switch` como hijo, con el texto adentro; toda la
- *   fila lo activa y el texto es su nombre. Marcado (casilla o radio), el elemento se ve
- *   seleccionado.
- * - **Acordeón**: `ListItemDetails` con `ListItemSummary`.
+ * Interactive in three ways, one per item:
+ * - **Link or button**: `ListItemAction` inside the headline; it covers the whole item. With
+ *   `current`, the open item (for example in the detail pane) looks selected.
+ * - **Selection**: a `Checkbox`, `RadioButton` or `Switch` as a child, with the text inside it; the
+ *   whole row activates it and the text is its name. When checked (checkbox or radio), the item
+ *   looks selected.
+ * - **Accordion**: `ListItemDetails` with `ListItemSummary`.
  *
- * El estado seleccionado y el deshabilitado salen de esos controles (`aria-current`, `:checked`,
- * `disabled`), no de props del elemento: un elemento de contenido no se selecciona ni se
- * deshabilita.
+ * The selected and disabled states come from those controls (`aria-current`, `:checked`,
+ * `disabled`), not from props of the item: a content item is neither selected nor disabled.
  */
 export function ListItem({ align = 'middle', className, children, ...rest }: ListItemProps) {
   return (
@@ -151,79 +151,79 @@ export function ListItem({ align = 'middle', className, children, ...rest }: Lis
   )
 }
 
-/** Tipo de contenido de inicio del kit, que define su tamaño y su forma. */
+/** The kit's type of leading content, which sets its size and shape. */
 export type ListItemLeadingVariant = 'icon' | 'avatar' | 'image' | 'video'
 
 export interface ListItemLeadingProps extends HTMLAttributes<HTMLSpanElement> {
   /**
-   * - `icon` (por defecto): un icono de 20 en `on-surface-variant`, o cualquier contenido. Vacío,
-   *   es la sangría de 20 del kit (alinea el texto con el de los elementos con icono).
-   * - `avatar`: círculo de 40; una imagen adentro lo cubre, o iniciales sobre `primary-container`.
-   * - `image`: 56 × 56, radio 4 y borde `outline-variant` (kit).
-   * - `video`: 114 × 64, radio 4 (kit); en listas angostas se achica.
+   * - `icon` (the default): a 20 px icon in `on-surface-variant`, or any content. Empty, it is the
+   *   kit's 20 px indent (it aligns the text with that of items with an icon).
+   * - `avatar`: a 40 px circle; an image inside covers it, or initials on `primary-container`.
+   * - `image`: 56 × 56, radius 4 and an `outline-variant` border (kit).
+   * - `video`: 114 × 64, radius 4 (kit); it shrinks in narrow lists.
    */
   variant?: ListItemLeadingVariant | undefined
-  /** Referencia al `<span>`. */
+  /** Ref to the `<span>`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
-/** Contenido de inicio del elemento: icono, avatar, imagen, video o un `IconButton`. */
+/** The item's leading content: an icon, avatar, image, video or an `IconButton`. */
 export function ListItemLeading({ variant = 'icon', className, ...props }: ListItemLeadingProps) {
   return <span {...props} className={cx('mk-list-item-leading', className)} data-variant={variant} />
 }
 
 export interface ListItemTextProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Referencia al `<span>`. */
+  /** Ref to the `<span>`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
 
-/** Texto sobre el principal (Label Medium, `on-surface-variant`). */
+/** Text above the headline (Label Medium, `on-surface-variant`). */
 export function ListItemOverline({ className, ...props }: ListItemTextProps) {
   return <span {...props} className={cx('mk-list-item-overline', className)} />
 }
 
 /**
- * Texto principal (Body Large, `on-surface`). Corta línea, también dentro de palabras largas, y no
- * se recorta: es el nombre del elemento (el de su `ListItemAction` o su control).
+ * Headline (Body Large, `on-surface`). It wraps, also inside long words, and is not truncated: it is
+ * the item's name (that of its `ListItemAction` or its control).
  */
 export function ListItemHeadline({ className, ...props }: ListItemTextProps) {
   return <span {...props} className={cx('mk-list-item-headline', className)} />
 }
 
 /**
- * Texto de apoyo (Body Medium, `on-surface-variant`). Se recorta a 2 líneas con puntos
- * suspensivos (la lista de tres líneas de Material); `--mk-list-item-supporting-lines` cambia la
- * cantidad (`none`, sin recorte). Recortado, el lector lo lee completo.
+ * Supporting text (Body Medium, `on-surface-variant`). It is truncated to 2 lines with an ellipsis
+ * (Material's three-line list); `--mk-list-item-supporting-lines` changes the count (`none`, no
+ * truncation). When truncated, screen readers still read it in full.
  */
 export function ListItemSupporting({ className, ...props }: ListItemTextProps) {
   return <span {...props} className={cx('mk-list-item-supporting', className)} />
 }
 
 /**
- * Contenido final: texto (Label Large, `on-surface-variant`), un icono de 20, los dos (separación
- * 8) o un `IconButton`. En una lista de menos de 320 px, si es solo texto, pasa debajo del texto
- * principal. Un control de selección no va acá: envuelve el texto del elemento (ver `ListItem`).
+ * Trailing content: text (Label Large, `on-surface-variant`), a 20 px icon, both (8 apart) or an
+ * `IconButton`. In a list narrower than 320 px, if it is only text, it moves below the headline. A
+ * selection control does not go here: it wraps the item's text (see `ListItem`).
  */
 export function ListItemTrailing({ className, ...props }: ListItemTextProps) {
   return <span {...props} className={cx('mk-list-item-trailing', className)} />
 }
 
 interface ListItemActionOwnProps {
-  /** El texto del destino o la acción (el texto principal): es el nombre accesible. */
+  /** The text of the destination or the action (the headline): it is the accessible name. */
   children?: ReactNode
   /**
-   * Elemento actual, por ejemplo el abierto en el panel de detalle (`aria-current="page"`): el
-   * elemento se ve seleccionado (Secondary Container). Si el elemento de
-   * `render` ya pone `aria-current` (el `NavLink` de React Router), no hace falta. Para otro valor
-   * (`"true"`, `"step"`), pasar `aria-current` directamente.
+   * Current item, for example the one open in the detail pane (`aria-current="page"`): the item looks
+   * selected (Secondary Container). If the `render` element already sets `aria-current` (React
+   * Router's `NavLink`), it is not needed. For another value (`"true"`, `"step"`), pass
+   * `aria-current` directly.
    */
   current?: boolean | undefined
 }
 
 /**
- * Props de `ListItemAction`: con `href`, un `<a>`; con `render`, el elemento que se pase
- * (`<Link href="…" />` del enrutador, ADR-0010); sin ninguno, un `<button type="button">`, el único
- * que acepta `disabled`.
+ * `ListItemAction` props: with `href`, an `<a>`; with `render`, the element passed (the router's
+ * `<Link href="…" />`, ADR-0010); with neither, a `<button type="button">`, the only one that accepts
+ * `disabled`.
  */
 export type ListItemActionProps =
   | (ListItemActionOwnProps & Omit<ButtonElementProps, keyof ListItemActionOwnProps>)
@@ -231,16 +231,16 @@ export type ListItemActionProps =
   | (ListItemActionOwnProps & LinkModeExclusions & Omit<RenderElementProps, keyof ListItemActionOwnProps | keyof LinkModeExclusions>)
 
 /**
- * La acción del elemento: un enlace o botón cuyo área cubre todo el elemento (con un
- * pseudoelemento), con la capa, la onda y el anillo de foco en el borde del elemento. Va dentro de
- * `ListItemHeadline`, envolviendo su texto. Otros controles del elemento (un `IconButton` al final)
- * quedan encima y se enfocan por separado.
+ * The item's action: a link or button whose area covers the whole item (with a pseudo-element), with
+ * the state layer, the ripple and the focus ring on the item's edge. It goes inside
+ * `ListItemHeadline`, wrapping its text. Other controls of the item (a trailing `IconButton`) stay
+ * on top and are focused separately.
  *
- * Mientras cubre el elemento, su texto no se puede seleccionar con el puntero.
+ * While it covers the item, its text cannot be selected with the pointer.
  *
  * ```tsx
- * <ListItemHeadline><ListItemAction href="/entrada" current>Entrada</ListItemAction></ListItemHeadline>
- * <ListItemHeadline><ListItemAction onClick={borrar}>Borrar</ListItemAction></ListItemHeadline>
+ * <ListItemHeadline><ListItemAction href="/inbox" current>Inbox</ListItemAction></ListItemHeadline>
+ * <ListItemHeadline><ListItemAction onClick={remove}>Delete</ListItemAction></ListItemHeadline>
  * ```
  */
 export function ListItemAction(props: ListItemActionProps) {
@@ -258,21 +258,21 @@ export function ListItemAction(props: ListItemActionProps) {
 }
 
 export interface ListItemDetailsProps extends DetailsHTMLAttributes<HTMLDetailsElement> {
-  /** Referencia al `<details>`. */
+  /** Ref to the `<details>`. */
   ref?: Ref<HTMLDetailsElement> | undefined
 }
 
 /**
- * Elemento que se expande (acordeón): un `<details>` nativo dentro del `ListItem`. El primer hijo es
- * `ListItemSummary` (la fila, con el botón de 32 × 40 del kit); el resto, el contenido que se
- * muestra al abrir. `open` y `onToggle` son los del elemento nativo; con el mismo `name` en
- * varios, se abre uno a la vez.
+ * An item that expands (accordion): a native `<details>` inside the `ListItem`. The first child is
+ * `ListItemSummary` (the row, with the kit's 32 × 40 button); the rest is the content shown when
+ * open. `open` and `onToggle` are the native element's; with the same `name` on several, one opens
+ * at a time.
  *
  * ```tsx
  * <ListItem>
- *   <ListItemDetails name="ayuda">
- *     <ListItemSummary><ListItemHeadline>¿Cuánto tarda el envío?</ListItemHeadline></ListItemSummary>
- *     <p>Entre 2 y 5 días hábiles.</p>
+ *   <ListItemDetails name="help">
+ *     <ListItemSummary><ListItemHeadline>How long does shipping take?</ListItemHeadline></ListItemSummary>
+ *     <p>Between 2 and 5 business days.</p>
  *   </ListItemDetails>
  * </ListItem>
  * ```
@@ -282,14 +282,14 @@ export function ListItemDetails({ className, ...props }: ListItemDetailsProps) {
 }
 
 export interface ListItemSummaryProps extends HTMLAttributes<HTMLElement> {
-  /** Referencia al `<summary>`. */
+  /** Ref to the `<summary>`. */
   ref?: Ref<HTMLElement> | undefined
 }
 
 /**
- * La fila de un `ListItemDetails` (`<summary>`): las partes del elemento y, al final, el indicador
- * de 32 × 40 que gira al abrir. Enter y Espacio la abren y cierran; su nombre accesible es su
- * texto. No admite otros controles adentro (sería un interactivo anidado).
+ * The row of a `ListItemDetails` (`<summary>`): the item's parts and, at the end, the 32 × 40
+ * indicator that rotates on open. Enter and Space open and close it; its accessible name is its
+ * text. It does not accept other controls inside (that would be a nested interactive).
  */
 export function ListItemSummary({ className, children, ...props }: ListItemSummaryProps) {
   return (

@@ -39,65 +39,65 @@ export type NavigationRailCollapsedLabels = 'visible' | 'hidden'
 
 export interface NavigationRailProps extends HTMLAttributes<HTMLElement> {
   /**
-   * Expandido (220 px de ancho, destinos con el icono junto a la etiqueta) o contraído (96 px,
-   * icono sobre la etiqueta). Lo controla la aplicación; el cambio se anima con el resorte
-   * espacial por defecto. Por defecto `false`.
+   * Expanded (220 px wide, destinations with the icon next to the label) or collapsed (96 px, icon
+   * above the label). The app controls it; the change animates with the default spatial spring.
+   * Defaults to `false`.
    */
   expanded?: boolean | undefined
   /**
-   * `docked` (por defecto): sin fondo, pegado al borde. `floating`: expandido, fondo
-   * `surface-container` con radio 16. Contraído, los dos se ven igual (el kit no tiene un rail
-   * contraído flotante).
+   * `docked` (the default): no background, against the edge. `floating`: when expanded, a
+   * `surface-container` background with radius 16. Collapsed, both look the same (the kit has no
+   * floating collapsed rail).
    */
   variant?: NavigationRailVariant | undefined
   /**
-   * `top` (por defecto): los destinos van debajo del bloque superior. `middle`: los destinos se
-   * centran en el alto total del rail y el bloque superior queda arriba; si no hay lugar, los
-   * destinos bajan para no tapar el bloque.
+   * `top` (the default): the destinations go below the header block. `middle`: the destinations are
+   * centered in the rail's full height and the header block stays at the top; if there is no room,
+   * the destinations move down so as not to cover the block.
    */
   align?: NavigationRailAlign | undefined
   /**
-   * Etiquetas de los destinos con el rail contraído: `visible` (por defecto) u `hidden`
-   * (indicador de 56 × 56 con solo el icono, "Show label" del kit). Ocultas, siguen siendo el
-   * nombre accesible de cada destino. Expandido, siempre se ven.
+   * Destination labels when the rail is collapsed: `visible` (the default) or `hidden` (a 56 × 56
+   * indicator with only the icon, the kit's "Show label"). Hidden, they are still each destination's
+   * accessible name. Expanded, they are always shown.
    */
   collapsedLabels?: NavigationRailCollapsedLabels | undefined
-  /** Referencia al `<nav>`. */
+  /** Ref to the `<nav>`. */
   ref?: Ref<HTMLElement> | undefined
 }
 
 /**
- * Riel de navegación (navigation rail) de Material 3 Expressive: un `<nav>` vertical para
- * pantallas medianas y grandes, contraído (96 px) o expandido (220 px).
+ * Material 3 Expressive navigation rail: a vertical `<nav>` for medium and large screens, collapsed
+ * (96 px) or expanded (220 px).
  *
- * **Cuándo usarlo** (clases de tamaño de ventana de Material 3): en una ventana compacta
- * (menos de 600 px de ancho), una NavigationBar abajo; en una mediana (600 a 839 px), el rail
- * contraído; en una expandida (840 px o más), el rail contraído o expandido, según cuánto lugar
- * quiera darle la aplicación. El componente no decide nada de eso ni tiene media queries: la
- * aplicación elige qué dibujar y si `expanded` (por ejemplo con `matchMedia` o con el botón de
- * menú).
+ * **When to use it** (Material 3 window size classes): in a compact window (less than 600 px wide),
+ * a NavigationBar at the bottom; in a medium one (600 to 839 px), the collapsed rail; in an expanded
+ * one (840 px or more), the collapsed or expanded rail, depending on how much room the app wants to
+ * give it. The component decides none of that and has no media queries: the app chooses what to
+ * render and whether it is `expanded` (for example with `matchMedia` or with the menu button).
  *
- * **Alto y posición:** ocupa el alto de su contenedor (`height: 100%`) y se desplaza si los
- * destinos no entran. La aplicación lo ubica (en una grilla o flex junto al contenido, o fijo
- * con `position: sticky`). El ancho expandido se cambia con la variable
- * `--mk-navigation-rail-expanded-width`, entre 220 y 360 px (mínimo y máximo de Compose).
+ * **Height and position:** it takes its container's height (`height: 100%`) and scrolls if the
+ * destinations do not fit. The app places it (in a grid or flex next to the content, or fixed with
+ * `position: sticky`). The expanded width changes with the `--mk-navigation-rail-expanded-width`
+ * variable, between 220 and 360 px (Compose's minimum and maximum).
  *
- * Nombre: si la página tiene más de un `<nav>`, darle nombre con `aria-label`.
+ * Name: if the page has more than one `<nav>`, give it a name with `aria-label`.
  *
- * **Destinos:** contraído, **de 3 a 7** (guía de Material), en cualquier ventana; expandido, **sin
- * límite**. Si no entran a lo alto, el rail se desplaza en vertical (los dos estados); a lo ancho nunca
- * desborda: las etiquetas largas se recortan con puntos suspensivos. Contraído con más de 7, avisa en
- * desarrollo (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`); el arreglo es tener menos, o llevar el resto a un
- * `ModalNavigationRail` o a un `Menu`. El aviso cuenta los `NavigationRailItem` hijos (también en
- * arrays, fragmentos o envueltos de a uno, como en un `Tooltip`); no ve los que dibuja otro componente.
+ * **Destinations:** collapsed, **3 to 7** (Material guidance), in any window; expanded, **no
+ * limit**. If they do not fit in height, the rail scrolls vertically (both states); it never
+ * overflows in width: long labels are truncated with an ellipsis. Collapsed with more than 7, it
+ * warns in development (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`); the fix is to have fewer, or move the
+ * rest to a `ModalNavigationRail` or a `Menu`. The warning counts the `NavigationRailItem` children
+ * (also in arrays, fragments or wrapped one by one, as in a `Tooltip`); it does not see the ones
+ * another component renders.
  *
  * ```tsx
  * const [expanded, setExpanded] = useState(false)
  *
- * <NavigationRail aria-label="Principal" expanded={expanded} id="rail">
+ * <NavigationRail aria-label="Main" expanded={expanded} id="rail">
  *   <NavigationRailHeader>
  *     <IconButton
- *       label="Navegación"
+ *       label="Navigation"
  *       aria-expanded={expanded}
  *       aria-controls="rail"
  *       size="md"
@@ -106,16 +106,16 @@ export interface NavigationRailProps extends HTMLAttributes<HTMLElement> {
  *     >
  *       {expanded ? <MenuOpenIcon /> : <MenuIcon />}
  *     </IconButton>
- *     <ExtendedFab expanded={expanded}><EditIcon />Redactar</ExtendedFab>
+ *     <ExtendedFab expanded={expanded}><EditIcon />Write</ExtendedFab>
  *   </NavigationRailHeader>
  *   <NavigationRailItem href="/" current>
  *     <NavigationRailItemIcon><HomeIcon filled /></NavigationRailItemIcon>
- *     <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
+ *     <NavigationRailItemLabel>Home</NavigationRailItemLabel>
  *   </NavigationRailItem>
- *   <NavigationRailItem href="/favoritos">
+ *   <NavigationRailItem href="/favorites">
  *     <NavigationRailItemIcon><StarIcon /></NavigationRailItemIcon>
- *     <NavigationRailItemLabel>Favoritos</NavigationRailItemLabel>
- *     <Badge label="3 nuevos">3</Badge>
+ *     <NavigationRailItemLabel>Favorites</NavigationRailItemLabel>
+ *     <Badge label="3 new">3</Badge>
  *   </NavigationRailItem>
  * </NavigationRail>
  * ```
@@ -146,25 +146,25 @@ export interface NavigationRailHeaderProps extends HTMLAttributes<HTMLDivElement
 }
 
 /**
- * Bloque superior del rail: el botón de menú (un `IconButton` de 56, `size="md"
- * shape="square"`) y el `Fab` o `ExtendedFab`, uno debajo del otro con 4 de separación. Lo
- * llena la aplicación: si el botón alterna el rail, que lleve `aria-expanded` (y
- * `aria-controls` con el `id` del rail) y una etiqueta fija ("Navegación"): el estado lo anuncia
- * `aria-expanded`, y cambiar también la etiqueta lo repetiría (WAI-ARIA APG, patrón Disclosure). El `ExtendedFab` recibe el mismo `expanded` que el rail.
+ * The rail's header block: the menu button (a 56 px `IconButton`, `size="md" shape="square"`) and
+ * the `Fab` or `ExtendedFab`, one below the other, 4 apart. The app fills it: if the button toggles
+ * the rail, give it `aria-expanded` (and `aria-controls` with the rail's `id`) and a fixed label
+ * ("Navigation"): `aria-expanded` announces the state, and changing the label too would repeat it
+ * (WAI-ARIA APG, Disclosure pattern). The `ExtendedFab` gets the same `expanded` as the rail.
  */
 export function NavigationRailHeader({ className, ...props }: NavigationRailHeaderProps) {
   return <div {...props} className={cx('mk-navigation-rail-header', className)} />
 }
 
-/** Con `href`, el elemento es un `<a>`. */
+/** With `href`, the item is an `<a>`. */
 export type NavigationRailItemLinkProps = NavigationItemOwnProps & LinkElementProps
 
-/** Sin `href`, el elemento es un `<button type="button">`. */
+/** Without `href`, the item is a `<button type="button">`. */
 export type NavigationRailItemButtonProps = NavigationItemOwnProps & ButtonElementProps
 
 /**
- * Con `render`, el elemento que se pase (el `Link` del enrutador), clonado con las clases,
- * `aria-current` y las partes como hijos.
+ * With `render`, the element passed (the router's `Link`), cloned with the classes, `aria-current`
+ * and the parts as children.
  */
 export type NavigationRailItemRenderProps = NavigationItemOwnProps & RenderElementProps
 
@@ -174,19 +174,19 @@ export type NavigationRailItemProps =
   | NavigationRailItemRenderProps
 
 /**
- * Destino del rail. Un `<a>` si recibe `href`, un `<button type="button">` si no, o el elemento
- * de `render` (el `Link` del enrutador). El activo lleva `aria-current="page"`. Igual que
- * `NavigationBarItem` (comparten el código).
+ * A destination of the rail. An `<a>` if it gets `href`, a `<button type="button">` if not, or the
+ * `render` element (the router's `Link`). The current one has `aria-current="page"`. Same as
+ * `NavigationBarItem` (they share the code).
  *
- * Con el rail contraído, el icono va sobre la etiqueta (indicador de 56 × 32); expandido, al lado
- * (indicador de 56 de alto que abraza icono y etiqueta). Una `Badge` pequeña va en la esquina del
- * icono; la grande, sobre el icono en el contraído y después de la etiqueta en el expandido.
+ * With the rail collapsed, the icon goes above the label (56 × 32 indicator); expanded, beside it
+ * (a 56 px tall indicator that wraps icon and label). A small `Badge` goes at the icon's corner;
+ * the large one, over the icon when collapsed and after the label when expanded.
  *
- * El nombre accesible sale del contenido: la etiqueta y el `label` de la insignia, en ese
- * orden. Sin etiqueta, hace falta `aria-label`.
+ * The accessible name comes from the content: the label and the badge's `label`, in that order.
+ * Without a label, `aria-label` is required.
  *
- * Teclado: el del elemento nativo (Tab recorre; Enter sigue un enlace; Enter y Espacio activan
- * un botón).
+ * Keyboard: the native element's (Tab moves through; Enter follows a link; Enter and Space activate
+ * a button).
  */
 export function NavigationRailItem(props: NavigationRailItemProps) {
   return navigationItem('NavigationRailItem', 'mk-navigation-rail-item', props)
@@ -197,10 +197,10 @@ export interface NavigationRailItemIconProps extends HTMLAttributes<HTMLSpanElem
 }
 
 /**
- * Icono del destino (24 px), dentro del indicador. `on-surface-variant` sin activar y
- * `on-secondary-container` activo. Para el icono relleno del activo, pasarle el mismo booleano
- * que a `current`: `<StarIcon filled={current} />`. Es decorativo (oculto para lectores de
- * pantalla). Expandido, puede omitirse (destino solo con etiqueta, "Show icon" del kit).
+ * The destination's icon (24 px), inside the indicator. `on-surface-variant` when not current and
+ * `on-secondary-container` when current. For the filled icon of the current one, pass it the same
+ * boolean as `current`: `<StarIcon filled={current} />`. It is decorative (hidden from screen
+ * readers). Expanded, it can be left out (a label-only destination, the kit's "Show icon").
  */
 export function NavigationRailItemIcon({ className, ...props }: NavigationRailItemIconProps) {
   return <span aria-hidden="true" {...props} className={cx('mk-navigation-rail-item-icon', className)} />
@@ -211,9 +211,9 @@ export interface NavigationRailItemLabelProps extends HTMLAttributes<HTMLSpanEle
 }
 
 /**
- * Etiqueta del destino, en una sola línea, recortada con puntos suspensivos si no entra.
- * Contraído: Label Medium debajo del indicador, `secondary` activa. Expandido: Label Large al
- * lado del icono, `on-secondary-container` activa. `on-surface-variant` sin activar.
+ * The destination's label, on a single line, truncated with an ellipsis if it does not fit.
+ * Collapsed: Label Medium below the indicator, `secondary` when current. Expanded: Label Large next
+ * to the icon, `on-secondary-container` when current. `on-surface-variant` when not current.
  */
 export function NavigationRailItemLabel({ className, ...props }: NavigationRailItemLabelProps) {
   return <span {...props} className={cx('mk-navigation-rail-item-label', className)} />

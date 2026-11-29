@@ -53,37 +53,37 @@ function useTextField(part: string): TextFieldContextValue {
 const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extra}` : base)
 
 export interface TextFieldProps extends HTMLAttributes<HTMLDivElement> {
-  /** `filled` (por defecto, con fondo e indicador inferior) u `outlined` (con borde). */
+  /** `filled` (with a background and a bottom indicator) or `outlined` (with a border). Defaults to `filled`. */
   variant?: TextFieldVariant | undefined
-  /** Estado de error: colores de error y `aria-invalid` en el input. */
+  /** Error state: error colors and `aria-invalid` on the input. */
   error?: boolean | undefined
-  /** Deshabilita el input. También se puede pasar `disabled` al `TextFieldInput`. */
+  /** Disables the input. `disabled` can also be passed to the `TextFieldInput`. */
   disabled?: boolean | undefined
-  /** Referencia al contenedor. Para el input, usar `ref` en `TextFieldInput`. */
+  /** Ref to the container. For the input, use `ref` on `TextFieldInput`. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Campo de texto de Material 3, armado por composición. Las partes van como hijos directos
- * (el contenedor es una grilla que las ubica por clase, sin importar el orden):
+ * Material 3 text field, built by composition. The parts go as direct children (the container is
+ * a grid that places them by class, in any order):
  *
  * ```tsx
  * <TextField variant="outlined" error={!!err}>
  *   <TextFieldLeading><SearchIcon /></TextFieldLeading>
- *   <TextFieldLabel>Buscar</TextFieldLabel>
+ *   <TextFieldLabel>Search</TextFieldLabel>
  *   <TextFieldInput value={q} onChange={(e) => setQ(e.target.value)} />
- *   <TextFieldTrailing><IconButton label="Borrar"><CancelIcon /></IconButton></TextFieldTrailing>
- *   <TextFieldSupporting>{err ?? 'Mínimo 3 letras'}</TextFieldSupporting>
+ *   <TextFieldTrailing><IconButton label="Clear"><CancelIcon /></IconButton></TextFieldTrailing>
+ *   <TextFieldSupporting>{err ?? 'At least 3 letters'}</TextFieldSupporting>
  * </TextField>
  * ```
  *
- * La etiqueta queda asociada al input y el texto de ayuda a su descripción sin pasar ids; si
- * se pasan (`id` en `TextFieldInput` o en `TextFieldSupporting`), se respetan.
- * `className` y `style` van al contenedor; el ancho por defecto es 280 px (el del kit), con
- * `max-width: 100%`. En un formulario suele quedar mejor a todo el ancho (`width: 100%`).
- * Dentro de una grilla CSS, la columna implícita toma el ancho mínimo de su contenido (los
- * 280 px) aunque el contenedor sea más angosto: usar `grid-template-columns: minmax(0, 1fr)`
- * en la grilla para que el campo se achique.
+ * The label is associated with the input and the supporting text becomes its description without
+ * passing ids; if you pass them (`id` on `TextFieldInput` or `TextFieldSupporting`), they are kept.
+ * `className` and `style` go to the container; the default width is 280 px (the kit's), with
+ * `max-width: 100%`. In a form it usually looks better full width (`width: 100%`). Inside a CSS
+ * grid, the implicit column takes the minimum width of its content (the 280 px) even if the
+ * container is narrower: use `grid-template-columns: minmax(0, 1fr)` on the grid so the field
+ * shrinks.
  */
 export function TextField({
   variant = 'filled',
@@ -124,17 +124,17 @@ export function TextField({
 }
 
 export interface TextFieldLabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
-  /** Texto de la etiqueta. En el outlined se repite, oculto, para abrir el corte del borde. */
+  /** The label text. In the outlined field it is repeated, hidden, to open the border's notch. */
   children?: ReactNode
 }
 
 /**
- * Etiqueta del campo: en reposo ocupa el lugar del texto (Body Large) y flota arriba (Body
- * Small) con foco o con valor. Es un `<label>` asociado al input.
+ * Label of the field: at rest it takes the place of the text (Body Large) and floats up (Body
+ * Small) with focus or a value. It is a `<label>` associated with the input.
  *
- * En el outlined dibuja además el borde (un `<fieldset>` con `<legend>`, ocultos para los
- * lectores de pantalla): el `<legend>` lleva una copia invisible del texto y el navegador
- * corta el borde a su medida. Por eso conviene que el contenido sea solo texto.
+ * In the outlined field it also draws the border (a `<fieldset>` with a `<legend>`, hidden from
+ * screen readers): the `<legend>` holds an invisible copy of the text and the browser cuts the
+ * border to its size. So the content should be text only.
  */
 export function TextFieldLabel({ className, htmlFor, children, ...props }: TextFieldLabelProps) {
   const { inputId, variant } = useTextField('TextFieldLabel')
@@ -154,7 +154,7 @@ export function TextFieldLabel({ className, htmlFor, children, ...props }: TextF
   )
 }
 
-/** Registra un id propio del input para que la etiqueta lo use. */
+// Registra un id propio del input para que la etiqueta lo use.
 function useInputId(id: string | undefined, part: string) {
   const ctx = useTextField(part)
   const { setCustomInputId } = ctx
@@ -166,12 +166,10 @@ function useInputId(id: string | undefined, part: string) {
   return ctx
 }
 
-/**
- * El `<input>` o `<textarea>` sin nombre accesible (MK_FIELD_UNNAMED): sin `TextFieldLabel`, un
- * `<label>` propio, `aria-label` ni `aria-labelledby`, el lector anuncia solo "edit text". Se mide en
- * el DOM un cuadro después de montar (la etiqueta apunta a un id que puede registrarse en un efecto),
- * una vez por instancia. Devuelve la `ref` del campo combinada con la de la app.
- */
+// El `<input>` o `<textarea>` sin nombre accesible (MK_FIELD_UNNAMED): sin `TextFieldLabel`, un
+// `<label>` propio, `aria-label` ni `aria-labelledby`, el lector anuncia solo "edit text". Se mide en
+// el DOM un cuadro después de montar (la etiqueta apunta a un id que puede registrarse en un efecto),
+// una vez por instancia. Devuelve la `ref` del campo combinada con la de la app.
 function useFieldName<T extends HTMLInputElement | HTMLTextAreaElement>(part: string, ref: Ref<T> | undefined) {
   const own = useRef<T | null>(null)
   const setRef = useMemo(() => mergeRefs<T>(own, ref), [ref])
@@ -201,21 +199,21 @@ const describedBy = (own: string | undefined, supporting: string | undefined) =>
   [own, supporting].filter(Boolean).join(' ') || undefined
 
 export interface TextFieldInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'children'> {
-  /** Referencia al `<input>` nativo. */
+  /** Ref to the native `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined
 }
 
 /**
- * El `<input>` nativo del campo. Acepta todas sus props (`type`, `value`, `defaultValue`,
- * `onChange`, `name`, `required`, `maxLength`, `autoComplete`…) y `ref`.
+ * The field's native `<input>`. It accepts all its props (`type`, `value`, `defaultValue`,
+ * `onChange`, `name`, `required`, `maxLength`, `autoComplete`…) and `ref`.
  *
  * Its accessible name comes from `TextFieldLabel`; without one, pass `aria-label` or
  * `aria-labelledby` (a `placeholder` is not a name). Development builds warn when it ends up
  * unnamed (`MK_FIELD_UNNAMED`).
  *
- * Sin `placeholder` se usa uno de un espacio: la etiqueta flotante lo necesita para saber, con
- * `:placeholder-shown`, si el campo está vacío. Un `placeholder` propio se muestra solo
- * cuando la etiqueta ya flotó (con foco), como en Material 3.
+ * Without a `placeholder`, a one-space one is used: the floating label needs it to know, with
+ * `:placeholder-shown`, whether the field is empty. Your own `placeholder` shows only once the
+ * label has floated (with focus), as in Material 3.
  */
 export function TextFieldInput({ id, className, placeholder, ref, ...props }: TextFieldInputProps) {
   const ctx = useInputId(id, 'TextFieldInput')
@@ -235,14 +233,14 @@ export function TextFieldInput({ id, className, placeholder, ref, ...props }: Te
 }
 
 export interface TextFieldTextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'children'> {
-  /** Referencia al `<textarea>` nativo. */
+  /** Ref to the native `<textarea>`. */
   ref?: Ref<HTMLTextAreaElement> | undefined
 }
 
 /**
- * Variante multilínea: un `<textarea>` nativo en lugar del input. El campo crece con `rows`
- * (2 por defecto) o con CSS (`field-sizing: content`, `resize`). Mismas reglas de etiqueta,
- * placeholder y asociación accesible que `TextFieldInput`.
+ * Multi-line variant: a native `<textarea>` instead of the input. The field grows with `rows`
+ * (defaults to 2) or with CSS (`field-sizing: content`, `resize`). Same label, placeholder and
+ * accessible association rules as `TextFieldInput`.
  */
 export function TextFieldTextarea({ id, className, placeholder, ref, ...props }: TextFieldTextareaProps) {
   const ctx = useInputId(id, 'TextFieldTextarea')
@@ -264,9 +262,9 @@ export function TextFieldTextarea({ id, className, placeholder, ref, ...props }:
 export interface TextFieldSupportingProps extends HTMLAttributes<HTMLDivElement> {}
 
 /**
- * Texto de ayuda bajo el campo (Body Small). Queda como descripción accesible del input
- * (`aria-describedby`). En error toma el color de error: para mostrar el mensaje de error,
- * cambiar su contenido.
+ * Supporting text below the field (Body Small). It becomes the input's accessible description
+ * (`aria-describedby`). In error it takes the error color: to show the error message, change its
+ * content.
  */
 export function TextFieldSupporting({ id, className, ...props }: TextFieldSupportingProps) {
   const { setSupportingId } = useTextField('TextFieldSupporting')

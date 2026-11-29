@@ -33,8 +33,8 @@ import {
 import { assertRenderElement, cx } from '../../internal/interactive.tsx'
 
 /**
- * Colour role: an `X` container with `on-X` icon and text. The three `*-container` are the classic
- * ones; `primary`, `secondary` and `tertiary` are the stronger tones Expressive adds. A colour, not
+ * Color role: an `X` container with `on-X` icon and text. The three `*-container` are the classic
+ * ones; `primary`, `secondary` and `tertiary` are the stronger tones Expressive adds. A color, not
  * a style, so the prop is `color` (ADR-0034).
  */
 export type FabColor =
@@ -46,22 +46,22 @@ export type FabColor =
   | 'tertiary'
 
 /**
- * Tamaño de Material 3 Expressive: `sm` 56, `md` 80 y `lg` 96 px de alto. En el kit, el FAB de
- * 56 se llama "Default" y el extendido de 56, "Small"; acá los dos son `sm`, porque un extendido
- * contraído queda igual que el FAB de su tamaño. El FAB pequeño de 40 px quedó obsoleto en
- * Expressive y no se incluye.
+ * Material 3 Expressive size: `sm` 56, `md` 80 and `lg` 96 px tall. In the kit, the 56 FAB is
+ * called "Default" and the 56 extended FAB "Small"; here both are `sm`, because a collapsed
+ * extended FAB looks the same as the FAB of its size. The small 40 px FAB is obsolete in
+ * Expressive and not included.
  */
 export type FabSize = 'sm' | 'md' | 'lg'
 
 interface FabOwnProps {
-  /** Colour role (`FabColor`). Defaults to `primary-container`. */
+  /** Color role (`FabColor`). Defaults to `primary-container`. */
   color?: FabColor | undefined
-  /** Tamaño: 56, 80 o 96 px. Por defecto `sm` (56). */
+  /** Size: 56, 80 or 96 px. Defaults to `sm` (56). */
   size?: FabSize | undefined
   /**
-   * Elevación más baja (nivel 1 en reposo y 2 con el puntero, en vez de 3 y 4), para cuando el
-   * FAB está sobre una superficie que ya se eleva. Viene de Compose (`loweredElevation`); el kit
-   * no la trae.
+   * Lower elevation (level 1 at rest and 2 on hover, instead of 3 and 4), for when the FAB sits on
+   * a surface that is already elevated. Comes from Compose (`loweredElevation`); the kit does not
+   * have it.
    */
   lowered?: boolean | undefined
   disabled?: never
@@ -73,10 +73,10 @@ type WithElement<Own> =
   | (Own & Omit<RenderElementProps, keyof Own>)
 
 interface FabContentProps extends FabOwnProps {
-  /** Nombre accesible (se vuelve `aria-label`). Obligatorio: el FAB no tiene texto visible. */
+  /** Accessible name (becomes `aria-label`). Required: the FAB has no visible text. */
   label: string
   'aria-label'?: never
-  /** El icono. */
+  /** The icon. */
   children?: ReactNode
 }
 
@@ -84,17 +84,17 @@ export type FabProps = WithElement<FabContentProps>
 
 interface ExtendedFabContentProps extends FabOwnProps {
   /**
-   * Con `false`, se contrae a un FAB con solo el icono; el texto se oculta animado pero sigue
-   * siendo el nombre accesible. Por defecto `true`.
+   * With `false`, collapses to an icon-only FAB; the text hides with an animation but is still the
+   * accessible name. Defaults to `true`.
    */
   expanded?: boolean | undefined
-  /** El icono, primero, y el texto: `<AddIcon />Crear`. */
+  /** The icon, first, and the text: `<AddIcon />Create`. */
   children?: ReactNode
 }
 
 export type ExtendedFabProps = WithElement<ExtendedFabContentProps>
 
-/** Atributos que lee fab.css. */
+// Atributos que lee fab.css.
 const dataAttributes = (color: FabColor, size: FabSize, lowered?: boolean, expanded?: boolean) => ({
   'data-color': color,
   'data-size': size,
@@ -111,17 +111,17 @@ const atoms = (
 )
 
 /**
- * Botón de acción flotante (FAB) de Material 3 Expressive: la acción principal de la pantalla,
- * solo con icono. Un `<button type="button">`, un `<a>` con `href`, o el elemento de `render`.
+ * Material 3 Expressive floating action button (FAB): the screen's primary action, icon only. A
+ * `<button type="button">`, an `<a>` with `href`, or the `render` element.
  *
- * **No se posiciona solo.** La aplicación lo ubica (por ejemplo, `position: fixed` en la
- * esquina inferior derecha, a 16 px de los bordes, sumando la zona segura del sistema); en el
- * playground se muestra flotando en la esquina de un marco. Así sirve también dentro de un
- * NavigationRail o de cualquier contenedor.
+ * **It does not position itself.** The app places it (for example, `position: fixed` in the
+ * bottom-right corner, 16 px from the edges, plus the system safe area); the playground shows it
+ * floating in the corner of a frame. That way it also works inside a NavigationRail or any
+ * container.
  *
  * ```tsx
- * <Fab label="Redactar"><EditIcon /></Fab>
- * <Fab label="Nuevo" size="lg" color="tertiary" render={<Link href="/nuevo" />}><AddIcon /></Fab>
+ * <Fab label="Write"><EditIcon /></Fab>
+ * <Fab label="New" size="lg" color="tertiary" render={<Link href="/new" />}><AddIcon /></Fab>
  * ```
  */
 export function Fab(props: FabProps) {
@@ -136,17 +136,17 @@ export function Fab(props: FabProps) {
 }
 
 /**
- * FAB extendido de Material 3 Expressive: icono y texto, como un Button. El texto es el nombre
- * accesible, también contraído. El icono va primero (es el que queda visible al contraerse).
+ * Material 3 Expressive extended FAB: icon and text, like a Button. The text is the accessible
+ * name, also when collapsed. The icon goes first (it is the one left visible when collapsing).
  *
- * Con `expanded={false}` se contrae a un FAB del mismo tamaño, con el resorte espacial y el
- * texto que se desvanece; con `prefers-reduced-motion`, el ancho cambia sin animarse.
+ * With `expanded={false}` it collapses to a FAB of the same size, with the spatial spring and the
+ * text fading out; with `prefers-reduced-motion`, the width changes without animating.
  *
- * **No se posiciona solo**, como `Fab`: la aplicación lo ubica.
+ * **It does not position itself**, like `Fab`: the app places it.
  *
  * ```tsx
- * <ExtendedFab><EditIcon />Redactar</ExtendedFab>
- * <ExtendedFab expanded={!scrolled} size="md" href="/nuevo"><AddIcon />Nuevo</ExtendedFab>
+ * <ExtendedFab><EditIcon />Write</ExtendedFab>
+ * <ExtendedFab expanded={!scrolled} size="md" href="/new"><AddIcon />New</ExtendedFab>
  * ```
  */
 export function ExtendedFab(props: ExtendedFabProps) {

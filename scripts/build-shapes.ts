@@ -123,11 +123,11 @@ writeFileSync(join(root, 'shapes', 'material-shapes.json'), JSON.stringify(json,
 const ts = `// Generado por scripts/build-shapes.ts. No editar a mano.
 // Fuente: ${SOURCE}
 
-/** Nombre de una de las 35 formas decorativas de Material 3 Expressive. */
+/** Name of one of the 35 Material 3 Expressive decorative shapes. */
 export type ShapeName =
 ${shapes.map((s) => `  | '${s.name}'`).join('\n')}
 
-/** Las 35 formas, en el orden del kit, con su nombre en el kit y en Compose (catálogos y pruebas). */
+/** The 35 shapes, in the kit's order, with their kit and Compose names (for catalogs and tests). */
 export const SHAPES: ReadonlyArray<{ name: ShapeName; label: string; compose: string }> = [
 ${shapes.map((s) => `  { name: '${s.name}', label: '${s.label}', compose: '${s.compose}' },`).join('\n')}
 ]
@@ -195,45 +195,41 @@ const liTs = `// Generado por scripts/build-shapes.ts. No editar a mano.
 // Unidades: viewBox de ${ViewBoxSide} centrado en el origen (10 por dp del contenedor de ${ContainerSize}).
 // Error máximo de los fotogramas frente a Compose: ${(maxError / 10).toFixed(2).replace('.', ',')} dp.
 
-/** viewBox del indicador. */
+// viewBox del indicador.
 export const VIEW_BOX = '${-ViewBoxSide / 2} ${-ViewBoxSide / 2} ${ViewBoxSide} ${ViewBoxSide}'
 
-/** Una vuelta entera, lineal (GlobalRotationDurationMillis). */
+// Una vuelta entera, lineal (GlobalRotationDurationMillis).
 export const GLOBAL_ROTATION_MS = ${GlobalRotationDurationMillis}
 
-/** Un cambio de forma (MorphIntervalMillis) y el ciclo de las ${IndeterminateShapes.length} transiciones. */
+// Un cambio de forma (MorphIntervalMillis) y el ciclo de las ${IndeterminateShapes.length} transiciones.
 export const MORPH_MS = ${MorphIntervalMillis}
 export const CYCLE_MS = ${anim.cycleMs}
 
-/** El giro de cada cambio de forma, de 0 a 90° con el resorte (se suma en cada repetición). */
+// El giro de cada cambio de forma, de 0 a 90° con el resorte (se suma en cada repetición).
 export const MORPH_ROTATION = {
   values: ${q(anim.morphRotation.values)},
   keyTimes: ${q(anim.morphRotation.keyTimes)},
   keySplines: ${q(anim.morphRotation.keySplines)},
 } as const
 
-/** Tiempos de los contornos y de su visibilidad (los mismos para las ${anim.shapes.length} transiciones). */
+// Tiempos de los contornos y de su visibilidad (los mismos para las ${anim.shapes.length} transiciones).
 export const SHAPE_KEY_TIMES = ${q(anim.shapeKeyTimes)}
 export const SHAPE_KEY_SPLINES = ${q(anim.shapeKeySplines)}
 export const VISIBILITY_KEY_TIMES = ${q(anim.visibilityKeyTimes)}
 
-/**
- * Una transición por forma (${IndeterminateShapes.join(' → ')} → ${IndeterminateShapes[0]}): su
- * desfase y los cuatro contornos, todos con la misma estructura de comandos.
- */
+// Una transición por forma (${IndeterminateShapes.join(' → ')} → ${IndeterminateShapes[0]}): su
+// desfase y los cuatro contornos, todos con la misma estructura de comandos.
 export const TRANSITIONS: ReadonlyArray<{ begin: string; values: string }> = [
 ${anim.shapes.map((t) => `  {\n    begin: ${q(t.begin)},\n    values:\n      ${q(t.values.join(';'))},\n  },`).join('\n')}
 ]
 
-/** Los ${steps.length} pasos quietos, en orden, con el giro con que se ven en la animación. */
+// Los ${steps.length} pasos quietos, en orden, con el giro con que se ven en la animación.
 export const STEPS: readonly string[] = [
 ${steps.map((d) => `  ${q(d)},`).join('\n')}
 ]
 
-/**
- * El indicador determinado (Circle girado 18° → SoftBurst): el contorno de inicio y de fin, sin
- * centrar, como lista plana (x e y del moveTo y seis números por curva).
- */
+// El indicador determinado (Circle girado 18° → SoftBurst): el contorno de inicio y de fin, sin
+// centrar, como lista plana (x e y del moveTo y seis números por curva).
 export const DETERMINATE: { readonly start: readonly number[]; readonly end: readonly number[] } = {
   start: [${determinate.start.join(', ')}],
   end: [${determinate.end.join(', ')}],
@@ -290,19 +286,19 @@ const cwTs = `// Generado por scripts/build-shapes.ts. No editar a mano.
 // 52 × 52 con trazo 8). Los contornos empiezan a las 12 y van en sentido horario.
 // Pista: radio ${fmt(trackMin)} a ${fmt(trackMax)}. Onda: radio ${fmt(waveMin)} a ${fmt(waveMax)} (amplitud ${fmt((waveMax - waveMin) / 2)} dp).
 
-/** Vértices (ondas) del contorno: 2π · 22 / ${Wavelength} redondeado (CircularShapes.update). */
+// Vértices (ondas) del contorno: 2π · 22 / ${Wavelength} redondeado (CircularShapes.update).
 export const WAVE_VERTICES = ${cwVertices}
 
-/** Pista: el círculo de ${cwVertices} vértices (trackPolygon). */
+// Pista: el círculo de ${cwVertices} vértices (trackPolygon).
 export const TRACK_PATH = '${cubicPathData(cwTrack)}'
 
-/** Largo de la pista, en dp: convierte la separación (en dp) a la fracción del trazo. */
+// Largo de la pista, en dp: convierte la separación (en dp) a la fracción del trazo.
 export const TRACK_LENGTH = ${pathLength(cwTrack).toFixed(3)}
 
-/** Indicador sin onda: el Morph círculo → estrella en 0 (misma estructura que WAVE_PATH). */
+// Indicador sin onda: el Morph círculo → estrella en 0 (misma estructura que WAVE_PATH).
 export const FLAT_PATH = '${cubicPathData(cwFlat)}'
 
-/** Indicador con onda: el Morph en 1, la estrella de ${cwVertices} puntas. */
+// Indicador con onda: el Morph en 1, la estrella de ${cwVertices} puntas.
 export const WAVE_PATH = '${cubicPathData(cwWave)}'
 `
 mkdirSync(join(root, 'src', 'molecules', 'ProgressIndicator'), { recursive: true })

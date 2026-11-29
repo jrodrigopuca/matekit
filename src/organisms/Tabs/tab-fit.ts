@@ -19,10 +19,10 @@ import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn } from '../../internal/diagnostics.ts'
 import type { TabsLayout } from './Tabs.tsx'
 
-/** Diferencia mínima, en px, entre el contenido y la caja para contar una etiqueta como recortada. */
+// Diferencia mínima, en px, entre el contenido y la caja para contar una etiqueta como recortada.
 const TOLERANCE = 1
 
-/** Etiquetas de esta barra (sin las de una barra anidada) recortadas por el ancho. */
+// Etiquetas de esta barra (sin las de una barra anidada) recortadas por el ancho.
 export function truncatedLabels(list: HTMLElement): HTMLElement[] {
   // Una barra oculta mide 0 (y sus etiquetas también): no hay nada que recortar a la vista. Una
   // etiqueta de 0 en una barra visible sí cuenta: es el recorte total (muchas pestañas en poco ancho).

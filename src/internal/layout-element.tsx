@@ -16,7 +16,7 @@ import {
 import { renderNotElement } from './diagnostics.ts'
 import { cx } from './interactive.tsx'
 
-/** Props que el elemento de `render` recibe al clonarse. */
+/** Props the `render` element receives when it is cloned. */
 export interface LayoutRenderedProps {
   className?: string | undefined
   style?: CSSProperties | undefined
@@ -24,29 +24,27 @@ export interface LayoutRenderedProps {
   ref?: Ref<HTMLElement> | undefined
 }
 
-/** Props comunes de Stack y Group: las de cualquier elemento HTML, `ref` y `render`. */
+/** Props shared by Stack and Group: those of any HTML element, `ref` and `render`. */
 export interface LayoutElementProps extends HTMLAttributes<HTMLElement> {
-  /** Referencia al elemento (el `<div>` o el de `render`, si ese no trae la suya). */
+  /** Ref to the element (the `<div>`, or the `render` element if it does not bring its own). */
   ref?: Ref<HTMLElement> | undefined
   /**
-   * El elemento que se dibuja en lugar del `<div>`, para no sumar un `<div>` sin semántica:
-   * `render={<ul />}`, `render={<nav aria-label="…" />}`, `render={<fieldset />}`. Se clona
-   * agregándole la clase del componente (la suya se conserva), sus atributos de disposición, las
-   * demás props y los hijos; sus propias props ganan, y su `style` se combina con el del componente.
+   * The element rendered instead of the `<div>`, so as not to add a `<div>` without semantics:
+   * `render={<ul />}`, `render={<nav aria-label="…" />}`, `render={<fieldset />}`. It is cloned
+   * with the component's class added (its own is kept), its layout attributes, the other props and
+   * the children; its own props win, and its `style` is merged with the component's.
    */
   render?: ReactElement<LayoutRenderedProps> | undefined
 }
 
-/**
- * Dibuja el elemento de una pieza de disposición.
- *
- * @param name nombre del componente, para el mensaje de error.
- * @param className clases del componente (ya combinadas con la `className` del uso).
- * @param style estilo del componente (ya combinado con el `style` del uso), o undefined.
- * @param props el resto de las props (incluidas `render` y `ref`) y los atributos `data-*` que
- *   agregue el componente.
- * @param tag el elemento sin `render`: `div` (Stack y Group) o `header` (TopAppBar).
- */
+// Dibuja el elemento de una pieza de disposición.
+//
+// name: nombre del componente, para el mensaje de error.
+// className: clases del componente (ya combinadas con la `className` del uso).
+// style: estilo del componente (ya combinado con el `style` del uso), o undefined.
+// props: el resto de las props (incluidas `render` y `ref`) y los atributos `data-*` que
+//   agregue el componente.
+// tag: el elemento sin `render`: `div` (Stack y Group) o `header` (TopAppBar).
 export function layoutElement(
   name: string,
   className: string,

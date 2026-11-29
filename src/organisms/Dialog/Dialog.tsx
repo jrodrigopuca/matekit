@@ -79,7 +79,7 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
    * message).
    */
   alert?: boolean | undefined
-  /** Referencia al `<dialog>` nativo. */
+  /** Ref to the native `<dialog>`. */
   ref?: Ref<HTMLDialogElement> | undefined
 }
 

@@ -13,23 +13,23 @@ import type { ChipVariant } from './chip-content.tsx'
 import { chipElement } from './chip-element.tsx'
 
 interface AssistChipOwnProps {
-  /** `outlined` (por defecto) o `elevated`, para cuando el chip va sobre una imagen. */
+  /** `outlined` or `elevated`, for when the chip sits on an image. Defaults to `outlined`. */
   variant?: ChipVariant | undefined
-  /** Un icono opcional y el texto: `<EventIcon />Agendar`. */
+  /** An optional icon and the text: `<EventIcon />Schedule`. */
   children?: ReactNode
   selected?: never
 }
 
-/** Props del AssistChip: las propias más una de las tres formas de ADR-0010 (botón, `href` o `render`). */
+/** AssistChip props: its own plus one of the three forms of ADR-0010 (button, `href` or `render`). */
 export type AssistChipProps = ToggleButtonOrLinkProps<AssistChipOwnProps>
 
 /**
- * Chip de asistencia: una acción inteligente o contextual ("Agregar al calendario", "Cómo
- * llegar"). El icono de inicio va en `primary`.
+ * Assist chip: a smart or contextual action ("Add to calendar", "Get directions"). The leading
+ * icon is in `primary`.
  *
  * ```tsx
- * <AssistChip onClick={agendar}><EventIcon />Agregar al calendario</AssistChip>
- * <AssistChip variant="elevated" href="/mapa">Ver en el mapa</AssistChip>
+ * <AssistChip onClick={schedule}><EventIcon />Add to calendar</AssistChip>
+ * <AssistChip variant="elevated" href="/map">View on map</AssistChip>
  * ```
  */
 export function AssistChip(props: AssistChipProps) {

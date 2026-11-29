@@ -9,18 +9,18 @@ import { Button, type ButtonProps } from '../../molecules/Button/Button.tsx'
 import { IconButton, type IconButtonProps } from '../../molecules/IconButton/IconButton.tsx'
 import { useButtonGroupContext } from './ButtonGroup.tsx'
 
-/** La forma `<button>` de los Button e IconButton (sin enlaces: un enlace no se elige). */
+/** The `<button>` form of Button and IconButton (no links: a link is not selected). */
 type ButtonForm<P> = Extract<P, { href?: undefined; render?: undefined }>
 
 interface ItemOwnProps {
-  /** Valor de este botón en la selección del grupo (también el `value` del `<button>`). */
+  /** This button's value in the group's selection (also the `<button>`'s `value`). */
   value: string
 }
 
-/** Props de `ButtonGroupItem`: las de un Button `<button>` sin `selected` (lo pone el grupo), más `value`. */
+/** `ButtonGroupItem` props: those of a `<button>` Button without `selected` (the group sets it), plus `value`. */
 export type ButtonGroupItemProps = Omit<ButtonForm<ButtonProps>, 'selected' | 'value' | 'aria-pressed'> & ItemOwnProps
 
-/** Props de `ButtonGroupIconItem`: las de un IconButton `<button>` sin `selected`, más `value`. */
+/** `ButtonGroupIconItem` props: those of a `<button>` IconButton without `selected`, plus `value`. */
 export type ButtonGroupIconItemProps = Omit<ButtonForm<IconButtonProps>, 'selected' | 'value' | 'aria-pressed'> & ItemOwnProps
 
 function useItem(part: string, value: string, onClick: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined) {
@@ -38,12 +38,12 @@ function useItem(part: string, value: string, onClick: ((event: MouseEvent<HTMLB
 }
 
 /**
- * Botón con texto (e icono) de un `ButtonGroup` que maneja selección: elegido según el `value` del
- * grupo (`aria-pressed`). En el connected es `tonal` por defecto (los colores del kit); en el
- * standard, el estilo por defecto del Button.
+ * Text (and icon) button of a `ButtonGroup` that handles selection: selected according to the
+ * group's `value` (`aria-pressed`). In the connected variant it defaults to `tonal` (the kit's
+ * colors); in the standard one, to the Button's default style.
  *
  * ```tsx
- * <ButtonGroupItem value="week"><CalendarIcon />Semana</ButtonGroupItem>
+ * <ButtonGroupItem value="week"><CalendarIcon />Week</ButtonGroupItem>
  * ```
  */
 export function ButtonGroupItem({ value, variant, onClick, ...props }: ButtonGroupItemProps) {
@@ -60,11 +60,12 @@ export function ButtonGroupItem({ value, variant, onClick, ...props }: ButtonGro
 }
 
 /**
- * Botón de icono de un `ButtonGroup` que maneja selección (`label` obligatorio, como el IconButton).
- * En el connected es `tonal` por defecto; en el standard, el estilo por defecto del IconButton.
+ * Icon button of a `ButtonGroup` that handles selection (`label` is required, as in IconButton). In
+ * the connected variant it defaults to `tonal`; in the standard one, to the IconButton's default
+ * style.
  *
  * ```tsx
- * <ButtonGroupIconItem value="bold" label="Negrita"><BoldIcon /></ButtonGroupIconItem>
+ * <ButtonGroupIconItem value="bold" label="Bold"><BoldIcon /></ButtonGroupIconItem>
  * ```
  */
 export function ButtonGroupIconItem({ value, variant, onClick, ...props }: ButtonGroupIconItemProps) {

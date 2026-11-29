@@ -39,41 +39,41 @@ export type NavigationBarLayout = 'vertical' | 'horizontal'
 
 export interface NavigationBarProps extends HTMLAttributes<HTMLElement> {
   /**
-   * Disposición de los elementos: `vertical` (icono sobre la etiqueta, para teléfonos en
-   * vertical) u `horizontal` (icono junto a la etiqueta, para pantallas medianas). Por defecto
-   * `vertical`.
+   * Item layout: `vertical` (icon above the label, for phones in portrait) or `horizontal` (icon
+   * next to the label, for medium screens). Defaults to `vertical`.
    */
   layout?: NavigationBarLayout | undefined
-  /** Referencia al `<nav>`. */
+  /** Ref to the `<nav>`. */
   ref?: Ref<HTMLElement> | undefined
 }
 
 /**
- * Barra de navegación de Material 3 Expressive: un `<nav>` de 64 px de alto en
- * `surface-container`, con los elementos repartidos a lo ancho. Suma el margen inferior de la
- * zona segura del sistema (`env(safe-area-inset-bottom)`, con `viewport-fit=cover`).
+ * Material 3 Expressive navigation bar: a 64 px tall `<nav>` in `surface-container`, with the items
+ * spread across its width. It adds the bottom margin of the system's safe area
+ * (`env(safe-area-inset-bottom)`, with `viewport-fit=cover`).
  *
- * Si la página tiene más de un `<nav>`, conviene darle nombre con `aria-label`.
+ * If the page has more than one `<nav>`, give it a name with `aria-label`.
  *
- * **Destinos: de 3 a 5, en cualquier ventana** (guía de Material). Los destinos se reparten el ancho
- * en partes iguales (como el `weight(1f)` de Compose): con pocos, cada uno es más ancho; con más de los
- * que entran a su medida, se achican (el indicador y la etiqueta ceden, la etiqueta se recorta con
- * puntos suspensivos y el nombre accesible queda completo) hasta 24 px de ancho, el área táctil mínima
- * de WCAG 2.5.8, sin desbordar la página. Con más de 5, avisa en desarrollo
- * (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`); el arreglo es tener menos, o llevar el resto a un
- * `ModalNavigationRail` o a un `Menu`. El aviso cuenta los `NavigationBarItem` hijos (también en
- * arrays, fragmentos o envueltos de a uno, como en un `Tooltip`); no ve los que dibuja otro componente.
+ * **Destinations: 3 to 5, in any window** (Material guidance). The destinations share the width
+ * equally (like Compose's `weight(1f)`): with few, each one is wider; with more than fit at their
+ * size, they shrink (the indicator and the label give way, the label is truncated with an ellipsis
+ * and the accessible name stays complete) down to 24 px wide, the minimum target size of WCAG 2.5.8,
+ * without overflowing the page. With more than 5, it warns in development
+ * (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`); the fix is to have fewer, or move the rest to a
+ * `ModalNavigationRail` or a `Menu`. The warning counts the `NavigationBarItem` children (also in
+ * arrays, fragments or wrapped one by one, as in a `Tooltip`); it does not see the ones another
+ * component renders.
  *
  * ```tsx
- * <NavigationBar aria-label="Principal">
+ * <NavigationBar aria-label="Main">
  *   <NavigationBarItem href="/" current>
  *     <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
- *     <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
+ *     <NavigationBarItemLabel>Home</NavigationBarItemLabel>
  *   </NavigationBarItem>
- *   <NavigationBarItem href="/favoritos">
+ *   <NavigationBarItem href="/favorites">
  *     <NavigationBarItemIcon><StarIcon /></NavigationBarItemIcon>
- *     <NavigationBarItemLabel>Favoritos</NavigationBarItemLabel>
- *     <Badge label="3 nuevos">3</Badge>
+ *     <NavigationBarItemLabel>Favorites</NavigationBarItemLabel>
+ *     <Badge label="3 new">3</Badge>
  *   </NavigationBarItem>
  * </NavigationBar>
  * ```
@@ -83,18 +83,18 @@ export function NavigationBar({ layout = 'vertical', className, ...props }: Navi
   return <nav {...props} className={cx('mk-navigation-bar', className)} data-layout={layout} />
 }
 
-/** `current` y los hijos: icono (`NavigationBarItemIcon`), etiqueta (`NavigationBarItemLabel`) y `Badge`. */
+/** `current` and the children: icon (`NavigationBarItemIcon`), label (`NavigationBarItemLabel`) and `Badge`. */
 type NavigationBarItemOwnProps = NavigationItemOwnProps
 
-/** Con `href`, el elemento es un `<a>`. */
+/** With `href`, the item is an `<a>`. */
 export type NavigationBarItemLinkProps = NavigationBarItemOwnProps & LinkElementProps
 
-/** Sin `href`, el elemento es un `<button type="button">`. */
+/** Without `href`, the item is a `<button type="button">`. */
 export type NavigationBarItemButtonProps = NavigationBarItemOwnProps & ButtonElementProps
 
 /**
- * Con `render`, el elemento que se pase (el `Link` del enrutador), clonado con las clases,
- * `aria-current` y las partes como hijos.
+ * With `render`, the element passed (the router's `Link`), cloned with the classes, `aria-current`
+ * and the parts as children.
  */
 export type NavigationBarItemRenderProps = NavigationBarItemOwnProps & RenderElementProps
 
@@ -104,20 +104,20 @@ export type NavigationBarItemProps =
   | NavigationBarItemRenderProps
 
 /**
- * Destino de la barra. Un `<a>` si recibe `href`, un `<button type="button">` si no, o el
- * elemento de `render` (el `Link` del enrutador). El activo lleva `aria-current="page"`.
+ * A destination of the bar. An `<a>` if it gets `href`, a `<button type="button">` if not, or the
+ * `render` element (the router's `Link`). The current one has `aria-current="page"`.
  *
- * El nombre accesible sale del contenido: la etiqueta y el `label` de la insignia, en ese
- * orden. El icono es decorativo. Sin etiqueta visible, hace falta `aria-label`.
+ * The accessible name comes from the content: the label and the badge's `label`, in that order.
+ * The icon is decorative. Without a visible label, `aria-label` is required.
  *
- * Teclado: el del elemento nativo (Tab recorre; Enter sigue un enlace; Enter y Espacio activan
- * un botón).
+ * Keyboard: the native element's (Tab moves through; Enter follows a link; Enter and Space activate
+ * a button).
  *
  * ```tsx
- * // Next.js (App Router): la barra puede seguir siendo de servidor.
+ * // Next.js (App Router): the bar can stay a Server Component.
  * <NavigationBarItem current={pathname === '/'} render={<Link href="/" />}>
  *   <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
- *   <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
+ *   <NavigationBarItemLabel>Home</NavigationBarItemLabel>
  * </NavigationBarItem>
  * ```
  */
@@ -130,10 +130,10 @@ export interface NavigationBarItemIconProps extends HTMLAttributes<HTMLSpanEleme
 }
 
 /**
- * Icono del elemento (24 px), dentro del indicador. `on-surface-variant` sin activar y
- * `on-secondary-container` activo. Para el icono relleno del activo, pasarle el mismo booleano
- * que a `current`: `<StarIcon filled={current} />`. Es decorativo (oculto para lectores de
- * pantalla).
+ * The item's icon (24 px), inside the indicator. `on-surface-variant` when not current and
+ * `on-secondary-container` when current. For the filled icon of the current one, pass it the same
+ * boolean as `current`: `<StarIcon filled={current} />`. It is decorative (hidden from screen
+ * readers).
  */
 export function NavigationBarItemIcon({ className, ...props }: NavigationBarItemIconProps) {
   return <span aria-hidden="true" {...props} className={cx('mk-navigation-bar-item-icon', className)} />
@@ -144,9 +144,9 @@ export interface NavigationBarItemLabelProps extends HTMLAttributes<HTMLSpanElem
 }
 
 /**
- * Etiqueta del elemento (Label Medium), en una sola línea; si no entra, se recorta con puntos
- * suspensivos. `on-surface-variant` sin activar; activa, `secondary` debajo del indicador
- * (vertical) u `on-secondary-container` dentro de él (horizontal).
+ * The item's label (Label Medium), on a single line; if it does not fit, it is truncated with an
+ * ellipsis. `on-surface-variant` when not current; when current, `secondary` below the indicator
+ * (vertical) or `on-secondary-container` inside it (horizontal).
  */
 export function NavigationBarItemLabel({ className, ...props }: NavigationBarItemLabelProps) {
   return <span {...props} className={cx('mk-navigation-bar-item-label', className)} />
