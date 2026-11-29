@@ -7,6 +7,12 @@
   las del TextField (`SelectLabel`, `SelectLeading`, `SelectSupporting`) y la lista como parte
   (`SelectContent`), sin excepción al ADR-0002. Con el mismo cambio, el texto del valor se calcula en
   el render desde los hijos (antes se leía del DOM y el HTML del servidor salía vacío).
+- Actualización (2026-11-29, revisión del autor del ADR-0039): el título del grupo deja de ser la prop
+  `label` del `SelectGroup` y pasa a ser la parte `SelectGroupLabel`, por la misma decisión de "partes,
+  como el TextField" (y como `MenuGroupLabel`); la prop se quitó sin período de transición (el paquete no
+  está publicado). `SelectGroupLabel` y `MenuGroupLabel` se construyen sobre una base interna común
+  (`src/internal/group-label.tsx`, clase `mk-group-label` en `src/internal/group-label.css`), que no es
+  pública: ver el ADR-0039.
 - Complementa: [ADR-0002](0002-api-por-composicion-con-capas-atomicas.md) (partes con nombres planos,
   como el TextField), [ADR-0003](0003-componentes-universales-e-interactivos.md)
   (cliente), [ADR-0007](0007-menu-popover-y-anchor-positioning.md) (popover anclado y su respaldo),
@@ -33,7 +39,7 @@
     outlined), `SelectLeading` (como `TextFieldLeading`, universal en `SelectSlots.tsx`),
     `SelectSupporting` (como `TextFieldSupporting`: descripción; con `error` en el `Select` toma el
     color de error y el mensaje se pone cambiando su contenido) y `SelectContent`, la lista, con
-    `SelectOption` (`value`, `textValue`, `disabled`) y `SelectGroup` (`label`). Props del `Select`:
+    `SelectOption` (`value`, `textValue`, `disabled`) y `SelectGroup` con su `SelectGroupLabel` (antes la prop `label`: ver la actualización de arriba). Props del `Select`:
     `variant` `filled`/`outlined`; `value`/`defaultValue`/`onValueChange(value, event)` (`''` es sin
     valor, como el `<select>` nativo; avisa solo si el valor cambia, y no en `form.reset()`, como el
     `change` nativo); `open`/`defaultOpen`/`onOpenChange(open, reason)` con `SelectOpenChangeReason` =
@@ -47,7 +53,8 @@
       <SelectLabel>Asunto</SelectLabel>
       <SelectContent>
         <SelectOption value="general">Consulta general</SelectOption>
-        <SelectGroup label="Ventas">
+        <SelectGroup>
+          <SelectGroupLabel>Ventas</SelectGroupLabel>
           <SelectOption value="billing">Facturación</SelectOption>
         </SelectGroup>
       </SelectContent>

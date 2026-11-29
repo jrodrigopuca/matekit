@@ -148,6 +148,7 @@ import {
   Select,
   SelectContent,
   SelectGroup,
+  SelectGroupLabel,
   SelectLabel,
   SelectLeading,
   SelectOption,
@@ -1159,7 +1160,8 @@ describe('Accesibilidad automática (axe-core): Select', () => {
   const options = (
     <SelectContent>
       <SelectOption value="general">Consulta general</SelectOption>
-      <SelectGroup label="Ventas">
+      <SelectGroup>
+        <SelectGroupLabel>Ventas</SelectGroupLabel>
         <SelectOption value="billing">Facturación</SelectOption>
         <SelectOption value="other" disabled>Otro</SelectOption>
       </SelectGroup>

@@ -900,6 +900,7 @@ describe('Menu: grupos, etiqueta y texto de apoyo', () => {
     expect(label.textContent).toBe('Archivo')
     expect(label.hasAttribute('tabindex')).toBe(false)
     expect(label.getAttribute('role')).toBeNull()
+    expect(label.className).toBe('mk-group-label mk-menu-group-label')
     expect(second.hasAttribute('aria-labelledby')).toBe(false)
     await expect.element(page.getByRole('group', { name: 'Archivo' })).toBeInTheDocument()
     expect(items(c).map((i) => i.textContent)).toHaveLength(6)
@@ -937,6 +938,34 @@ describe('Menu: grupos, etiqueta y texto de apoyo', () => {
     })
     await expect(render(<MenuGroup />)).rejects.toMatchObject({ code: 'MK_PART_OUTSIDE_PARENT', details: { component: 'MenuGroup', parent: 'Menu' } })
     spy.mockRestore()
+  })
+
+  test('con grupos, un hijo directo fuera de un grupo avisa MK_MENU_ITEM_OUTSIDE_GROUP una vez; todo en grupos o sin grupos, no', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const c = await render(
+        <Basic>
+          <MenuGroup><MenuItem>Uno</MenuItem></MenuGroup>
+          <MenuDivider />
+          <MenuItem>Suelto</MenuItem>
+        </Basic>,
+      )
+      const calls = () => warn.mock.calls.filter((call) => (call[1] as { code?: string } | undefined)?.code === 'MK_MENU_ITEM_OUTSIDE_GROUP')
+      // Cerrado ya avisa: el contenido está montado.
+      expect(calls()).toHaveLength(1)
+      expect(String(calls()[0]?.[0])).toContain('Fix:')
+      expect(calls()[0]?.[1]).toMatchObject({ component: 'MenuContent', elements: ['separator', 'menuitem'] })
+      // Una vez por menú, aunque vuelva a renderizar.
+      await userEvent.click(trigger(c))
+      await expect.poll(() => isOpen(c)).toBe(true)
+      expect(calls()).toHaveLength(1)
+      warn.mockClear()
+      await render(<Grouped />)
+      await render(<Basic />)
+      expect(calls()).toHaveLength(0)
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   test('las flechas, Inicio y Fin recorren los elementos de todos los grupos como una sola lista', async () => {
@@ -1056,6 +1085,69 @@ describe('Menu: grupos, etiqueta y texto de apoyo', () => {
     expect(menu(c).contains(document.elementFromPoint(x, gapY))).toBe(false)
     expect(menu(c).contains(document.elementFromPoint(ra.right + 8, ra.top + 10))).toBe(false)
     expect(a.contains(document.elementFromPoint(x, ra.top + 10))).toBe(true)
+  })
+
+  /** Tres grupos de doce elementos: 36 filas de 48 pasan el alto máximo (100dvh - 96) y el menú se desplaza. */
+  function Long({ onOpenChange }: { onOpenChange?: MenuProps['onOpenChange'] }) {
+    return (
+      <Basic onOpenChange={onOpenChange} content={{ className: 'largo' }}>
+        {[0, 1, 2].map((g) => (
+          <MenuGroup key={g}>
+            {Array.from({ length: 12 }, (_, i) => <MenuItem key={i}>{`Elemento ${g}-${i}`}</MenuItem>)}
+          </MenuGroup>
+        ))}
+      </Basic>
+    )
+  }
+
+  test('largo con la barra del motor: data-classic-scrollbar solo si la barra ocupa ancho, y entonces el contenedor toma el puntero', async () => {
+    const c = await render(<Long />)
+    await userEvent.click(trigger(c))
+    const m = menu(c)
+    expect(m.scrollHeight).toBeGreaterThan(m.clientHeight)
+    const classic = m.offsetWidth - m.clientWidth > 0
+    await expect.poll(() => m.hasAttribute('data-classic-scrollbar')).toBe(classic)
+    expect(style(m).pointerEvents).toBe(classic ? 'auto' : 'none')
+  })
+
+  // Barra clásica: el navegador de las pruebas no dibuja barras (Playwright lanza Chromium con
+  // --hide-scrollbars, y Firefox y WebKit de macOS las superponen), así que se simula su ancho con
+  // clientWidth 12 px menor; el arrastre real de la barra se comprobó aparte con Playwright sin
+  // --hide-scrollbars (ADR-0039). Los toques son reales: offsetX sale de la posición del puntero.
+  test('con una barra clásica, el contenedor toma el puntero: un toque en la barra no cierra; el borde transparente y el hueco entre grupos siguen siendo afuera', async () => {
+    const onOpenChange = vi.fn()
+    const c = await render(<Long onOpenChange={onOpenChange} />)
+    await userEvent.click(trigger(c))
+    const m = menu(c)
+    Object.defineProperty(m, 'clientWidth', { configurable: true, get: () => m.offsetWidth - 12 })
+    // Un cambio de tamaño vuelve a medir (ResizeObserver).
+    m.style.maxHeight = '600px'
+    await expect.poll(() => m.hasAttribute('data-classic-scrollbar')).toBe(true)
+    expect(style(m).pointerEvents).toBe('auto')
+    onOpenChange.mockClear()
+    // La sombra sigue sin recortarse: el relleno de 16 sigue ahí, y los grupos donde estaban.
+    expect(style(m).paddingTop).toBe('16px')
+    near(groups(c)[0]?.getBoundingClientRect().top ?? 0, trigger(c).getBoundingClientRect().bottom)
+    // En la barra (los últimos 12 px de la caja de relleno, a la derecha): sigue abierto.
+    await commands.pressAt('.largo', m.offsetWidth - 6, 100)
+    await commands.pressUp()
+    expect(isOpen(c)).toBe(true)
+    expect(onOpenChange).not.toHaveBeenCalled()
+    // En el hueco de 2 entre dos grupos: afuera.
+    const [a, b] = groups(c)
+    if (!a || !b) throw new Error('faltan grupos')
+    const top = m.getBoundingClientRect().top
+    await commands.pressAt('.largo', 100, (a.getBoundingClientRect().bottom + b.getBoundingClientRect().top) / 2 - top)
+    await commands.pressUp()
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, 'outside')
+    await expect.poll(() => isOpen(c)).toBe(false)
+    // En el borde transparente de 16 a la izquierda: afuera.
+    onOpenChange.mockClear()
+    await userEvent.click(trigger(c))
+    await expect.poll(() => isOpen(c)).toBe(true)
+    await commands.pressAt('.largo', 6, 100)
+    await commands.pressUp()
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, 'outside')
   })
 
   test('etiqueta de sección: 32 de alto, relleno 6 arriba y 12 al costado más 4 afuera, Label Large, on-surface-variant', async () => {

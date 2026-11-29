@@ -3597,7 +3597,7 @@
     "MenuGroup": {
       "name": "MenuGroup",
       "summary": "A group of items inside `MenuContent` (`role=\"group\"`, named by its `MenuGroupLabel`), drawn as its own surface, like Compose's `DropdownMenuGroup`: with groups, `MenuContent` paints no background or shadow and each group does, 2 px apart, with large outer corners and small inner ones by position (first, middle, last; one group alone keeps the menu's shape).",
-      "description": "A group of items inside `MenuContent` (`role=\"group\"`, named by its `MenuGroupLabel`), drawn as\nits own surface, like Compose's `DropdownMenuGroup`: with groups, `MenuContent` paints no\nbackground or shadow and each group does, 2 px apart, with large outer corners and small inner\nones by position (first, middle, last; one group alone keeps the menu's shape). Inside a group the\nitems keep the menu's look, and the keyboard moves through the items of all groups as one list.\n\nPut every item of the menu in a group: an item outside one would sit on no surface.\n\n```tsx\n<MenuContent>\n  <MenuGroup>\n    <MenuGroupLabel>Edit</MenuGroupLabel>\n    <MenuItem>Cut</MenuItem>\n    <MenuItem>Copy</MenuItem>\n  </MenuGroup>\n  <MenuGroup>\n    <MenuItem>Settings</MenuItem>\n  </MenuGroup>\n</MenuContent>\n```",
+      "description": "A group of items inside `MenuContent` (`role=\"group\"`, named by its `MenuGroupLabel`), drawn as\nits own surface, like Compose's `DropdownMenuGroup`: with groups, `MenuContent` paints no\nbackground or shadow and each group does, 2 px apart, with large outer corners and small inner\nones by position (first, middle, last; one group alone keeps the menu's shape). Inside a group the\nitems keep the menu's look, and the keyboard moves through the items of all groups as one list.\n\nPut every item of the menu in a group: an item outside one would sit on no surface (development\nbuilds warn with `MK_MENU_ITEM_OUTSIDE_GROUP`).\n\n```tsx\n<MenuContent>\n  <MenuGroup>\n    <MenuGroupLabel>Edit</MenuGroupLabel>\n    <MenuItem>Cut</MenuItem>\n    <MenuItem>Copy</MenuItem>\n  </MenuGroup>\n  <MenuGroup>\n    <MenuItem>Settings</MenuItem>\n  </MenuGroup>\n</MenuContent>\n```",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Menu/Menu.tsx",
@@ -6262,7 +6262,7 @@
     "Select": {
       "name": "Select",
       "summary": "Material 3 select (the \"exposed dropdown menu\"), built by composition like `TextField`: the text field box (filled or outlined, floating label, supporting text, error) that opens a list of options, with the WAI-ARIA APG \"select-only combobox\" pattern.",
-      "description": "Material 3 select (the \"exposed dropdown menu\"), built by composition like `TextField`: the text\nfield box (filled or outlined, floating label, supporting text, error) that opens a list of\noptions, with the WAI-ARIA APG \"select-only combobox\" pattern. It submits with `name` in a\n`<form>`, and `required` takes part in native validation. The parts are direct children, placed\nby class (their order does not matter):\n\n```tsx\n<Select variant=\"outlined\" name=\"subject\" required value={v} onValueChange={setV} error={!!err}>\n  <SelectLabel>Subject</SelectLabel>\n  <SelectContent>\n    <SelectOption value=\"general\">General question</SelectOption>\n    <SelectGroup label=\"Sales\">\n      <SelectOption value=\"billing\">Billing</SelectOption>\n    </SelectGroup>\n  </SelectContent>\n  <SelectSupporting>{err ?? 'We answer within 48 hours'}</SelectSupporting>\n</Select>\n```\n\n- **Keyboard:** on the closed field, Arrow Down, Arrow Up, Enter, Space and Alt+Arrow Down open\n  the list on the chosen option (or the first); Home and End open it on the first or last; a\n  letter opens it on the next option starting with it. Open, the arrows move without wrapping,\n  Home, End, Page Up and Page Down jump, letters search, Enter, Space and Alt+Arrow Up choose and\n  close, Escape closes without changing, and Tab chooses the active option and moves on (APG).\n  Focus never leaves the field: the active option is `aria-activedescendant`.\n- **Pointer:** a click on the field opens or closes the list; a click on an option chooses it; a\n  click outside closes it.\n- The list is as wide as the field, below it (above if there is no room) and scrolls when long.\n- Native props, `id` and `ref` go to the combobox element; `className` and `style` to the field\n  box. Default width 280 px, like `TextField`.\n- The field shows the chosen option's text already in the server HTML when the option is a\n  `SelectOption` written inside `SelectContent` (or a `SelectGroup`) with plain-text children or\n  `textValue`.",
+      "description": "Material 3 select (the \"exposed dropdown menu\"), built by composition like `TextField`: the text\nfield box (filled or outlined, floating label, supporting text, error) that opens a list of\noptions, with the WAI-ARIA APG \"select-only combobox\" pattern. It submits with `name` in a\n`<form>`, and `required` takes part in native validation. The parts are direct children, placed\nby class (their order does not matter):\n\n```tsx\n<Select variant=\"outlined\" name=\"subject\" required value={v} onValueChange={setV} error={!!err}>\n  <SelectLabel>Subject</SelectLabel>\n  <SelectContent>\n    <SelectOption value=\"general\">General question</SelectOption>\n    <SelectGroup>\n      <SelectGroupLabel>Sales</SelectGroupLabel>\n      <SelectOption value=\"billing\">Billing</SelectOption>\n    </SelectGroup>\n  </SelectContent>\n  <SelectSupporting>{err ?? 'We answer within 48 hours'}</SelectSupporting>\n</Select>\n```\n\n- **Keyboard:** on the closed field, Arrow Down, Arrow Up, Enter, Space and Alt+Arrow Down open\n  the list on the chosen option (or the first); Home and End open it on the first or last; a\n  letter opens it on the next option starting with it. Open, the arrows move without wrapping,\n  Home, End, Page Up and Page Down jump, letters search, Enter, Space and Alt+Arrow Up choose and\n  close, Escape closes without changing, and Tab chooses the active option and moves on (APG).\n  Focus never leaves the field: the active option is `aria-activedescendant`.\n- **Pointer:** a click on the field opens or closes the list; a click on an option chooses it; a\n  click outside closes it.\n- The list is as wide as the field, below it (above if there is no room) and scrolls when long.\n- Native props, `id` and `ref` go to the combobox element; `className` and `style` to the field\n  box. Default width 280 px, like `TextField`.\n- The field shows the chosen option's text already in the server HTML when the option is a\n  `SelectOption` written inside `SelectContent` (or a `SelectGroup`) with plain-text children or\n  `textValue`.",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Select/Select.tsx",
@@ -6422,7 +6422,7 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "The options: `SelectOption` and `SelectGroup`."
+          "description": "The options: `SelectOption` and `SelectGroup` (with its `SelectGroupLabel`)."
         }
       ],
       "inherits": {
@@ -6437,19 +6437,13 @@
     },
     "SelectGroup": {
       "name": "SelectGroup",
-      "summary": "A group of options inside `SelectContent`, with a heading (`role=\"group\"` named by it), the kit's menu section label.",
-      "description": "A group of options inside `SelectContent`, with a heading (`role=\"group\"` named by it), the kit's\nmenu section label. The keyboard moves through all options as one list.\n\n```tsx\n<SelectGroup label=\"Fruit\"><SelectOption value=\"apple\">Apple</SelectOption></SelectGroup>\n```",
+      "summary": "A group of options inside `SelectContent` (`role=\"group\"`, named by its `SelectGroupLabel`).",
+      "description": "A group of options inside `SelectContent` (`role=\"group\"`, named by its `SelectGroupLabel`). The\nkeyboard moves through the options of all groups as one list.\n\n```tsx\n<SelectGroup>\n  <SelectGroupLabel>Fruit</SelectGroupLabel>\n  <SelectOption value=\"apple\">Apple</SelectOption>\n</SelectGroup>\n```",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Select/Select.tsx",
       "element": "div",
       "props": [
-        {
-          "name": "label",
-          "type": "ReactNode",
-          "required": true,
-          "description": "The group's visible heading, which also names it."
-        },
         {
           "name": "ref",
           "type": "Ref<HTMLDivElement>",
@@ -6463,6 +6457,29 @@
         "omit": [
           "role"
         ]
+      },
+      "cssVariables": []
+    },
+    "SelectGroupLabel": {
+      "name": "SelectGroupLabel",
+      "summary": "The heading of a `SelectGroup` (the kit's menu section label: 32 px, Label Large, `on-surface-variant`).",
+      "description": "The heading of a `SelectGroup` (the kit's menu section label: 32 px, Label Large,\n`on-surface-variant`). It names the group (`aria-labelledby`), without passing ids. It is not an\noption: the arrows and the typeahead skip it.\n\n```tsx\n<SelectGroup><SelectGroupLabel>Fruit</SelectGroupLabel>…</SelectGroup>\n```",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Select/Select.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the label element."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
       },
       "cssVariables": []
     },

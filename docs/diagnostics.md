@@ -46,14 +46,15 @@ way around.
 | [`MK_FIELD_UNNAMED`](#mk_field_unnamed) | warning | TextFieldInput, TextFieldTextarea, Select |
 | [`MK_TAB_LABEL_TRUNCATED`](#mk_tab_label_truncated) | warning | TabList, TabNav (`layout="fixed"`) |
 | [`MK_OPTION_TEXT_UNRESOLVED`](#mk_option_text_unresolved) | warning | Select |
+| [`MK_MENU_ITEM_OUTSIDE_GROUP`](#mk_menu_item_outside_group) | warning | MenuContent |
 
 ## MK_PART_OUTSIDE_PARENT
 
 - **Kind:** error.
 - **Components:** the parts that read their component state from context: `DialogHeadline` and
-  `DialogSupporting` (Dialog); `MenuTrigger`, `MenuContent` and `MenuItem` (Menu); `TabList`, `Tab` and
+  `DialogSupporting` (Dialog); `MenuTrigger`, `MenuContent`, `MenuItem` and `MenuGroup` (Menu), `MenuGroupLabel` (outside a `MenuGroup`) and `MenuItemSupporting` (outside a `MenuItem`); `TabList`, `Tab` and
   `TabPanel` (Tabs); `TextFieldInput`, `TextFieldLabel` and `TextFieldSupporting` (TextField);
-  `SearchBar`, `SearchView` and `SearchSuggestion` (Search); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`;
+  `SearchBar`, `SearchView` and `SearchSuggestion` (Search); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select), `SelectGroupLabel` (outside a `SelectGroup`); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`;
   `BottomSheetTitle` and `BottomSheetHandle`; `RichTooltipTrigger`, `RichTooltipContent`,
   `RichTooltipSubhead`, `RichTooltipSupporting` and `RichTooltipActions`; `RangeSliderStart` and
   `RangeSliderEnd`; `ButtonGroupItem` and `ButtonGroupIconItem`.
@@ -486,3 +487,42 @@ queue.show({ message: 'Saved', duration: 'short' })
 ```
 
 - **Related:** [ADR-0036](adr/0036-select-combobox-apg-de-solo-lectura-con-la-caja-del-textfield-la-lista-del-menu-y-select-nativo-oculto.md)
+
+## MK_MENU_ITEM_OUTSIDE_GROUP
+
+- **Kind:** warning (development only, once per menu).
+- **Components:** `MenuContent` with at least one `MenuGroup` as a direct child.
+- **Details:** `elements`, the role (or the tag name, if it has none) of each direct child that is not
+  a `MenuGroup`: `menuitem`, `separator`, `div`, …
+- **Cause:** with groups, `MenuContent` stops painting its background, shadow and corners, and each
+  `MenuGroup` is a surface of its own. A `MenuItem`, `MenuDivider` or any other element written
+  directly inside `MenuContent`, next to the groups, sits on no surface: it is drawn over the page,
+  transparent.
+- **Fix:** put every item inside a `MenuGroup` (a group can hold a single item). Groups are already
+  separated by a 2 px gap, so a `MenuDivider` between two groups is not needed; inside a group, it is
+  fine.
+- **Limit:** the check runs on the DOM after rendering, so it also sees what your own components
+  render; it looks only at the direct children of `MenuContent`, the same ones that decide the
+  grouped look (`MenuGroup` wrapped in an element of your own does not count as a group).
+- **Related:** [ADR-0039](adr/0039-grupos-del-menu-como-superficies-etiqueta-de-seccion-texto-de-apoyo-y-formas-por-posicion.md)
+  and the JSDoc of `MenuGroup`.
+
+```tsx
+// Warns: [matekit] MenuContent: a menu with MenuGroup children also has a direct child outside any group … (MK_MENU_ITEM_OUTSIDE_GROUP)
+<MenuContent>
+  <MenuGroup>
+    <MenuItem>Cut</MenuItem>
+  </MenuGroup>
+  <MenuItem>Settings</MenuItem>
+</MenuContent>
+
+// Fixed: every item is in a group.
+<MenuContent>
+  <MenuGroup>
+    <MenuItem>Cut</MenuItem>
+  </MenuGroup>
+  <MenuGroup>
+    <MenuItem>Settings</MenuItem>
+  </MenuGroup>
+</MenuContent>
+```

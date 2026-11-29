@@ -1,0 +1,30 @@
+/* Etiqueta de un grupo de elementos (src/internal/group-label.tsx): la base común de MenuGroupLabel
+   (ADR-0039) y SelectGroupLabel (ADR-0036). Cada parte suma su clase (.mk-menu-group-label,
+   .mk-select-group-label) como gancho propio.
+
+   Es la etiqueta de sección del kit (docs/research/05-medidas.md § Menu): 32 de alto, relleno
+   exterior 0, 4 e interior 6, 12, 0, 12, Label Large, On Surface Variant. El color sale de
+   --_group-label, que define la lista (.mk-menu en menu.css: On Tertiary Container en Vibrant); sin
+   ella, On Surface Variant. */
+
+@layer matekit.components {
+  .mk-group-label {
+    box-sizing: border-box;
+    min-block-size: 32px;
+    margin: var(--md-sys-space-0) var(--md-sys-space-50);
+    padding: var(--md-sys-space-75) var(--md-sys-space-150) var(--md-sys-space-0);
+    color: var(--_group-label, var(--md-sys-color-on-surface-variant));
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    user-select: none;
+  }
+
+  @media (forced-colors: active) {
+    .mk-group-label {
+      color: CanvasText;
+    }
+  }
+}

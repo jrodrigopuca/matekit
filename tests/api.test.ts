@@ -52,7 +52,7 @@ test('Button: variant con su alias, valores y default, y las tres formas de ADR-
 })
 
 test('Select: partes, prop obligatoria, firma con motivos y atributos heredados', () => {
-  for (const part of ['Select', 'SelectLabel', 'SelectSupporting', 'SelectContent', 'SelectOption', 'SelectGroup'])
+  for (const part of ['Select', 'SelectLabel', 'SelectSupporting', 'SelectContent', 'SelectOption', 'SelectGroup', 'SelectGroupLabel'])
     assert.equal(component(part).client, true, part)
   // SelectSlots.tsx no lleva 'use client' (ADR-0003).
   assert.equal(component('SelectLeading').client, false)

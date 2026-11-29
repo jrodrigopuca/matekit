@@ -19,6 +19,8 @@
 @import './atoms/Group/group.css';
 /* Latido de actividad de los indicadores indeterminados con movimiento reducido. */
 @import './internal/activity-pulse.css';
+/* Etiqueta de grupo, base común de MenuGroupLabel y SelectGroupLabel (antes de menu.css y select.css). */
+@import './internal/group-label.css';
 @import './molecules/Button/button.css';
 /* Después de button.css: usa su base común y la sobrescribe por orden. */
 @import './molecules/IconButton/icon-button.css';

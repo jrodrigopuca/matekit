@@ -6,6 +6,7 @@ import {
   Select,
   SelectContent,
   SelectGroup,
+  SelectGroupLabel,
   SelectLabel,
   SelectOption,
   SelectSupporting,
@@ -418,21 +419,60 @@ describe('estado', () => {
     expect(combobox().textContent).toBe('Alpha')
   })
 
-  test('grupos: role="group" nombrado por su etiqueta; el teclado los recorre como una lista', async () => {
-    await render(
+  test('grupos: role="group" nombrado por su SelectGroupLabel; el teclado y la búsqueda por letra saltean la etiqueta', async () => {
+    const c = await render(
       <Select><SelectLabel>Food</SelectLabel><SelectContent>
-        <SelectGroup label="Fruit">
+        <SelectGroup>
+          <SelectGroupLabel>Fruit</SelectGroupLabel>
           <SelectOption value="apple">Apple</SelectOption>
         </SelectGroup>
-        <SelectGroup label="Vegetables">
+        <SelectGroup>
+          <SelectGroupLabel>Vegetables</SelectGroupLabel>
           <SelectOption value="leek">Leek</SelectOption>
+          <SelectOption value="vine">Vine</SelectOption>
+        </SelectGroup>
+        <SelectGroup className="sin-etiqueta">
+          <SelectOption value="other">Other</SelectOption>
         </SelectGroup>
       </SelectContent></Select>,
     )
+    await expect.element(page.getByRole('group', { name: 'Fruit', includeHidden: true })).toBeInTheDocument()
     await expect.element(page.getByRole('group', { name: 'Vegetables', includeHidden: true })).toBeInTheDocument()
+    const label = q(c, '.mk-select-group-label')
+    expect(label.className).toBe('mk-group-label mk-select-group-label')
+    expect(label.closest('[role="group"]')?.getAttribute('aria-labelledby')).toBe(label.id)
+    expect(label.hasAttribute('tabindex')).toBe(false)
+    expect(label.hasAttribute('role')).toBe(false)
+    // Sin etiqueta, sin nombre.
+    expect(q(c, '.sin-etiqueta').hasAttribute('aria-labelledby')).toBe(false)
+    // La etiqueta usa la base común: la misma caja que la del menú (32 de alto, Label Large).
     await userEvent.tab()
-    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    await userEvent.keyboard('{ArrowDown}')
+    expect(label.getBoundingClientRect().height).toBe(32)
+    expect(activeValue()).toBe('apple')
+    await userEvent.keyboard('{ArrowDown}')
     expect(activeValue()).toBe('leek')
+    // "v": la etiqueta "Vegetables" no es una opción; va a "Vine".
+    await userEvent.keyboard('v')
+    expect(activeValue()).toBe('vine')
+  })
+
+  test('SelectGroupLabel fuera de un SelectGroup lanza MK_PART_OUTSIDE_PARENT; un aria-labelledby propio del grupo gana', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      await expect(
+        render(<Select><SelectContent><SelectGroupLabel>Suelta</SelectGroupLabel></SelectContent></Select>),
+      ).rejects.toMatchObject({ code: 'MK_PART_OUTSIDE_PARENT', details: { component: 'SelectGroupLabel', parent: 'SelectGroup' } })
+    } finally {
+      error.mockRestore()
+    }
+    const c = await render(
+      <Select aria-label="X"><SelectContent>
+        <SelectGroup aria-labelledby="mine"><SelectGroupLabel id="own">G</SelectGroupLabel><SelectOption value="a">A</SelectOption></SelectGroup>
+      </SelectContent></Select>,
+    )
+    expect(q(c, '[role="group"]').getAttribute('aria-labelledby')).toBe('mine')
+    expect(q(c, '.mk-select-group-label').id).toBe('own')
   })
 })
 
@@ -676,7 +716,7 @@ describe('partes', () => {
         ['SelectSupporting', <SelectSupporting>X</SelectSupporting>],
         ['SelectContent', <SelectContent />],
         ['SelectOption', <SelectOption value="a">A</SelectOption>],
-        ['SelectGroup', <SelectGroup label="G" />],
+        ['SelectGroup', <SelectGroup />],
       ] as const) {
         await expect(render(ui)).rejects.toMatchObject({
           code: 'MK_PART_OUTSIDE_PARENT',
@@ -742,7 +782,8 @@ describe('texto del valor en el render (servidor)', () => {
           <SelectLabel>Food</SelectLabel>
           <SelectContent>
             <>
-              <SelectGroup label="Vegetables">
+              <SelectGroup>
+                <SelectGroupLabel>Vegetables</SelectGroupLabel>
                 <SelectOption value="leek" textValue="Leek">
                   <b>Leek</b> (green)
                 </SelectOption>

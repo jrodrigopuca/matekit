@@ -159,7 +159,7 @@
      expansión); por eso se agranda 16 px de cada lado con un relleno y lo compensa con un margen
      negativo: los grupos quedan donde estaría el menú sin grupos, también en la posición de respaldo.
      El borde transparente no toma el puntero (un clic ahí, o entre dos grupos, es afuera, como en
-     Compose, donde la capa mide lo que miden los grupos). */
+     Compose, donde la capa mide lo que miden los grupos), salvo con una barra clásica (abajo). */
   .mk-menu:has(> .mk-menu-group) {
     --_shadow-room: var(--md-sys-space-200);
     gap: var(--md-sys-space-25);
@@ -171,6 +171,12 @@
     background-color: transparent;
     box-shadow: none;
     pointer-events: none;
+  }
+  /* Con una barra de desplazamiento clásica (no superpuesta), el contenedor toma el puntero para que
+     la barra se pueda arrastrar; Menu.tsx lo mide (data-classic-scrollbar) y trata un toque en el
+     borde o entre grupos como afuera, igual que sin puntero (ADR-0039). */
+  .mk-menu[data-classic-scrollbar]:has(> .mk-menu-group) {
+    pointer-events: auto;
   }
 
   .mk-menu-group {
@@ -194,20 +200,10 @@
     --_group-radius-bottom: var(--md-sys-shape-corner-large);
   }
 
-  /* --- Etiqueta de sección (MenuGroupLabel; también la del SelectGroup, ADR-0036) --- */
-  .mk-menu-group-label {
-    box-sizing: border-box;
-    min-block-size: 32px;
-    margin: var(--md-sys-space-0) var(--md-sys-space-50);
-    padding: var(--md-sys-space-75) var(--md-sys-space-150) var(--md-sys-space-0);
-    color: var(--_group-label);
-    font-family: var(--md-sys-typescale-label-large-font);
-    font-size: var(--md-sys-typescale-label-large-size);
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    font-weight: var(--md-sys-typescale-label-large-weight);
-    letter-spacing: var(--md-sys-typescale-label-large-tracking);
-    user-select: none;
-  }
+  /* --- Etiqueta de sección (MenuGroupLabel) ---
+     La base es común con la del SelectGroupLabel: .mk-group-label en src/internal/group-label.css
+     (también en alto contraste). .mk-menu-group-label queda como gancho propio del menú, sin reglas;
+     el color sale de --_group-label, arriba. */
 
   /* --- Elemento --- */
   .mk-menu-item {
@@ -409,9 +405,6 @@
     }
     .mk-menu-group {
       outline: 1px solid CanvasText;
-    }
-    .mk-menu-group-label {
-      color: CanvasText;
     }
     .mk-menu-item:is([aria-checked='true'], [data-selected]) {
       forced-color-adjust: none;

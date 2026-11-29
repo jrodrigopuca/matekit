@@ -102,12 +102,13 @@
     display: flex;
     flex-direction: column;
   }
-  /* La etiqueta es la del MenuGroupLabel (.mk-menu-group-label en menu.css, también en alto
-     contraste): la lista no tiene tema Vibrant, así que queda en on-surface-variant. */
+  /* La etiqueta (SelectGroupLabel) es la base común con la del MenuGroupLabel: .mk-group-label en
+     src/internal/group-label.css, también en alto contraste. .mk-select-group-label queda como gancho
+     propio, sin reglas: la lista no tiene tema Vibrant, así que queda en on-surface-variant. */
 
   /* --- Alto contraste (forced-colors) ---
      La caja sale de text-field.css y la lista de menu.css (contorno, seleccionado en Highlight,
      deshabilitado en GrayText). La activa conserva el anillo del átomo FocusRing; el placeholder y la
      flecha toman los colores del sistema solos. Deshabilitada, la flecha va en GrayText con el resto
-     (text-field.css, .mk-text-field-trailing). La etiqueta de grupo, en menu.css: sin bloque propio. */
+     (text-field.css, .mk-text-field-trailing). La etiqueta de grupo, en group-label.css: sin bloque propio. */
 }

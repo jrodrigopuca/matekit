@@ -6,7 +6,8 @@
 // es universal (SelectSlots.tsx).
 //
 // - Partes como el TextField (decidido con el autor el 2026-11-29): SelectLabel, SelectLeading,
-//   SelectSupporting y la lista SelectContent con SelectOption y SelectGroup, todas hijas de Select
+//   SelectSupporting y la lista SelectContent con SelectOption y SelectGroup (y su SelectGroupLabel,
+//   sobre la base común con MenuGroupLabel de src/internal/group-label.tsx), todas hijas de Select
 //   y ubicadas por clase en la grilla de la caja. La lista (un popover en la capa superior) queda
 //   dentro de la caja en el DOM: los clics que suben desde ella se ignoran y el hover de la caja la
 //   excluye (text-field.css, `[popover]`).
@@ -61,6 +62,7 @@ import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useOpenState } from '../../internal/open-state.ts'
 import { settleAnimations } from '../../internal/settle-animations.ts'
 import { createTypeahead, typeaheadActive, typeaheadMatch } from '../../internal/typeahead.ts'
+import { GroupLabel, useGroupLabel, type GroupLabelRegistry } from '../../internal/group-label.tsx'
 
 /** The field style, the same as `TextFieldVariant`. */
 export type SelectVariant = 'filled' | 'outlined'
@@ -221,7 +223,8 @@ export interface SelectProps
  *   <SelectLabel>Subject</SelectLabel>
  *   <SelectContent>
  *     <SelectOption value="general">General question</SelectOption>
- *     <SelectGroup label="Sales">
+ *     <SelectGroup>
+ *       <SelectGroupLabel>Sales</SelectGroupLabel>
  *       <SelectOption value="billing">Billing</SelectOption>
  *     </SelectGroup>
  *   </SelectContent>
@@ -756,7 +759,7 @@ export function SelectSupporting({ id, className, ...props }: SelectSupportingPr
 export interface SelectContentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'color'> {
   /** Ref to the list (`role="listbox"`, a popover). */
   ref?: Ref<HTMLDivElement> | undefined
-  /** The options: `SelectOption` and `SelectGroup`. */
+  /** The options: `SelectOption` and `SelectGroup` (with its `SelectGroupLabel`). */
   children?: ReactNode
 }
 
@@ -864,30 +867,51 @@ export function SelectOption({
   )
 }
 
+const SelectGroupContext = createContext<GroupLabelRegistry | null>(null)
+
 export interface SelectGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role'> {
-  /** The group's visible heading, which also names it. */
-  label: ReactNode
   /** Ref to the group element. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * A group of options inside `SelectContent`, with a heading (`role="group"` named by it), the kit's
- * menu section label. The keyboard moves through all options as one list.
+ * A group of options inside `SelectContent` (`role="group"`, named by its `SelectGroupLabel`). The
+ * keyboard moves through the options of all groups as one list.
  *
  * ```tsx
- * <SelectGroup label="Fruit"><SelectOption value="apple">Apple</SelectOption></SelectGroup>
+ * <SelectGroup>
+ *   <SelectGroupLabel>Fruit</SelectGroupLabel>
+ *   <SelectOption value="apple">Apple</SelectOption>
+ * </SelectGroup>
  * ```
  */
-export function SelectGroup({ label, className, children, ...props }: SelectGroupProps) {
+export function SelectGroup({ className, ...props }: SelectGroupProps) {
   useSelect('SelectGroup')
-  const labelId = `${useId()}label`
+  const { registry, labelledBy } = useGroupLabel(props['aria-labelledby'])
   return (
-    <div {...props} role="group" aria-labelledby={labelId} className={cx('mk-select-group', className)}>
-      <div id={labelId} role="presentation" className="mk-menu-group-label mk-select-group-label">
-        {label}
-      </div>
-      {children}
-    </div>
+    <SelectGroupContext value={registry}>
+      <div {...props} role="group" aria-labelledby={labelledBy} className={cx('mk-select-group', className)} />
+    </SelectGroupContext>
   )
+}
+
+export interface SelectGroupLabelProps extends HTMLAttributes<HTMLDivElement> {
+  /** Ref to the label element. */
+  ref?: Ref<HTMLDivElement> | undefined
+}
+
+/**
+ * The heading of a `SelectGroup` (the kit's menu section label: 32 px, Label Large,
+ * `on-surface-variant`). It names the group (`aria-labelledby`), without passing ids. It is not an
+ * option: the arrows and the typeahead skip it.
+ *
+ * ```tsx
+ * <SelectGroup><SelectGroupLabel>Fruit</SelectGroupLabel>…</SelectGroup>
+ * ```
+ */
+export function SelectGroupLabel({ className, ...props }: SelectGroupLabelProps) {
+  const registry = use(SelectGroupContext)
+  if (!registry) throw partOutsideParent('SelectGroupLabel', 'SelectGroup')
+  // La base (src/internal/group-label.tsx), común con MenuGroupLabel: marcado, clase y registro del id.
+  return <GroupLabel {...props} registry={registry} className={cx('mk-select-group-label', className)} />
 }

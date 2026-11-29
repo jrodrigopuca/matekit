@@ -394,7 +394,8 @@ export const menuDoc: ComponentDoc = {
         </p>
         <p>
           With groups, <code>MenuContent</code> paints nothing and each <code>MenuGroup</code> is a surface: put every item in
-          a group. The first and last items of a menu, or of each group, round their outer corners (12 px), like Compose's
+          a group (an item, divider or other element next to the groups warns in development with{' '}
+          <code>MK_MENU_ITEM_OUTSIDE_GROUP</code>). The first and last items of a menu, or of each group, round their outer corners (12 px), like Compose's
           item shapes.
         </p>
       </>
@@ -462,12 +463,12 @@ export const menuDoc: ComponentDoc = {
       { title: 'Pointer', body: 'A click outside the menu and the trigger closes it, without moving focus. With groups, the gap between two groups counts as outside.' },
     ],
   },
-  diagnostics: ['MK_PART_OUTSIDE_PARENT', 'MK_TRIGGER_NOT_ELEMENT'],
+  diagnostics: ['MK_PART_OUTSIDE_PARENT', 'MK_TRIGGER_NOT_ELEMENT', 'MK_MENU_ITEM_OUTSIDE_GROUP'],
   decisions: [
     { text: 'A popover in the top layer, placed with CSS anchor positioning, with a script fallback where anchor positioning is missing.', adrs: [7, 21] },
     { text: <>Opening uses <code>open</code>, <code>defaultOpen</code> and <code>onOpenChange(open, reason)</code> with <code>MenuOpenChangeReason</code>; <code>color</code> is the color scheme.</>, adrs: [34] },
     { text: 'Typeahead (a letter focuses the next item) is shared with Select.', adrs: [36] },
-    { text: 'Groups as separate surfaces with shapes by position, the section label shared with SelectGroup, supporting text as the description, and item shapes by position.', adrs: [39] },
+    { text: 'Groups as separate surfaces with shapes by position, a section label built on the same base as SelectGroupLabel, supporting text as the description, and item shapes by position.', adrs: [39] },
     { text: 'Built from parts with flat names; the trigger is your own button.', adrs: [2] },
   ],
   testBench: TestBench,

@@ -4,6 +4,7 @@ import {
   Select,
   SelectContent,
   SelectGroup,
+  SelectGroupLabel,
   SelectLabel,
   SelectLeading,
   SelectOption,
@@ -181,12 +182,14 @@ function TestBench() {
         <Select variant="outlined">
           <SelectLabel>Fruit or vegetable</SelectLabel>
           <SelectContent>
-            <SelectGroup label="Fruit">
+            <SelectGroup>
+              <SelectGroupLabel>Fruit</SelectGroupLabel>
               <SelectOption value="apple">Apple</SelectOption>
               <SelectOption value="pear">Pear</SelectOption>
               <SelectOption value="grape">Grape</SelectOption>
             </SelectGroup>
-            <SelectGroup label="Vegetables">
+            <SelectGroup>
+              <SelectGroupLabel>Vegetables</SelectGroupLabel>
               <SelectOption value="squash">Squash</SelectOption>
               <SelectOption value="chard">Chard</SelectOption>
             </SelectGroup>
@@ -213,7 +216,7 @@ function TestBench() {
 }
 
 export const selectDoc: ComponentDoc = {
-  components: ['Select', 'SelectLeading', 'SelectLabel', 'SelectSupporting', 'SelectContent', 'SelectOption', 'SelectGroup'],
+  components: ['Select', 'SelectLeading', 'SelectLabel', 'SelectSupporting', 'SelectContent', 'SelectOption', 'SelectGroup', 'SelectGroupLabel'],
   summary: (
     <p>
       Lets people choose one option from a list, in a text field that submits with a form. Built from parts, like{' '}
@@ -250,7 +253,7 @@ export const selectDoc: ComponentDoc = {
           note: 'the list',
           children: [
             { name: 'SelectOption', required: true },
-            { name: 'SelectGroup', children: [{ name: 'SelectOption' }] },
+            { name: 'SelectGroup', children: [{ name: 'SelectGroupLabel' }, { name: 'SelectOption' }] },
           ],
         },
       ],
@@ -294,6 +297,7 @@ export const selectDoc: ComponentDoc = {
       { title: 'Pattern', body: 'WAI-ARIA APG select-only combobox: role="combobox" with a listbox. Focus never leaves the field; the active option is aria-activedescendant.' },
       { title: 'Name', body: 'SelectLabel names the field and the list (aria-labelledby). Without it, pass aria-label; a field with no name warns in development (MK_FIELD_UNNAMED).' },
       { title: 'Description and errors', body: 'SelectSupporting is the description (aria-describedby); with error, the field sets aria-invalid and the text takes the error color.' },
+      { title: 'Groups', body: 'SelectGroup is a role="group" named by its SelectGroupLabel (aria-labelledby). The label is not an option: the arrows and the typeahead skip it.' },
       { title: 'Forms', body: 'A hidden native <select> carries name, required and reset, so validation messages and FormData work as with a native field.' },
     ],
   },

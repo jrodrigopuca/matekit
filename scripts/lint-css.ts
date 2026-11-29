@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { lintCss } from './lib/lint-css.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const DIRS = ['src/atoms', 'src/molecules', 'src/organisms']
+const DIRS = ['src/atoms', 'src/molecules', 'src/organisms', 'src/internal']
 
 // Archivos escritos antes de la escala de espaciado (ítem 13 del plan, 2026-11-25), con gap,
 // padding o margin en px. Se revisan igual en color, movimiento y tipografía; el espaciado queda

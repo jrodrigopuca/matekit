@@ -5,7 +5,8 @@
 // clic afuera, y espera el fin de la animación de salida; MenuItem avisa la elección y cierra.
 // Todo eso necesita estado, efectos, contexto o eventos, así que estas cuatro partes son cliente.
 // MenuGroup, MenuGroupLabel y MenuItemSupporting también son cliente: comparten por contexto el id
-// de la etiqueta del grupo y el del texto de apoyo del elemento (ADR-0039). MenuDivider,
+// de la etiqueta del grupo (con la base de src/internal/group-label.tsx, común con SelectGroupLabel)
+// y el del texto de apoyo del elemento (ADR-0039). MenuDivider,
 // MenuItemLeading y MenuItemTrailing no necesitan nada de eso y son universales: están en
 // MenuSlots.tsx.
 //
@@ -38,12 +39,14 @@ import { FocusRing } from '../../atoms/FocusRing/FocusRing.tsx'
 import { Ripple } from '../../atoms/Ripple/Ripple.tsx'
 import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
 import { mergeRefs } from '../../internal/merge-refs.ts'
-import { partOutsideParent, triggerNotElement } from '../../internal/diagnostics.ts'
+import { mkWarn, partOutsideParent, triggerNotElement } from '../../internal/diagnostics.ts'
 import { settleAnimations } from '../../internal/settle-animations.ts'
 import { followAnchor, placeNextTo } from '../../internal/anchor-position.ts'
 import { useOpenState } from '../../internal/open-state.ts'
 import { createTypeahead, typeaheadMatch } from '../../internal/typeahead.ts'
 import { useRegisteredId } from '../../internal/modal-dialog.ts'
+import { GroupLabel, useGroupLabel, type GroupLabelRegistry } from '../../internal/group-label.tsx'
+import { isDevelopment } from '../../internal/dev.ts'
 
 // Elemento que recibe el foco al abrir.
 type FocusTarget = 'first' | 'last'
@@ -98,6 +101,17 @@ function menuItems(menu: HTMLElement): HTMLElement[] {
 }
 
 const matchesOpen = (el: HTMLElement) => el.matches(':popover-open')
+
+const GROUP_CLASS = 'mk-menu-group'
+const isGroup = (el: Element) => el.classList.contains(GROUP_CLASS)
+const isGroupedMenu = (menu: HTMLElement) => [...menu.children].some(isGroup)
+
+// El puntero cayó en la barra de desplazamiento del propio menú: fuera de su caja de relleno, que es
+// donde se dibuja el contenido (offsetX y offsetY se miden desde el borde de relleno, sin la escala
+// de la entrada; en RTL la barra queda a la izquierda y offsetX da negativo).
+function onScrollbar(menu: HTMLElement, e: PointerEvent): boolean {
+  return e.offsetX < 0 || e.offsetY < 0 || e.offsetX >= menu.clientWidth || e.offsetY >= menu.clientHeight
+}
 
 // Texto de un elemento para la búsqueda por letra: el de la etiqueta, sin el texto de apoyo
 // (MenuItemSupporting), que va debajo y no es parte del nombre.
@@ -372,19 +386,60 @@ export function MenuContent({
   // cuando la página se desplaza o cambia de tamaño.
   useEffect(() => {
     if (!open) return
+    const menu = contentRef.current
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null
       if (!target) return
-      if (contentRef.current?.contains(target) || triggerRef.current?.contains(target)) return
+      // Con grupos, el contenedor solo recibe el puntero si tiene una barra clásica (abajo): un toque
+      // en su borde transparente o entre dos grupos es afuera; en la barra, no.
+      if (target === menu && isGroupedMenu(menu) && !onScrollbar(menu, e)) {
+        requestClose('outside')
+        return
+      }
+      if (menu?.contains(target) || triggerRef.current?.contains(target)) return
       requestClose('outside')
     }
     document.addEventListener('pointerdown', onPointerDown, true)
     const unfollow = followAnchor(place)
+    // Barra de desplazamiento clásica (no superpuesta: Windows, o macOS con "mostrar siempre"): ocupa
+    // ancho. Con grupos, el contenedor no toma el puntero (menu.css) y la barra, que es suya, no se
+    // podría arrastrar; data-classic-scrollbar le devuelve el puntero. Se mide al abrir y cada vez que
+    // el menú cambia de tamaño (la barra aparece cuando el contenido pasa el alto máximo).
+    const measure = () => {
+      if (menu) menu.toggleAttribute('data-classic-scrollbar', menu.offsetWidth - menu.clientWidth > 0)
+    }
+    const resize = new ResizeObserver(measure)
+    if (menu) resize.observe(menu)
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, true)
       unfollow()
+      resize.disconnect()
     }
   }, [open, contentRef, triggerRef, requestClose, place])
+
+  // Con algún MenuGroup, un hijo directo que no es un grupo (un MenuItem, un MenuDivider) queda sin
+  // superficie: el contenedor ya no pinta (menu.css, `:has(> .mk-menu-group)`). Se revisa en el DOM
+  // después de cada render, como el ButtonGroup, para ver también lo que dibuja otro componente; el
+  // contenido está montado aunque el menú esté cerrado. Solo en desarrollo, una vez por instancia.
+  const warnedLoose = useRef({})
+  useEffect(() => {
+    const menu = contentRef.current
+    if (!menu || !isDevelopment()) return
+    const children = [...menu.children]
+    if (!children.some(isGroup)) return
+    const loose = children.filter((el) => !isGroup(el))
+    if (loose.length === 0) return
+    mkWarn(
+      'MK_MENU_ITEM_OUTSIDE_GROUP',
+      {
+        component: 'MenuContent',
+        problem: 'a menu with MenuGroup children also has a direct child outside any group, which sits on no surface (with groups, the menu paints no background or shadow; each group does)',
+        fix: 'put every item, divider and label inside a <MenuGroup>; to separate groups, use another <MenuGroup> instead of a <MenuDivider> between them',
+      },
+      { elements: loose.map((el) => el.getAttribute('role') ?? el.tagName.toLowerCase()) },
+      { once: warnedLoose.current },
+    )
+  })
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e)
@@ -580,12 +635,7 @@ export function MenuItemSupporting({ id, className, ...props }: MenuItemSupporti
   return <span aria-hidden="true" {...props} id={ownId} className={cx(SUPPORTING_CLASS, className)} />
 }
 
-interface MenuGroupContextValue {
-  labelId: string
-  setLabelId: (id: string | undefined) => void
-}
-
-const MenuGroupContext = createContext<MenuGroupContextValue | null>(null)
+const MenuGroupContext = createContext<GroupLabelRegistry | null>(null)
 
 export interface MenuGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role'> {
   /** Ref to the group element. */
@@ -599,7 +649,8 @@ export interface MenuGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ro
  * ones by position (first, middle, last; one group alone keeps the menu's shape). Inside a group the
  * items keep the menu's look, and the keyboard moves through the items of all groups as one list.
  *
- * Put every item of the menu in a group: an item outside one would sit on no surface.
+ * Put every item of the menu in a group: an item outside one would sit on no surface (development
+ * builds warn with `MK_MENU_ITEM_OUTSIDE_GROUP`).
  *
  * ```tsx
  * <MenuContent>
@@ -616,16 +667,10 @@ export interface MenuGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ro
  */
 export function MenuGroup({ className, ...props }: MenuGroupProps) {
   useMenu('MenuGroup')
-  const generatedId = useId()
-  const [labelId, setLabelId] = useState<string | undefined>(undefined)
-  const groupCtx = useMemo<MenuGroupContextValue>(
-    () => ({ labelId: `${generatedId}label`, setLabelId }),
-    [generatedId],
-  )
-  const labelledBy = props['aria-labelledby'] ?? labelId
+  const { registry, labelledBy } = useGroupLabel(props['aria-labelledby'])
   return (
-    <MenuGroupContext value={groupCtx}>
-      <div {...props} role="group" aria-labelledby={labelledBy} className={cx('mk-menu-group', className)} />
+    <MenuGroupContext value={registry}>
+      <div {...props} role="group" aria-labelledby={labelledBy} className={cx(GROUP_CLASS, className)} />
     </MenuGroupContext>
   )
 }
@@ -644,9 +689,9 @@ export interface MenuGroupLabelProps extends HTMLAttributes<HTMLDivElement> {
  * <MenuGroup><MenuGroupLabel>Sort by</MenuGroupLabel>…</MenuGroup>
  * ```
  */
-export function MenuGroupLabel({ id, className, ...props }: MenuGroupLabelProps) {
-  const ctx = use(MenuGroupContext)
-  if (!ctx) throw partOutsideParent('MenuGroupLabel', 'MenuGroup')
-  const ownId = useRegisteredId(id, ctx.labelId, ctx.setLabelId)
-  return <div {...props} id={ownId} className={cx('mk-menu-group-label', className)} />
+export function MenuGroupLabel({ className, ...props }: MenuGroupLabelProps) {
+  const registry = use(MenuGroupContext)
+  if (!registry) throw partOutsideParent('MenuGroupLabel', 'MenuGroup')
+  // La base (src/internal/group-label.tsx) pone el marcado, la clase común y el registro del id.
+  return <GroupLabel {...props} registry={registry} className={cx('mk-menu-group-label', className)} />
 }
