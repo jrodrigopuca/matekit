@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { page, userEvent } from 'vitest/browser'
+import { page, server, userEvent } from 'vitest/browser'
 import {
   AssistChip,
   ChipAvatar,
@@ -1176,7 +1176,14 @@ describe('Accesibilidad automática (axe-core): Select', () => {
       )
       await userEvent.click(c.querySelector('[role="combobox"]') as HTMLElement)
       expect(c.querySelector('[role="combobox"]')?.getAttribute('aria-activedescendant')).toBeTruthy()
-      expect(await a11yViolations(c)).toEqual([])
+      // Firefox: el cálculo de nombre de axe (`axe.commons.text.accessibleText`) sobre el combobox
+      // abierto y nombrado por aria-labelledby tira abajo la página (sin memoria), en local y en el CI
+      // (comprobado el 2026-11-29: cerrado no pasa, sin aria-labelledby no pasa, en Chrome y WebKit no
+      // pasa, y las llamadas nativas de visibilidad sobre la etiqueta no lo reproducen). Se saltea solo
+      // esa regla (aria-input-field-name) y solo acá: el nombre del combobox lo cubren los casos cerrados
+      // de esta galería y Select.test.tsx.
+      const disable = server.browser === 'firefox' ? ['aria-input-field-name'] : []
+      expect(await a11yViolations(c, { disable })).toEqual([])
     })
   }
 })
