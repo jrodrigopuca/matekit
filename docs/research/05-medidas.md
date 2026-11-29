@@ -124,6 +124,23 @@ Disabled y Trailing state Enabled, Hovered, Focused, Pressed, Disabled o Selecte
   1 `Outline Variant`, contenido `On Surface Variant`; Tonal y Elevated, los del Button. Capas: hover y
   presionado 8 %, foco y seleccionado 10 %.
 
+### FAB menu
+
+Leído del kit el 2026-11-28 (página Buttons; conjunto `FAB menu` 57998:42986 con Color Primary
+container, Secondary container o Tertiary container y 3 segmentos; bloques `.Building Blocks/FAB
+Menu/{Primary,Secondary,Tertiary}/{Segment,FAB}` 57998:42953, :42971, :42921, :42939, :42889, :42907
+con State Enabled, Hovered, Focused o Pressed).
+
+- Abierto: una columna de elementos alineados al final (al borde del FAB), 4 entre elementos, y 8
+  entre el último y el FAB.
+- Elemento: 56 de alto, radio 28 (redondo), relleno 24 a los lados y 16 arriba y abajo, icono 24 y
+  etiqueta en Title Medium, separación 8; el ancho sigue a la etiqueta. Sin sombra en el kit.
+  Colores por variante: `Primary Container` / `On Primary Container` (y Secondary o Tertiary
+  container con su `On`). Capas: hover y presionado 8 %, foco 10 %, del color de contenido.
+- FAB abierto (el botón de cerrar): 56 × 56, redondo, `Primary` con `On Primary` (o `Secondary` /
+  `Tertiary` con su `On`), icono de cerrar de 20, elevación 3. Es el FAB del menú ya transformado: el
+  cerrado es un FAB común (ver "FAB y FAB extendido").
+
 ## Text field
 
 Variantes consultadas: Filled en Enabled, Hovered, Focused, Error, Disabled y con texto

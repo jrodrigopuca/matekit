@@ -340,7 +340,10 @@ export function MenuContent({
     closing.current = token
     menu.setAttribute('data-closing', '')
     // src/internal/settle-animations.ts. Si se volvió a abrir, `closing` ya no es esta ficha.
-    void settleAnimations(menu, () => closing.current === token).then(() => {
+    // Con data-settle-subtree (FabMenuContent, ADR-0033), la salida son transiciones de los
+    // elementos y no del contenedor: se esperan también las de los descendientes.
+    const subtree = menu.hasAttribute('data-settle-subtree')
+    void settleAnimations(menu, () => closing.current === token, { subtree }).then(() => {
       if (closing.current !== token) return
       closing.current = null
       menu.removeAttribute('data-closing')

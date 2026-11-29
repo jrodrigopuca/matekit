@@ -100,6 +100,10 @@ import {
   SplitButton,
   SplitButtonAction,
   SplitButtonTrigger,
+  FabMenu,
+  FabMenuContent,
+  FabMenuItem,
+  FabMenuTrigger,
   TopAppBar,
   TopAppBarActions,
   TopAppBarLeading,
@@ -788,6 +792,38 @@ for (const scheme of SCHEMES) {
         expect(textContrast(q(c, `.${variant} .mk-split-button-action`)), `${variant} acción`).toBeGreaterThanOrEqual(TEXT)
         const icon = q(c, `.${variant} .mk-split-button-trigger svg`)
         expect(contrastRatio(cs(icon).fill, effectiveBackground(icon)), `${variant} flecha`).toBeGreaterThanOrEqual(NON_TEXT)
+      }
+    })
+
+    // FabMenu: etiqueta a 4,5:1 e icono a 3:1 de cada elemento sobre X-container, y los iconos del FAB
+    // a 3:1, cerrado sobre X-container y abierto (el de cerrar) sobre X, en los tres colores. El
+    // elemento deshabilitado está exento.
+    test('FabMenu: elementos y FAB cerrado y abierto en los tres colores', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          {(['primary', 'secondary', 'tertiary'] as const).map((variant) => (
+            <div key={variant} className={variant} style={{ display: 'flex', gap: 8, paddingBlockStart: 140 }}>
+              <FabMenu variant={variant}>
+                <FabMenuTrigger className="closed"><StarIcon /></FabMenuTrigger>
+                <FabMenuContent><FabMenuItem>Nada</FabMenuItem></FabMenuContent>
+              </FabMenu>
+              <FabMenu variant={variant} open>
+                <FabMenuTrigger className="open"><StarIcon /></FabMenuTrigger>
+                <FabMenuContent><FabMenuItem className="item"><StarIcon />Nota</FabMenuItem></FabMenuContent>
+              </FabMenu>
+            </div>
+          ))}
+        </Themed>,
+      )
+      for (const variant of ['primary', 'secondary', 'tertiary']) {
+        const item = q(c, `.${variant} .item`)
+        expect(textContrast(item), `${variant} etiqueta`).toBeGreaterThanOrEqual(TEXT)
+        const itemIcon = q(item, 'svg')
+        expect(contrastRatio(cs(itemIcon).fill, effectiveBackground(itemIcon)), `${variant} icono`).toBeGreaterThanOrEqual(NON_TEXT)
+        for (const [state, which] of [['closed', 'closed'], ['open', 'open']] as const) {
+          const svg = q(c, `.${variant} .${state} .mk-fab-menu-trigger-icon[data-icon="${which}"] svg`)
+          expect(contrastRatio(cs(svg).fill, effectiveBackground(svg)), `${variant} FAB ${state}`).toBeGreaterThanOrEqual(NON_TEXT)
+        }
       }
     })
 

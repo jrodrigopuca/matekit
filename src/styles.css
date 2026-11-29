@@ -60,6 +60,7 @@
 /* Después de button.css y group.css: define en las dos partes las entradas de Group, el relleno
    asimétrico y el tamaño del icono del botón del menú. */
 @import './organisms/SplitButton/split-button.css';
+@import './organisms/FabMenu/fab-menu.css';
 /* Después de navigation-suite.css y top-app-bar.css: ubica la suite como rail o barra y pinta la
    barra de un panel con superficie del color del panel. */
 @import './organisms/PaneScaffold/pane-scaffold.css';

@@ -68,7 +68,7 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  los avisos y errores con formato único y código, y MatekitError con los tipos de
                  código, que sí se reexportan desde src/index.ts (ADR-0028); settle-animations.ts:
                  settleAnimations, la espera de la salida animada de Snackbar, Tooltip, Menu, Dialog y los sheets, que no se traba si una
-                 transición se cancela; modal-dialog.ts: useModalDialog, el ciclo de vida modal
+                 transición se cancela (con `subtree`, también la de los descendientes: el FabMenu, ADR-0033); modal-dialog.ts: useModalDialog, el ciclo de vida modal
                  sobre `<dialog>` (showModal, foco inicial, Escape y scrim, vuelta de Tab, salida
                  y foco devuelto) de Dialog, BottomSheet, SideSheet modal y ModalNavigationRail,
                  ADR-0025 y ADR-0029)
@@ -344,6 +344,12 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
   - Rellenos fraccionarios (SplitButton, comprobado el 2026-11-28): un `padding` calculado de 11,24 px se
     lee como 11,24 en Chrome y como 11,2333 en Firefox (redondea a 1/60 px), y el ancho del elemento queda en
     47,984 en Chrome (1/64 px): comparar esos valores con `toBeCloseTo(x, 1)`.
+  - Capa anclada al borde final (FabMenu, comprobado el 2026-11-28): `position-area: top span-right` con el
+    ancla en un contexto RTL deja la capa corrida unos 106 px en Firefox (Chrome bien, WebKit sin comprobar); `right:
+    anchor(right)` / `left: anchor(left)` elegidos con `:dir(rtl)` y `bottom: anchor(top)` la ubican igual en
+    los tres. `:dir()` en un popover de la capa superior sigue la dirección de sus ancestros del DOM.
+    `@starting-style` sobre los hijos de un popover que se abre dispara sus transiciones en los tres, y
+    `getAnimations({ subtree: true })` las devuelve desde el contenedor.
 - Snackbar (comprobado el 2026-11-26): un `popover` dentro de un `<dialog>` modal abierto se puede
   usar en los tres motores (fuera del diálogo queda inerte). Un F6 real que la página no atrapa
   saca el foco del documento en Firefox: para probar que un componente no atrapa una tecla, despachar

@@ -92,6 +92,10 @@ import {
   SplitButton,
   SplitButtonAction,
   SplitButtonTrigger,
+  FabMenu,
+  FabMenuContent,
+  FabMenuItem,
+  FabMenuTrigger,
   TopAppBar,
   TopAppBarActions,
   TopAppBarLeading,
@@ -957,6 +961,38 @@ describe('SplitButton', () => {
     expect(style(t).outlineColor).toBe(systemColor('Highlight'))
     expect(style(q(c, '.off .mk-split-button-trigger')).color).toBe(systemColor('GrayText'))
     expect(style(q(c, '.off .mk-split-button-action')).color).toBe(systemColor('GrayText'))
+  })
+})
+
+describe('FabMenu', () => {
+  // Cada elemento se dibuja con un contorno ButtonText (la columna sin el contorno del Menu), el FAB
+  // abierto se marca con Highlight y el elemento deshabilitado en GrayText (fab-menu.css). Todo
+  // definido a mano: vale también en WebKit.
+  test('elementos con contorno ButtonText, FAB abierto en Highlight y deshabilitado en GrayText', async () => {
+    const c = await render(
+      <div style={{ paddingBlockStart: 200 }}>
+        <FabMenu>
+          <FabMenuTrigger><StarIcon /></FabMenuTrigger>
+          <FabMenuContent>
+            <FabMenuItem className="on"><StarIcon />Nota</FabMenuItem>
+            <FabMenuItem className="off" disabled><StarIcon />Lista</FabMenuItem>
+          </FabMenuContent>
+        </FabMenu>
+      </div>,
+    )
+    const t = q(c, '.mk-fab-menu-trigger')
+    expect(style(t).outlineColor).toBe(systemColor('ButtonText'))
+    await userEvent.click(t)
+    await expect.poll(() => style(t).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(t).color).toBe(systemColor('HighlightText'))
+    expect(style(t).outlineColor).toBe(systemColor('Highlight'))
+    expect(style(q(c, '.mk-fab-menu-content')).outlineStyle).toBe('none')
+    const on = style(q(c, '.on'))
+    expect(on.outlineColor).toBe(systemColor('ButtonText'))
+    expect(on.outlineStyle).toBe('solid')
+    expect(on.borderTopLeftRadius).toBe('28px')
+    expect(style(q(c, '.off')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off')).outlineColor).toBe(systemColor('GrayText'))
   })
 })
 

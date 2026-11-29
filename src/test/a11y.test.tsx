@@ -124,6 +124,10 @@ import {
   SplitButton,
   SplitButtonAction,
   SplitButtonTrigger,
+  FabMenu,
+  FabMenuContent,
+  FabMenuItem,
+  FabMenuTrigger,
   ToolbarLayout,
   TopAppBar,
   TopAppBarActions,
@@ -693,6 +697,27 @@ const GALLERIES: Record<string, ReactNode> = {
           <MenuContent><MenuItem>Publicar más tarde</MenuItem><MenuItem>Vista previa</MenuItem></MenuContent>
         </Menu>
       </SplitButton>
+    </>
+  ),
+  // FabMenu: los tres colores cerrados (nombre propio y por defecto) y uno abierto (aria-expanded, el
+  // menú con el nombre del FAB, el botón de cerrar y un elemento deshabilitado).
+  FabMenu: (
+    <>
+      {(['primary', 'secondary'] as const).map((variant) => (
+        <FabMenu key={variant} variant={variant}>
+          <FabMenuTrigger label={`Crear ${variant}`}><StarIcon /></FabMenuTrigger>
+          <FabMenuContent><FabMenuItem><EditIcon />Nota</FabMenuItem></FabMenuContent>
+        </FabMenu>
+      ))}
+      <div style={{ paddingBlockStart: 200, display: 'flex', justifyContent: 'flex-end' }}>
+        <FabMenu variant="tertiary" defaultOpen>
+          <FabMenuTrigger size="md"><StarIcon /></FabMenuTrigger>
+          <FabMenuContent>
+            <FabMenuItem><EditIcon />Nota</FabMenuItem>
+            <FabMenuItem disabled><StarIcon />Favorito</FabMenuItem>
+          </FabMenuContent>
+        </FabMenu>
+      </div>
     </>
   ),
   // Toolbar: docked y floating (horizontal y vertical), Standard y Vibrant, con toggles

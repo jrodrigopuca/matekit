@@ -263,3 +263,14 @@ export {
   type SplitButtonTriggerProps,
   type SplitButtonVariant,
 } from './SplitButton/SplitButton.tsx'
+export {
+  FabMenu,
+  FabMenuContent,
+  FabMenuItem,
+  FabMenuTrigger,
+  type FabMenuContentProps,
+  type FabMenuItemProps,
+  type FabMenuProps,
+  type FabMenuTriggerProps,
+  type FabMenuVariant,
+} from './FabMenu/FabMenu.tsx'

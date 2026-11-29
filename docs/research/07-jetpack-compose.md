@@ -1290,6 +1290,60 @@ commit `22cc24473e`, del 2026-08-04); `docs/components/` no trae split button.
 | Relleno del trailing (centrado óptico) | asimétrico, Small 12 al inicio y 14 al final | 13 y 13 con `horizontalCenterOptically`: corre el contenido 0,11 × (radio del inicio − radio del final), redondeado a píxel entero: Small −1,76 → 11 y 15 | 13 y 13, sin corrimiento | **La fórmula de Compose sin redondear** (11,24 y 14,76 en Small): da la asimetría del kit en los cinco tamaños (el kit solo trae Small) y la sigue en cada estado (presionado menos, abierto nada). Difiere del kit en 0,76 px. |
 | Foco | no lista cambio de forma con foco (solo hover y presionado) | sin forma de foco | sin regla de foco | Foco no cambia la forma. |
 
+## FAB menu
+
+Leído el 2026-11-28 (ítem 27, ADR-0033). Compose: `FloatingActionButtonMenu.kt` (`FloatingActionButtonMenu`,
+`FloatingActionButtonMenuItem`, `ToggleFloatingActionButton`, `ToggleFloatingActionButtonDefaults`) y
+`tokens/FabMenu{Baseline,PrimaryContainer,SecondaryContainer,TertiaryContainer}Tokens.kt` (commit `76990c62ac`,
+del 2026-11-24); la muestra `samples/.../FloatingActionButtonMenuSamples.kt` (commit `7442c6bf1f`, del
+2026-09-03); `VectorConverters.kt` de animation-core (el entero se trunca: `it.value.toInt()`). Tercera fuente:
+`@material/web` no tiene FAB menu (ni en `docs/components/` ni en labs; árbol de `main` revisado el mismo día),
+así que no hay tercera fuente para lo que difiere.
+
+### Lo que confirma
+
+- Elemento de 56 (`ItemContainerHeight`, también ancho mínimo), redondo (`ItemContainerShape = CornerFull`),
+  relleno 24 a los lados (`ItemLeadingSpace`/`ItemTrailingSpace = Space300`), icono 24, 8 hasta la etiqueta
+  (`ItemIconLabelSpace = Space100`), Title Medium; 4 entre elementos (`ItemBetweenSpace = Space50`); 8 entre el
+  último y el FAB (`CloseButtonBetweenSpace = Space100`). Igual que el kit.
+- Colores de los elementos: `X-container` con `on-X-container` en todos los estados (los tres archivos de
+  color). Botón de cerrar 56 × 56, redondo (`CloseButtonContainerShape = CornerFull`), icono 20, elevación 3,
+  igual que el kit; el color abierto por defecto es `primary` (`ToggleFloatingActionButtonDefaults
+  .containerColor`: de `primaryContainer` a `primary`, el icono de `onPrimaryContainer` a `onPrimary`).
+- Alineación al final por defecto (`horizontalAlignment = Alignment.End`), con el layout espejado en RTL.
+
+### Datos nuevos (el kit no los trae)
+
+- **Transformación del FAB** (`ToggleFloatingActionButton`): un progreso animado con FastSpatial interpola el
+  tamaño (56, 80 o 96 → 56), el radio (16, 20 o 28 → 28), el color del contenedor y del icono, y el tamaño del
+  icono (24, 28 o 36 → 20). El botón reserva el tamaño inicial (`Box(Modifier.size(initialSize))`) y el
+  contenedor se achica hacia `contentAlignment = Alignment.TopEnd`. La muestra cambia el icono (Add → Close)
+  cuando el progreso pasa 0,5.
+- **Escalonado**: un `Animatable<Int>` de 0 a N (abrir) o de N a 0 (cerrar) con SlowEffects (rigidez 800,
+  amortiguación 1) y `visibilityThreshold = 1`; el elemento i se ve si i ≥ N − valor, así que al abrir aparecen
+  desde el FAB hacia arriba y al cerrar se van desde arriba. Cada uno, al cambiar, anima su ancho de 0 al
+  total desde el borde de alineación (FastSpatial; el contenido no se mueve, se recorta) y su opacidad
+  (FastEffects). Para 3 elementos, las demoras salen 42 y 81 ms (`fabMenuStagger`).
+- Accesibilidad en la muestra: el FAB con `contentDescription` fijo ("Toggle menu") y `stateDescription`
+  "Expanded"/"Collapsed", primero en el recorrido; Tab o flecha abajo desde el FAB van al primer elemento (el de
+  arriba), flecha arriba o Mayús+Tab desde el primero vuelven al FAB; los elementos son botones en el orden de
+  recorrido (no un menú), el último con una acción "Close menu"; atrás (BackHandler) cierra. Sin scrim.
+- Con más elementos de los que entran, la columna se desplaza (`verticalScroll`).
+
+### Diferencias menores y cómo se resolvieron
+
+- **Elevación de los elementos con estado** (tokens contra kit e implementación): los tokens traen
+  `ListItemHoveredContainerElevation = Level4` y focused/pressed `Level3` (con `ItemContainerElevation = Level0`
+  en reposo), pero `FloatingActionButtonMenuItem` es una `Surface` sin elevación y el kit no dibuja sombra en
+  ningún estado. Se sigue al kit (y al código de Compose): sin sombra. Sin tercera fuente; queda para
+  confirmar con el autor.
+- Semántica: Compose los trata como botones en el orden de recorrido; matekit usa el `Menu` (APG "menu
+  button", `role="menu"`), ver ADR-0033.
+- Color durante la transformación: Compose interpola el color con el mismo progreso FastSpatial (que en
+  Expressive pasa de 1); matekit lo transiciona con FastEffects para no extrapolar colores. El icono se cruza
+  con opacidad (FastEffects) en vez de cambiar de golpe a la mitad.
+- Sin desplazamiento de la columna: matekit la deja crecer (recomendado hasta seis acciones).
+
 ## No revisado
 
 La tipografía (`TypeScaleTokens.kt`, descargado pero sin comparar).

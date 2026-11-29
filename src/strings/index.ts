@@ -5,6 +5,7 @@
 // queden textos escritos a mano en los componentes. Universal y sin efectos al cargar: quien no lo
 // importa no lo lleva en su paquete.
 
+import { fabMenuStrings, type FabMenuStrings } from '../organisms/FabMenu/strings.ts'
 import { inputChipStrings, type InputChipStrings } from '../molecules/Chip/strings.ts'
 import { bottomSheetStrings, type BottomSheetStrings } from '../organisms/BottomSheet/strings.ts'
 import { modalNavigationRailStrings, type ModalNavigationRailStrings } from '../organisms/NavigationRail/strings.ts'
@@ -16,6 +17,7 @@ import { splitButtonStrings, type SplitButtonStrings } from '../organisms/SplitB
 /** Los textos de todos los componentes, por componente; cada clave se llama como la prop que lo cambia. */
 export interface MatekitStrings {
   bottomSheet: BottomSheetStrings
+  fabMenu: FabMenuStrings
   inputChip: InputChipStrings
   modalNavigationRail: ModalNavigationRailStrings
   search: SearchStrings
@@ -35,6 +37,7 @@ export interface MatekitStrings {
  */
 export const defaultStrings: MatekitStrings = {
   bottomSheet: bottomSheetStrings,
+  fabMenu: fabMenuStrings,
   inputChip: inputChipStrings,
   modalNavigationRail: modalNavigationRailStrings,
   search: searchStrings,

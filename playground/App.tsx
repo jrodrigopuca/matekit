@@ -11,6 +11,7 @@ import { SheetsPage } from './pages/SheetsPage.tsx'
 import { DividerPage } from './pages/DividerPage.tsx'
 import { ExamplesPage } from './pages/ExamplesPage.tsx'
 import { FabPage } from './pages/FabPage.tsx'
+import { FabMenuPage } from './pages/FabMenuPage.tsx'
 import { IconButtonPage } from './pages/IconButtonPage.tsx'
 import { IconsPage } from './pages/IconsPage.tsx'
 import { InteractivePage } from './pages/InteractivePage.tsx'
@@ -86,6 +87,7 @@ const PAGES = {
   'text-field': { label: 'TextField', group: 'molecules', Page: TextFieldPage },
   'button-group': { label: 'ButtonGroup', group: 'organisms', Page: ButtonGroupPage },
   dialog: { label: 'Dialog', group: 'organisms', Page: DialogPage },
+  'fab-menu': { label: 'FabMenu', group: 'organisms', Page: FabMenuPage },
   list: { label: 'List', group: 'organisms', Page: ListPage },
   menu: { label: 'Menu', group: 'organisms', Page: MenuPage },
   'navigation-bar': { label: 'NavigationBar', group: 'organisms', Page: NavigationBarPage },

@@ -11,6 +11,15 @@
 // modal, con la página inerte; el Menu y el Tooltip abiertos y transparentes, el Tooltip visible en
 // Firefox; el Snackbar con la cola trabada).
 
+export interface SettleOptions {
+  /**
+   * Esperar también las animaciones de los descendientes (`getAnimations({ subtree: true })`). Por
+   * defecto solo las del propio elemento. Lo usa el FabMenu, cuya salida son las transiciones de sus
+   * elementos escalonadas, sin ninguna en el contenedor (ADR-0033).
+   */
+  subtree?: boolean | undefined
+}
+
 /**
  * Se cumple cuando terminaron las animaciones del elemento, o cuando `active()` da `false`:
  * - Usa `allSettled`: una animación cancelada termina la espera en vez de colgarla.
@@ -35,11 +44,15 @@
  * })
  * ```
  */
-export async function settleAnimations(el: Element, active: () => boolean = () => true): Promise<void> {
+export async function settleAnimations(
+  el: Element,
+  active: () => boolean = () => true,
+  options: SettleOptions = {},
+): Promise<void> {
   for (;;) {
     if (!active()) return
     const running = el
-      .getAnimations()
+      .getAnimations({ subtree: options.subtree ?? false })
       .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity)
     if (running.length === 0) return
     await Promise.allSettled(running.map((a) => a.finished))

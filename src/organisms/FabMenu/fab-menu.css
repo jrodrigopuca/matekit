@@ -1,0 +1,247 @@
+/* FAB menu de Material 3 Expressive (ADR-0033).
+
+   Fuentes:
+   - Kit de Figma (docs/research/05-medidas.md § FAB menu): columna de elementos alineados al borde
+     final, 4 entre elementos y 8 hasta el FAB; elemento de 56 de alto, redondo (radio 28), relleno 24
+     a los lados, icono de 24 y etiqueta Title Medium con 8 de separación, sin sombra, en
+     X-container con on-X-container; FAB abierto (el botón de cerrar) de 56 × 56, redondo, en X con
+     on-X, icono de cerrar de 20 y elevación 3.
+   - Jetpack Compose (FloatingActionButtonMenu.kt y tokens/FabMenu*Tokens.kt, commit 76990c62ac,
+     2026-11-24): los mismos valores, más el movimiento. ToggleFloatingActionButton anima su tamaño,
+     radio, color e icono con FastSpatial, y el botón de cerrar queda en la esquina superior final
+     del lugar del FAB (contentAlignment TopEnd, el lugar no cambia). Cada elemento aparece creciendo
+     desde el borde de alineación (ancho con FastSpatial) y con opacidad (FastEffects), escalonados
+     por el resorte SlowEffects (las demoras las calcula FabMenu.tsx: --_enter-delay y --_exit-delay).
+     Ver docs/research/07-jetpack-compose.md § FAB menu.
+
+   Lo que hace el Menu (menu.css) y se cambia acá: el contenedor no tiene fondo, sombra, relleno ni
+   animación propia (la salida son las transiciones de los elementos, que Menu espera con
+   data-settle-subtree), y se ubica encima del FAB alineado a su borde final. */
+
+@layer matekit.components {
+  /* --- El FAB: cerrado es un Fab común; abierto, el botón de cerrar --- */
+  .mk-fab.mk-fab-menu-trigger {
+    /* Colores del botón de cerrar por variante (primary por defecto). */
+    --_open-container: var(--md-sys-color-primary);
+    --_open-content: var(--md-sys-color-on-primary);
+    /* Tamaño del icono: el del FAB cerrado (24, 28 o 36) y 20 abierto. */
+    --_trigger-icon: var(--_icon-size);
+
+    display: inline-grid;
+    place-items: center;
+    transition:
+      box-shadow var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects-easing),
+      width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      height var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      min-width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      margin var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      background-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects-easing),
+      color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
+  }
+  .mk-fab.mk-fab-menu-trigger[data-variant='secondary-container'] {
+    --_open-container: var(--md-sys-color-secondary);
+    --_open-content: var(--md-sys-color-on-secondary);
+  }
+  .mk-fab.mk-fab-menu-trigger[data-variant='tertiary-container'] {
+    --_open-container: var(--md-sys-color-tertiary);
+    --_open-content: var(--md-sys-color-on-tertiary);
+  }
+
+  /* Los dos iconos apilados en la misma celda; abierto, se cruzan. */
+  .mk-fab-menu-trigger-icon {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    width: var(--_trigger-icon);
+    height: var(--_trigger-icon);
+    transition:
+      width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      height var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
+  }
+  .mk-fab-menu-trigger-icon > :is(svg, .mk-icon) {
+    width: 100%;
+    height: 100%;
+  }
+  .mk-fab-menu-trigger-icon[data-icon='open'] {
+    opacity: 0;
+  }
+
+  /* Abierto (aria-expanded, de MenuTrigger): 56 × 56 redondo en la esquina superior final del lugar
+     del FAB, que no cambia (los márgenes completan el lugar de 80 o 96, como el TopEnd de Compose). */
+  .mk-fab.mk-fab-menu-trigger[aria-expanded='true'] {
+    --_container: var(--_open-container);
+    --_content: var(--_open-content);
+    --_trigger-icon: 20px;
+    width: 56px;
+    min-width: 56px;
+    height: 56px;
+    margin-block-end: calc(var(--_height) - var(--md-sys-space-700));
+    margin-inline-start: calc(var(--_height) - var(--md-sys-space-700));
+    border-radius: var(--md-sys-shape-corner-extra-large);
+  }
+  .mk-fab-menu-trigger[aria-expanded='true'] > .mk-fab-menu-trigger-icon[data-icon='closed'] {
+    opacity: 0;
+  }
+  .mk-fab-menu-trigger[aria-expanded='true'] > .mk-fab-menu-trigger-icon[data-icon='open'] {
+    opacity: 1;
+  }
+
+  /* --- La columna: el MenuContent sin su superficie --- */
+  .mk-menu.mk-fab-menu-content {
+    /* Encima del FAB y alineada a su borde final (en RTL, el izquierdo); si no entra, se da vuelta
+       como el Menu (position-try-fallbacks de menu.css). Con anchor() físicos elegidos por :dir() y
+       no con position-area: las palabras lógicas se resuelven en la capa superior con la dirección
+       de la ventana y no con la del FAB, y `top span-right` en RTL la dejaba corrida unos 106 px en
+       Firefox (comprobado el 2026-11-28; con anchor() queda igual en los tres). */
+    position-area: none;
+    inset: auto;
+    right: anchor(right);
+    bottom: anchor(top);
+    margin: 0;
+    margin-block-end: var(--md-sys-space-100);
+    gap: var(--md-sys-space-50);
+    align-items: flex-end;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    overflow: visible;
+    opacity: 1;
+    scale: none;
+    transition: none;
+  }
+  .mk-menu.mk-fab-menu-content:dir(rtl) {
+    right: auto;
+    left: anchor(left);
+  }
+  .mk-menu.mk-fab-menu-content:popover-open[data-closing] {
+    opacity: 1;
+    scale: none;
+  }
+
+  /* --- Elemento --- */
+  .mk-menu-item.mk-fab-menu-item {
+    --_item-bg: var(--md-sys-color-primary-container);
+    --_item-fg: var(--md-sys-color-on-primary-container);
+    --mk-icon-size: 24px;
+    /* El anillo de foco afuera, como un botón (el del Menu va adentro por el recorte del menú). */
+    --mk-focus-ring-offset: initial;
+    /* Recorte: visible entero (con lugar para el anillo de foco) o reducido a nada en el borde final,
+       desde donde crece, como el ancho de Compose. */
+    --_shown: inset(-8px round 36px);
+    --_hidden: inset(0 0 0 100% round var(--md-sys-shape-corner-extra-large));
+    --_delay: var(--_enter-delay, 0ms);
+
+    gap: var(--md-sys-space-100);
+    box-sizing: border-box;
+    min-width: 56px;
+    min-height: 56px;
+    height: 56px;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--md-sys-space-300);
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--_item-bg);
+    color: var(--_item-fg);
+    font-family: var(--md-sys-typescale-title-medium-font);
+    font-size: var(--md-sys-typescale-title-medium-size);
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+    font-weight: var(--md-sys-typescale-title-medium-weight);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+    white-space: nowrap;
+    clip-path: var(--_shown);
+    opacity: 1;
+    transition:
+      clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing)
+        var(--_delay),
+      opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing)
+        var(--_delay);
+  }
+  .mk-menu-item.mk-fab-menu-item:dir(rtl) {
+    --_hidden: inset(0 100% 0 0 round var(--md-sys-shape-corner-extra-large));
+  }
+  .mk-fab-menu-item > :is(svg, .mk-icon) {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+  }
+  .mk-menu-item.mk-fab-menu-item[data-variant='secondary'] {
+    --_item-bg: var(--md-sys-color-secondary-container);
+    --_item-fg: var(--md-sys-color-on-secondary-container);
+  }
+  .mk-menu-item.mk-fab-menu-item[data-variant='tertiary'] {
+    --_item-bg: var(--md-sys-color-tertiary-container);
+    --_item-fg: var(--md-sys-color-on-tertiary-container);
+  }
+
+  /* Entrada (al mostrarse el popover) y salida (data-closing, que pone Menu): cada uno con su demora. */
+  @starting-style {
+    .mk-fab-menu-content:popover-open > .mk-fab-menu-item {
+      clip-path: var(--_hidden);
+      opacity: 0;
+    }
+  }
+  .mk-fab-menu-content[data-closing] > .mk-fab-menu-item {
+    --_delay: var(--_exit-delay, 0ms);
+    clip-path: var(--_hidden);
+    opacity: 0;
+  }
+
+  /* Movimiento reducido: los resortes espaciales ya valen 0; sin recorte, queda solo el fundido
+     escalonado (los effects se mantienen). */
+  @media (prefers-reduced-motion: reduce) {
+    .mk-menu-item.mk-fab-menu-item {
+      --_hidden: var(--_shown);
+    }
+  }
+
+  /* Deshabilitado (ni el kit ni Compose lo tienen): como un Button deshabilitado, contenedor
+     on-surface al 10 % y contenido al 38 %, pero el contenedor mezclado con surface y no con
+     transparente: el elemento flota sobre el contenido de la página, que si no se vería a través. */
+  .mk-menu-item.mk-fab-menu-item[aria-disabled='true'] {
+    --_item-bg: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%),
+      var(--md-sys-color-surface)
+    );
+    --_item-fg: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
+      transparent
+    );
+  }
+
+  /* --- Alto contraste (forced-colors) ---
+     El navegador quita fondos: cada elemento se dibuja con un contorno ButtonText interior que sigue
+     la píldora (la columna no lleva el contorno del Menu, no tiene superficie). El FAB conserva el
+     suyo (fab.css) y abierto se marca con Highlight, como el disparador abierto del SplitButton. El
+     deshabilitado, en GrayText. */
+  @media (forced-colors: active) {
+    .mk-menu.mk-fab-menu-content {
+      outline: none;
+    }
+    .mk-menu-item.mk-fab-menu-item {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+      color: ButtonText;
+    }
+    .mk-fab.mk-fab-menu-trigger[aria-expanded='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      outline-color: Highlight;
+    }
+    .mk-menu-item.mk-fab-menu-item[aria-disabled='true'] {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      color: GrayText;
+      outline-color: GrayText;
+    }
+  }
+}

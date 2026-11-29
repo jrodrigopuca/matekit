@@ -850,3 +850,11 @@ body {
     display: none;
   }
 }
+
+/* FAB menu: el FAB en la esquina inferior final del marco (también en RTL); la columna de acciones
+   sale en la capa superior, encima del FAB. */
+.pg-fab-menu-corner {
+  position: absolute;
+  inset-inline-end: 16px;
+  bottom: 16px;
+}
