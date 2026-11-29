@@ -19,6 +19,7 @@ import { PageContext } from './site/page-context.ts'
 import { Pager } from './site/Pager.tsx'
 import { parseHash, type Route } from './site/router.ts'
 import { SiteSearch, type SiteSearchHandle } from './site/SiteSearch.tsx'
+import { MateMark } from './site/MateMark.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 
 // Paletas opcionales (ADR-0008): main.tsx importa su CSS; acá solo se elige con data-palette.
@@ -140,6 +141,7 @@ export function App() {
             </IconButton>
           </span>
           <a className="site-brand" href="#">
+            <MateMark className="site-brand-mark" />
             matekit <span className="site-brand-version">0.0.0 · draft</span>
           </a>
         </TopAppBarLeading>
