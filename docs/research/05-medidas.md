@@ -192,6 +192,16 @@ Resuelto con Jetpack Compose: 16 (ver [07-jetpack-compose.md § TextField](07-je
 | Focused | 3, `Primary` |
 | Error | 1, `Error` |
 
+### Select (sin componente en el kit)
+
+Buscado en el kit el 2026-11-29 (páginas Text fields y Menu; nombres "dropdown", "select", "exposed",
+"autocomplete"): **no hay Select ni "exposed dropdown menu"**. El `Text field` (52798:24373; Style Filled
+u Outlined, State Enabled, Hovered, Focused, Error o Disabled, Leading icon y Trailing icon) solo trae un
+icono final genérico. El Select se arma con las medidas de este campo (arriba) y la lista con las del
+elemento de menú Expressive (`Menu item/Standard` 58966:4101…, 48 de alto, con Selected; ver "## Menu").
+La flecha, su giro al abrir y el ancho de la lista igual al del campo salen de Compose
+(`ExposedDropdownMenuBox`, `ExposedDropdownMenuDefaults.TrailingIcon`).
+
 ## Checkbox
 
 - Área exterior 48 con relleno 4. Capa de estado circular de 40.

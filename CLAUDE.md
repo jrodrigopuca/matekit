@@ -79,7 +79,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  sobre `<dialog>` (showModal, foco inicial, Escape y scrim, vuelta de Tab, salida
                  y foco devuelto, con el motivo de cada pedido de cierre, y el aviso de capa sin
                  nombre) de Dialog, BottomSheet, SideSheet modal y ModalNavigationRail, ADR-0025,
-                 ADR-0029, ADR-0034 y ADR-0035)
+                 ADR-0029, ADR-0034 y ADR-0035); typeahead.ts: la búsqueda por letra de
+                 MenuContent y Select (ADR-0036)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja única: importa tokens, átomos y componentes
@@ -110,7 +111,7 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
     `FabMenu color` con los mismos valores que el Fab, `MenuContent color`, `Toolbar color`). En el
     DOM, `data-variant` y `data-color` igual. Como `HTMLAttributes` trae `color`, omitirlo.
   - Abrir y cerrar: un componente que se abre solo (tiene una parte disparadora: Menu, Tooltip,
-    RichTooltip, SplitButton, FabMenu) usa `open`/`defaultOpen`/`onOpenChange(open, reason)`; una
+    RichTooltip, SplitButton, FabMenu, Select) usa `open`/`defaultOpen`/`onOpenChange(open, reason)`; una
     superficie que abre la app (Dialog, BottomSheet, SideSheet, ModalNavigationRail) es controlada con
     `open` y pide cerrar con `onClose(reason)`, sin `defaultOpen` (nada adentro la abre). `onClose` es
     un pedido: la app decide cambiando `open`, o lo veta no cambiándolo. El motivo es un tipo exportado
@@ -379,6 +380,19 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     los tres. `:dir()` en un popover de la capa superior sigue la dirección de sus ancestros del DOM.
     `@starting-style` sobre los hijos de un popover que se abre dispara sus transiciones en los tres, y
     `getAnimations({ subtree: true })` las devuelve desde el contenedor.
+  - Formularios con un control propio (Select, comprobado el 2026-11-29 con una sonda en los tres): un
+    `<input type="hidden">` no participa de la validación (`willValidate` falso, `setCustomValidity` sin
+    efecto, el formulario se envía vacío). Un `<select>` o un `<input>` de texto invisibles (`opacity: 0`,
+    sin puntero, `aria-hidden`, `tabindex="-1"`) con `required` sí: `:invalid`, `checkValidity()` falso,
+    `invalid`, envío frenado, `FormData`, fuera si están deshabilitados; el envío fallido los enfoca y un
+    `onFocus` que pasa el foco a otro elemento lo deja ahí. Mensaje del `<select>`: "Please select an item
+    in the list." (Chrome, Firefox), "Select an item in the list" (WebKit); el del input, "Please fill out
+    this field." / "Fill out this field". `form.reset()` lleva cada control a su valor por defecto
+    después del evento `reset` (el evento llega antes: esperar con `setTimeout`).
+  - `position-try-order: most-block-size` (Select, comprobado el 2026-11-29): Chrome y Firefox eligen el
+    lado con más lugar; WebKit dice soportarlo (`CSS.supports`) y no lo aplica (queda abajo aunque arriba
+    haya más). Un `max-height` en porcentaje dentro de `position-area` se mide contra el área elegida en
+    los tres; con un mínimo que no entra abajo, `flip-block` sube la capa igual en los tres.
 - Snackbar (comprobado el 2026-11-26): un `popover` dentro de un `<dialog>` modal abierto se puede
   usar en los tres motores (fuera del diálogo queda inerte). Un F6 real que la página no atrapa
   saca el foco del documento en Firefox: para probar que un componente no atrapa una tecla, despachar

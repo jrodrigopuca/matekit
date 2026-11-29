@@ -1,9 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import {
-  ArrowDropDownIcon,
   Button,
   CheckCircleIcon,
-  CheckIcon,
   Checkbox,
   DeleteIcon,
   Dialog,
@@ -14,11 +12,8 @@ import {
   DialogIcon,
   EditIcon,
   LoadingIndicator,
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuItemLeading,
-  MenuTrigger,
+  Select,
+  SelectOption,
   Shape,
   Switch,
   TextField,
@@ -96,26 +91,23 @@ function ContactForm() {
             <TextFieldSupporting>Solo para responderte</TextFieldSupporting>
           </TextField>
 
-          {/* Menu: elegir una opción (menuitemradio) desde un botón. */}
-          <div className="pg-example-row">
-            <span className="pg-example-label" id="subject-label">Asunto</span>
-            <Menu>
-              <MenuTrigger>
-                <Button variant="outlined" type="button" aria-describedby="subject-label" disabled={status === 'sending'}>
-                  {subject}
-                  <ArrowDropDownIcon />
-                </Button>
-              </MenuTrigger>
-              <MenuContent>
-                {SUBJECTS.map((s) => (
-                  <MenuItem key={s} type="radio" selected={s === subject} onSelect={() => setSubject(s)}>
-                    <MenuItemLeading>{s === subject ? <CheckIcon /> : null}</MenuItemLeading>
-                    {s}
-                  </MenuItem>
-                ))}
-              </MenuContent>
-            </Menu>
-          </div>
+          {/* Select: la caja del TextField (el mismo outlined) con la lista del Menu; el valor viaja
+              en el formulario con name, como los demás campos. */}
+          <Select
+            variant="outlined"
+            label="Asunto"
+            name="subject"
+            required
+            value={subject}
+            onValueChange={(v) => setSubject(v as Subject)}
+            disabled={status === 'sending'}
+          >
+            {SUBJECTS.map((s) => (
+              <SelectOption key={s} value={s}>
+                {s}
+              </SelectOption>
+            ))}
+          </Select>
 
           {/* Un solo estilo de campo en el formulario: outlined, el de menos énfasis, que Material
               recomienda donde van muchos campos juntos (y el del botón de Asunto). */}
@@ -182,7 +174,7 @@ export function ExamplesPage() {
       </div>
       <p className="pg-hint">
         Usa la paleta, el contraste y el tema elegidos en la cabecera. Combina Shape (el fondo del
-        icono), TextField, Menu (asunto), Checkbox, Switch, Button, LoadingIndicator (al enviar) y
+        icono), TextField, Select (asunto), Checkbox, Switch, Button, LoadingIndicator (al enviar) y
         Dialog (al cancelar). En una aplicación, la paleta y el contraste van en{' '}
         <code>&lt;html&gt;</code> o en cualquier contenedor:
       </p>

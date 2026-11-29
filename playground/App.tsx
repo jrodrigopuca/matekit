@@ -26,6 +26,7 @@ import { PaneScaffoldPage } from './pages/PaneScaffoldPage.tsx'
 import { ProgressIndicatorPage } from './pages/ProgressIndicatorPage.tsx'
 import { RadioButtonPage } from './pages/RadioButtonPage.tsx'
 import { SearchPage } from './pages/SearchPage.tsx'
+import { SelectPage } from './pages/SelectPage.tsx'
 import { ShapesPage } from './pages/ShapesPage.tsx'
 import { SliderPage } from './pages/SliderPage.tsx'
 import { SwitchPage } from './pages/SwitchPage.tsx'
@@ -95,6 +96,7 @@ const PAGES = {
   'navigation-suite': { label: 'NavigationSuite', group: 'organisms', Page: NavigationSuitePage },
   'pane-scaffold': { label: 'PaneScaffold', group: 'organisms', Page: PaneScaffoldPage },
   search: { label: 'Search', group: 'organisms', Page: SearchPage },
+  select: { label: 'Select', group: 'organisms', Page: SelectPage },
   sheets: { label: 'Sheets', group: 'organisms', Page: SheetsPage },
   snackbar: { label: 'Snackbar', group: 'organisms', Page: SnackbarPage },
   'split-button': { label: 'SplitButton', group: 'organisms', Page: SplitButtonPage },

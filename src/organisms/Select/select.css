@@ -1,0 +1,128 @@
+/* Select de Material 3 (ADR-0036): la caja del TextField y la lista del Menu.
+
+   Fuentes:
+   - Kit de Figma (docs/research/05-medidas.md § Text field, "Select (sin componente en el kit)" y
+     § Menu): no hay Select; la caja es la del Text field (text-field.css, sin copiarla: este campo
+     usa sus clases y sus ganchos `.mk-text-field-control`, `data-populated` y `data-disabled`) y la
+     lista, la del Menu Expressive (menu.css: `.mk-menu` y `.mk-menu-item`, 48 de alto, seleccionado en
+     Tertiary Container con radio 12). La etiqueta de grupo es la "Etiqueta de sección" del menú: 32
+     de alto, relleno exterior 0, 4 e interior 6, 12, 0, 12, Label Large en On Surface Variant.
+   - Jetpack Compose, ExposedDropdownMenu.kt (commit 76990c62ac, 2026-11-24): la flecha
+     (`TrailingIcon`, ArrowDropDown girada 180° abierta), la lista del ancho del campo
+     (`matchAnchorWidth`), el contenido de los elementos a 16 del borde como el texto del campo
+     (`ItemContentPadding`: acá los 4 de margen y los 12 de relleno del elemento del Menu) y el alto
+     máximo con 48 de margen con la ventana (`MenuVerticalMargin`, `calculateMaxHeight`).
+   - El giro de la flecha se anima con el resorte espacial por defecto, como el SplitButton
+     (ADR-0032; Compose la gira sin animación); con movimiento reducido dura 0 (tokens/motion.css). */
+
+@layer matekit.components {
+  .mk-select {
+    cursor: pointer;
+    user-select: none;
+  }
+  .mk-select[data-disabled] {
+    cursor: default;
+  }
+
+  /* El combobox ocupa la celda del input (text-field.css le da relleno, tipografía y color). */
+  .mk-select-control {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .mk-select-placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  /* Con etiqueta en reposo el placeholder se taparía con ella: se muestra al flotar (foco). */
+  .mk-select:has(> .mk-text-field-label):not(:has(> .mk-select-control:focus)) .mk-select-placeholder {
+    color: transparent;
+  }
+
+  /* --- Flecha: gira 180° con la lista abierta --- */
+  .mk-select-arrow > :is(svg, .mk-icon) {
+    transition: rotate var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial-easing);
+  }
+  .mk-select[data-open] .mk-select-arrow > :is(svg, .mk-icon) {
+    rotate: 180deg;
+  }
+
+  /* --- El <select> nativo del formulario: invisible, bajo la caja (el globo de validación del
+     navegador apunta al campo), sin recibir el puntero. --- */
+  .mk-select-native {
+    grid-area: 1 / 1 / 2 / -1;
+    z-index: -2;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    border: none;
+    opacity: 0;
+    pointer-events: none;
+    appearance: none;
+  }
+
+  /* --- La lista: un .mk-menu estirado al ancho de la caja ---
+     Debajo de la caja (`block-end center`, estirada como la vista docked de Search: los tres motores
+     coinciden también en RTL, CLAUDE.md "Motores"). El alto máximo es lo que queda hasta el borde de
+     la ventana menos 48 (el 100 % es el área de position-area), con un mínimo de cuatro filas: si
+     abajo no entran, desborda y se da vuelta hacia arriba. `position-try-order: most-block-size`
+     haría lo de Compose (el lado con más lugar), pero WebKit lo acepta y no lo aplica (sonda del
+     2026-11-29): el mínimo da lo mismo en los tres. */
+  .mk-menu.mk-select-listbox {
+    position-area: block-end center;
+    justify-self: stretch;
+    position-try-fallbacks: flip-block;
+    inline-size: auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: max(calc(100% - 48px), 192px); /* lint-css-allow: alto máximo, no espaciado (MenuVerticalMargin y cuatro filas de 48) */
+  }
+  @supports not (position-area: bottom) {
+    .mk-menu.mk-select-listbox {
+      max-height: calc(100dvh - 96px);
+    }
+  }
+
+  /* --- Opciones: el elemento del Menu, con la activa (aria-activedescendant) como su foco --- */
+  .mk-select-option[data-active] {
+    --_item-icon: var(--_icon-active);
+  }
+  .mk-select-option[data-active] > .mk-state-layer {
+    --mk-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+  }
+  .mk-select-option[data-active] > .mk-focus-ring {
+    --mk-focus-ring-visible: 1;
+  }
+
+  /* --- Grupo con etiqueta de sección --- */
+  .mk-select-group {
+    display: flex;
+    flex-direction: column;
+  }
+  .mk-select-group-label {
+    box-sizing: border-box;
+    min-block-size: 32px;
+    margin: var(--md-sys-space-0) var(--md-sys-space-50);
+    padding: var(--md-sys-space-75) var(--md-sys-space-150) var(--md-sys-space-0);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  }
+
+  /* --- Alto contraste (forced-colors) ---
+     La caja sale de text-field.css y la lista de menu.css (contorno, seleccionado en Highlight,
+     deshabilitado en GrayText). La activa conserva el anillo del átomo FocusRing; el placeholder y la
+     flecha toman los colores del sistema solos. Deshabilitada, la flecha va en GrayText con el resto
+     (text-field.css, .mk-text-field-trailing). */
+  @media (forced-colors: active) {
+    .mk-select-group-label {
+      color: CanvasText;
+    }
+  }
+}

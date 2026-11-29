@@ -142,6 +142,9 @@ import {
   SearchSuggestion,
   SearchSuggestionGroup,
   SearchView,
+  Select,
+  SelectGroup,
+  SelectOption,
   ArrowBackIcon,
   BottomSheet,
   BottomSheetContent,
@@ -1110,6 +1113,65 @@ describe('Accesibilidad automática (axe-core): Search', () => {
       )
       await userEvent.click(c.querySelector('.mk-search-input') as HTMLElement)
       expect((c.querySelector('.mk-search-view') as HTMLDialogElement).open).toBe(true)
+      expect(await a11yViolations(c)).toEqual([])
+    })
+  }
+})
+
+describe('Accesibilidad automática (axe-core): Select', () => {
+  const options = (
+    <>
+      <SelectOption value="general">Consulta general</SelectOption>
+      <SelectGroup label="Ventas">
+        <SelectOption value="billing">Facturación</SelectOption>
+        <SelectOption value="other" disabled>Otro</SelectOption>
+      </SelectGroup>
+    </>
+  )
+  for (const theme of THEMES) {
+    const themeName = theme === 'light' ? 'claro' : 'oscuro'
+    test(`filled y outlined: con valor, vacío, error, deshabilitado y con icono, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          {(['filled', 'outlined'] as const).map((v) => (
+            <div key={v}>
+              <Select variant={v} label={`Asunto ${v}`} defaultValue="general" supportingText="Respondemos en 48 horas" required>
+                {options}
+              </Select>
+              <Select variant={v} label={`Vacío ${v}`} placeholder="Elegí uno">{options}</Select>
+              <Select variant={v} label={`Error ${v}`} error supportingText="Obligatorio">{options}</Select>
+              <Select variant={v} aria-label={`Con icono ${v}`} leadingIcon={<StarIcon />} defaultValue="general">
+                {options}
+              </Select>
+            </div>
+          ))}
+        </Themed>,
+      )
+      expect(await a11yViolations(c)).toEqual([])
+    })
+    // Deshabilitado, aparte y sin color-contrast: axe exime la etiqueta de un <input disabled> pero no
+    // la que nombra con aria-labelledby a un combobox con aria-disabled (dibujada al 38 %, como el
+    // TextField). WCAG 1.4.3 exime el texto de un componente inactivo.
+    test(`deshabilitado, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          {(['filled', 'outlined'] as const).map((v) => (
+            <Select key={v} variant={v} label={`Deshabilitado ${v}`} disabled defaultValue="billing">
+              {options}
+            </Select>
+          ))}
+        </Themed>,
+      )
+      expect(await a11yViolations(c, { disable: ['color-contrast'] })).toEqual([])
+    })
+    test(`abierta con una opción activa, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <Select variant="outlined" label="Asunto" defaultValue="billing">{options}</Select>
+        </Themed>,
+      )
+      await userEvent.click(c.querySelector('[role="combobox"]') as HTMLElement)
+      expect(c.querySelector('[role="combobox"]')?.getAttribute('aria-activedescendant')).toBeTruthy()
       expect(await a11yViolations(c)).toEqual([])
     })
   }

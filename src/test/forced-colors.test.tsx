@@ -49,6 +49,8 @@ import {
   MenuDivider,
   MenuItem,
   MenuTrigger,
+  Select,
+  SelectOption,
   StarIcon,
   Switch,
   Slider,
@@ -506,6 +508,41 @@ describe('Menu', () => {
     for (const sel of ['.off', '.on-off']) {
       expect(style(q(c, sel)).color, sel).toBe(systemColor('GrayText'))
       expect(style(q(c, sel)).backgroundColor, sel).toBe(systemColor('Canvas'))
+    }
+  })
+})
+
+describe('Select', () => {
+  const select = (props: { disabled?: boolean } = {}) => (
+    <Select label="Asunto" defaultValue="b" {...props}>
+      <SelectOption value="a" className="plain">Consulta</SelectOption>
+      <SelectOption value="b" className="on">Ventas</SelectOption>
+      <SelectOption value="c" disabled className="off">Otro</SelectOption>
+    </Select>
+  )
+
+  test('la caja del TextField: contorno CanvasText e indicador Highlight con foco', async () => {
+    const c = await render(select())
+    const box = q(c, '.mk-text-field-container')
+    expect(style(box).outlineColor).toBe(systemColor('CanvasText'))
+    await userEvent.click(q(c, '[role="combobox"]'))
+    expect(getComputedStyle(box, '::after').backgroundColor).toBe(systemColor('Highlight'))
+  })
+
+  test('la lista del Menu: contorno, elegida en Highlight y deshabilitada en GrayText', async () => {
+    const c = await render(select())
+    await userEvent.click(q(c, '[role="combobox"]'))
+    expect(style(q(c, '.mk-select-listbox')).outlineColor).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.on')).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(q(c, '.on')).color).toBe(systemColor('HighlightText'))
+    expect(style(q(c, '.off')).color).toBe(systemColor('GrayText'))
+  })
+
+  test('deshabilitado: contorno, etiqueta, valor y flecha en GrayText', async () => {
+    const c = await render(select({ disabled: true }))
+    expect(style(q(c, '.mk-text-field-container')).outlineColor).toBe(systemColor('GrayText'))
+    for (const sel of ['.mk-text-field-label', '.mk-select-control', '.mk-select-arrow']) {
+      expect(style(q(c, sel)).color, sel).toBe(systemColor('GrayText'))
     }
   })
 })

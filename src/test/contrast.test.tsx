@@ -49,6 +49,8 @@ import {
   MenuItemLeading,
   MenuItemTrailing,
   MenuTrigger,
+  Select,
+  SelectOption,
   EditIcon,
   ExtendedFab,
   Fab,
@@ -1053,6 +1055,36 @@ for (const scheme of SCHEMES) {
           expect(textContrast(it), `${sel} texto`).toBeGreaterThanOrEqual(TEXT)
           expect(contrastRatio(cs(q(it, '.mk-menu-item-trailing')).color, bg), `${sel} atajo`).toBeGreaterThanOrEqual(TEXT)
           expect(contrastRatio(cs(q(it, '.mk-menu-item-leading svg')).fill, bg), `${sel} icono`).toBeGreaterThanOrEqual(NON_TEXT)
+        }
+      })
+    }
+
+    // Select: la caja del TextField (valor, etiqueta, ayuda, flecha e indicador o borde) y las opciones
+    // del Menu (común y elegida) sobre la lista.
+    for (const variant of ['filled', 'outlined'] as const) {
+      test(`Select ${variant}: valor, etiqueta, ayuda, flecha, borde y opciones`, async () => {
+        const c = await render(
+          <Themed scheme={scheme}>
+            <Select variant={variant} label="Asunto" supportingText="Ayuda" defaultValue="b" defaultOpen>
+              <SelectOption value="a" className="plain">Consulta</SelectOption>
+              <SelectOption value="b" className="on">Ventas</SelectOption>
+            </Select>
+          </Themed>,
+        )
+        const surface = effectiveBackground(c.querySelector('main') as Element)
+        const container = q(c, '.mk-text-field-container')
+        const fieldBg = effectiveBackground(container)
+        expect(contrastRatio(cs(q(c, '.mk-select-control')).color, fieldBg), 'valor').toBeGreaterThanOrEqual(TEXT)
+        expect(contrastRatio(cs(q(c, '.mk-text-field-label')).color, fieldBg), 'etiqueta').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(c, '.mk-text-field-supporting')), 'ayuda').toBeGreaterThanOrEqual(TEXT)
+        expect(contrastRatio(cs(q(c, '.mk-select-arrow svg')).fill, fieldBg), 'flecha').toBeGreaterThanOrEqual(NON_TEXT)
+        const boundary =
+          variant === 'filled'
+            ? contrastRatio(getComputedStyle(container, '::after').backgroundColor, fieldBg)
+            : contrastRatio(cs(q(c, '.mk-text-field-outline')).borderTopColor, surface)
+        expect(boundary, variant === 'filled' ? 'indicador' : 'borde').toBeGreaterThanOrEqual(NON_TEXT)
+        for (const sel of ['.plain', '.on']) {
+          expect(textContrast(q(c, sel)), `opción ${sel}`).toBeGreaterThanOrEqual(TEXT)
         }
       })
     }

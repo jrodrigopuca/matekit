@@ -69,3 +69,5 @@
 @import './organisms/List/list.css';
 /* Después de list.css: las sugerencias son elementos de lista y muestran sus átomos. */
 @import './organisms/Search/search.css';
+/* Después de text-field.css y menu.css: la caja y la lista del Select son las suyas, con ajustes. */
+@import './organisms/Select/select.css';

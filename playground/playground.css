@@ -607,17 +607,6 @@ body {
   color: var(--md-sys-color-on-tertiary-container);
 }
 
-.pg-example-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.pg-example-label {
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-large-size);
-}
-
 .pg-example-sending {
   display: inline-flex;
   align-items: center;

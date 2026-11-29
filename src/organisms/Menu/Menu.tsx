@@ -40,6 +40,7 @@ import { partOutsideParent, triggerNotElement } from '../../internal/diagnostics
 import { settleAnimations } from '../../internal/settle-animations.ts'
 import { followAnchor, placeNextTo } from '../../internal/anchor-position.ts'
 import { useOpenState } from '../../internal/open-state.ts'
+import { createTypeahead, typeaheadMatch } from '../../internal/typeahead.ts'
 
 /** Elemento que recibe el foco al abrir. */
 type FocusTarget = 'first' | 'last'
@@ -271,8 +272,6 @@ export interface MenuContentProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   ref?: Ref<HTMLDivElement> | undefined
 }
 
-const TYPEAHEAD_RESET_MS = 500
-
 /**
  * El menú: un popover (`popover="manual"`, en la capa superior) con `role="menu"`, ubicado junto
  * al disparador con CSS anchor positioning: debajo y alineado al inicio; si no entra, arriba o
@@ -296,7 +295,7 @@ export function MenuContent({
   const mergedRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref, contentRef])
   // Salida en curso: identifica el cierre pendiente para anularlo si se vuelve a abrir.
   const closing = useRef<object | null>(null)
-  const typeahead = useRef({ text: '', time: 0 })
+  const typeahead = useRef(createTypeahead())
 
   // Ubicar el menú: con anchor positioning solo se anota de qué lado quedó (para el origen de
   // la animación); sin él, se calcula la posición (respaldo, ADR-0007).
@@ -405,24 +404,11 @@ export function MenuContent({
         requestClose('tab')
         return
     }
-    // Búsqueda por letra: caracteres imprimibles escritos seguidos (menos de 500 ms entre uno y
-    // otro) forman el texto buscado; una misma letra repetida recorre los que empiezan con ella.
+    // Búsqueda por letra (src/internal/typeahead.ts).
     if (e.key.length !== 1 || e.key === ' ') return
-    const now = Date.now()
-    const t = typeahead.current
-    t.text = now - t.time > TYPEAHEAD_RESET_MS ? e.key : t.text + e.key
-    t.time = now
-    const query = t.text.toLocaleLowerCase()
-    const repeated = [...query].every((ch) => ch === query[0])
-    const search = repeated ? query.slice(0, 1) : query
-    const start = repeated ? index + 1 : Math.max(index, 0)
-    for (let step = 0; step < items.length; step++) {
-      const i = (start + step) % items.length
-      if (items[i]?.textContent?.trim().toLocaleLowerCase().startsWith(search)) {
-        focusAt(i)
-        return
-      }
-    }
+    const texts = items.map((item) => item.textContent ?? '')
+    const match = typeaheadMatch(typeahead.current, e.key, texts, index)
+    if (match >= 0) focusAt(match)
   }
 
   return (

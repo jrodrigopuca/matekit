@@ -3,7 +3,7 @@
 //
 // Estado abierto controlado o no, con el motivo de cada cambio (ADR-0034): la forma de los componentes
 // que se abren solos porque tienen un disparador propio, `open`/`defaultOpen`/`onOpenChange(open,
-// reason)`: Menu, Tooltip, RichTooltip, y con el Menu el SplitButton y el FabMenu. Las superficies que
+// reason)`: Menu, Tooltip, RichTooltip, Select, y con el Menu el SplitButton y el FabMenu. Las superficies que
 // abre la app (Dialog, los sheets, ModalNavigationRail) no lo usan: piden cerrar con `onClose(reason)`.
 // Era el useOpenState del Tooltip (ADR-0021); el Menu tenía una copia sin el motivo.
 

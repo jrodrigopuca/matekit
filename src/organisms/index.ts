@@ -240,6 +240,17 @@ export {
 } from './Search/Search.tsx'
 export { SearchBarLeading, SearchBarTrailing, type SearchBarPartProps } from './Search/SearchSlots.tsx'
 export {
+  Select,
+  SelectGroup,
+  SelectOption,
+  type SelectChangeEvent,
+  type SelectGroupProps,
+  type SelectOpenChangeReason,
+  type SelectOptionProps,
+  type SelectProps,
+  type SelectVariant,
+} from './Select/Select.tsx'
+export {
   Pane,
   PaneScaffold,
   type ListDetailPaneName,

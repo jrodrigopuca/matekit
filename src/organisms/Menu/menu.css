@@ -228,8 +228,9 @@
     opacity: var(--md-sys-state-hover-state-layer-opacity);
   }
 
-  /* Seleccionado (aria-checked, en menuitemradio y menuitemcheckbox). */
-  .mk-menu-item[aria-checked='true'] {
+  /* Seleccionado (aria-checked, en menuitemradio y menuitemcheckbox; data-selected, la opción elegida
+     de un Select, ADR-0036, que no lleva aria-checked porque su listbox es de selección simple). */
+  .mk-menu-item:is([aria-checked='true'], [data-selected]) {
     --_item-container: var(--_selected-container);
     --_item-label: var(--_selected-content);
     --_item-icon: var(--_selected-content);
@@ -245,7 +246,7 @@
     --_item-supporting: var(--_disabled);
     cursor: default;
   }
-  .mk-menu-item[aria-checked='true'][aria-disabled='true'] {
+  .mk-menu-item:is([aria-checked='true'], [data-selected])[aria-disabled='true'] {
     --_disabled-base: var(--_selected-content);
     --_item-container: color-mix(
       in srgb,
@@ -272,7 +273,7 @@
     .mk-menu {
       outline: 1px solid CanvasText;
     }
-    .mk-menu-item[aria-checked='true'] {
+    .mk-menu-item:is([aria-checked='true'], [data-selected]) {
       forced-color-adjust: none;
       --_item-container: Highlight;
       --_item-label: HighlightText;

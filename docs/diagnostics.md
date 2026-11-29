@@ -43,7 +43,7 @@ way around.
 | [`MK_PANE_NOT_IN_VARIANT`](#mk_pane_not_in_variant) | warning | PaneScaffold |
 | [`MK_BUTTON_GROUP_FOREIGN_CHILD`](#mk_button_group_foreign_child) | warning | ButtonGroup (connected) |
 | [`MK_SURFACE_UNNAMED`](#mk_surface_unnamed) | warning | Dialog, BottomSheet (modal), SideSheet (modal), ModalNavigationRail |
-| [`MK_FIELD_UNNAMED`](#mk_field_unnamed) | warning | TextFieldInput, TextFieldTextarea |
+| [`MK_FIELD_UNNAMED`](#mk_field_unnamed) | warning | TextFieldInput, TextFieldTextarea, Select |
 | [`MK_TAB_LABEL_TRUNCATED`](#mk_tab_label_truncated) | warning | TabList, TabNav (`layout="fixed"`) |
 
 ## MK_PART_OUTSIDE_PARENT
@@ -52,7 +52,7 @@ way around.
 - **Components:** the parts that read their component state from context: `DialogHeadline` and
   `DialogSupporting` (Dialog); `MenuTrigger`, `MenuContent` and `MenuItem` (Menu); `TabList`, `Tab` and
   `TabPanel` (Tabs); `TextFieldInput`, `TextFieldLabel` and `TextFieldSupporting` (TextField);
-  `SearchBar`, `SearchView` and `SearchSuggestion` (Search); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`;
+  `SearchBar`, `SearchView` and `SearchSuggestion` (Search); `SelectOption` and `SelectGroup` (Select); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`;
   `BottomSheetTitle` and `BottomSheetHandle`; `RichTooltipTrigger`, `RichTooltipContent`,
   `RichTooltipSubhead`, `RichTooltipSupporting` and `RichTooltipActions`; `RangeSliderStart` and
   `RangeSliderEnd`; `ButtonGroupItem` and `ButtonGroupIconItem`.
@@ -405,14 +405,14 @@ queue.show({ message: 'Saved', duration: 'short' })
 ## MK_FIELD_UNNAMED
 
 - **Kind:** warning (development only, once per mounted field).
-- **Components:** `TextFieldInput`, `TextFieldTextarea`.
-- **Cause:** the `<input>` or `<textarea>` has no accessible name: no `TextFieldLabel` in its
-  `TextField`, no `<label>` of your own associated with it, no `aria-label`, and no `aria-labelledby`
+- **Components:** `TextFieldInput`, `TextFieldTextarea`, `Select`.
+- **Cause:** the `<input>`, `<textarea>` or the select's combobox has no accessible name: no
+  `TextFieldLabel` in its `TextField` (no `label` on the `Select`), no `<label>` of your own associated with it, no `aria-label`, and no `aria-labelledby`
   pointing at an element with text. A screen reader announces only the role ("edit text"). A
   `placeholder` does not count: it disappears as soon as the user types and is not a label
   ([WCAG 3.3.2](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions)).
-- **Fix:** add a `TextFieldLabel`; for a field without a visible label (a search box in a toolbar),
-  pass `aria-label` or `aria-labelledby` to the input.
+- **Fix:** add a `TextFieldLabel` (or `label` on the `Select`); for a field without a visible label (a
+  search box in a toolbar), pass `aria-label` or `aria-labelledby` to the input or the `Select`.
 - **Limit:** measured on the DOM one frame after the field mounts; a name removed later is not
   detected.
 
@@ -429,7 +429,7 @@ queue.show({ message: 'Saved', duration: 'short' })
 </TextField>
 ```
 
-- **Related:** [ADR-0035](adr/0035-dialog-descripcion-solo-a-pedido-y-avisos-de-nombre-accesible.md)
+- **Related:** [ADR-0035](adr/0035-dialog-descripcion-solo-a-pedido-y-avisos-de-nombre-accesible.md), [ADR-0036](adr/0036-select-combobox-apg-de-solo-lectura-con-la-caja-del-textfield-la-lista-del-menu-y-select-nativo-oculto.md)
   (why fields have their own code) and the JSDoc of `TextFieldInput`.
 
 ## MK_TAB_LABEL_TRUNCATED

@@ -26,7 +26,12 @@
 
    Estructura: el contenedor es una grilla de 3 columnas (icono inicial, contenido, icono
    final) y 2 filas (campo y texto de ayuda). Las partes se ubican por clase, así que el orden
-   de los hijos no importa. La etiqueta y el input comparten la celda del contenido. */
+   de los hijos no importa. La etiqueta y el input comparten la celda del contenido.
+
+   Ganchos para otro control en la misma caja (el Select, ADR-0036): `.mk-text-field-control` es un
+   control que no es un <input> (no tiene :placeholder-shown ni :disabled) y ocupa la celda del
+   input; la raíz con `data-populated` hace flotar la etiqueta (hay valor) y con `data-disabled`
+   toma el aspecto deshabilitado. El TextField no los usa. */
 
 @layer matekit.components {
   .mk-text-field {
@@ -108,7 +113,11 @@
      :placeholder-shown es verdadero solo con el campo vacío (TextFieldInput pone un
      placeholder de un espacio si no hay otro). Los inputs que siempre muestran algo (date,
      time, color…) no admiten placeholder, nunca lo cumplen y la etiqueta queda arriba. */
-  .mk-text-field:has(.mk-text-field-input:is(:focus, :not(:placeholder-shown))) {
+  .mk-text-field:is(
+      :has(.mk-text-field-input:is(:focus, :not(:placeholder-shown))),
+      :has(.mk-text-field-control:focus),
+      [data-populated]
+    ) {
     --_label-y: var(--_label-float-y);
     --_label-x: var(--_label-float-x);
     --_label-size: var(--md-sys-typescale-body-small-size);
@@ -200,7 +209,12 @@
     display: inline-block;
     padding: 0 4px;
   }
-  .mk-text-field:has(.mk-text-field-input:is(:focus, :not(:placeholder-shown))) .mk-text-field-notch {
+  .mk-text-field:is(
+      :has(.mk-text-field-input:is(:focus, :not(:placeholder-shown))),
+      :has(.mk-text-field-control:focus),
+      [data-populated]
+    )
+    .mk-text-field-notch {
     max-width: 100%;
   }
 
@@ -236,7 +250,8 @@
   }
 
   /* --- Input y textarea: ocupan toda la celda, así cualquier clic en ella da el foco --- */
-  .mk-text-field-input {
+  .mk-text-field-input,
+  .mk-text-field-control {
     grid-area: 1 / 2;
     box-sizing: border-box;
     width: 100%;
@@ -326,7 +341,7 @@
     }
   }
 
-  .mk-text-field[data-variant]:where(:has(.mk-text-field-input:focus)) {
+  .mk-text-field[data-variant]:where(:has(:is(.mk-text-field-input, .mk-text-field-control):focus)) {
     --_indicator-color: var(--md-sys-color-primary);
     --_indicator-width: 2px;
     --_outline-color: var(--md-sys-color-primary);
@@ -350,7 +365,7 @@
       --_trailing-color: var(--md-sys-color-on-error-container);
     }
   }
-  .mk-text-field[data-variant][data-error]:where(:has(.mk-text-field-input:focus)) {
+  .mk-text-field[data-variant][data-error]:where(:has(:is(.mk-text-field-input, .mk-text-field-control):focus)) {
     --_indicator-color: var(--md-sys-color-error);
     --_outline-color: var(--md-sys-color-error);
     --_label-color: var(--md-sys-color-error);
@@ -358,7 +373,7 @@
   }
 
   /* --- Deshabilitado: contenedor on-surface 4 %, contenido al 38 % --- */
-  .mk-text-field[data-variant][data-variant]:where(:has(.mk-text-field-input:disabled)) {
+  .mk-text-field[data-variant][data-variant]:where(:has(.mk-text-field-input:disabled), [data-disabled]) {
     /* FilledTextFieldTokens.kt DisabledContainerOpacity = 0.04 (igual que el kit). */
     --_container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);
     --_indicator-color: var(--_disabled-content);
@@ -371,11 +386,11 @@
     --_trailing-color: var(--_disabled-content);
     --_supporting-color: var(--_disabled-content);
   }
-  .mk-text-field[data-variant='outlined'][data-variant]:where(:has(.mk-text-field-input:disabled)) {
+  .mk-text-field[data-variant='outlined'][data-variant]:where(:has(.mk-text-field-input:disabled), [data-disabled]) {
     /* OutlinedTextFieldTokens.kt: DisabledOutlineOpacity = 0.12; sin contenedor. */
     --_container-color: transparent;
   }
-  .mk-text-field[data-variant][data-variant]:where(:has(.mk-text-field-input:disabled)) .mk-text-field-container {
+  .mk-text-field[data-variant][data-variant]:where(:has(.mk-text-field-input:disabled), [data-disabled]) .mk-text-field-container {
     --mk-state-layer-opacity: 0;
   }
   .mk-text-field:has(.mk-text-field-input:disabled) .mk-text-field-input {
@@ -397,17 +412,17 @@
       forced-color-adjust: none;
       background-color: CanvasText;
     }
-    .mk-text-field:has(.mk-text-field-input:focus) .mk-text-field-container::after {
+    .mk-text-field:has(:is(.mk-text-field-input, .mk-text-field-control):focus) .mk-text-field-container::after {
       background-color: Highlight;
     }
-    .mk-text-field:has(.mk-text-field-input:disabled) .mk-text-field-container {
+    .mk-text-field:is(:has(.mk-text-field-input:disabled), [data-disabled]) .mk-text-field-container {
       outline-color: GrayText;
     }
-    .mk-text-field:has(.mk-text-field-input:disabled) .mk-text-field-container::after {
+    .mk-text-field:is(:has(.mk-text-field-input:disabled), [data-disabled]) .mk-text-field-container::after {
       background-color: GrayText;
     }
-    .mk-text-field:has(.mk-text-field-input:disabled)
-      :is(.mk-text-field-label, .mk-text-field-input, .mk-text-field-supporting, .mk-text-field-leading, .mk-text-field-trailing) {
+    .mk-text-field:is(:has(.mk-text-field-input:disabled), [data-disabled])
+      :is(.mk-text-field-label, .mk-text-field-input, .mk-text-field-control, .mk-text-field-supporting, .mk-text-field-leading, .mk-text-field-trailing) {
       forced-color-adjust: none;
       color: GrayText;
     }

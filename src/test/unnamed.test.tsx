@@ -1,6 +1,6 @@
 // Avisos de nombre accesible medidos en el DOM después de montar (ADR-0035): MK_SURFACE_UNNAMED en
 // las capas modales (BottomSheet, SideSheet modal, ModalNavigationRail; el Dialog tiene los suyos en
-// Dialog.test.tsx) y MK_FIELD_UNNAMED en TextFieldInput y TextFieldTextarea. La deduplicación es por
+// Dialog.test.tsx) y MK_FIELD_UNNAMED en TextFieldInput, TextFieldTextarea y Select. La deduplicación es por
 // instancia: cada prueba monta instancias nuevas, así que no dependen del orden.
 
 import { afterEach, beforeEach, describe, expect, test, vi, type MockInstance } from 'vitest'
@@ -14,6 +14,8 @@ import {
   SideSheet,
   SideSheetContent,
   SideSheetTitle,
+  Select,
+  SelectOption,
   TextField,
   TextFieldInput,
   TextFieldLabel,
@@ -111,5 +113,21 @@ describe('MK_FIELD_UNNAMED', () => {
     )
     await frames()
     expect(warnings('MK_FIELD_UNNAMED')).toHaveLength(0)
+  })
+
+  test('Select sin label, aria-label ni aria-labelledby avisa; con cualquiera de ellos no', async () => {
+    await render(
+      <>
+        <Select placeholder="Choose"><SelectOption value="a">A</SelectOption></Select>
+        <Select label="Subject"><SelectOption value="a">A</SelectOption></Select>
+        <Select aria-label="Subject"><SelectOption value="a">A</SelectOption></Select>
+        <span id="select-externa">Ciudad</span>
+        <Select aria-labelledby="select-externa"><SelectOption value="a">A</SelectOption></Select>
+      </>,
+    )
+    await expect.poll(() => warnings('MK_FIELD_UNNAMED').length).toBe(1)
+    const [[text, details]] = warnings('MK_FIELD_UNNAMED') as [[string, object]]
+    expect(text).toContain('Fix:')
+    expect(details).toMatchObject({ code: 'MK_FIELD_UNNAMED', component: 'Select' })
   })
 })
