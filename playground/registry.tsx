@@ -3,7 +3,7 @@
 // la vista como insignia en cada página. El id es el de la URL (#button, #dialog?open=basic): no
 // cambiarlo, lo usan capturas y notas. Introduction no tiene hash (la raíz).
 import type { ComponentType } from 'react'
-import { componentsIn, apiOf } from './site/api.ts'
+import { apiOf } from './site/api.ts'
 import { sectionsOf, type ComponentDoc } from './site/ComponentPage.tsx'
 import { apiSectionId, hasOwnProps } from './site/ApiReference.tsx'
 import type { SearchEntry } from './site/search-index.ts'
@@ -18,35 +18,38 @@ import { CheckboxPage, checkboxDoc } from './pages/CheckboxPage.tsx'
 import { ChipsPage, chipsDoc } from './pages/ChipsPage.tsx'
 import { SheetsPage, sheetsDoc } from './pages/SheetsPage.tsx'
 import { DividerPage, dividerDoc } from './pages/DividerPage.tsx'
-import { ExamplesPage } from './pages/ExamplesPage.tsx'
+import { ExamplesPage, examplesToc } from './pages/ExamplesPage.tsx'
 import { FabPage, fabDoc } from './pages/FabPage.tsx'
 import { FabMenuPage, fabMenuDoc } from './pages/FabMenuPage.tsx'
 import { IconButtonPage, iconButtonDoc } from './pages/IconButtonPage.tsx'
-import { IconsPage } from './pages/IconsPage.tsx'
-import { InteractivePage } from './pages/InteractivePage.tsx'
-import { LayoutPage } from './pages/LayoutPage.tsx'
+import { IconsPage, iconsDoc } from './pages/IconsPage.tsx'
+import { InteractivePage, interactiveDoc } from './pages/InteractivePage.tsx'
+import { LayoutPage, layoutDoc } from './pages/LayoutPage.tsx'
 import { ListPage, listDoc } from './pages/ListPage.tsx'
-import { LoadingIndicatorPage } from './pages/LoadingIndicatorPage.tsx'
+import { LoadingIndicatorPage, loadingIndicatorDoc } from './pages/LoadingIndicatorPage.tsx'
 import { MenuPage, menuDoc } from './pages/MenuPage.tsx'
 import { NavigationBarPage, navigationBarDoc } from './pages/NavigationBarPage.tsx'
 import { NavigationRailPage, navigationRailDoc } from './pages/NavigationRailPage.tsx'
 import { NavigationSuitePage, navigationSuiteDoc } from './pages/NavigationSuitePage.tsx'
 import { PaneScaffoldPage, paneScaffoldDoc } from './pages/PaneScaffoldPage.tsx'
-import { ProgressIndicatorPage } from './pages/ProgressIndicatorPage.tsx'
+import { ProgressIndicatorPage, progressIndicatorDoc } from './pages/ProgressIndicatorPage.tsx'
 import { RadioButtonPage, radioButtonDoc } from './pages/RadioButtonPage.tsx'
 import { SearchPage, searchDoc } from './pages/SearchPage.tsx'
-import { ShapesPage } from './pages/ShapesPage.tsx'
+import { ShapesPage, shapesDoc } from './pages/ShapesPage.tsx'
 import { SliderPage, sliderDoc } from './pages/SliderPage.tsx'
 import { SwitchPage, switchDoc } from './pages/SwitchPage.tsx'
 import { TabsPage, tabsDoc } from './pages/TabsPage.tsx'
 import { TextFieldPage, textFieldDoc } from './pages/TextFieldPage.tsx'
-import { SnackbarPage } from './pages/SnackbarPage.tsx'
-import { TooltipPage } from './pages/TooltipPage.tsx'
+import { SnackbarPage, snackbarDoc } from './pages/SnackbarPage.tsx'
+import { TooltipPage, tooltipDoc } from './pages/TooltipPage.tsx'
 import { ToolbarPage, toolbarDoc } from './pages/ToolbarPage.tsx'
 import { ButtonGroupPage, buttonGroupDoc } from './pages/ButtonGroupPage.tsx'
 import { SplitButtonPage, splitButtonDoc } from './pages/SplitButtonPage.tsx'
 import { TopAppBarPage, topAppBarDoc } from './pages/TopAppBarPage.tsx'
-import { TokensPage } from './pages/TokensPage.tsx'
+import { TokensPage, tokensToc } from './pages/TokensPage.tsx'
+import { BadgePage, badgeDoc } from './pages/BadgePage.tsx'
+import { ThemingPage, themingToc } from './pages/ThemingPage.tsx'
+import { ServerComponentsPage, serverComponentsToc } from './pages/ServerComponentsPage.tsx'
 
 export const GROUPS = {
   start: 'Get started',
@@ -65,11 +68,9 @@ export interface PageEntry {
   label: string
   group: GroupId
   Page: ComponentType
-  /** Página con la plantilla nueva (P2/P3); sin esto, se monta con el aviso "Not migrated yet". */
-  migrated?: boolean
-  /** Índice de secciones (las páginas con la plantilla). */
-  toc?: TocEntry[]
-  /** Los componentes exportados que documenta (para la búsqueda y, si migró, su API). */
+  /** Índice de secciones: el de la plantilla (sectionsOf) o el que exporta la guía. */
+  toc: TocEntry[]
+  /** Los componentes exportados que documenta (para la búsqueda y su API). */
   components?: string[]
   keywords?: string[]
 }
@@ -79,30 +80,31 @@ const component = (id: string, label: string, group: GroupId, Page: ComponentTyp
   label,
   group,
   Page,
-  migrated: true,
   toc: sectionsOf(doc),
   components: doc.components,
   keywords,
 })
 
-const legacy = (id: string, label: string, group: GroupId, Page: ComponentType, folders: string[] = [], keywords: string[] = []): PageEntry => ({
+const guide = (id: string, label: string, group: GroupId, Page: ComponentType, toc: TocEntry[], keywords: string[] = []): PageEntry => ({
   id,
   label,
   group,
   Page,
-  components: componentsIn(...folders),
+  toc,
   keywords,
 })
 
 export const PAGES: PageEntry[] = [
-  { id: 'introduction', label: 'Introduction', group: 'start', Page: IntroductionPage, migrated: true, toc: introductionToc, keywords: ['install', 'start', 'getting started'] },
-  { id: 'localization', label: 'Localization', group: 'start', Page: LocalizationPage, migrated: true, toc: localizationToc, keywords: ['strings', 'translation', 'i18n', 'MatekitStrings', 'defaultStrings', 'language'] },
+  guide('introduction', 'Introduction', 'start', IntroductionPage, introductionToc, ['install', 'start', 'getting started']),
+  guide('theming', 'Theming', 'start', ThemingPage, themingToc, ['theme', 'dark mode', 'dark theme', 'palette', 'contrast', 'data-theme', 'data-palette', 'data-contrast', 'data-motion', 'css variables', 'layers', 'font', 'typeface', 'styles-no-fonts']),
+  guide('localization', 'Localization', 'start', LocalizationPage, localizationToc, ['strings', 'translation', 'i18n', 'MatekitStrings', 'defaultStrings', 'language']),
+  guide('server-components', 'Server Components', 'start', ServerComponentsPage, serverComponentsToc, ['ssr', 'rsc', 'use client', 'universal', 'client', 'next.js', 'app router', 'hydration', 'react router']),
 
-  legacy('tokens', 'Tokens', 'foundations', TokensPage, [], ['color', 'typography', 'motion', 'shape', 'elevation', 'theme']),
-  legacy('layout', 'Layout: Stack and Group', 'foundations', LayoutPage, ['atoms/Stack', 'atoms/Group'], ['spacing', 'disposición']),
-  legacy('shapes', 'Shapes', 'foundations', ShapesPage, ['atoms/Shape']),
-  legacy('icons', 'Icons', 'foundations', IconsPage, ['atoms/Icon']),
-  legacy('interactive', 'Interactive', 'foundations', InteractivePage, ['atoms/Interactive', 'atoms/StateLayer', 'atoms/FocusRing', 'atoms/Ripple'], ['link', 'render', 'router']),
+  guide('tokens', 'Tokens', 'foundations', TokensPage, tokensToc, ['color', 'color roles', 'typography', 'type scale', 'motion', 'springs', 'shape', 'corner', 'elevation', 'state', 'spacing', 'breakpoints', 'window size', 'SPACE', 'WINDOW_WIDTH', 'WINDOW_HEIGHT']),
+  component('layout', 'Layout: Stack and Group', 'foundations', LayoutPage, layoutDoc, ['spacing', 'flex', 'row', 'column', 'switcher', 'connected', 'segmented']),
+  component('shapes', 'Shapes', 'foundations', ShapesPage, shapesDoc, ['SHAPES', 'avatar', 'mask', 'expressive shapes', 'shapes.css']),
+  component('icons', 'Icons', 'foundations', IconsPage, iconsDoc, ['ICONS', 'material symbols', 'svg', 'filled']),
+  component('interactive', 'Interactive', 'foundations', InteractivePage, interactiveDoc, ['link', 'render', 'router', 'StateLayer', 'Ripple', 'FocusRing', 'custom control']),
 
   component('button', 'Button', 'actions', ButtonPage, buttonDoc, ['action', 'link']),
   component('icon-button', 'IconButton', 'actions', IconButtonPage, iconButtonDoc, ['icon', 'toggle', 'link']),
@@ -135,18 +137,22 @@ export const PAGES: PageEntry[] = [
   component('divider', 'Divider', 'containment', DividerPage, dividerDoc, ['separator', 'hr', 'line', 'subhead', 'DividerSubhead']),
   component('pane-scaffold', 'PaneScaffold', 'containment', PaneScaffoldPage, paneScaffoldDoc, ['list detail', 'supporting pane', 'two pane', 'adaptive', 'canonical layout', 'layout']),
 
-  legacy('snackbar', 'Snackbar', 'feedback', SnackbarPage, ['organisms/Snackbar'], ['toast']),
-  legacy('tooltip', 'Tooltip', 'feedback', TooltipPage, ['organisms/Tooltip']),
-  legacy('progress-indicator', 'Progress indicators', 'feedback', ProgressIndicatorPage, ['molecules/ProgressIndicator'], ['loading']),
-  legacy('loading-indicator', 'LoadingIndicator', 'feedback', LoadingIndicatorPage, ['molecules/LoadingIndicator', 'molecules/Badge'], ['spinner']),
+  component('snackbar', 'Snackbar', 'feedback', SnackbarPage, snackbarDoc, ['toast', 'useSnackbar', 'createSnackbarQueue', 'notification', 'undo']),
+  component('tooltip', 'Tooltip', 'feedback', TooltipPage, tooltipDoc, ['RichTooltip', 'hint', 'popover', 'description']),
+  component('progress-indicator', 'Progress indicators', 'feedback', ProgressIndicatorPage, progressIndicatorDoc, ['loading', 'progress bar', 'spinner', 'progressbar', 'wavy']),
+  component('loading-indicator', 'LoadingIndicator', 'feedback', LoadingIndicatorPage, loadingIndicatorDoc, ['spinner', 'loading', 'busy']),
+  component('badge', 'Badge', 'feedback', BadgePage, badgeDoc, ['count', 'notification dot', 'unread']),
 
-  legacy('examples', 'Sample screens', 'examples', ExamplesPage, [], ['examples']),
+  guide('examples', 'Sample screens', 'examples', ExamplesPage, examplesToc, ['examples', 'form', 'sample app', 'contact form']),
 ]
 
 /** El `href` de una página: Introduction es la raíz (`#`). */
 export const hrefOf = (id: string) => (id === 'introduction' ? '#' : `#${id}`)
 
 export const pageOf = (id: string) => PAGES.find((p) => p.id === id)
+
+/** El id de la página que documenta un componente exportado (para enlazarlo desde las guías). */
+export const pageOfComponent = (name: string) => PAGES.find((p) => p.components?.includes(name))?.id
 
 /** El índice de búsqueda (D5): páginas, props de sus componentes y secciones. */
 export function searchEntries(): SearchEntry[] {
@@ -162,7 +168,7 @@ export function searchEntries(): SearchEntry[] {
     (p.components ?? []).flatMap((name) => {
       const api = apiOf(name)
       if (!api) return []
-      const section = p.migrated && hasOwnProps(api) ? apiSectionId(name) : undefined
+      const section = hasOwnProps(api) ? apiSectionId(name) : undefined
       return api.props
         .filter((prop) => prop.name !== 'children' && prop.name !== 'ref')
         .map((prop) => ({
@@ -175,7 +181,7 @@ export function searchEntries(): SearchEntry[] {
     }),
   )
   const sections: SearchEntry[] = PAGES.flatMap((p) =>
-    (p.toc ?? []).map((s) => ({ kind: 'section' as const, target: target(p.id, s.id), title: s.title, context: p.label, terms: [] })),
+    p.toc.map((s) => ({ kind: 'section' as const, target: target(p.id, s.id), title: s.title, context: p.label, terms: [] })),
   )
   return [...pages, ...props, ...sections]
 }

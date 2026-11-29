@@ -14,9 +14,10 @@ export interface SnackbarProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * The action below the text, aligned to the end (the kit's "longer action", Compose's
    * `actionOnNewLine`). It is a decision of whoever writes the text, not a measurement: Compose
-   * doesn't decide it on its own either.
+   * doesn't decide it on its own either. Defaults to `false`.
    */
   actionOnNewLine?: boolean | undefined
+  /** Ref to the snackbar's `<div>`. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 

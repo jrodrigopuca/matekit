@@ -1,13 +1,62 @@
-import { useEffect, useId, useRef, useState, type RefObject } from 'react'
-import { CircularProgressIndicator, LinearProgressIndicator, type ProgressIndicatorThickness } from '../../src/index.ts'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import {
+  Button,
+  CircularProgressIndicator,
+  LinearProgressIndicator,
+  type ProgressIndicatorThickness,
+} from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, RangeKnob, TryItStage } from '../site/Knobs.tsx'
 
+const ex = exampleFiles(
+  import.meta.glob('../examples/progress-indicator/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/progress-indicator/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
+
+const VisibleLabel = ex.VisibleLabel!.Component
 const VALUES = [0, 0.1, 0.2, 0.5, 0.8, 1] as const
 const THICKNESSES: ProgressIndicatorThickness[] = [4, 8]
+type Kind = 'linear' | 'circular'
 
-/**
- * Pausa (o reanuda) todas las animaciones CSS de los indicadores de la página en `time` ms: son
- * animaciones CSS, que se controlan con getAnimations() y currentTime.
- */
+function TryIt() {
+  const [kind, setKind] = useState<Kind>('linear')
+  const [indeterminate, setIndeterminate] = useState(false)
+  const [value, setValue] = useState(0.4)
+  const [wavy, setWavy] = useState(false)
+  const [thickness, setThickness] = useState<'4' | '8'>('4')
+  const name = kind === 'linear' ? 'LinearProgressIndicator' : 'CircularProgressIndicator'
+  const props = [
+    ' label="Uploading photo"',
+    indeterminate ? '' : ` value={${value}}`,
+    wavy ? ' wavy' : '',
+    thickness === '8' ? ' thickness={8}' : '',
+  ].join('')
+  const shared = { label: 'Uploading photo', value: indeterminate ? undefined : value, wavy, thickness: Number(thickness) as ProgressIndicatorThickness }
+  return (
+    <>
+      <Knobs>
+        <EnumKnob label="Kind" value={kind} options={['linear', 'circular'] as const} onChange={setKind} />
+        <BoolKnob label="Indeterminate" value={indeterminate} onChange={setIndeterminate} />
+        {!indeterminate && <RangeKnob label="value" value={value} min={0} max={1} step={0.05} onChange={setValue} />}
+        <BoolKnob label="wavy" value={wavy} onChange={setWavy} />
+        <EnumKnob label="thickness" value={thickness} options={['4', '8'] as const} onChange={setThickness} />
+      </Knobs>
+      <TryItStage code={`<${name}${props} />`}>
+        {kind === 'linear' ? (
+          <div style={{ inlineSize: 'min(100%, 320px)' }}>
+            <LinearProgressIndicator {...shared} />
+          </div>
+        ) : (
+          <CircularProgressIndicator {...shared} />
+        )}
+      </TryItStage>
+    </>
+  )
+}
+
+// Pausa (o reanuda) todas las animaciones CSS de los indicadores del banco en `time` ms: son
+// animaciones CSS, que se controlan con getAnimations() y currentTime.
 function useFreeze(root: RefObject<HTMLElement | null>, paused: boolean, time: number) {
   useEffect(() => {
     for (const animation of root.current?.getAnimations({ subtree: true }) ?? []) {
@@ -20,148 +69,161 @@ function useFreeze(root: RefObject<HTMLElement | null>, paused: boolean, time: n
   })
 }
 
-export function ProgressIndicatorPage() {
+// Banco de pruebas: el escenario de antes (saltos de valor, ancho, RTL y congelar en un instante)
+// y las matrices de valores y grosores, con sus ids.
+function TestBench() {
   const [indeterminate, setIndeterminate] = useState(false)
   const [value, setValue] = useState(0.4)
   const [wavy, setWavy] = useState(true)
-  const [thickness, setThickness] = useState<ProgressIndicatorThickness>(4)
+  const [thickness, setThickness] = useState<'4' | '8'>('4')
   const [width, setWidth] = useState(320)
   const [rtl, setRtl] = useState(false)
   const [paused, setPaused] = useState(false)
   const [time, setTime] = useState(0)
   const root = useRef<HTMLDivElement>(null)
-  const fileLabel = useId()
-  const syncLabel = useId()
   useFreeze(root, paused, time)
   const v = indeterminate ? undefined : value
+  const t = Number(thickness) as ProgressIndicatorThickness
 
   return (
     <div ref={root}>
-      <section className="pg-section">
-        <h2>Indicadores de progreso</h2>
-        <div className="pg-controls">
-          <label className="pg-check">
-            <input type="checkbox" checked={indeterminate} onChange={(e) => setIndeterminate(e.target.checked)} />
-            Indeterminado
-          </label>
-          {!indeterminate && (
-            <label className="pg-field">
-              Valor: {value.toFixed(2)}
-              <input type="range" min={0} max={1} step={0.01} value={value} onChange={(e) => setValue(Number(e.target.value))} />
-            </label>
-          )}
-          <span className="pg-field">
-            Saltos:
-            <span style={{ display: 'flex', gap: 4 }}>
-              {[0, 0.05, 0.3, 0.6, 0.97, 1].map((x) => (
-                <button key={x} type="button" onClick={() => { setIndeterminate(false); setValue(x) }}>
-                  {x}
-                </button>
-              ))}
-            </span>
-          </span>
-          <label className="pg-check">
-            <input type="checkbox" checked={wavy} onChange={(e) => setWavy(e.target.checked)} />
-            Con onda (wavy)
-          </label>
-          <label className="pg-field">
-            Grosor
-            <select value={thickness} onChange={(e) => setThickness(Number(e.target.value) as ProgressIndicatorThickness)}>
-              {THICKNESSES.map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-          <label className="pg-field">
-            Ancho del lineal: {width} px
-            <input type="range" min={40} max={1200} step={10} value={width} onChange={(e) => setWidth(Number(e.target.value))} />
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={rtl} onChange={(e) => setRtl(e.target.checked)} />
-            RTL
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={paused} onChange={(e) => setPaused(e.target.checked)} />
-            Pausar
-          </label>
-          {paused && (
-            <label className="pg-field">
-              Instante: {time} ms
-              <input type="range" min={0} max={6000} step={10} value={time} onChange={(e) => setTime(Number(e.target.value))} />
-            </label>
-          )}
+      <h3>Stage</h3>
+      <Knobs>
+        <BoolKnob label="Indeterminate" value={indeterminate} onChange={setIndeterminate} />
+        {!indeterminate && <RangeKnob label="value" value={value} min={0} max={1} step={0.01} onChange={setValue} />}
+        <BoolKnob label="wavy" value={wavy} onChange={setWavy} />
+        <EnumKnob label="thickness" value={thickness} options={['4', '8'] as const} onChange={setThickness} />
+        <RangeKnob label="Linear width" value={width} min={40} max={1200} step={10} unit=" px" onChange={setWidth} />
+        <BoolKnob label="RTL" value={rtl} onChange={setRtl} />
+        <BoolKnob label="Pause" value={paused} onChange={setPaused} />
+        {paused && <RangeKnob label="Time" value={time} min={0} max={6000} step={10} unit=" ms" onChange={setTime} />}
+      </Knobs>
+      <div className="pg-row" style={{ marginTop: 12 }}>
+        <span className="site-caption">Jumps:</span>
+        {[0, 0.05, 0.3, 0.6, 0.97, 1].map((x) => (
+          <Button key={x} variant="outlined" size="xs" onClick={() => { setIndeterminate(false); setValue(x) }}>
+            {x}
+          </Button>
+        ))}
+      </div>
+      <div className="pg-stage" id="pg-progress-stage" dir={rtl ? 'rtl' : 'ltr'} style={{ display: 'flex', alignItems: 'center', gap: 32, overflowX: 'auto' }}>
+        <div style={{ width, flex: 'none' }}>
+          <LinearProgressIndicator label="Linear progress" value={v} wavy={wavy} thickness={t} />
         </div>
-        <div className="pg-stage" id="pg-progress-stage" dir={rtl ? 'rtl' : 'ltr'} style={{ display: 'flex', alignItems: 'center', gap: 32 }}>
-          <div style={{ width }}>
-            <LinearProgressIndicator label="Progreso lineal" value={v} wavy={wavy} thickness={thickness} />
-          </div>
-          <CircularProgressIndicator label="Progreso circular" value={v} wavy={wavy} thickness={thickness} />
-        </div>
-        <p className="pg-hint">
-          Sin JavaScript: SVG y CSS (guiones con <code>stroke-dasharray</code>, <code>@property</code> y{' '}
-          <code>100cqw</code> para el ancho). Los saltos muestran la transición del valor (500 ms lineales) y cómo la onda crece
-          pasado el 10 % y se aplana desde el 95 %. "Pausar" congela todas las animaciones de la página en el instante elegido
-          (el lineal indeterminado repite cada 1750 ms, el circular cada 6000 ms).
-        </p>
-      </section>
+        <CircularProgressIndicator label="Circular progress" value={v} wavy={wavy} thickness={t} />
+      </div>
+      <p className="site-caption">
+        The jumps show the value transition (500 ms linear) and how the wave grows past 10 % and flattens from 95 %. Pause
+        freezes every animation in the test bench at the chosen time (the indeterminate linear repeats every 1750 ms, the
+        circular every 6000 ms).
+      </p>
 
-      <section className="pg-section" id="pg-progress-labelled">
-        <h2>Con etiqueta visible</h2>
-        <p className="pg-hint">
-          Sin <code>label</code>: el nombre accesible sale de la etiqueta visible con <code>aria-labelledby</code>. TypeScript
-          exige <code>label</code>, <code>aria-labelledby</code> o <code>aria-label</code>.
-        </p>
-        <div style={{ display: 'grid', gap: 8, maxWidth: 360 }}>
-          {/* Solo el nombre del archivo: el porcentaje ya lo anuncia aria-valuenow. */}
-          <span style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span id={fileLabel}>vacaciones-2026.zip</span>
-            <span aria-hidden="true">{Math.round((v ?? 0) * 100)} %</span>
-          </span>
-          <LinearProgressIndicator aria-labelledby={fileLabel} value={v ?? 0} wavy={wavy} thickness={thickness} />
-          <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <CircularProgressIndicator aria-labelledby={syncLabel} wavy={wavy} thickness={thickness} />
-            <span id={syncLabel}>Sincronizando contactos</span>
-          </span>
-        </div>
-      </section>
+      <div id="pg-progress-labelled">
+        <h3>With a visible label</h3>
+        <VisibleLabel />
+      </div>
 
-      <section className="pg-section" id="pg-progress-linear">
-        <h2>Lineal</h2>
-        <div className="pg-grid" style={{ gridTemplateColumns: 'auto 1fr 1fr', alignItems: 'center' }}>
-          <span />
-          <span className="pg-col-head">Grosor 4</span>
-          <span className="pg-col-head">Grosor 8</span>
-          {[false, true].flatMap((w) =>
-            [...VALUES, undefined].map((x) => [
-              <span key={`h${w}${x}`} className="pg-row-head">
-                {w ? 'Wave' : 'Flat'} {x === undefined ? 'indeterminado' : `${x * 100} %`}
-              </span>,
-              ...THICKNESSES.map((t) => (
-                <LinearProgressIndicator key={`${w}${x}${t}`} label={`Lineal ${x ?? 'indeterminado'}`} value={x} wavy={w} thickness={t} />
-              )),
-            ]),
-          )}
-        </div>
-      </section>
+      <h3>Linear</h3>
+      <div id="pg-progress-linear" className="pg-grid" style={{ gridTemplateColumns: 'auto minmax(120px, 1fr) minmax(120px, 1fr)' }}>
+        <span />
+        <span className="pg-col-head">Thickness 4</span>
+        <span className="pg-col-head">Thickness 8</span>
+        {[false, true].flatMap((w) =>
+          [...VALUES, undefined].map((x) => [
+            <span key={`h${w}${x}`} className="pg-row-head">
+              {w ? 'Wave' : 'Flat'} {x === undefined ? 'indeterminate' : `${x * 100} %`}
+            </span>,
+            ...THICKNESSES.map((th) => (
+              <LinearProgressIndicator key={`${w}${x}${th}`} label={`Linear ${x ?? 'indeterminate'}`} value={x} wavy={w} thickness={th} />
+            )),
+          ]),
+        )}
+      </div>
 
-      <section className="pg-section" id="pg-progress-circular">
-        <h2>Circular</h2>
-        <div className="pg-grid" style={{ gridTemplateColumns: `auto repeat(${VALUES.length + 1}, auto)`, justifyContent: 'start', alignItems: 'center' }}>
-          <span />
-          {VALUES.map((x) => (
-            <span key={x} className="pg-col-head">{x * 100} %</span>
-          ))}
-          <span className="pg-col-head">Indeterminado</span>
-          {[false, true].flatMap((w) =>
-            THICKNESSES.map((t) => [
-              <span key={`h${w}${t}`} className="pg-row-head">{w ? 'Wave' : 'Flat'} {t} dp</span>,
-              ...[...VALUES, undefined].map((x) => (
-                <CircularProgressIndicator key={`${w}${t}${x}`} label={`Circular ${x ?? 'indeterminado'}`} value={x} wavy={w} thickness={t} />
-              )),
-            ]),
-          )}
-        </div>
-      </section>
+      <h3>Circular</h3>
+      <div id="pg-progress-circular" className="pg-grid" style={{ gridTemplateColumns: `auto repeat(${VALUES.length + 1}, auto)`, justifyContent: 'start' }}>
+        <span />
+        {VALUES.map((x) => (
+          <span key={x} className="pg-col-head">{x * 100} %</span>
+        ))}
+        <span className="pg-col-head">Indeterminate</span>
+        {[false, true].flatMap((w) =>
+          THICKNESSES.map((th) => [
+            <span key={`h${w}${th}`} className="pg-row-head">{w ? 'Wave' : 'Flat'} {th}</span>,
+            ...[...VALUES, undefined].map((x) => (
+              <CircularProgressIndicator key={`${w}${th}${x}`} label={`Circular ${x ?? 'indeterminate'}`} value={x} wavy={w} thickness={th} />
+            )),
+          ]),
+        )}
+      </div>
     </div>
   )
+}
+
+export const progressIndicatorDoc: ComponentDoc = {
+  components: ['LinearProgressIndicator', 'CircularProgressIndicator'],
+  summary: (
+    <p>
+      Show how far a task has gone (determinate, with <code>value</code> from 0 to 1) or that it is running
+      (indeterminate). Linear or circular, flat or with the Expressive wave; drawn with SVG and CSS, no JavaScript.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/components/progress-indicators/overview',
+  overview: ex.Overview!,
+  whenToUse: {
+    use: [
+      'Uploads, downloads and other work whose progress you can measure (determinate).',
+      'Waiting for something without a known end, such as a request (indeterminate).',
+      'Linear at the top of a surface or next to an item; circular inside a small area or next to a label.',
+    ],
+    instead: [
+      <><a href="#loading-indicator">LoadingIndicator</a>, the Expressive shape that morphs, for a short wait of a screen or a section.</>,
+      <><a href="#snackbar">Snackbar</a> to say that the work has finished.</>,
+    ],
+  },
+  examples: [
+    { id: 'indeterminate', title: 'Indeterminate', file: ex.Indeterminate! },
+    { id: 'wavy', title: 'Wavy', file: ex.Wavy! },
+    { id: 'thickness', title: 'Thickness', file: ex.Thickness! },
+    {
+      id: 'visible-label',
+      title: 'With a visible label',
+      description: (
+        <p>
+          TypeScript requires one of <code>label</code>, <code>aria-labelledby</code> or <code>aria-label</code>: a{' '}
+          <code>progressbar</code> needs a name and the indicator has no text of its own.
+        </p>
+      ),
+      file: ex.VisibleLabel!,
+    },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    notes: [
+      {
+        title: 'Role and value',
+        body: (
+          <>
+            <code>role="progressbar"</code>; determinate, with <code>aria-valuenow</code> so screen readers announce the
+            percentage. Indeterminate, without a value.
+          </>
+        ),
+      },
+      { title: 'Name', body: 'Required by the types: label (becomes aria-label), aria-labelledby or aria-label.' },
+      {
+        title: 'Reduced motion',
+        body: 'The wave does not move, value changes do not animate, the circular one does not spin, and the indeterminate ones stay still, pulsing in opacity.',
+      },
+      { title: 'Direction', body: 'The linear one follows the text direction: in RTL it advances from right to left.' },
+    ],
+  },
+  decisions: [
+    { text: 'Drawn with SVG and CSS (dashes, registered properties and container units): universal, with no JavaScript.', adrs: [13, 3] },
+    { text: 'The accessible name is required by the types, like the other indicators.', adrs: [35] },
+  ],
+  testBench: TestBench,
+}
+
+export function ProgressIndicatorPage() {
+  return <ComponentPage doc={progressIndicatorDoc} />
 }

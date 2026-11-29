@@ -9,179 +9,193 @@ import {
   useSnackbar,
   type SnackbarAlign,
   type SnackbarDuration,
-} from '../../src/index.ts'
-import { es } from '../strings-es.ts'
+} from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, TextKnob, TryItStage } from '../site/Knobs.tsx'
 
-/** Snackbar visible al cargar, desde la URL (`#snackbar?open=action`): solo para capturas. */
-function initialCase(): 'text' | 'action' | 'long' | null {
-  const value = new URLSearchParams(location.hash.split('?')[1] ?? '').get('open')
-  return value === 'text' || value === 'action' || value === 'long' ? value : null
-}
+const ex = exampleFiles(
+  import.meta.glob('../examples/snackbar/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/snackbar/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
 
-const TWO_LINES = 'No se pudo subir la foto porque se perdió la conexión. Se reintentará al volver a estar en línea.'
+type DurationOption = 'default' | Exclude<SnackbarDuration, number>
+const DURATIONS: DurationOption[] = ['default', 'short', 'long', 'indefinite']
+type CloseOption = 'default' | 'yes' | 'no'
+const CLOSES: CloseOption[] = ['default', 'yes', 'no']
 
-export function SnackbarPage() {
-  const [align, setAlign] = useState<SnackbarAlign>('center')
-  const [offset, setOffset] = useState(0)
+function TryIt() {
   return (
-    <SnackbarHost closeLabel={es.snackbar.closeLabel} align={align} style={{ '--mk-snackbar-offset': `${offset}px` } as CSSProperties}>
-      <Demo align={align} setAlign={setAlign} offset={offset} setOffset={setOffset} />
+    <SnackbarHost>
+      <TryItControls />
     </SnackbarHost>
   )
 }
 
-function Demo(props: {
-  align: SnackbarAlign
-  setAlign: (a: SnackbarAlign) => void
-  offset: number
-  setOffset: (n: number) => void
-}) {
+function TryItControls() {
+  const snackbar = useSnackbar()
+  const [message, setMessage] = useState('Photo archived')
+  const [action, setAction] = useState('Undo')
+  const [duration, setDuration] = useState<DurationOption>('default')
+  const [close, setClose] = useState<CloseOption>('default')
+  const [newLine, setNewLine] = useState(false)
+  const [result, setResult] = useState<string>('—')
+
+  const options = [
+    `message: ${JSON.stringify(message)}`,
+    action.trim() ? `action: ${JSON.stringify(action.trim())}` : '',
+    duration === 'default' ? '' : `duration: '${duration}'`,
+    close === 'default' ? '' : `dismissible: ${close === 'yes'}`,
+    newLine ? 'actionOnNewLine: true' : '',
+  ].filter(Boolean)
+  const show = async () => {
+    const r = await snackbar.show({
+      message,
+      action: action.trim() || undefined,
+      duration: duration === 'default' ? undefined : duration,
+      dismissible: close === 'default' ? undefined : close === 'yes',
+      actionOnNewLine: newLine,
+    })
+    setResult(r)
+  }
+
+  return (
+    <>
+      <Knobs>
+        <TextKnob label="Message" value={message} onChange={setMessage} />
+        <TextKnob label="Action (empty: none)" value={action} onChange={setAction} />
+        <EnumKnob label="Duration" value={duration} options={DURATIONS} onChange={setDuration} />
+        <EnumKnob label="Close button" value={close} options={CLOSES} onChange={setClose} />
+        <BoolKnob label="Action on a new line" value={newLine} onChange={setNewLine} />
+      </Knobs>
+      <TryItStage
+        code={`const result = await snackbar.show({ ${options.join(', ')} })`}
+        log={
+          <p className="site-caption" aria-live="polite">
+            Last result: <code>{result}</code>
+          </p>
+        }
+      >
+        <Button onClick={() => void show()}>Show snackbar</Button>
+      </TryItStage>
+    </>
+  )
+}
+
+// Banco de pruebas: la cola, la posición y las configuraciones del kit dibujadas sin host. Un caso
+// se abre desde la URL (#snackbar?open=text|action|long), también al cambiar el hash.
+type Case = 'text' | 'action' | 'long'
+const TWO_LINES = 'The photo could not be uploaded because the connection dropped. It will be retried once you are back online.'
+
+function urlCase(): Case | null {
+  const value = new URLSearchParams(location.hash.split('?')[1] ?? '').get('open')
+  return value === 'text' || value === 'action' || value === 'long' ? value : null
+}
+
+function TestBench() {
+  const [align, setAlign] = useState<SnackbarAlign>('center')
+  const [offset, setOffset] = useState<'0' | '80'>('0')
+  return (
+    <SnackbarHost align={align} style={{ '--mk-snackbar-offset': `${offset}px` } as CSSProperties}>
+      <h3>Queue</h3>
+      <Queue />
+      <h3>Position</h3>
+      <Knobs>
+        <EnumKnob label="align (from 600 px)" value={align} options={['center', 'start'] as const} onChange={setAlign} />
+        <EnumKnob
+          label="--mk-snackbar-offset"
+          value={offset}
+          options={['0', '80'] as const}
+          names={{ '0': '0', '80': '80 px (NavigationBar)' }}
+          onChange={setOffset}
+        />
+      </Knobs>
+      <h3>Kit configurations (drawn without a host)</h3>
+      <div style={{ display: 'grid', gap: 16, justifyItems: 'start' }}>
+        <Labeled label="Text only">
+          <Snackbar><SnackbarMessage>Photo archived</SnackbarMessage></Snackbar>
+        </Labeled>
+        <Labeled label="Text and close">
+          <Snackbar><SnackbarMessage>Photo archived</SnackbarMessage><SnackbarClose /></Snackbar>
+        </Labeled>
+        <Labeled label="Text and action">
+          <Snackbar><SnackbarMessage>Photo archived</SnackbarMessage><SnackbarAction>Undo</SnackbarAction></Snackbar>
+        </Labeled>
+        <Labeled label="Text, action and close">
+          <Snackbar>
+            <SnackbarMessage>Photo archived</SnackbarMessage>
+            <SnackbarAction>Undo</SnackbarAction>
+            <SnackbarClose />
+          </Snackbar>
+        </Labeled>
+        <Labeled label="Two lines, action and close">
+          <Snackbar style={{ maxInlineSize: 400 }}>
+            <SnackbarMessage>{TWO_LINES}</SnackbarMessage>
+            <SnackbarAction>Retry</SnackbarAction>
+            <SnackbarClose />
+          </Snackbar>
+        </Labeled>
+        <Labeled label="Long action below (actionOnNewLine)">
+          <Snackbar actionOnNewLine style={{ maxInlineSize: 400 }}>
+            <SnackbarMessage>{TWO_LINES}</SnackbarMessage>
+            <SnackbarAction>Try again now</SnackbarAction>
+          </Snackbar>
+        </Labeled>
+        <Labeled label="Long action below, with close">
+          <Snackbar actionOnNewLine style={{ maxInlineSize: 400 }}>
+            <SnackbarMessage>{TWO_LINES}</SnackbarMessage>
+            <SnackbarAction>Try again now</SnackbarAction>
+            <SnackbarClose />
+          </Snackbar>
+        </Labeled>
+      </div>
+    </SnackbarHost>
+  )
+}
+
+function Queue() {
   const snackbar = useSnackbar()
   const [log, setLog] = useState<string[]>([])
   const note = (text: string) => setLog((l) => [text, ...l].slice(0, 6))
-  const [message, setMessage] = useState('Foto archivada')
-  const [action, setAction] = useState('Deshacer')
-  const [duration, setDuration] = useState<'auto' | SnackbarDuration>('auto')
-  const [dismissible, setDismissible] = useState<'auto' | 'yes' | 'no'>('auto')
-  const [newLine, setNewLine] = useState(false)
-
-  const show = async (msg = message) => {
-    const result = await snackbar.show({
-      message: msg,
-      action: action.trim() || undefined,
-      duration: duration === 'auto' ? undefined : duration,
-      dismissible: dismissible === 'auto' ? undefined : dismissible === 'yes',
-      actionOnNewLine: newLine,
-    })
-    note(`«${msg}» → ${result}`)
+  const show = async (message: string, action?: string) => {
+    const result = await snackbar.show({ message, action })
+    note(`"${message}" → ${result}`)
   }
 
   useEffect(() => {
-    const initial = initialCase()
-    if (initial === 'text') void snackbar.show({ message: 'Foto archivada', duration: 'indefinite', dismissible: false })
-    if (initial === 'action') void snackbar.show({ message: 'Foto archivada', action: 'Deshacer' })
-    if (initial === 'long') void snackbar.show({ message: TWO_LINES, action: 'Reintentar ahora', actionOnNewLine: true })
-    return () => snackbar.clear()
+    const open = () => {
+      const c = urlCase()
+      if (c === 'text') void snackbar.show({ message: 'Photo archived', duration: 'indefinite', dismissible: false })
+      if (c === 'action') void snackbar.show({ message: 'Photo archived', action: 'Undo' })
+      if (c === 'long') void snackbar.show({ message: TWO_LINES, action: 'Try again now', actionOnNewLine: true })
+    }
+    open()
+    addEventListener('hashchange', open)
+    return () => {
+      removeEventListener('hashchange', open)
+      snackbar.clear()
+    }
   }, [snackbar])
 
   return (
     <>
-      <section className="pg-section">
-        <h2>Cola</h2>
-        <div className="pg-controls">
-          <label className="pg-field">
-            Mensaje
-            <input value={message} onChange={(e) => setMessage(e.target.value)} />
-          </label>
-          <label className="pg-field">
-            Acción (vacía: sin acción)
-            <input value={action} onChange={(e) => setAction(e.target.value)} />
-          </label>
-          <label className="pg-field">
-            Duración
-            <select value={String(duration)} onChange={(e) => setDuration(e.target.value as typeof duration)}>
-              <option value="auto">Por defecto (corta sin acción, indefinida con acción)</option>
-              <option value="short">Corta (4 s)</option>
-              <option value="long">Larga (10 s)</option>
-              <option value="indefinite">Indefinida</option>
-            </select>
-          </label>
-          <label className="pg-field">
-            Cerrar
-            <select value={dismissible} onChange={(e) => setDismissible(e.target.value as typeof dismissible)}>
-              <option value="auto">Por defecto (sí si es indefinida)</option>
-              <option value="yes">Sí</option>
-              <option value="no">No</option>
-            </select>
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={newLine} onChange={(e) => setNewLine(e.target.checked)} />
-            Acción debajo del texto
-          </label>
-        </div>
-        <div className="pg-controls">
-          <Button onClick={() => void show()}>Mostrar</Button>
-          <Button
-            variant="tonal"
-            onClick={() => {
-              for (const n of [1, 2, 3]) void show(`${message} (${n} de 3)`)
-            }}
-          >
-            Encolar tres
-          </Button>
-          <Button variant="outlined" onClick={() => snackbar.dismiss()}>Descartar el visible</Button>
-          <Button variant="text" onClick={() => snackbar.clear()}>Vaciar la cola</Button>
-        </div>
-        <p className="pg-hint">
-          Con el foco en cualquier lugar, <kbd>F6</kbd> lleva el foco a la acción o al cerrar y <kbd>F6</kbd> otra vez lo
-          devuelve; <kbd>Escape</kbd> con el foco adentro lo descarta. El tiempo se detiene con el puntero encima o el foco
-          adentro. También: <code>#snackbar?open=text</code>, <code>action</code> o <code>long</code>.
-        </p>
-        <ol className="pg-hint" aria-label="Resultados">
-          {log.map((l, i) => (
-            <li key={`${i}-${l}`}>{l}</li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="pg-section">
-        <h2>Posición</h2>
-        <div className="pg-controls">
-          <label className="pg-field">
-            Alineación (desde 600 px)
-            <select value={props.align} onChange={(e) => props.setAlign(e.target.value as SnackbarAlign)}>
-              <option value="center">Centrado</option>
-              <option value="start">Al inicio</option>
-            </select>
-          </label>
-          <label className="pg-field">
-            --mk-snackbar-offset (px; 80 = NavigationBar)
-            <input type="number" min={0} step={8} value={props.offset} onChange={(e) => props.setOffset(Number(e.target.value))} />
-          </label>
-        </div>
-      </section>
-
-      <section className="pg-section">
-        <h2>Configuraciones del kit (fijas, sin host)</h2>
-        <div style={{ display: 'grid', gap: 16, justifyItems: 'start' }}>
-          <Labeled label="Solo texto">
-            <Snackbar><SnackbarMessage>Foto archivada</SnackbarMessage></Snackbar>
-          </Labeled>
-          <Labeled label="Texto y cerrar">
-            <Snackbar><SnackbarMessage>Foto archivada</SnackbarMessage><SnackbarClose label={es.snackbar.closeLabel} /></Snackbar>
-          </Labeled>
-          <Labeled label="Texto y acción">
-            <Snackbar><SnackbarMessage>Foto archivada</SnackbarMessage><SnackbarAction>Deshacer</SnackbarAction></Snackbar>
-          </Labeled>
-          <Labeled label="Texto, acción y cerrar">
-            <Snackbar>
-              <SnackbarMessage>Foto archivada</SnackbarMessage>
-              <SnackbarAction>Deshacer</SnackbarAction>
-              <SnackbarClose label={es.snackbar.closeLabel} />
-            </Snackbar>
-          </Labeled>
-          <Labeled label="Dos líneas, acción y cerrar">
-            <Snackbar style={{ maxInlineSize: 400 }}>
-              <SnackbarMessage>{TWO_LINES}</SnackbarMessage>
-              <SnackbarAction>Reintentar</SnackbarAction>
-              <SnackbarClose label={es.snackbar.closeLabel} />
-            </Snackbar>
-          </Labeled>
-          <Labeled label="Acción larga debajo (actionOnNewLine)">
-            <Snackbar actionOnNewLine style={{ maxInlineSize: 400 }}>
-              <SnackbarMessage>{TWO_LINES}</SnackbarMessage>
-              <SnackbarAction>Reintentar ahora</SnackbarAction>
-            </Snackbar>
-          </Labeled>
-          <Labeled label="Acción larga debajo, con cerrar">
-            <Snackbar actionOnNewLine style={{ maxInlineSize: 400 }}>
-              <SnackbarMessage>{TWO_LINES}</SnackbarMessage>
-              <SnackbarAction>Reintentar ahora</SnackbarAction>
-              <SnackbarClose label={es.snackbar.closeLabel} />
-            </Snackbar>
-          </Labeled>
-        </div>
-      </section>
+      <div className="pg-row">
+        <Button onClick={() => void show('Photo archived', 'Undo')}>Show with action</Button>
+        <Button variant="tonal" onClick={() => { for (const n of [1, 2, 3]) void show(`Photo archived (${n} of 3)`) }}>
+          Queue three
+        </Button>
+        <Button variant="outlined" onClick={() => snackbar.dismiss()}>Dismiss the visible one</Button>
+        <Button variant="text" onClick={() => snackbar.clear()}>Clear the queue</Button>
+      </div>
+      <p className="site-caption">
+        With focus anywhere, <kbd>F6</kbd> moves it to the action or close button and <kbd>F6</kbd> again moves it back;{' '}
+        <kbd>Escape</kbd> with focus inside dismisses it. The timer pauses with the pointer over it or focus inside.
+      </p>
+      <ol className="site-caption" aria-label="Results">
+        {log.map((l, i) => (
+          <li key={`${i}-${l}`}>{l}</li>
+        ))}
+      </ol>
     </>
   )
 }
@@ -189,8 +203,129 @@ function Demo(props: {
 function Labeled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', maxWidth: '100%' }}>
-      <span className="pg-hint" style={{ margin: 0 }}>{label}</span>
+      <span className="site-caption">{label}</span>
       {children}
     </div>
   )
+}
+
+export const snackbarDoc: ComponentDoc = {
+  components: ['SnackbarHost', 'Snackbar', 'SnackbarMessage', 'SnackbarAction', 'SnackbarClose'],
+  summary: (
+    <p>
+      A short message about something the app did, at the bottom of the window, with at most one action. A host shows a
+      queue of them one at a time; <code>useSnackbar().show(…)</code> adds one and resolves with how it went away.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/components/snackbar/overview',
+  overview: ex.Overview!,
+  whenToUse: {
+    use: [
+      'Confirming what just happened ("Photo archived"), with an Undo when it can be reverted.',
+      'A brief status that needs no answer, such as "Message sent" or "You are offline".',
+    ],
+    instead: [
+      <><a href="#dialog">Dialog</a> when the user must decide or confirm before going on.</>,
+      'An inline message next to the field or section for errors the user has to fix.',
+      <><a href="#tooltip">Tooltip</a> to explain a control.</>,
+      <><a href="#progress-indicator">A progress indicator</a> for work that is still running.</>,
+    ],
+  },
+  anatomy: {
+    tree: {
+      name: 'SnackbarHost',
+      required: true,
+      note: 'once, around the app',
+      children: [
+        { name: 'your app', note: 'calls useSnackbar()' },
+        {
+          name: 'Snackbar',
+          note: 'drawn by the host',
+          children: [
+            { name: 'SnackbarMessage', required: true },
+            { name: 'SnackbarAction', note: 'one at most' },
+            { name: 'SnackbarClose' },
+          ],
+        },
+      ],
+    },
+    note: (
+      <>
+        <p>
+          With a host you never write the parts: <code>show()</code> takes the message, the action and the options and the
+          host draws them, in the top layer, with a live region that announces each one.
+        </p>
+        <p>
+          The parts on their own only draw. <code>useSnackbar()</code> outside a host throws{' '}
+          <code>MK_SNACKBAR_HOST_MISSING</code>; with nested hosts (one per pane, one inside a Dialog), the nearest one wins.
+        </p>
+      </>
+    ),
+  },
+  examples: [
+    { id: 'text-only', title: 'Text only', file: ex.TextOnly! },
+    {
+      id: 'durations',
+      title: 'Durations',
+      description: (
+        <p>
+          Without an action the default is <code>short</code>; with one, <code>indefinite</code>, so there is time to reach
+          it with the keyboard or a screen reader (WCAG 2.2.1). Milliseconds work too.
+        </p>
+      ),
+      file: ex.Durations!,
+    },
+    { id: 'long-action', title: 'Long action', file: ex.LongAction! },
+    {
+      id: 'own-queue',
+      title: 'Your own queue',
+      description: <p>Messages wait in line: each one shows when the previous one has gone.</p>,
+      file: ex.OwnQueue!,
+    },
+    { id: 'static', title: 'Drawn without a host', file: ex.Static!, stage: 'start' },
+  ],
+  tryIt: TryIt,
+  strings: ['snackbar'],
+  accessibility: {
+    keyboard: {
+      rows: [
+        { keys: ['F6'], actions: ['From anywhere on the page, moves focus to the action (or the close button); again, moves it back'] },
+        { keys: ['Tab'], actions: ['Also reaches it: the snackbar sits in document order where the host is'] },
+        { keys: ['Escape'], actions: ['With focus inside, dismisses it'] },
+      ],
+    },
+    notes: [
+      {
+        title: 'Announcement',
+        body: (
+          <>
+            A live region (<code>role="status"</code>) that always exists in the host receives the text when the snackbar
+            appears, so it is announced once in every screen reader.
+          </>
+        ),
+      },
+      { title: 'Focus', body: 'It does not move when the snackbar appears. When it goes away with focus inside, focus returns to where it was.' },
+      { title: 'Timer', body: 'Pauses with the pointer over it, focus inside it or the tab hidden.' },
+    ],
+  },
+  diagnostics: ['MK_SNACKBAR_HOST_MISSING', 'MK_SNACKBAR_DURATION_INVALID'],
+  decisions: [
+    {
+      text: 'The app creates the queue (the host makes one if you pass none); the host draws one snackbar at a time in a popover and announces it in a live region that always exists.',
+      adrs: [22],
+    },
+    { text: <>The parts are universal; only <code>SnackbarHost</code> is a client component.</>, adrs: [3] },
+    { text: 'The close button text is a default string with a prop to change it.', adrs: [28] },
+  ],
+  testBench: TestBench,
+  testBenchNote: (
+    <>
+      Show one on load with <code>#snackbar?open=text</code> (also <code>action</code> and <code>long</code>), for
+      screenshots.
+    </>
+  ),
+}
+
+export function SnackbarPage() {
+  return <ComponentPage doc={snackbarDoc} />
 }

@@ -3,7 +3,7 @@
   "commit": "10ecc1479061",
   "style": "materialsymbolsoutlined",
   "groups": {
-    "Acciones": [
+    "Actions": [
       "add",
       "close",
       "check",
@@ -19,7 +19,7 @@
       "download",
       "refresh"
     ],
-    "Navegación": [
+    "Navigation": [
       "arrow_back",
       "arrow_forward",
       "chevron_left",
@@ -30,7 +30,7 @@
       "home",
       "open_in_new"
     ],
-    "Estado": [
+    "Status": [
       "info",
       "warning",
       "error",
@@ -39,7 +39,7 @@
       "visibility",
       "visibility_off"
     ],
-    "Favoritos": [
+    "Favorites": [
       "star",
       "favorite",
       "bookmark"

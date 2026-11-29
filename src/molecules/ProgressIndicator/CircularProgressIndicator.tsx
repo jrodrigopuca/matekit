@@ -33,7 +33,7 @@ export type CircularProgressIndicatorProps = Omit<HTMLAttributes<HTMLSpanElement
    * indeterminate. Changes animate (500 ms linear), except with reduced motion.
    */
   value?: number | undefined
-  /** Material 3 Expressive wave (when determinate, between 10 % and 95 %). */
+  /** Material 3 Expressive wave (when determinate, between 10 % and 95 %). Defaults to `false`. */
   wavy?: boolean | undefined
   /** Thickness of the indicator and the track, in px: 4 or 8. Defaults to `4`. */
   thickness?: ProgressIndicatorThickness | undefined

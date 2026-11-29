@@ -447,14 +447,16 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
 de `@matekit/react` (diseño en `docs/research/13-playground-documentacion.md`, maqueta en
 `docs/research/data/playground-mockups/`) y sigue siendo el banco de pruebas manual. Textos de las páginas y de los
 ejemplos en inglés; los comentarios de implementación del armazón (`playground/site/`), en español. Se publica en
-`https://jrodrigopuca.github.io/matekit/` con `.github/workflows/pages.yml` (P4; Pages lo activa el autor).
+`https://jrodrigopuca.github.io/matekit/` con `.github/workflows/pages.yml` en cada push a `main` (P4, en marcha).
 
 - **Registro:** cada página es una entrada de `PAGES` en `playground/registry.tsx`, en el orden de lectura: `id` de
   URL (`#id`; **no cambiarlo**, lo usan capturas y notas), `label` (el nombre exportado si documenta un componente,
   un nombre común si junta varios), `group` **por tarea** (`start`, `foundations`, `actions`, `inputs`,
   `navigation`, `containment`, `feedback`, `examples`; la capa de `src/` va como insignia en la página, D4) y
   `keywords` para la búsqueda. Dentro del grupo, orden conceptual (el principal primero), no alfabético: arma
-  "anterior y siguiente". La navegación, la búsqueda y el pager salen de ahí.
+  "anterior y siguiente". La navegación, la búsqueda y el pager salen de ahí. Dos ayudas: `component(id, label,
+  group, Page, doc, keywords)` para una página con `ComponentDoc` y `guide(id, label, group, Page, toc, keywords)`
+  para una guía; `pageOfComponent(nombre)` da la página de un componente (las guías enlazan con eso).
 - **Rutas:** `#pagina`, `#pagina/seccion` (el `id` de un `<h2>`/`<h3>` de la página) y `#pagina?parametros` (de
   prueba, como `#dialog?open=basic`); la raíz sin hash es Introduction; un id desconocido muestra "Page not found".
   Lógica pura en `playground/site/router.ts` (probada en `tests/site.test.ts`).
@@ -469,16 +471,31 @@ ejemplos en inglés; los comentarios de implementación del armazón (`playgroun
 - **Ejemplos:** `playground/examples/<id-de-página>/<Nombre>.tsx` con `export default function`, cargados con los dos
   `import.meta.glob` de `exampleFiles` (el módulo y su texto `?raw`): el código que se ve es el que corre. Importan de
   `@matekit/react` (alias a `src/index.ts` en `playground/vite.config.ts` y en `paths` de `tsconfig.json`), así se
-  copian tal cual a una app. Reglas: en inglés, sin clases `pg-*` ni estado de la página, sin `strings-es`, hasta
-  unas 40 líneas, disposición con `Stack`. Cada bloque tiene su límite de error.
+  copian tal cual a una app. Reglas: en inglés, sin clases `pg-*` (estilos en línea con tokens) ni estado de la
+  página, hasta unas 40 líneas, disposición con `Stack`, sin `<h2>`/`<h3>` propios (entrarían al índice de la
+  página). Cada bloque tiene su límite de error.
 - **Try it:** controles con `Knobs` (`EnumKnob`: ButtonGroup connected hasta 5 valores, Select si hay más;
   `BoolKnob`: Switch; `TextKnob`: TextField) y `TryItStage`, cuyo código dice "Generated from the controls".
 - **Banco de pruebas:** las matrices de estados van en `testBench` (sección "Test bench" al final de la página),
   **con los ids del DOM de siempre** (`como-enlace`, `pg-loading-matrix`, …) aunque el texto pase al inglés; los
   parámetros de URL de prueba se nombran en `testBenchNote`. Una matriz ancha va en `.pg-grid` (o con
   `overflow-x: auto` propio), que se desplaza dentro de su contenedor y no la página.
-- **Páginas sin pasar (P3):** se montan dentro de `NotMigratedPage` con su título y el aviso "Not migrated yet"; sus
-  textos siguen en español (`lang="es"`) y `playground/strings-es.ts` las sigue sirviendo hasta que se pasen.
+- **Todas las páginas tienen la plantilla** (P3 cerrado el 2026-11-29): ya no hay páginas "Not migrated yet" ni
+  `playground/strings-es.ts`; la traducción al español vive solo como ejemplo en
+  `playground/examples/localization/es.ts`. Guías: Introduction, Theming, Localization, Server Components (grupo
+  `start`), Tokens (`foundations`) y Sample screens (`examples`, semilla del ítem 24a: pantallas largas en
+  `playground/examples/examples/`, sin el límite de 40 líneas). Los datos de las guías se leen de su fuente
+  (`tokens/*.json`, `api.json`: la tabla Universal/Client sale de `client`, las variables `--mk-*` de
+  `cssVariables`), no se copian a mano. `RangeKnob` (Slider) completa los controles de Try it.
+- **Página para un componente nuevo:** (1) ejemplos en `playground/examples/<id>/` (`Overview.tsx` y 3 a 6 más, en
+  inglés, importando de `@matekit/react`); (2) `playground/pages/<Nombre>Page.tsx` que exporta `<nombre>Doc:
+  ComponentDoc` (partes, resumen si la primera oración del JSDoc no alcanza, `specUrl`, When to use, Anatomy, Try
+  it con `Knobs`, Accessibility, `diagnostics` solo con los códigos que el código emite de verdad, `decisions` con
+  sus ADR, `strings` si pone textos, `testBench` con las matrices) y la página `<ComponentPage doc={…} />`; (3) una
+  entrada `component(…)` en `PAGES` con su grupo, orden y `keywords`; (4) `pnpm docs:api`. Los hechos salen del
+  JSDoc, los ADR y las pruebas: si el JSDoc está mal o le falta algo (un `Defaults to`), se arregla en `src/`.
+  Un disparador fijo en la ventana (el borde del Menu, las esquinas del Tooltip) se dibuja solo si la URL lo pide
+  (`#menu?open=edge`, `#tooltip?corners`, escuchando `hashchange`); anchos fijos como `min(…, 100%)`.
 - **Revisar** en tema claro y oscuro (Appearance, en la cabecera, también elige paleta, contraste, movimiento y
   dirección sobre `<html>`) y a 320 px sin desborde horizontal; a 390 y 1440 px contra la maqueta.
 

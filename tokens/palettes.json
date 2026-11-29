@@ -9,17 +9,17 @@
     "green": {
       "seed": "#4c7a34",
       "variant": "tonal-spot",
-      "label": "Verde (yerba)"
+      "label": "Green (yerba)"
     },
     "blue": {
       "seed": "#1b6ef3",
       "variant": "tonal-spot",
-      "label": "Azul"
+      "label": "Blue"
     },
     "orange": {
       "seed": "#e8710a",
       "variant": "tonal-spot",
-      "label": "Naranja"
+      "label": "Orange"
     }
   }
 }

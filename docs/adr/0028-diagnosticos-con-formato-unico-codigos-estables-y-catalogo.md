@@ -106,7 +106,7 @@
   `Intl.PluralRules` si tiene más de dos formas; en inglés alcanza con `count === 1`). El índice
   `src/strings/index.ts` los reúne en `defaultStrings` y el tipo `MatekitStrings`, que se **exportan**
   desde `src/index.ts`: una app arma su traducción como un `MatekitStrings` (el tipo le avisa cuando
-  aparece un texto nuevo) y la pasa por las props, como el playground con `playground/strings-es.ts`.
+  aparece un texto nuevo) y la pasa por las props, como la página Localization del playground con `playground/examples/localization/es.ts`.
   Es API pública (cuesta revertir): renombrar una clave rompe las traducciones de las apps, por eso
   las claves son los nombres de las props, que ya son públicos. No pesa para quien no lo importa: el
   módulo es universal, sin llamadas al cargar (las funciones solo se ejecutan al usarse), y los

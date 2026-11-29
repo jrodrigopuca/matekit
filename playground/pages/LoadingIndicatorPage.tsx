@@ -1,15 +1,47 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { LoadingIndicator } from '../../src/index.ts'
+import { LoadingIndicator } from '@matekit/react'
 // Datos internos (no exportados por la librería): los 7 pasos quietos, para compararlos con el kit.
 import { CYCLE_MS, STEPS, VIEW_BOX } from '../../src/molecules/LoadingIndicator/loading-indicator-data.ts'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, Knobs, RangeKnob, TryItStage } from '../site/Knobs.tsx'
+
+const ex = exampleFiles(
+  import.meta.glob('../examples/loading-indicator/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/loading-indicator/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
 
 const STEP_NAMES = ['Soft burst', '9-sided cookie', 'Pentagon', 'Pill', 'Sunny', '4-sided cookie', 'Oval']
 const SIZES = [24, 48, 96] as const
 
-/**
- * Pausa (o reanuda) todos los indicadores de la página en `time` ms: cada SVG tiene su propio
- * reloj de SMIL, que se controla con pauseAnimations() y setCurrentTime().
- */
+function TryIt() {
+  const [contained, setContained] = useState(false)
+  const [determinate, setDeterminate] = useState(false)
+  const [value, setValue] = useState(0.4)
+  const [size, setSize] = useState(48)
+  const props = [
+    contained ? ' contained' : '',
+    determinate ? ` value={${value}}` : '',
+    ' label="Loading"',
+    size === 48 ? '' : ` style={{ width: ${size}, height: ${size} }}`,
+  ].join('')
+  return (
+    <>
+      <Knobs>
+        <BoolKnob label="contained" value={contained} onChange={setContained} />
+        <BoolKnob label="Determinate" value={determinate} onChange={setDeterminate} />
+        {determinate && <RangeKnob label="value" value={value} min={0} max={1} step={0.05} onChange={setValue} />}
+        <RangeKnob label="Size" value={size} min={24} max={160} step={8} unit=" px" onChange={setSize} />
+      </Knobs>
+      <TryItStage code={`<LoadingIndicator${props} />`}>
+        <LoadingIndicator label="Loading" contained={contained} value={determinate ? value : undefined} style={{ width: size, height: size }} />
+      </TryItStage>
+    </>
+  )
+}
+
+// Pausa (o reanuda) los indicadores del banco en `time` ms: cada SVG tiene su propio reloj de SMIL,
+// que se controla con pauseAnimations() y setCurrentTime().
 function useFreeze(root: RefObject<HTMLElement | null>, paused: boolean, time: number) {
   useEffect(() => {
     for (const svg of root.current?.querySelectorAll<SVGSVGElement>('.mk-loading-indicator-svg') ?? []) {
@@ -21,11 +53,10 @@ function useFreeze(root: RefObject<HTMLElement | null>, paused: boolean, time: n
   })
 }
 
-export function LoadingIndicatorPage() {
+// Banco de pruebas: el escenario con pausa, la matriz de variantes y tamaños y los 7 pasos quietos,
+// con sus ids.
+function TestBench() {
   const [contained, setContained] = useState(false)
-  const [determinate, setDeterminate] = useState(false)
-  const [value, setValue] = useState(0.4)
-  const [size, setSize] = useState(48)
   const [paused, setPaused] = useState(false)
   const [time, setTime] = useState(0)
   const root = useRef<HTMLDivElement>(null)
@@ -33,84 +64,48 @@ export function LoadingIndicatorPage() {
 
   return (
     <div ref={root}>
-      <section className="pg-section">
-        <h2>LoadingIndicator</h2>
-        <div className="pg-controls">
-          <label className="pg-check">
-            <input type="checkbox" checked={contained} onChange={(e) => setContained(e.target.checked)} />
-            Con contenedor
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={determinate} onChange={(e) => setDeterminate(e.target.checked)} />
-            Determinado
-          </label>
-          {determinate && (
-            <label className="pg-field">
-              Valor: {value.toFixed(2)}
-              <input type="range" min={0} max={1} step={0.01} value={value} onChange={(e) => setValue(Number(e.target.value))} />
-            </label>
-          )}
-          <label className="pg-field">
-            Tamaño: {size} px
-            <input type="range" min={24} max={160} step={8} value={size} onChange={(e) => setSize(Number(e.target.value))} />
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={paused} onChange={(e) => setPaused(e.target.checked)} />
-            Pausar
-          </label>
-          {paused && (
-            <label className="pg-field">
-              Instante: {time} ms
-              <input type="range" min={0} max={CYCLE_MS} step={10} value={time} onChange={(e) => setTime(Number(e.target.value))} />
-            </label>
-          )}
-        </div>
-        <div className="pg-stage" id="pg-loading-stage">
-          <LoadingIndicator
-            label="Cargando"
-            contained={contained}
-            value={determinate ? value : undefined}
-            style={{ width: size, height: size }}
-          />
-        </div>
-        <p className="pg-hint">
-          Sin JavaScript: SVG con <code>&lt;animate&gt;</code> precalculado con <code>pnpm shapes</code> (ADR-0011). Con
-          movimiento reducido, el indeterminado queda quieto en la primera forma, latiendo en opacidad (como los indicadores de progreso). "Pausar" congela todos los indicadores de la
-          página en el instante elegido del ciclo de {CYCLE_MS} ms.
-        </p>
-      </section>
+      <h3>Stage</h3>
+      <Knobs>
+        <BoolKnob label="contained" value={contained} onChange={setContained} />
+        <BoolKnob label="Pause" value={paused} onChange={setPaused} />
+        {paused && <RangeKnob label="Time" value={time} min={0} max={CYCLE_MS} step={10} unit=" ms" onChange={setTime} />}
+      </Knobs>
+      <div className="pg-stage" id="pg-loading-stage" style={{ marginTop: 12 }}>
+        <LoadingIndicator label="Loading" contained={contained} style={{ width: 96, height: 96 }} />
+      </div>
+      <p className="site-caption">
+        Pause freezes every indicator in the test bench at the chosen time of the {CYCLE_MS} ms cycle.
+      </p>
 
-      <section className="pg-section" id="pg-loading-matrix">
-        <h2>Variantes y tamaños</h2>
-        <div className="pg-grid" style={{ gridTemplateColumns: `auto repeat(${SIZES.length * 2}, auto)`, justifyContent: 'start' }}>
-          <span />
-          {SIZES.flatMap((s) => [
-            <span key={`h${s}`} className="pg-col-head">{s} px</span>,
-            <span key={`hc${s}`} className="pg-col-head">{s} px, contenedor</span>,
-          ])}
-          <span className="pg-row-head">Indeterminado</span>
-          {SIZES.flatMap((s) => [
-            <LoadingIndicator key={`i${s}`} label={`Cargando ${s}`} style={{ width: s, height: s }} />,
-            <LoadingIndicator key={`ic${s}`} contained label={`Cargando ${s} con contenedor`} style={{ width: s, height: s }} />,
-          ])}
-          {[0, 0.5, 1].map((v) => [
-            <span key={`r${v}`} className="pg-row-head">Determinado {v}</span>,
-            ...SIZES.flatMap((s) => [
-              <LoadingIndicator key={`d${v}${s}`} value={v} label={`Progreso ${v}`} style={{ width: s, height: s }} />,
-              <LoadingIndicator key={`dc${v}${s}`} contained value={v} label={`Progreso ${v}`} style={{ width: s, height: s }} />,
-            ]),
-          ])}
-        </div>
-      </section>
+      <h3>Variants and sizes</h3>
+      <div id="pg-loading-matrix" className="pg-grid" style={{ gridTemplateColumns: `auto repeat(${SIZES.length * 2}, auto)`, justifyContent: 'start' }}>
+        <span />
+        {SIZES.flatMap((s) => [
+          <span key={`h${s}`} className="pg-col-head">{s} px</span>,
+          <span key={`hc${s}`} className="pg-col-head">{s} px, contained</span>,
+        ])}
+        <span className="pg-row-head">Indeterminate</span>
+        {SIZES.flatMap((s) => [
+          <LoadingIndicator key={`i${s}`} label={`Loading ${s}`} style={{ width: s, height: s }} />,
+          <LoadingIndicator key={`ic${s}`} contained label={`Loading ${s} contained`} style={{ width: s, height: s }} />,
+        ])}
+        {[0, 0.5, 1].map((v) => [
+          <span key={`r${v}`} className="pg-row-head">Determinate {v}</span>,
+          ...SIZES.flatMap((s) => [
+            <LoadingIndicator key={`d${v}${s}`} value={v} label={`Progress ${v}`} style={{ width: s, height: s }} />,
+            <LoadingIndicator key={`dc${v}${s}`} contained value={v} label={`Progress ${v}`} style={{ width: s, height: s }} />,
+          ]),
+        ])}
+      </div>
 
-      <section className="pg-section" id="pg-loading-steps">
-        <h2>Los 7 pasos</h2>
-        <p className="pg-hint">
-          Cada forma con el giro con que se ve en la animación mientras espera su cambio (sin la vuelta continua), en un
-          contenedor de 48 escalado a 96 para comparar con "Steps 1 a 7" del kit.
+      <div id="pg-loading-steps">
+        <h3>The 7 steps</h3>
+        <p className="site-caption">
+          Each shape with the turn it has in the animation while it waits for its morph (without the continuous spin), in a
+          48 container scaled to 96, to compare with the kit's "Steps 1 to 7".
         </p>
         {[false, true].map((c) => (
-          <div key={String(c)} className="pg-shapes" style={{ '--pg-shape-size': '96px' } as CSSProperties}>
+          <div key={String(c)} className="pg-shapes" style={{ '--pg-shape-size': '96px', marginTop: 16 } as CSSProperties}>
             {STEPS.map((d, i) => (
               <figure key={i} className="pg-shape-cell">
                 <span className="mk-loading-indicator" data-contained={c ? '' : undefined} style={{ width: 96, height: 96 }}>
@@ -126,7 +121,59 @@ export function LoadingIndicatorPage() {
             ))}
           </div>
         ))}
-      </section>
+      </div>
     </div>
   )
+}
+
+export const loadingIndicatorDoc: ComponentDoc = {
+  components: ['LoadingIndicator'],
+  specUrl: 'https://m3.material.io/components/loading-indicator/overview',
+  overview: ex.Overview!,
+  whenToUse: {
+    use: [
+      'A short wait while a screen, a section or a list loads or refreshes.',
+      'Progress you can measure, shown with the same shape (determinate, with value).',
+    ],
+    instead: [
+      <><a href="#progress-indicator">A progress indicator</a> for longer work, such as an upload or a download.</>,
+      'Inside a button: put the indicator in place of the button or of the content, not inside it.',
+    ],
+  },
+  examples: [
+    { id: 'contained', title: 'Contained', file: ex.Contained! },
+    { id: 'determinate', title: 'Determinate', file: ex.Determinate! },
+    { id: 'sizes', title: 'Sizes', file: ex.Sizes! },
+    { id: 'replacing-content', title: 'Replacing content', file: ex.ReplacingContent! },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    notes: [
+      {
+        title: 'Role and name',
+        body: (
+          <>
+            <code>role="progressbar"</code>, named by <code>label</code>, <code>aria-labelledby</code> or{' '}
+            <code>aria-label</code> (TypeScript requires one); determinate, with <code>aria-valuenow</code>.
+          </>
+        ),
+      },
+      {
+        title: 'Reduced motion',
+        body: 'The indeterminate one stays still on the first shape, pulsing in opacity (the same activity signal as the progress indicators); the determinate one stays still.',
+      },
+    ],
+  },
+  decisions: [
+    {
+      text: 'The seven shapes and the morphs are computed at build time by a TypeScript port of androidx.graphics.shapes, and play as native SVG animation: no JavaScript, so it is universal.',
+      adrs: [11, 3],
+    },
+    { text: 'The accessible name is required by the types.', adrs: [35] },
+  ],
+  testBench: TestBench,
+}
+
+export function LoadingIndicatorPage() {
+  return <ComponentPage doc={loadingIndicatorDoc} />
 }

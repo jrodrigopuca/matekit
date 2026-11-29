@@ -14,7 +14,6 @@ import { PageNav, type NavGroup } from './PageNav.tsx'
 import { GROUPS, hrefOf, PAGES, pageOf, searchEntries, type GroupId } from './registry.tsx'
 import { AppearancePanel } from './site/AppearancePanel.tsx'
 import { useAppearance, useMedia } from './site/appearance.ts'
-import { NotMigratedPage } from './site/GuidePage.tsx'
 import { DarkModeIcon, LightModeIcon, TuneIcon } from './site/icons.tsx'
 import { PageContext } from './site/page-context.ts'
 import { Pager } from './site/Pager.tsx'
@@ -180,11 +179,7 @@ export function App() {
         <PageContext value={{ id: pageId, label: entry?.label ?? 'Page not found', group: groupLabel }}>
           {/* key: cada página monta de cero (estado y foco), como antes. */}
           {Page ? (
-            entry.migrated ? (
-              <Page key={pageId} />
-            ) : (
-              <NotMigratedPage key={pageId} Page={Page} />
-            )
+            <Page key={pageId} />
           ) : (
             <NotFoundPage hash={route.page} onSearch={() => searchRef.current?.open()} />
           )}

@@ -9,6 +9,7 @@ import {
   SelectContent,
   SelectLabel,
   SelectOption,
+  Slider,
   Switch,
   TextField,
   TextFieldInput,
@@ -87,6 +88,45 @@ export function TextKnob({ label, value, onChange }: { label: string; value: str
       <TextFieldLabel>{label}</TextFieldLabel>
       <TextFieldInput value={value} onChange={(e) => onChange(e.target.value)} />
     </TextField>
+  )
+}
+
+/** Un número en un rango, con un Slider; la etiqueta muestra el valor (con `unit`, si lo tiene). */
+export function RangeKnob({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  unit = '',
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step?: number
+  unit?: string
+  onChange: (value: number) => void
+}) {
+  const labelId = useId()
+  return (
+    <div className="site-knob">
+      <span id={labelId} className="site-knob-label">
+        {label}: {value}
+        {unit}
+      </span>
+      <Slider
+        className="site-knob-range"
+        aria-labelledby={labelId}
+        size="xs"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onValueChange={(v) => onChange(v)}
+      />
+    </div>
   )
 }
 

@@ -2,8 +2,8 @@
 //
 // Vive en molecules/ y no en atoms/: tiene significado propio (avisa de algo nuevo y lleva su
 // propio texto para lectores de pantalla), que es lo que ADR-0002 separa de las primitivas sin
-// significado. La usan NavigationBar y, más adelante, NavigationRail; también sirve sola o
-// sobre un IconButton. Dónde se ubica la decide el componente que la contiene: la Badge solo se
+// significado. La ubican NavigationBar, NavigationRail, Tab y TabLink; también sirve sola.
+// Dónde se ubica la decide el componente que la contiene: la Badge solo se
 // dibuja.
 
 import type { HTMLAttributes, Ref } from 'react'

@@ -1,21 +1,28 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import {
   Button,
   Group,
   SPACE,
   Stack,
-  WINDOW_HEIGHT,
-  WINDOW_WIDTH,
   type GroupOrientation,
   type SpaceStep,
   type StackAlign,
   type StackDirection,
   type StackJustify,
-} from '../../src/index.ts'
+} from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, RangeKnob, TryItStage } from '../site/Knobs.tsx'
 
-const STEPS = Object.keys(SPACE).map(Number) as SpaceStep[]
-const ALIGNS: Array<StackAlign | ''> = ['', 'start', 'center', 'end', 'stretch', 'baseline']
-const JUSTIFIES: Array<StackJustify | ''> = ['', 'start', 'center', 'end', 'between', 'around', 'evenly']
+const ex = exampleFiles(
+  import.meta.glob('../examples/layout/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/layout/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
+
+const STEPS = Object.keys(SPACE) as `${SpaceStep}`[]
+const STEP_NAMES = Object.fromEntries(STEPS.map((s) => [s, `${s} (${SPACE[Number(s) as SpaceStep]} px)`]))
+const ALIGNS = ['(CSS)', 'start', 'center', 'end', 'stretch', 'baseline'] as const
+const JUSTIFIES = ['(CSS)', 'start', 'center', 'end', 'between', 'around', 'evenly'] as const
 
 const tile: CSSProperties = {
   padding: 'var(--md-sys-space-150) var(--md-sys-space-200)',
@@ -24,210 +31,189 @@ const tile: CSSProperties = {
   color: 'var(--md-sys-color-on-secondary-container)',
 }
 
-/** Clase de ancho de ventana actual, con matchMedia sobre los cortes en rem. */
-function useWindowClass(): string {
-  const queries = [
-    ['extra-large', WINDOW_WIDTH.extraLarge],
-    ['large', WINDOW_WIDTH.large],
-    ['expanded', WINDOW_WIDTH.expanded],
-    ['medium', WINDOW_WIDTH.medium],
-  ] as const
-  const read = () => queries.find(([, px]) => matchMedia(`(min-width: ${px / 16}rem)`).matches)?.[0] ?? 'compact'
-  const [cls, setCls] = useState(read)
-  useEffect(() => {
-    const lists = queries.map(([, px]) => matchMedia(`(min-width: ${px / 16}rem)`))
-    const on = () => setCls(read())
-    for (const l of lists) l.addEventListener('change', on)
-    return () => {
-      for (const l of lists) l.removeEventListener('change', on)
-    }
-  })
-  return cls
-}
-
-export function LayoutPage() {
+function TryIt() {
+  const [mode, setMode] = useState<'fixed' | 'switchAt'>('fixed')
   const [direction, setDirection] = useState<StackDirection>('row')
-  const [gap, setGap] = useState<SpaceStep>(150)
+  const [gap, setGap] = useState<`${SpaceStep}`>('150')
+  const [align, setAlign] = useState<(typeof ALIGNS)[number]>('(CSS)')
+  const [justify, setJustify] = useState<(typeof JUSTIFIES)[number]>('(CSS)')
   const [wrap, setWrap] = useState(true)
-  const [align, setAlign] = useState<StackAlign | ''>('')
-  const [justify, setJustify] = useState<StackJustify | ''>('')
-  const [switching, setSwitching] = useState(false)
   const [width, setWidth] = useState(480)
-  const [rtl, setRtl] = useState(false)
-  const [orientation, setOrientation] = useState<GroupOrientation>('vertical')
-  const [count, setCount] = useState(3)
-  const [view, setView] = useState('Semana')
-  const [format, setFormat] = useState('B')
-  const windowClass = useWindowClass()
-
-  const stackProps = switching
-    ? ({ switchAt: '30rem' } as const)
-    : ({ direction, wrap } as const)
-
+  const props = [
+    mode === 'switchAt' ? ' switchAt="30rem"' : direction === 'row' ? ' direction="row"' : '',
+    ` gap={${gap}}`,
+    align === '(CSS)' ? '' : ` align="${align}"`,
+    justify === '(CSS)' ? '' : ` justify="${justify}"`,
+    mode === 'fixed' && wrap ? ' wrap' : '',
+  ].join('')
+  const layout = mode === 'switchAt' ? ({ switchAt: '30rem' } as const) : ({ direction, wrap } as const)
   return (
     <>
-      <section className="pg-section">
-        <h2>Escala de espaciado</h2>
-        <p className="pg-hint">
-          <code>--md-sys-space-&lt;paso&gt;</code>: los 18 pasos de Compose <code>MeasurementTokens.kt</code> con el
-          nombre de <code>@material/web</code> (ADR-0016). El paso es centésimas de 8: <code>200</code> = 16 px.
-        </p>
-        <div className="pg-space-scale">
-          {STEPS.map((s) => (
-            <div key={s} className="pg-space-row">
-              <code>{s}</code>
-              <span className="pg-space-bar" style={{ width: `var(--md-sys-space-${s})` }} />
-              <span>{SPACE[s]} px</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="pg-section">
-        <h2>Cortes de ventana</h2>
-        <p>
-          Ventana actual: <strong>{windowClass}</strong>. Ancho: medium desde {WINDOW_WIDTH.medium} ({WINDOW_WIDTH.medium / 16}rem),
-          expanded {WINDOW_WIDTH.expanded} ({WINDOW_WIDTH.expanded / 16}rem), large {WINDOW_WIDTH.large} ({WINDOW_WIDTH.large / 16}rem),
-          extra-large {WINDOW_WIDTH.extraLarge} ({WINDOW_WIDTH.extraLarge / 16}rem). Alto: medium desde {WINDOW_HEIGHT.medium}, expanded{' '}
-          {WINDOW_HEIGHT.expanded}.
-        </p>
-        <p className="pg-hint">
-          Solo para la página (paneles, barra o rail), con <code>@media</code> escrito en rem o <code>matchMedia</code> y
-          las constantes <code>WINDOW_WIDTH</code> y <code>WINDOW_HEIGHT</code>. Los componentes miran su contenedor.
-        </p>
-      </section>
-
-      <section className="pg-section">
-        <h2>Stack</h2>
-        <div className="pg-controls">
-          <label className="pg-check">
-            <input type="checkbox" checked={switching} onChange={(e) => setSwitching(e.target.checked)} />
-            switchAt="30rem"
-          </label>
-          <label className="pg-field">
-            Dirección
-            <select value={direction} disabled={switching} onChange={(e) => setDirection(e.target.value as StackDirection)}>
-              <option value="column">column</option>
-              <option value="row">row</option>
-            </select>
-          </label>
-          <label className="pg-field">
-            gap
-            <select value={gap} onChange={(e) => setGap(Number(e.target.value) as SpaceStep)}>
-              {STEPS.map((s) => (
-                <option key={s} value={s}>{s} ({SPACE[s]} px)</option>
-              ))}
-            </select>
-          </label>
-          <label className="pg-field">
-            align
-            <select value={align} onChange={(e) => setAlign(e.target.value as StackAlign | '')}>
-              {ALIGNS.map((a) => <option key={a} value={a}>{a || '(CSS)'}</option>)}
-            </select>
-          </label>
-          <label className="pg-field">
-            justify
-            <select value={justify} onChange={(e) => setJustify(e.target.value as StackJustify | '')}>
-              {JUSTIFIES.map((j) => <option key={j} value={j}>{j || '(CSS)'}</option>)}
-            </select>
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={wrap} disabled={switching} onChange={(e) => setWrap(e.target.checked)} />
-            wrap
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={rtl} onChange={(e) => setRtl(e.target.checked)} />
-            RTL
-          </label>
-          <label className="pg-field">
-            Ancho del contenedor: {width} px
-            <input type="range" min={160} max={1000} step={10} value={width} onChange={(e) => setWidth(Number(e.target.value))} />
-          </label>
-        </div>
-        <div dir={rtl ? 'rtl' : undefined} className="pg-layout-frame" style={{ width, maxWidth: '100%' }}>
+      <Knobs>
+        <EnumKnob label="Direction" value={mode} options={['fixed', 'switchAt'] as const} names={{ fixed: 'direction', switchAt: 'switchAt="30rem"' }} onChange={setMode} />
+        {mode === 'fixed' && <EnumKnob label="direction" value={direction} options={['column', 'row'] as const} onChange={setDirection} />}
+        {mode === 'fixed' && <BoolKnob label="wrap" value={wrap} onChange={setWrap} />}
+        <EnumKnob label="gap" value={gap} options={STEPS} names={STEP_NAMES} onChange={setGap} />
+        <EnumKnob label="align" value={align} options={ALIGNS} onChange={setAlign} />
+        <EnumKnob label="justify" value={justify} options={JUSTIFIES} onChange={setJustify} />
+        <RangeKnob label="Container width" value={width} min={160} max={1000} step={10} unit=" px" onChange={setWidth} />
+      </Knobs>
+      <TryItStage code={`<Stack${props}>…</Stack>`}>
+        <div className="pg-layout-frame" style={{ inlineSize: `min(${width}px, 100%)` }}>
           <Stack
-            {...stackProps}
-            gap={gap}
-            align={align || undefined}
-            justify={justify || undefined}
-            render={<ul className="pg-plain-list" />}
+            {...layout}
+            gap={Number(gap) as SpaceStep}
+            align={align === '(CSS)' ? undefined : align}
+            justify={justify === '(CSS)' ? undefined : (justify as StackJustify)}
           >
-            <li style={tile}>Uno</li>
-            <li style={{ ...tile, paddingBlock: 'var(--md-sys-space-300)' }}>Dos, más alto</li>
-            <li style={tile}>Tres</li>
-            <li style={{ ...tile, flex: 1, minInlineSize: 0 }}>Cuatro (flex: 1, como weight)</li>
+            <span style={tile}>One</span>
+            <span style={{ ...tile, paddingBlock: 'var(--md-sys-space-300)' }}>Two, taller</span>
+            <span style={tile}>Three</span>
+            <span style={{ ...tile, flex: 1, minInlineSize: 0 }}>Four (flex: 1)</span>
           </Stack>
         </div>
-        <p className="pg-hint">
-          Con <code>switchAt</code>, en fila desde 30rem (480 px) de ancho del Stack y en columna por debajo: mover el
-          ancho del contenedor. Mide el Stack, no la ventana. El cuarto hijo toma el espacio que sobra en fila.
-        </p>
-      </section>
+      </TryItStage>
+    </>
+  )
+}
 
-      <section className="pg-section">
-        <h2>Group: List segmentada</h2>
-        <p className="pg-hint">
-          16 afuera, 4 adentro, separación 2 (valores por defecto; Compose <code>segmentedShapes</code> y el kit). Con el
-          puntero, el elemento pasa a 12 en las cuatro esquinas, como Compose: lo redefine el hijo en su propio
-          <code>:hover</code>.
-        </p>
-        <div className="pg-controls">
-          <label className="pg-field">
-            Orientación
-            <select value={orientation} onChange={(e) => setOrientation(e.target.value as GroupOrientation)}>
-              <option value="vertical">vertical</option>
-              <option value="horizontal">horizontal</option>
-            </select>
-          </label>
-          <label className="pg-field">
-            Elementos: {count}
-            <input type="range" min={1} max={6} value={count} onChange={(e) => setCount(Number(e.target.value))} />
-          </label>
-        </div>
-        <div dir={rtl ? 'rtl' : undefined} className="pg-layout-frame" style={{ width: Math.min(width, 420), maxWidth: '100%' }}>
-          <Group orientation={orientation} render={<ul className="pg-plain-list pg-segmented" aria-label="Ajustes" />}>
-            {['Wi-Fi', 'Bluetooth', 'Pantalla', 'Sonido', 'Batería', 'Almacenamiento'].slice(0, count).map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </Group>
-        </div>
-      </section>
+// Banco de pruebas: Group con elementos simples y con el Button, en RTL y angosto; las entradas
+// del grupo por estado (hover, presionado, seleccionado) las pone el CSS de la página (.pg-*).
+function TestBench() {
+  const [orientation, setOrientation] = useState<GroupOrientation>('vertical')
+  const [count, setCount] = useState(3)
+  const [view, setView] = useState('Week')
+  const [format, setFormat] = useState('B')
+  return (
+    <>
+      <h3>Group: segmented list</h3>
+      <p className="site-caption">
+        16 outside, 4 inside, 2 apart (the defaults; Compose <code>segmentedShapes</code> and the kit). On hover the item
+        goes to 12 on all four corners, as in Compose: the child redefines the inputs in its own <code>:hover</code>.
+      </p>
+      <Knobs>
+        <EnumKnob label="orientation" value={orientation} options={['vertical', 'horizontal'] as const} onChange={setOrientation} />
+        <RangeKnob label="Items" value={count} min={1} max={6} onChange={setCount} />
+      </Knobs>
+      <div className="pg-layout-frame" style={{ inlineSize: 'min(420px, 100%)', marginTop: 12 }}>
+        <Group orientation={orientation} render={<ul className="pg-plain-list pg-segmented" aria-label="Settings" />}>
+          {['Wi-Fi', 'Bluetooth', 'Display', 'Sound', 'Battery', 'Storage'].slice(0, count).map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </Group>
+      </div>
 
-      <section className="pg-section">
-        <h2>Group: botones conectados</h2>
-        <p className="pg-hint">
-          Compose <code>ConnectedButtonGroupSmallTokens</code>: redondo afuera, 8 adentro, 4 al presionar, redondo al
-          seleccionar y separación 2. Con elementos simples (<code>&lt;button&gt;</code> con CSS propio, sin radio
-          propio):
-        </p>
-        <Group role="group" aria-label="Vista del calendario" className="pg-connected">
-          {['Día', 'Semana', 'Mes', 'Año'].map((v) => (
+      <h3>Group: connected buttons</h3>
+      <p className="site-caption">
+        Compose <code>ConnectedButtonGroupSmallTokens</code>: round outside, 8 inside, 4 when pressed, round when selected,
+        2 apart. With plain <code>&lt;button&gt;</code> elements and page CSS:
+      </p>
+      <Group role="group" aria-label="Calendar view" className="pg-connected">
+        {['Day', 'Week', 'Month', 'Year'].map((v) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>
+        ))}
+      </Group>
+      <p className="site-caption">
+        With matekit’s <code>Button</code>, which reads <code>--mk-group-corner-*</code> with its own radius as the fallback:
+        the page CSS only sets the group inputs per state.
+      </p>
+      <Group role="group" aria-label="Text format" className="pg-button-group">
+        {['N', 'B', 'I', 'U'].map((v) => (
+          <Button key={v} variant="tonal" selected={format === v} onClick={() => setFormat(v)}>{v}</Button>
+        ))}
+      </Group>
+      <h3>At 200 px</h3>
+      <div className="pg-layout-frame" style={{ width: 200 }}>
+        <Group role="group" aria-label="Narrow view" className="pg-connected">
+          {['Day', 'Week', 'Month', 'Year'].map((v) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>
           ))}
         </Group>
-        <p className="pg-hint">
-          Con el <code>Button</code> de matekit, que lee <code>--mk-group-corner-*</code> con su radio como respaldo
-          (ADR-0017): el CSS de la página solo define las entradas del grupo por estado. Para un grupo de botones
-          completo (colores, tamaños, selección y teclado), <a href="#button-group">ButtonGroup</a>.
-        </p>
-        <Group role="group" aria-label="Formato del texto" className="pg-button-group">
-          {['N', 'B', 'I', 'U'].map((v) => (
-            <Button key={v} variant="tonal" selected={format === v} onClick={() => setFormat(v)}>{v}</Button>
-          ))}
-        </Group>
-        <h3 className="pg-subhead">A 200 px</h3>
-        <div className="pg-layout-frame" style={{ width: 200 }}>
-          <Group role="group" aria-label="Vista angosta" className="pg-connected">
-            {['Día', 'Semana', 'Mes', 'Año'].map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>
-            ))}
-          </Group>
-        </div>
-        <p className="pg-hint">
-          Sin envoltura (rompería las esquinas): los bloques se achican y el grupo no desborda. Si el contenido no
-          entra, el uso elige <code>orientation="vertical"</code>.
-        </p>
-      </section>
+      </div>
+      <p className="site-caption">
+        No wrapping (it would break the corners): the blocks shrink and the group does not overflow. If the content does not
+        fit, choose <code>orientation="vertical"</code>. Switch the direction in Appearance to check RTL.
+      </p>
     </>
   )
+}
+
+export const layoutDoc: ComponentDoc = {
+  components: ['Stack', 'Group'],
+  summary: (
+    <p>
+      Two thin layout primitives. <code>Stack</code> lays children out in a column or a row with a step of the spacing scale
+      between them; <code>Group</code> connects blocks, with large outer corners and small inner ones, like a segmented list
+      or connected buttons.
+    </p>
+  ),
+  overview: ex.Overview!,
+  overviewStage: 'start',
+  whenToUse: {
+    use: [
+      'Spacing between components with the scale’s steps instead of loose margins (Stack).',
+      'A row that becomes a column when its container is narrow (Stack switchAt).',
+      'Blocks that read as one connected set: a segmented list, cards or buttons (Group).',
+    ],
+    instead: [
+      'CSS grid in your own styles for two-dimensional layouts: Stack is one axis.',
+      <><a href="#button-group">ButtonGroup</a> for buttons with selection, sizes and keyboard.</>,
+      <><a href="#list">List</a> for rows with text, icons and actions.</>,
+      <><a href="#pane-scaffold">PaneScaffold</a> or <a href="#navigation-suite">NavigationSuite</a> for the layout of a whole window.</>,
+    ],
+  },
+  anatomy: {
+    tree: { name: 'Stack', note: 'or Group', children: [{ name: 'children', note: 'any elements' }] },
+    note: (
+      <>
+        <p>
+          Both render a <code>&lt;div&gt;</code>, or the element you pass in <code>render</code> (a <code>&lt;ul&gt;</code>,
+          a <code>&lt;nav&gt;</code>, a <code>&lt;fieldset&gt;</code>) so as not to add a box without meaning. It is cloned
+          with the component’s class and layout; its own props win and its <code>style</code> is merged. Anything that is not
+          an element throws <code>MK_RENDER_NOT_ELEMENT</code>.
+        </p>
+        <p>
+          Stack is a thin layer over flex: anything not in its props goes in your CSS. Group sets the radius of each corner on
+          every direct child (<code>--mk-group-corner-start-start</code> and the other three); a child without a radius of its
+          own gets it, and a component with one takes part if it reads those variables (List, Button and IconButton do).
+        </p>
+      </>
+    ),
+  },
+  examples: [
+    { id: 'row', title: 'Row', file: ex.Row! },
+    { id: 'switch-at', title: 'Row or column by width', file: ex.SwitchAt! },
+    { id: 'semantics', title: 'With a list element', file: ex.Semantics! },
+    {
+      id: 'group-list',
+      title: 'Group: segmented list',
+      description: (
+        <p>
+          <code>--mk-group-gap</code>, <code>--mk-group-outer-radius</code> and <code>--mk-group-inner-radius</code> change
+          the defaults, on the group or on a child, also per state.
+        </p>
+      ),
+      file: ex.GroupList!,
+    },
+    { id: 'group-buttons', title: 'Group: connected buttons', file: ex.GroupButtons! },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    notes: [
+      { title: 'No roles', body: <>Neither adds a role. Give meaning with <code>render</code> (a list) or with props (<code>role="group"</code> and a name for a set of buttons).</> },
+      { title: 'Order', body: 'They change the visual layout only: reading and Tab order follow the order of the children.' },
+      { title: 'Direction', body: 'Rows follow the text direction; in a Group, the first child’s start corners are on the right in RTL.' },
+    ],
+  },
+  diagnostics: ['MK_RENDER_NOT_ELEMENT'],
+  decisions: [
+    { text: 'Stack and Group as atoms: a thin layer over flex with the spacing scale, and connected shapes resolved by position in CSS, so both render on the server.', adrs: [17] },
+    { text: <>The gap is a step of the Material 3 spacing scale (<code>--md-sys-space-*</code>), not px.</>, adrs: [16] },
+    { text: <>Components adapt to their container (<code>switchAt</code> measures the Stack), not to the window.</>, adrs: [16, 17] },
+  ],
+  testBench: TestBench,
+}
+
+export function LayoutPage() {
+  return <ComponentPage doc={layoutDoc} />
 }

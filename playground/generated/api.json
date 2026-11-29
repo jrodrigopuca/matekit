@@ -398,7 +398,8 @@
           "name": "wrap",
           "type": "boolean",
           "required": false,
-          "description": "Lets children wrap to the next line when they don't fit (`flex-wrap: wrap`)."
+          "description": "Lets children wrap to the next line when they don't fit (`flex-wrap: wrap`).",
+          "default": "false"
         },
         {
           "name": "switchAt",
@@ -1464,7 +1465,8 @@
           "name": "contained",
           "type": "boolean",
           "required": false,
-          "description": "With a container: a `primary-container` circle with the shape in `on-primary-container`."
+          "description": "With a container: a `primary-container` circle with the shape in `on-primary-container`.",
+          "default": "false"
         },
         {
           "name": "value",
@@ -1526,7 +1528,8 @@
           "name": "wavy",
           "type": "boolean",
           "required": false,
-          "description": "Material 3 Expressive wave. In the determinate indicator it shows between 10 % and 95 %\n(outside that range the indicator flattens) and moves one wavelength per second."
+          "description": "Material 3 Expressive wave. In the determinate indicator it shows between 10 % and 95 %\n(outside that range the indicator flattens) and moves one wavelength per second.",
+          "default": "false"
         },
         {
           "name": "thickness",
@@ -1594,7 +1597,8 @@
           "name": "wavy",
           "type": "boolean",
           "required": false,
-          "description": "Material 3 Expressive wave (when determinate, between 10 % and 95 %)."
+          "description": "Material 3 Expressive wave (when determinate, between 10 % and 95 %).",
+          "default": "false"
         },
         {
           "name": "thickness",
@@ -5002,13 +5006,14 @@
           "name": "actionOnNewLine",
           "type": "boolean",
           "required": false,
-          "description": "The action below the text, aligned to the end (the kit's \"longer action\", Compose's\n`actionOnNewLine`). It is a decision of whoever writes the text, not a measurement: Compose\ndoesn't decide it on its own either."
+          "description": "The action below the text, aligned to the end (the kit's \"longer action\", Compose's\n`actionOnNewLine`). It is a decision of whoever writes the text, not a measurement: Compose\ndoesn't decide it on its own either.",
+          "default": "false"
         },
         {
           "name": "ref",
           "type": "Ref<HTMLDivElement>",
           "required": false,
-          "description": ""
+          "description": "Ref to the snackbar's `<div>`."
         }
       ],
       "inherits": {

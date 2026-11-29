@@ -1,15 +1,6 @@
-/* Estilos de las páginas del banco de pruebas (no forman parte de la librería). Usan los tokens para
-   seguir el tema. El armazón y las plantillas del sitio están en site/site.css. */
-
-.pg-section {
-  margin-bottom: 40px;
-}
-
-.pg-section > h2 {
-  margin: 0 0 16px;
-  font-size: var(--md-sys-typescale-title-large-size);
-  font-weight: 400;
-}
+/* Estilos de los bancos de pruebas de las páginas y de algunos Try it (no forman parte de la librería ni
+   de los ejemplos, que no usan clases pg-*). Usan los tokens para seguir el tema. El armazón y las
+   plantillas del sitio están en site/site.css. */
 
 .pg-controls {
   display: flex;
@@ -17,37 +8,6 @@
   align-items: end;
   gap: 12px 20px;
   margin-bottom: 16px;
-}
-
-/* min-width y max-width: un select con una opción larga no se sale en pantallas angostas. */
-.pg-field {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  max-width: 100%;
-  gap: 4px;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-medium-size);
-}
-
-.pg-field select,
-.pg-field input {
-  min-width: min(140px, 100%);
-  max-width: 100%;
-  padding: 6px 8px;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: 6px;
-  background: var(--md-sys-color-surface-container-lowest);
-  color: var(--md-sys-color-on-surface);
-  font: inherit;
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.pg-check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-bottom: 6px;
 }
 
 .pg-stage {
@@ -63,14 +23,6 @@
 
 .pg-hint {
   color: var(--md-sys-color-on-surface-variant);
-}
-
-.pg-code {
-  overflow-x: auto;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--md-sys-color-surface-container-highest);
-  font-size: 13px;
 }
 
 /* Las matrices de estados son anchas a propósito: en una pantalla angosta se desplazan dentro
@@ -98,80 +50,6 @@
   align-items: center;
   gap: 16px;
   margin-bottom: 16px;
-}
-
-.pg-swatches {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 8px;
-}
-
-.pg-swatch {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.pg-swatch-color {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: 8px;
-  outline: 1px solid var(--md-sys-color-outline-variant);
-}
-
-.pg-type {
-  margin: 0 0 8px;
-}
-
-.pg-tile {
-  display: grid;
-  place-items: center;
-  width: 120px;
-  height: 80px;
-  background: var(--md-sys-color-surface-container-high);
-  font-size: 12px;
-}
-
-.pg-motion {
-  display: grid;
-  gap: 12px;
-}
-
-.pg-motion-track {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 40px;
-  padding-left: 12px;
-  border-radius: 20px;
-  background: var(--md-sys-color-surface-container);
-}
-
-.pg-motion-track code {
-  margin-left: auto;
-  padding-right: 16px;
-}
-
-.pg-motion-dot {
-  position: absolute;
-  left: 8px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--md-sys-color-primary);
-  transition-property: left;
-}
-
-.pg-motion-track:hover .pg-motion-dot {
-  left: calc(70% - 12px);
-}
-
-.pg-subhead {
-  margin: 20px 0 8px;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-title-small-size);
-  font-weight: 500;
 }
 
 .pg-icons {
@@ -221,44 +99,6 @@
   height: 20px;
   margin: 0;
   accent-color: var(--md-sys-color-primary);
-}
-
-/* Página Ejemplos: el formulario se dibuja con los roles de su propia paleta (data-palette en
-   el <form>), por eso declara su fondo y su color en el mismo elemento. */
-/* minmax(0, 1fr): sin esto, la columna implícita de la grilla toma el ancho mínimo de su
-   contenido (los 280 px por defecto del TextField) y se sale de una tarjeta más angosta. */
-.pg-example-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  box-sizing: border-box;
-  width: min(100%, 420px);
-  padding: 24px;
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--md-sys-color-surface-container-low);
-  color: var(--md-sys-color-on-surface);
-  box-shadow: var(--md-sys-elevation-level1);
-}
-
-.pg-example-title {
-  margin: 0;
-  color: var(--md-sys-color-on-surface);
-  font-family: var(--md-sys-typescale-headline-small-font);
-  font-size: var(--md-sys-typescale-headline-small-size);
-  line-height: var(--md-sys-typescale-headline-small-line-height);
-  font-weight: var(--md-sys-typescale-headline-small-weight);
-}
-
-/* En un formulario, los campos ocupan todo el ancho. */
-.pg-example-form .mk-text-field {
-  width: 100%;
-}
-
-.pg-example-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
 }
 
 /* Marco de teléfono para la NavigationBar: la barra queda pegada abajo. */
@@ -390,67 +230,6 @@
   color: var(--md-sys-color-on-surface);
 }
 
-/* Cabecera del formulario: forma decorativa con icono, título y bajada. */
-.pg-example-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.pg-example-subtitle {
-  margin: 2px 0 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-medium-size);
-  line-height: var(--md-sys-typescale-body-medium-line-height);
-}
-.pg-example-badge {
-  --mk-icon-size: 24px;
-  flex: none;
-  width: 56px;
-  height: 56px;
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-}
-.pg-example-badge-done {
-  width: 72px;
-  height: 72px;
-  --mk-icon-size: 32px;
-  background: var(--md-sys-color-tertiary-container);
-  color: var(--md-sys-color-on-tertiary-container);
-}
-
-.pg-example-sending {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.pg-example-done {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 24px 0 8px;
-  text-align: center;
-}
-.pg-example-done p {
-  margin: 0;
-}
-
-/* --- Disposición (LayoutPage) --- */
-.pg-space-scale {
-  display: grid;
-  gap: 4px;
-}
-.pg-space-row {
-  display: grid;
-  grid-template-columns: 3em 80px auto;
-  align-items: center;
-  gap: 12px;
-}
-.pg-space-bar {
-  height: 12px;
-  background: var(--md-sys-color-primary);
-}
 .pg-layout-frame {
   box-sizing: border-box;
   padding: 12px;
@@ -615,17 +394,6 @@
   height: 20rem;
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-corner-large);
-}
-
-/* Nota visible (por ejemplo, el límite de destinos de la navegación). */
-.pg-note {
-  margin: 0 0 var(--md-sys-space-200);
-  padding: var(--md-sys-space-150) var(--md-sys-space-200);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-  /* Los códigos largos (MK_…) cortan en vez de ensanchar la página a 320. */
-  overflow-wrap: anywhere;
 }
 
 /* PaneScaffold: un recuadro del alto de una pantalla chica (en una app real, 100dvh). */

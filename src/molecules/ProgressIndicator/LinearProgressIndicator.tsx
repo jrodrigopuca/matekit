@@ -38,7 +38,8 @@ export type LinearProgressIndicatorProps = Omit<HTMLAttributes<HTMLDivElement>, 
   value?: number | undefined
   /**
    * Material 3 Expressive wave. In the determinate indicator it shows between 10 % and 95 %
-   * (outside that range the indicator flattens) and moves one wavelength per second.
+   * (outside that range the indicator flattens) and moves one wavelength per second. Defaults
+   * to `false`.
    */
   wavy?: boolean | undefined
   /** Thickness of the indicator and the track, in px: 4 or 8. Defaults to `4`. */

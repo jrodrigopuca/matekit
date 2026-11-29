@@ -29,7 +29,7 @@ interface StackOwnProps {
 interface StackFixedProps {
   /** Column or row. Both follow the text direction (RTL). Defaults to `column`. */
   direction?: StackDirection | undefined
-  /** Lets children wrap to the next line when they don't fit (`flex-wrap: wrap`). */
+  /** Lets children wrap to the next line when they don't fit (`flex-wrap: wrap`). Defaults to `false`. */
   wrap?: boolean | undefined
   switchAt?: undefined
 }

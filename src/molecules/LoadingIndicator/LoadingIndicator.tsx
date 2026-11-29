@@ -35,7 +35,10 @@ import {
  */
 export type LoadingIndicatorProps = Omit<HTMLAttributes<HTMLSpanElement>, 'aria-label' | 'aria-labelledby' | 'role' | 'children'> &
   AccessibleNameProps & {
-  /** With a container: a `primary-container` circle with the shape in `on-primary-container`. */
+  /**
+   * With a container: a `primary-container` circle with the shape in `on-primary-container`.
+   * Defaults to `false`.
+   */
   contained?: boolean | undefined
   /**
    * Progress from 0 to 1 (clamped outside that range). Without `value`, the indicator is

@@ -29,7 +29,7 @@ body {
 
 /* El reinicio no toca las partes de matekit (clases mk-*): este CSS está fuera de las capas y les
    ganaría (borraba el margen del título del SideSheet, un <h2>, en el panel Appearance). */
-.site :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre):not(.site-legacy *, [class*='mk-']) {
+.site :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre):not([class*='mk-']) {
   margin: 0;
 }
 .site :where(code, kbd, pre) {
@@ -362,6 +362,9 @@ body {
 .site-heading {
   position: relative;
   scroll-margin-top: calc(var(--site-header) + var(--md-sys-space-300));
+  /* Un nombre largo de una sola palabra (CircularProgressIndicator, en la API) corta a 320 en vez de
+     ensanchar la página. */
+  overflow-wrap: anywhere;
 }
 .site-heading:focus {
   outline: none;
@@ -515,7 +518,8 @@ h3.site-heading {
   font-size: var(--md-sys-typescale-label-medium-size);
 }
 .site-knob-text,
-.site-knob-select {
+.site-knob-select,
+.site-knob-range {
   width: min(100%, 13rem);
 }
 .site-tryit {
@@ -747,11 +751,6 @@ h3.site-heading {
   font-weight: 500;
 }
 
-/* Páginas sin pasar: su contenido de antes, debajo del aviso */
-.site-legacy {
-  min-width: 0;
-}
-
 /* Guías */
 .site-steps {
   display: grid;
@@ -774,6 +773,97 @@ h3.site-heading {
 }
 .site-cards p {
   color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Guía Tokens: muestras pintadas con las variables (siguen el tema y la paleta). */
+.site-token-group {
+  display: grid;
+  gap: var(--md-sys-space-100);
+}
+.site-token-group h3 {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  font-weight: 500;
+}
+.site-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--md-sys-space-100);
+}
+.site-swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-space-150);
+  min-width: 0;
+}
+.site-swatch-color {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--md-sys-shape-corner-small);
+  outline: 1px solid var(--md-sys-color-outline-variant);
+}
+.site-type-sample {
+  display: block;
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+.site-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-sys-space-200);
+}
+.site-tile {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--md-sys-space-25);
+  width: 7.5rem;
+  height: 5rem;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-small-size);
+}
+.site-motion-track {
+  position: relative;
+  display: block;
+  width: min(10rem, 100%);
+  height: 2rem;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-highest);
+}
+.site-motion-dot {
+  position: absolute;
+  top: var(--md-sys-space-50);
+  left: var(--md-sys-space-50);
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary);
+  transition-property: left;
+}
+.site-motion-track:is(:hover, :focus-visible) .site-motion-dot {
+  left: calc(100% - 1.75rem);
+}
+.site-space-scale {
+  display: grid;
+  gap: var(--md-sys-space-50);
+}
+.site-space-row {
+  display: grid;
+  grid-template-columns: 3em 5rem auto;
+  align-items: center;
+  gap: var(--md-sys-space-150);
+}
+.site-space-bar {
+  height: 0.75rem;
+  background: var(--md-sys-color-primary);
+}
+@media (forced-colors: active) {
+  .site-space-bar,
+  .site-motion-dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 /* Anterior y siguiente */
