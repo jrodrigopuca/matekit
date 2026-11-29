@@ -290,7 +290,8 @@
 
 /* Marco de teléfono para el FAB: la página lo ubica en la esquina, sobre una lista. */
 .pg-fab-phone {
-  width: 360px;
+  /* min(): dentro de la grilla de una sección, max-width no achica un ancho fijo. */
+  width: min(360px, 100%);
 }
 
 .pg-fab-screen {

@@ -1,6 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import {
-  Button,
   CancelIcon,
   IconButton,
   SearchIcon,
@@ -11,125 +10,72 @@ import {
   TextFieldSupporting,
   TextFieldTextarea,
   TextFieldTrailing,
-  VisibilityIcon,
-  VisibilityOffIcon,
   type TextFieldVariant,
-} from '../../src/index.ts'
+} from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, TextKnob, TryItStage } from '../site/Knobs.tsx'
+
+const ex = exampleFiles(
+  import.meta.glob('../examples/text-field/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/text-field/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
 
 const VARIANTS: TextFieldVariant[] = ['filled', 'outlined']
 
-export function TextFieldPage() {
+function TryIt() {
   const [variant, setVariant] = useState<TextFieldVariant>('outlined')
   const [leading, setLeading] = useState(true)
   const [trailing, setTrailing] = useState(true)
-  const [forceError, setForceError] = useState(false)
+  const [supporting, setSupporting] = useState(true)
+  const [error, setError] = useState(false)
   const [disabled, setDisabled] = useState(false)
-  const [withSupporting, setWithSupporting] = useState(true)
-  const [q, setQ] = useState('yerba')
+  const [label, setLabel] = useState('Search')
+  const [value, setValue] = useState('')
 
-  const tooShort = q.length > 0 && q.length < 3
-  const error = forceError || tooShort
+  const code = [
+    `<TextField${variant !== 'filled' ? ` variant="${variant}"` : ''}${error ? ' error' : ''}${disabled ? ' disabled' : ''}>`,
+    leading && '  <TextFieldLeading><SearchIcon /></TextFieldLeading>',
+    `  <TextFieldLabel>${label}</TextFieldLabel>`,
+    '  <TextFieldInput value={value} onChange={(e) => setValue(e.target.value)} />',
+    trailing && '  <TextFieldTrailing><IconButton label="Clear"><CancelIcon /></IconButton></TextFieldTrailing>',
+    supporting && `  <TextFieldSupporting>${error ? 'Try another search' : 'Search by name or email'}</TextFieldSupporting>`,
+    '</TextField>',
+  ]
+    .filter(Boolean)
+    .join('\n')
 
   return (
     <>
-      <section className="pg-section">
-        <h2>Interactivo</h2>
-        <div className="pg-controls">
-          <label className="pg-field">
-            Variante
-            <select value={variant} onChange={(e) => setVariant(e.target.value as TextFieldVariant)}>
-              {VARIANTS.map((v) => (
-                <option key={v} value={v}>{v}</option>
-              ))}
-            </select>
-          </label>
-          <Check label="Icono inicial" value={leading} onChange={setLeading} />
-          <Check label="Botón final" value={trailing} onChange={setTrailing} />
-          <Check label="Texto de ayuda" value={withSupporting} onChange={setWithSupporting} />
-          <Check label="Error" value={forceError} onChange={setForceError} />
-          <Check label="Deshabilitado" value={disabled} onChange={setDisabled} />
-        </div>
-        <div className="pg-stage" style={{ placeItems: 'center start', padding: 24 }}>
-          <TextField variant={variant} error={error} disabled={disabled}>
-            {leading && (
-              <TextFieldLeading>
-                <SearchIcon />
-              </TextFieldLeading>
-            )}
-            <TextFieldLabel>Buscar</TextFieldLabel>
-            <TextFieldInput value={q} onChange={(e) => setQ(e.target.value)} />
-            {trailing && (
-              <TextFieldTrailing>
-                <IconButton label="Borrar" disabled={disabled || q === ''} onClick={() => setQ('')}>
-                  <CancelIcon />
-                </IconButton>
-              </TextFieldTrailing>
-            )}
-            {withSupporting && (
-              <TextFieldSupporting>{tooShort ? 'Escribí al menos 3 letras' : 'Mínimo 3 letras'}</TextFieldSupporting>
-            )}
-          </TextField>
-        </div>
-        <p className="pg-hint">
-          La etiqueta flota con foco o con texto (CSS, sin JavaScript). Con menos de 3 letras se marca el error.
-          Sobre el fondo de este recuadro (surface-container-low) el outlined corta el borde sin pintar fondo.
-        </p>
-      </section>
-
-      <section className="pg-section">
-        <h2>Estados</h2>
-        <div className="pg-grid" style={{ gridTemplateColumns: 'max-content repeat(2, max-content)', alignItems: 'start' }}>
-          <span />
-          {VARIANTS.map((v) => (
-            <span key={v} className="pg-col-head">{v}</span>
-          ))}
-          {STATES.map((s) => (
-            <StateRow key={s.name} {...s} />
-          ))}
-        </div>
-      </section>
-
-      <section className="pg-section">
-        <h2>Tipos y multilínea</h2>
-        <div className="pg-row" style={{ alignItems: 'start' }}>
-          {VARIANTS.map((v) => (
-            <TextField key={`date-${v}`} variant={v}>
-              <TextFieldLabel>Fecha</TextFieldLabel>
-              <TextFieldInput type="date" />
-              <TextFieldSupporting>type="date": la etiqueta queda arriba</TextFieldSupporting>
-            </TextField>
-          ))}
-          {VARIANTS.map((v) => (
-            <TextField key={`ph-${v}`} variant={v}>
-              <TextFieldLabel>Correo</TextFieldLabel>
-              <TextFieldInput type="email" placeholder="ana@ejemplo.com" />
-              <TextFieldSupporting>El placeholder aparece con foco</TextFieldSupporting>
-            </TextField>
-          ))}
-          {VARIANTS.map((v) => (
-            <TextField key={`ta-${v}`} variant={v}>
-              <TextFieldLabel>Comentario</TextFieldLabel>
-              <TextFieldTextarea rows={3} defaultValue={'Primera línea\nSegunda línea'} />
-              <TextFieldSupporting>TextFieldTextarea, 3 filas</TextFieldSupporting>
-            </TextField>
-          ))}
-        </div>
-      </section>
-
-      <section className="pg-section">
-        <h2>Formulario</h2>
-        <SignUpForm />
-      </section>
+      <Knobs>
+        <EnumKnob label="Variant" value={variant} options={VARIANTS} onChange={setVariant} />
+        <TextKnob label="Label" value={label} onChange={setLabel} />
+        <BoolKnob label="Leading icon" value={leading} onChange={setLeading} />
+        <BoolKnob label="Trailing button" value={trailing} onChange={setTrailing} />
+        <BoolKnob label="Supporting text" value={supporting} onChange={setSupporting} />
+        <BoolKnob label="Error" value={error} onChange={setError} />
+        <BoolKnob label="Disabled" value={disabled} onChange={setDisabled} />
+      </Knobs>
+      <TryItStage code={code}>
+        <TextField variant={variant} error={error} disabled={disabled}>
+          {leading && (
+            <TextFieldLeading>
+              <SearchIcon />
+            </TextFieldLeading>
+          )}
+          <TextFieldLabel>{label}</TextFieldLabel>
+          <TextFieldInput value={value} onChange={(e) => setValue(e.target.value)} />
+          {trailing && (
+            <TextFieldTrailing>
+              <IconButton label="Clear" disabled={disabled || value === ''} onClick={() => setValue('')}>
+                <CancelIcon />
+              </IconButton>
+            </TextFieldTrailing>
+          )}
+          {supporting && <TextFieldSupporting>{error ? 'Try another search' : 'Search by name or email'}</TextFieldSupporting>}
+        </TextField>
+      </TryItStage>
     </>
-  )
-}
-
-function Check({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="pg-check">
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
-      {label}
-    </label>
   )
 }
 
@@ -142,18 +88,20 @@ interface StateDef {
 }
 
 const STATES: StateDef[] = [
-  { name: 'Vacío' },
-  { name: 'Con texto', value: 'Ana' },
-  { name: 'Con iconos', value: 'Ana', icons: true },
+  { name: 'Empty' },
+  { name: 'With text', value: 'Ana' },
+  { name: 'With icons', value: 'Ana', icons: true },
   { name: 'Error', value: 'Ana', error: true, icons: true },
-  { name: 'Deshabilitado', disabled: true },
-  { name: 'Deshabilitado con texto', value: 'Ana', disabled: true, icons: true },
+  { name: 'Disabled', disabled: true },
+  { name: 'Disabled with text', value: 'Ana', disabled: true, icons: true },
 ]
 
 function StateRow({ name, value, error = false, disabled = false, icons = false }: StateDef) {
   return (
     <>
-      <span className="pg-row-head" style={{ paddingTop: 20 }}>{name}</span>
+      <span className="pg-row-head" style={{ paddingTop: 20 }}>
+        {name}
+      </span>
       {VARIANTS.map((v) => (
         <TextField key={v} variant={v} error={error} disabled={disabled}>
           {icons && (
@@ -161,63 +109,190 @@ function StateRow({ name, value, error = false, disabled = false, icons = false 
               <SearchIcon />
             </TextFieldLeading>
           )}
-          <TextFieldLabel>Nombre</TextFieldLabel>
+          <TextFieldLabel>Name</TextFieldLabel>
           <TextFieldInput {...(value === undefined ? {} : { defaultValue: value })} />
           {icons && (
             <TextFieldTrailing>
-              <IconButton label="Borrar" disabled={disabled}>
+              <IconButton label="Clear" disabled={disabled}>
                 <CancelIcon />
               </IconButton>
             </TextFieldTrailing>
           )}
-          <TextFieldSupporting>{error ? 'Nombre no disponible' : 'Texto de ayuda'}</TextFieldSupporting>
+          <TextFieldSupporting>{error ? 'Name not available' : 'Supporting text'}</TextFieldSupporting>
         </TextField>
       ))}
     </>
   )
 }
 
-function SignUpForm() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [show, setShow] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
-  const [sent, setSent] = useState<string | null>(null)
-
-  const emailError = submitted && !/^\S+@\S+\.\S+$/.test(email)
-  const passwordError = submitted && password.length < 8
-
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setSubmitted(true)
-    if (/^\S+@\S+\.\S+$/.test(email) && password.length >= 8) setSent(email)
-  }
-
+// Banco de pruebas: las matrices de antes, en inglés (la página vieja no tenía ids propios).
+function TestBench() {
   return (
-    <form onSubmit={onSubmit} noValidate style={{ display: 'grid', gap: 16, justifyItems: 'start' }}>
-      <TextField variant="outlined" error={emailError}>
-        <TextFieldLabel>Correo</TextFieldLabel>
-        <TextFieldInput type="email" name="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <TextFieldSupporting>{emailError ? 'Ingresá un correo válido' : 'Te mandamos la confirmación acá'}</TextFieldSupporting>
-      </TextField>
-      <TextField variant="outlined" error={passwordError}>
-        <TextFieldLabel>Contraseña</TextFieldLabel>
-        <TextFieldInput
-          type={show ? 'text' : 'password'}
-          name="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <TextFieldTrailing>
-          <IconButton label={show ? 'Ocultar contraseña' : 'Mostrar contraseña'} selected={show} onClick={() => setShow(!show)}>
-            {show ? <VisibilityOffIcon /> : <VisibilityIcon />}
-          </IconButton>
-        </TextFieldTrailing>
-        <TextFieldSupporting>{passwordError ? 'Tiene que tener 8 caracteres o más' : 'Mínimo 8 caracteres'}</TextFieldSupporting>
-      </TextField>
-      <Button type="submit">Crear cuenta</Button>
-      {sent && <p className="pg-hint">Cuenta creada para {sent}.</p>}
-    </form>
+    <>
+      <h3>States</h3>
+      <div className="pg-grid" style={{ gridTemplateColumns: 'max-content repeat(2, max-content)', alignItems: 'start' }}>
+        <span />
+        {VARIANTS.map((v) => (
+          <span key={v} className="pg-col-head">
+            {v}
+          </span>
+        ))}
+        {STATES.map((s) => (
+          <StateRow key={s.name} {...s} />
+        ))}
+      </div>
+
+      <h3>Types and multiline</h3>
+      <p className="pg-hint">
+        On a surface-container-low background the outlined field cuts its border for the label without painting a
+        background.
+      </p>
+      <div className="pg-row" style={{ alignItems: 'start' }}>
+        {VARIANTS.map((v) => (
+          <TextField key={`date-${v}`} variant={v}>
+            <TextFieldLabel>Date</TextFieldLabel>
+            <TextFieldInput type="date" />
+            <TextFieldSupporting>type="date": the label stays up</TextFieldSupporting>
+          </TextField>
+        ))}
+        {VARIANTS.map((v) => (
+          <TextField key={`ph-${v}`} variant={v}>
+            <TextFieldLabel>Email</TextFieldLabel>
+            <TextFieldInput type="email" placeholder="ana@example.com" />
+            <TextFieldSupporting>The placeholder shows with focus</TextFieldSupporting>
+          </TextField>
+        ))}
+        {VARIANTS.map((v) => (
+          <TextField key={`ta-${v}`} variant={v}>
+            <TextFieldLabel>Comment</TextFieldLabel>
+            <TextFieldTextarea rows={3} defaultValue={'First line\nSecond line'} />
+            <TextFieldSupporting>TextFieldTextarea, 3 rows</TextFieldSupporting>
+          </TextField>
+        ))}
+      </div>
+    </>
   )
+}
+
+export const textFieldDoc: ComponentDoc = {
+  components: ['TextField', 'TextFieldLeading', 'TextFieldLabel', 'TextFieldInput', 'TextFieldTextarea', 'TextFieldTrailing', 'TextFieldSupporting'],
+  summary: (
+    <p>
+      Lets people type text in a form: a native <code>&lt;input&gt;</code> or <code>&lt;textarea&gt;</code> with a
+      floating label, icons and supporting text. Built from parts.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/components/text-fields/overview',
+  overview: ex.Overview!,
+  overviewStage: 'start',
+  whenToUse: {
+    use: [
+      'Free text in a form: names, email, passwords, numbers, dates.',
+      'Longer text in several lines, with TextFieldTextarea.',
+      'A field with help or an error message below it.',
+    ],
+    instead: [
+      <><a href="#select">Select</a> to choose one value from a fixed list.</>,
+      <><a href="#search">Search</a> for a search bar with suggestions.</>,
+      <><a href="#checkbox">Checkbox</a>, <a href="#radio-button">RadioButton</a> or <a href="#switch">Switch</a> for yes/no and choices.</>,
+      <><a href="#slider">Slider</a> for a number in a range where the exact value matters less.</>,
+    ],
+  },
+  anatomy: {
+    tree: {
+      name: 'TextField',
+      required: true,
+      children: [
+        { name: 'TextFieldLeading', note: 'icon, optional' },
+        { name: 'TextFieldLabel', required: true, note: "the field's name" },
+        { name: 'TextFieldInput', required: true, note: 'or TextFieldTextarea' },
+        { name: 'TextFieldTrailing', note: 'icon or IconButton' },
+        { name: 'TextFieldSupporting', note: 'help or error' },
+      ],
+    },
+    note: (
+      <>
+        <p>
+          Parts are direct children with flat names and their order does not matter: the container is a grid that places
+          them. The label and the supporting text are associated with the input without passing ids; ids you pass are kept.
+        </p>
+        <p>
+          <code>TextFieldLabel</code>, <code>TextFieldInput</code>, <code>TextFieldTextarea</code> and{' '}
+          <code>TextFieldSupporting</code> outside a <code>TextField</code> throw <code>MK_PART_OUTSIDE_PARENT</code>.
+          Without <code>TextFieldLabel</code>, pass <code>aria-label</code> to the input.
+        </p>
+      </>
+    ),
+  },
+  examples: [
+    { id: 'variants', title: 'Variants', description: <p>Filled (the default) and outlined.</p>, file: ex.Variants!, stage: 'start' },
+    {
+      id: 'input-types',
+      title: 'Input types and placeholder',
+      description: (
+        <p>
+          <code>TextFieldInput</code> takes every prop of the native input. Your own <code>placeholder</code> shows only
+          after the label floats, as in Material 3.
+        </p>
+      ),
+      file: ex.InputTypes!,
+      stage: 'start',
+    },
+    { id: 'multiline', title: 'Multiline', description: <p>A <code>TextFieldTextarea</code> in place of the input, with the same label and description rules.</p>, file: ex.Multiline!, stage: 'start' },
+    { id: 'error-and-disabled', title: 'Error and disabled', file: ex.ErrorAndDisabled!, stage: 'start' },
+    {
+      id: 'sign-up-form',
+      title: 'In a form',
+      description: <p>Validated on submit, with a trailing IconButton that shows or hides the password.</p>,
+      file: ex.SignUpForm!,
+      stage: 'start',
+    },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    keyboard: {
+      rows: [
+        { keys: ['Tab'], actions: ['Moves focus to the input, then to a trailing button if there is one.'] },
+        { keys: ['Typing'], actions: ['Native input or textarea behavior; the label floats as soon as there is text.'] },
+      ],
+    },
+    notes: [
+      {
+        title: 'Name',
+        body: (
+          <>
+            <code>TextFieldLabel</code> is a <code>&lt;label&gt;</code> associated with the input. Without it, pass{' '}
+            <code>aria-label</code> or <code>aria-labelledby</code>; a <code>placeholder</code> is not a name, and a field
+            with no name warns in development (<code>MK_FIELD_UNNAMED</code>).
+          </>
+        ),
+      },
+      {
+        title: 'Description and errors',
+        body: (
+          <>
+            <code>TextFieldSupporting</code> becomes the input's description (<code>aria-describedby</code>). With{' '}
+            <code>error</code> the input gets <code>aria-invalid</code>; change the supporting text to say what is wrong.
+          </>
+        ),
+      },
+      {
+        title: 'Icons',
+        body: 'A leading icon is decorative. A trailing IconButton needs its own label; when the field is disabled, disable the button too.',
+      },
+      { title: 'Without JavaScript', body: 'The floating label and the states are CSS, so the field looks right before hydration.' },
+    ],
+  },
+  diagnostics: ['MK_FIELD_UNNAMED', 'MK_PART_OUTSIDE_PARENT'],
+  decisions: [
+    { text: 'Built from parts with flat names, placed by the container in any order.', adrs: [2] },
+    { text: 'Client: the parts share ids through context; the universal parts (leading and trailing) live in their own module.', adrs: [3] },
+    { text: 'A field with no accessible name warns in development, measured in the DOM after mounting.', adrs: [35] },
+    { text: <>The <code>Select</code> uses the same field box.</>, adrs: [36] },
+  ],
+  testBench: TestBench,
+}
+
+export function TextFieldPage() {
+  return <ComponentPage doc={textFieldDoc} />
 }

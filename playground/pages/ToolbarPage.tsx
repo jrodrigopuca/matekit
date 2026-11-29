@@ -25,17 +25,25 @@ import {
   type ToolbarColor,
   type ToolbarScrollBehavior,
   type ToolbarSide,
-} from '../../src/index.ts'
+} from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, TryItStage } from '../site/Knobs.tsx'
 
-type Kind = 'docked' | 'floating' | 'vertical'
+const ex = exampleFiles(
+  import.meta.glob('../examples/toolbar/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/toolbar/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
+
+type Kind = 'floating' | 'vertical' | 'docked'
 
 function LongContent() {
   return (
     <div style={{ padding: 'var(--md-sys-space-200)', display: 'grid', gap: 'var(--md-sys-space-200)' }}>
       {Array.from({ length: 24 }, (_, i) => (
         <p key={i} style={{ margin: 0 }}>
-          {i + 1}. Párrafo de prueba para desplazar el contenido. Con «ocultar al desplazar», la barra se
-          va al bajar y vuelve apenas se sube, o cuando el foco entra con Tab.
+          {i + 1}. Sample paragraph to scroll the content. With exit-always, the toolbar leaves when scrolling down and
+          comes back as soon as you scroll up, or when focus enters it with Tab.
         </p>
       ))}
     </div>
@@ -56,49 +64,40 @@ const frame: CSSProperties = {
 function Action({ label, children, ...rest }: { label: string; children: ReactNode; selected?: boolean; onClick?: () => void; 'aria-disabled'?: boolean }) {
   return (
     <Tooltip>
-      <IconButton label={label} {...rest}>{children}</IconButton>
+      <IconButton label={label} {...rest}>
+        {children}
+      </IconButton>
     </Tooltip>
   )
 }
 
-/** Menú de más acciones: lo que no entra en la barra (ver la nota de ventanas chicas). */
+/** Menú de más acciones: lo que no entra en la barra. */
 function More() {
   return (
     <Menu>
       <MenuTrigger>
-        <IconButton label="Más acciones"><MoreVertIcon /></IconButton>
+        <IconButton label="More actions">
+          <MoreVertIcon />
+        </IconButton>
       </MenuTrigger>
       <MenuContent>
-        <MenuItem>Descargar</MenuItem>
-        <MenuItem>Ajustes</MenuItem>
+        <MenuItem>Download</MenuItem>
+        <MenuItem>Settings</MenuItem>
       </MenuContent>
     </Menu>
   )
 }
 
-function Actions({ favorite, onFavorite, disabled }: { favorite: boolean; onFavorite: () => void; disabled: boolean }) {
-  return (
-    <>
-      <Action label="Editar"><EditIcon /></Action>
-      <Action label="Favorito" selected={favorite} onClick={onFavorite}><StarIcon filled={favorite} /></Action>
-      <Action label="Compartir"><ShareIcon /></Action>
-      <Action label="Eliminar" aria-disabled={disabled}><DeleteIcon /></Action>
-      <More />
-    </>
-  )
-}
-
-export function ToolbarPage() {
+function TryIt() {
   const [kind, setKind] = useState<Kind>('floating')
   const [color, setColor] = useState<ToolbarColor>('standard')
   const [behavior, setBehavior] = useState<ToolbarScrollBehavior>('exit-always')
+  const [side, setSide] = useState<ToolbarSide>('end')
   const [fab, setFab] = useState(false)
+  const [expanded, setExpanded] = useState(true)
   const [disabled, setDisabled] = useState(true)
   const [rtl, setRtl] = useState(false)
   const [favorite, setFavorite] = useState(true)
-  const [view, setView] = useState<'grid' | 'list'>('grid')
-  const [side, setSide] = useState<ToolbarSide>('end')
-  const [expanded, setExpanded] = useState(true)
   const [lastChange, setLastChange] = useState('')
 
   const shape =
@@ -107,23 +106,27 @@ export function ToolbarPage() {
       : kind === 'vertical'
         ? ({ variant: 'floating', orientation: 'vertical', side } as const)
         : ({ variant: 'floating', orientation: 'horizontal' } as const)
+  const withFab = fab && kind !== 'docked'
   const bar = (
-    <Toolbar key={`${kind}-${behavior}-${fab}-${side}`} label="Acciones de la nota" color={color} scrollBehavior={behavior} {...shape}>
-      <Actions favorite={favorite} onFavorite={() => setFavorite(!favorite)} disabled={disabled} />
+    <Toolbar key={`${kind}-${behavior}-${fab}-${side}`} label="Note actions" color={color} scrollBehavior={behavior} {...shape}>
+      <Action label="Edit"><EditIcon /></Action>
+      <Action label="Favorite" selected={favorite} onClick={() => setFavorite(!favorite)}><StarIcon filled={favorite} /></Action>
+      <Action label="Share"><ShareIcon /></Action>
+      <Action label="Delete" aria-disabled={disabled}><DeleteIcon /></Action>
+      <More />
     </Toolbar>
   )
-  const withFab = fab && kind !== 'docked'
   const toolbar = withFab ? (
     <ToolbarLayout
       key={`layout-${kind}-${behavior}-${side}`}
       expanded={expanded}
       onExpandedChange={(next, reason) => {
         setExpanded(next)
-        setLastChange(`${next ? 'expandir' : 'contraer'} (${reason})`)
+        setLastChange(`onExpandedChange(${next}, "${reason}")`)
       }}
     >
       {bar}
-      <Fab label="Nueva nota" color={color === 'vibrant' ? 'tertiary-container' : 'secondary-container'}>
+      <Fab label="New note" color={color === 'vibrant' ? 'tertiary-container' : 'secondary-container'}>
         <AddIcon />
       </Fab>
     </ToolbarLayout>
@@ -131,115 +134,182 @@ export function ToolbarPage() {
     bar
   )
 
+  const props = [
+    kind === 'docked' && 'variant="docked"',
+    kind === 'vertical' && 'orientation="vertical"',
+    kind === 'vertical' && side !== 'end' && `side="${side}"`,
+    color !== 'standard' && `color="${color}"`,
+    behavior !== 'none' && `scrollBehavior="${behavior}"`,
+  ].filter(Boolean)
+  const tag = `<Toolbar label="Note actions"${props.length ? ' ' + props.join(' ') : ''}>…</Toolbar>`
+  const code = withFab
+    ? `<ToolbarLayout expanded={expanded} onExpandedChange={setExpanded}>\n  ${tag}\n  <Fab label="New note"><AddIcon /></Fab>\n</ToolbarLayout>`
+    : tag
+
   return (
     <>
-      <section className="pg-section">
-        <h2>Al desplazar</h2>
-        <div className="pg-controls">
-          <label className="pg-field">
-            Tipo
-            <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
-              <option value="floating">floating horizontal</option>
-              <option value="vertical">floating vertical</option>
-              <option value="docked">docked</option>
-            </select>
-          </label>
-          <label className="pg-field">
-            Color
-            <select value={color} onChange={(e) => setColor(e.target.value as ToolbarColor)}>
-              <option value="standard">standard</option>
-              <option value="vibrant">vibrant</option>
-            </select>
-          </label>
-          <label className="pg-field">
-            Al desplazar
-            <select value={behavior} onChange={(e) => setBehavior(e.target.value as ToolbarScrollBehavior)}>
-              <option value="exit-always">exit-always</option>
-              <option value="collapse">collapse (con FAB)</option>
-              <option value="none">none</option>
-            </select>
-          </label>
-          <label className="pg-field">
-            Costado (vertical)
-            <select value={side} disabled={kind !== 'vertical'} onChange={(e) => setSide(e.target.value as ToolbarSide)}>
-              <option value="end">end</option>
-              <option value="start">start</option>
-            </select>
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={fab} disabled={kind === 'docked'} onChange={(e) => setFab(e.target.checked)} />
-            FAB al lado
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={expanded} disabled={!withFab} onChange={(e) => setExpanded(e.target.checked)} />
-            Expandida (con FAB)
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={disabled} onChange={(e) => setDisabled(e.target.checked)} />
-            «Eliminar» deshabilitado (aria-disabled)
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={rtl} onChange={(e) => setRtl(e.target.checked)} />
-            RTL
-          </label>
-        </div>
-        <p className="pg-hint">
-          La barra es el último hijo del contenedor que se desplaza (este recuadro); la vertical, el
-          primero. Tab entra a la barra una sola vez; las flechas recorren los botones (también el
-          deshabilitado con aria-disabled) e Inicio y Fin van a los extremos. La docked no tiene FAB
-          acompañante (ni el kit ni Compose lo definen): para una barra con FAB, la floating.
-          {withFab && ` Último cambio pedido: ${lastChange || 'ninguno'}.`}
-        </p>
-        <div style={frame} dir={rtl ? 'rtl' : undefined}>
+      <Knobs>
+        <EnumKnob<Kind> label="Type" value={kind} options={['floating', 'vertical', 'docked']} names={{ floating: 'floating', vertical: 'floating vertical', docked: 'docked' }} onChange={setKind} />
+        <EnumKnob label="Color" value={color} options={['standard', 'vibrant'] as const} onChange={setColor} />
+        <EnumKnob label="On scroll" value={behavior} options={['none', 'exit-always', 'collapse'] as const} onChange={setBehavior} />
+        {kind === 'vertical' && <EnumKnob label="Side" value={side} options={['end', 'start'] as const} onChange={setSide} />}
+        {kind !== 'docked' && <BoolKnob label="FAB next to it" value={fab} onChange={setFab} />}
+        {withFab && <BoolKnob label="Expanded" value={expanded} onChange={setExpanded} />}
+        <BoolKnob label="Delete disabled (aria-disabled)" value={disabled} onChange={setDisabled} />
+        <BoolKnob label="Right to left" value={rtl} onChange={setRtl} />
+      </Knobs>
+      <TryItStage
+        code={code}
+        log={withFab ? <p className="site-caption" aria-live="polite">Last request: {lastChange || 'none'}</p> : undefined}
+      >
+        <div style={{ ...frame, width: '100%' }} dir={rtl ? 'rtl' : undefined}>
           {kind === 'vertical' && toolbar}
           <LongContent />
           {kind !== 'vertical' && toolbar}
         </div>
-      </section>
-
-      <section className="pg-section">
-        <h2>Vertical en un panel de 400 px</h2>
-        <p className="pg-hint">
-          La barra no pasa de lo visible del panel (menos 24 arriba y abajo) y se desplaza adentro.
-        </p>
-        <div style={{ ...frame, height: 400 }}>
-          <Toolbar label="Herramientas del panel" orientation="vertical" side="start">
-            {[HomeIcon, SearchIcon, StarIcon, EditIcon, ShareIcon, BookmarkIcon, DownloadIcon, SettingsIcon, FavoriteIcon, DeleteIcon].map((I, i) => (
-              <Action key={i} label={`Herramienta ${i + 1}`}><I /></Action>
-            ))}
-          </Toolbar>
-          <LongContent />
-        </div>
-      </section>
-
-      <section className="pg-section">
-        <h2>Colores y estados (sin desplazar)</h2>
-        <div style={{ display: 'grid', gap: 'var(--md-sys-space-200)', justifyItems: 'start', maxWidth: 600 }}>
-          {(['standard', 'vibrant'] as const).map((c) => (
-            <Toolbar key={c} label={`Formato ${c}`} color={c} style={{ position: 'static' }}>
-              <Action label="Inicio"><HomeIcon /></Action>
-              <Action label="Favorito" selected><FavoriteIcon filled /></Action>
-              <Action label="Guardar" selected={false}><BookmarkIcon /></Action>
-              <Action label="Descargar" aria-disabled><DownloadIcon /></Action>
-              <Button selected={view === 'grid'} onClick={() => setView('grid')}>Grilla</Button>
-              <Button selected={view === 'list'} onClick={() => setView('list')}>Lista</Button>
-            </Toolbar>
-          ))}
-          {(['standard', 'vibrant'] as const).map((c) => (
-            <Toolbar key={`d-${c}`} label={`Navegación ${c}`} variant="docked" color={c} style={{ position: 'static' }}>
-              <Action label="Inicio"><HomeIcon /></Action>
-              <Action label="Buscar"><SearchIcon /></Action>
-              <Action label="Favoritos" selected><StarIcon filled /></Action>
-              <Action label="Ajustes"><SettingsIcon /></Action>
-              <More />
-            </Toolbar>
-          ))}
-        </div>
-        <p className="pg-hint">
-          En una ventana chica, la docked reparte sus botones; si no entran, se desplaza a lo ancho dentro
-          de sí. Lo recomendado es dejar hasta cinco acciones y el resto en un menú de más acciones.
-        </p>
-      </section>
+      </TryItStage>
     </>
   )
+}
+
+// Banco de pruebas: las matrices de antes, en inglés (la página vieja no tenía ids del DOM).
+function TestBench() {
+  const [view, setView] = useState<'grid' | 'list'>('grid')
+  return (
+    <>
+      <h3>Vertical in a 400 px pane</h3>
+      <p className="site-caption">The toolbar is no taller than the visible pane (minus 24 above and below) and scrolls inside.</p>
+      <div style={{ ...frame, height: 400 }}>
+        <Toolbar label="Pane tools" orientation="vertical" side="start">
+          {[HomeIcon, SearchIcon, StarIcon, EditIcon, ShareIcon, BookmarkIcon, DownloadIcon, SettingsIcon, FavoriteIcon, DeleteIcon].map((I, i) => (
+            <Action key={i} label={`Tool ${i + 1}`}><I /></Action>
+          ))}
+        </Toolbar>
+        <LongContent />
+      </div>
+
+      <h3>Colors and states (not scrolling)</h3>
+      <div style={{ display: 'grid', gap: 'var(--md-sys-space-200)', justifyItems: 'start', maxWidth: 600 }}>
+        {(['standard', 'vibrant'] as const).map((c) => (
+          <Toolbar key={c} label={`Formatting ${c}`} color={c} style={{ position: 'static' }}>
+            <Action label="Home"><HomeIcon /></Action>
+            <Action label="Favorite" selected><FavoriteIcon filled /></Action>
+            <Action label="Save" selected={false}><BookmarkIcon /></Action>
+            <Action label="Download" aria-disabled><DownloadIcon /></Action>
+            <Button selected={view === 'grid'} onClick={() => setView('grid')}>Grid</Button>
+            <Button selected={view === 'list'} onClick={() => setView('list')}>List</Button>
+          </Toolbar>
+        ))}
+        {(['standard', 'vibrant'] as const).map((c) => (
+          <Toolbar key={`d-${c}`} label={`Navigation ${c}`} variant="docked" color={c} style={{ position: 'static' }}>
+            <Action label="Home"><HomeIcon /></Action>
+            <Action label="Search"><SearchIcon /></Action>
+            <Action label="Favorites" selected><StarIcon filled /></Action>
+            <Action label="Settings"><SettingsIcon /></Action>
+            <More />
+          </Toolbar>
+        ))}
+      </div>
+    </>
+  )
+}
+
+export const toolbarDoc: ComponentDoc = {
+  components: ['Toolbar', 'ToolbarLayout'],
+  summary: (
+    <p>
+      A bar of actions for the current screen or selection, with a single Tab stop and arrow keys. Floating (horizontal or
+      vertical) or docked at the bottom, and optionally with a FAB.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/components/toolbars/overview',
+  overview: ex.Overview!,
+  whenToUse: {
+    use: [
+      'Contextual actions for what is on screen, like editing a note or a photo.',
+      'A docked bar at the bottom of the screen (it replaces the bottom app bar).',
+      'A floating bar with a FAB for the main action, which can collapse into the FAB on scroll.',
+    ],
+    instead: [
+      <><a href="#navigation-bar">NavigationBar</a> to move between the top-level destinations of an app.</>,
+      <><a href="#top-app-bar">TopAppBar</a> for the screen title and its few actions at the top.</>,
+      <><a href="#button-group">ButtonGroup</a> for a set of related options inside the content.</>,
+      <><a href="#menu">Menu</a> for actions that don't need to stay visible.</>,
+    ],
+  },
+  anatomy: {
+    tree: {
+      name: 'ToolbarLayout',
+      note: 'only with a FAB',
+      children: [
+        { name: 'Toolbar', required: true, note: 'IconButton, Button, Menu, Tooltip…' },
+        { name: 'Fab', note: 'size sm' },
+      ],
+    },
+    note: (
+      <>
+        <p>
+          The toolbar has no buttons of its own: its children are the components you already use, and it gives them its
+          colors. It needs a name: <code>label</code>, <code>aria-label</code> or <code>aria-labelledby</code>.
+        </p>
+        <p>
+          It goes last in the scrolling container (the window or a pane); the vertical one goes first.{' '}
+          <code>ToolbarLayout</code> goes in the same place. Only the floating toolbar has a companion FAB and a vertical
+          orientation.
+        </p>
+      </>
+    ),
+  },
+  examples: [
+    {
+      id: 'toggles-and-more',
+      title: 'Toggles and a menu of more actions',
+      description: <p>Selected icon buttons and buttons inside the toolbar stay round. Keep up to five actions and move the rest into a menu.</p>,
+      file: ex.TogglesAndMore!,
+    },
+    { id: 'docked-hide-on-scroll', title: 'Docked, hiding on scroll', file: ex.DockedHideOnScroll!, stage: 'start' },
+    {
+      id: 'with-a-fab',
+      title: 'With a FAB',
+      description: (
+        <p>
+          When collapsed, keyboard focus reaching the FAB expands the toolbar again; controlled, that is the request{' '}
+          <code>onExpandedChange(true, 'focus')</code>.
+        </p>
+      ),
+      file: ex.WithAFab!,
+      stage: 'start',
+    },
+    { id: 'vertical', title: 'Vertical', file: ex.Vertical!, stage: 'start' },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    keyboard: {
+      rows: [
+        { keys: ['Tab'], actions: ['Enters the toolbar once (on the first button, then on the last one focused); the next Tab leaves it. The FAB of a ToolbarLayout is its own stop.'] },
+        { keys: ['→', '←'], actions: ['Horizontal: next and previous button, wrapping around (reversed in right to left).'] },
+        { keys: ['↓', '↑'], actions: ['Vertical: next and previous button, wrapping around.'] },
+        { keys: ['Home', 'End'], actions: ['First or last button.'] },
+      ],
+    },
+    notes: [
+      { title: 'Pattern', body: 'WAI-ARIA APG toolbar: a <div role="toolbar"> with aria-orientation and a required name.' },
+      { title: 'Disabled buttons', body: <><code>disabled</code> skips a button; <code>aria-disabled</code> keeps it as a stop so it can be discovered (as APG recommends) and its clicks do nothing.</> },
+      { title: 'Text fields and menus', body: 'A text field inside is not a stop: it keeps its own Tab and arrows. The items of a menu inside are not stops either; its trigger is.' },
+      { title: 'Hidden on scroll', body: 'With exit-always, focus entering the toolbar brings it back. A collapsed toolbar in a ToolbarLayout is inert: out of reach and not read.' },
+      { title: 'Motion', body: 'Settling after a partial scroll uses the FastSpatial spring; with reduced motion, there is no transition.' },
+    ],
+  },
+  diagnostics: ['MK_TOOLBAR_EXPAND_IGNORED'],
+  decisions: [
+    { text: 'role="toolbar" with the roving focus shared with ChipGroup and Tabs; the children are regular IconButtons, Buttons and Menus.', adrs: [27, 23] },
+    { text: 'The toolbar colors its children through their public CSS variables (--mk-icon-button-*, --mk-button-*).', adrs: [27] },
+    { text: <>Sticky in its scrolling container; hiding on scroll moves the sticky inset, so it never makes the content scroll further.</>, adrs: [27, 24] },
+    { text: <>A FAB only through <code>ToolbarLayout</code>, and only with the floating toolbar, as in the kit and Compose.</>, adrs: [27] },
+  ],
+  testBench: TestBench,
+}
+
+export function ToolbarPage() {
+  return <ComponentPage doc={toolbarDoc} />
 }

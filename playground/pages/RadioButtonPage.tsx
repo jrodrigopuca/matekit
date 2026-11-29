@@ -1,125 +1,61 @@
-import { useState, type ReactNode } from 'react'
-import { RadioButton, RadioGroup, RadioGroupLabel, useRadioGroup } from '../../src/index.ts'
+import { useState } from 'react'
+import { RadioButton, RadioGroup, RadioGroupLabel, type RadioGroupOrientation } from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, TryItStage } from '../site/Knobs.tsx'
+
+const ex = exampleFiles(
+  import.meta.glob('../examples/radio-button/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/radio-button/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
 
 const SHIPPING = [
-  ['retiro', 'Retiro en el local'],
-  ['domicilio', 'A domicilio'],
-  ['correo', 'Por correo'],
+  ['pickup', 'Pick up in store'],
+  ['home', 'Home delivery'],
+  ['mail', 'By mail'],
 ] as const
 
-export function RadioButtonPage() {
+function TryIt() {
+  const [orientation, setOrientation] = useState<RadioGroupOrientation>('vertical')
   const [disabled, setDisabled] = useState(false)
   const [lastDisabled, setLastDisabled] = useState(false)
-  const [horizontal, setHorizontal] = useState(false)
-  const [shipping, setShipping] = useState<string | null>('domicilio')
-  const [size, setSize] = useState('ninguno')
+  const [withLabel, setWithLabel] = useState(true)
+  const [value, setValue] = useState<string | null>('home')
+
+  const code = [
+    `<RadioGroup value={value} onValueChange={setValue}${orientation !== 'vertical' ? ` orientation="${orientation}"` : ''}${disabled ? ' disabled' : ''}${withLabel ? '' : ' aria-label="Delivery"'}>`,
+    withLabel && '  <RadioGroupLabel>Delivery</RadioGroupLabel>',
+    ...SHIPPING.map(([v, l], i) => `  <RadioButton value="${v}"${lastDisabled && i === SHIPPING.length - 1 ? ' disabled' : ''}>${l}</RadioButton>`),
+    '</RadioGroup>',
+  ]
+    .filter(Boolean)
+    .join('\n')
 
   return (
     <>
-      <section className="pg-section">
-        <h2>Controlado desde el grupo</h2>
-        <div className="pg-controls">
-          <label className="pg-check">
-            <input type="checkbox" checked={disabled} onChange={(e) => setDisabled(e.target.checked)} />
-            Grupo deshabilitado
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={lastDisabled} onChange={(e) => setLastDisabled(e.target.checked)} />
-            Última opción deshabilitada
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={horizontal} onChange={(e) => setHorizontal(e.target.checked)} />
-            En fila
-          </label>
-          <button type="button" onClick={() => setShipping(null)}>Ninguna</button>
-        </div>
-        <div className="pg-stage" style={{ placeItems: 'center start', padding: 24 }}>
-          <RadioGroup
-            value={shipping}
-            onValueChange={setShipping}
-            disabled={disabled}
-            orientation={horizontal ? 'horizontal' : 'vertical'}
-          >
-            <RadioGroupLabel>Envío</RadioGroupLabel>
-            {SHIPPING.map(([value, label], i) => (
-              <RadioButton key={value} value={value} disabled={lastDisabled && i === SHIPPING.length - 1}>
-                {label}
-              </RadioButton>
-            ))}
-          </RadioGroup>
-        </div>
-        <p className="pg-hint">
-          Elegido: {shipping ?? 'ninguno'}. Los radios no llevan <code>name</code>: lo genera el
-          grupo. Con Tab se entra al grupo (una sola parada) y las flechas mueven la selección (con
-          vuelta en los extremos, salvo en Safari); un radio deshabilitado se saltea.
-        </p>
-      </section>
-
-      <section className="pg-section">
-        <h2>No controlado, en fila</h2>
-        <div className="pg-stage" style={{ placeItems: 'center start', padding: 24 }}>
-          <RadioGroup aria-label="Talle" orientation="horizontal" defaultValue="M" onValueChange={setSize}>
-            {['S', 'M', 'L', 'XL'].map((t) => (
-              <RadioButton key={t} value={t}>{t}</RadioButton>
-            ))}
-          </RadioGroup>
-        </div>
-        <p className="pg-hint">Último cambio informado por el grupo: {size}.</p>
-      </section>
-
-      <section className="pg-section">
-        <h2>Radio propio con useRadioGroup</h2>
-        <div className="pg-stage" style={{ placeItems: 'center start', padding: 24 }}>
-          <RadioGroup aria-label="Plan" defaultValue="mensual" style={{ gap: 8 }}>
-            <PlanOption value="mensual">Mensual</PlanOption>
-            <PlanOption value="anual">Anual</PlanOption>
-          </RadioGroup>
-        </div>
-        <p className="pg-hint">
-          Cada opción lee el valor del grupo con <code>useRadioGroup()</code> y se resalta cuando
-          está elegida.
-        </p>
-      </section>
-
-      <section className="pg-section">
-        <h2>Estados</h2>
-        <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(3, max-content)' }}>
-          <span />
-          {['Normal', 'Deshabilitado'].map((h) => (
-            <span key={h} className="pg-col-head">{h}</span>
+      <Knobs>
+        <EnumKnob label="Orientation" value={orientation} options={['vertical', 'horizontal']} onChange={setOrientation} />
+        <BoolKnob label="Group label" value={withLabel} onChange={setWithLabel} />
+        <BoolKnob label="Group disabled" value={disabled} onChange={setDisabled} />
+        <BoolKnob label="Last option disabled" value={lastDisabled} onChange={setLastDisabled} />
+      </Knobs>
+      <TryItStage code={code} log={<p className="site-caption" aria-live="polite">Value: {value ?? 'null'}</p>}>
+        <RadioGroup
+          value={value}
+          onValueChange={setValue}
+          disabled={disabled}
+          orientation={orientation}
+          {...(withLabel ? {} : { 'aria-label': 'Delivery' })}
+        >
+          {withLabel && <RadioGroupLabel>Delivery</RadioGroupLabel>}
+          {SHIPPING.map(([v, l], i) => (
+            <RadioButton key={v} value={v} disabled={lastDisabled && i === SHIPPING.length - 1}>
+              {l}
+            </RadioButton>
           ))}
-          {(
-            [
-              ['Sin seleccionar', false],
-              ['Seleccionado', true],
-            ] as const
-          ).map(([name, checked]) => (
-            <Row key={name} name={name} checked={checked} />
-          ))}
-        </div>
-        <p className="pg-hint">
-          Radios sueltos, sin grupo, cada uno con su <code>name</code>. Hover, foco y presionado se
-          prueban con el puntero y el teclado.
-        </p>
-      </section>
+        </RadioGroup>
+      </TryItStage>
     </>
-  )
-}
-
-function PlanOption({ value, children }: { value: string; children: ReactNode }) {
-  const group = useRadioGroup()
-  const selected = group?.value === value
-  return (
-    <div
-      style={{
-        borderRadius: 12,
-        paddingInlineEnd: 16,
-        // Una superficie, no un contenedor de color: la etiqueta del radio es on-surface (ADR-0008).
-        background: selected ? 'var(--md-sys-color-surface-container-highest)' : 'transparent',
-      }}
-    >
-      <RadioButton value={value}>{children}</RadioButton>
-    </div>
   )
 }
 
@@ -127,8 +63,145 @@ function Row({ name, checked }: { name: string; checked: boolean }) {
   return (
     <>
       <span className="pg-row-head">{name}</span>
-      <RadioButton name={`estado-${name}`} defaultChecked={checked}>Etiqueta</RadioButton>
-      <RadioButton name={`estado-${name}-off`} defaultChecked={checked} disabled>Etiqueta</RadioButton>
+      <RadioButton name={`state-${name}`} defaultChecked={checked}>
+        Label
+      </RadioButton>
+      <RadioButton name={`state-${name}-off`} defaultChecked={checked} disabled>
+        Label
+      </RadioButton>
     </>
   )
+}
+
+// Banco de pruebas: la matriz de antes, en inglés (la página vieja no tenía ids propios).
+function TestBench() {
+  return (
+    <>
+      <h3>States</h3>
+      <p className="pg-hint">
+        Standalone radios, without a group, each with its own <code>name</code>. Check hover, focus and pressed with the
+        pointer and the keyboard; in Safari, the arrows do not wrap at the ends.
+      </p>
+      <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(3, max-content)' }}>
+        <span />
+        {['Default', 'Disabled'].map((h) => (
+          <span key={h} className="pg-col-head">
+            {h}
+          </span>
+        ))}
+        {(
+          [
+            ['Unselected', false],
+            ['Selected', true],
+          ] as const
+        ).map(([name, checked]) => (
+          <Row key={name} name={name} checked={checked} />
+        ))}
+      </div>
+    </>
+  )
+}
+
+export const radioButtonDoc: ComponentDoc = {
+  components: ['RadioGroup', 'RadioGroupLabel', 'RadioButton'],
+  summary: (
+    <p>
+      Lets people choose exactly one option from a short list. A <code>RadioGroup</code> holds the value and names its
+      native radios, so each <code>RadioButton</code> only needs a <code>value</code>.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/components/radio-button/overview',
+  overview: ex.Overview!,
+  overviewStage: 'start',
+  whenToUse: {
+    use: [
+      'Choosing one option from 2 to about 5 that should all be visible.',
+      'A choice that applies when the form is submitted.',
+      'Options that need a short description next to each.',
+    ],
+    instead: [
+      <><a href="#select">Select</a> for longer lists, or to save space.</>,
+      <><a href="#checkbox">Checkbox</a> when several options, or none, can be chosen.</>,
+      <><a href="#switch">Switch</a> for a single on/off setting.</>,
+      <><a href="#button-group">ButtonGroup</a> for a compact segmented choice.</>,
+    ],
+  },
+  anatomy: {
+    tree: {
+      name: 'RadioGroup',
+      required: true,
+      note: 'value, name, disabled',
+      children: [
+        { name: 'RadioGroupLabel', note: 'the name, first' },
+        { name: 'RadioButton', required: true, note: 'one per option' },
+      ],
+    },
+    note: (
+      <>
+        <p>
+          The group is a <code>&lt;fieldset role="radiogroup"&gt;</code> and <code>RadioGroupLabel</code> its{' '}
+          <code>&lt;legend&gt;</code>, which names it; without one, pass <code>aria-label</code> or{' '}
+          <code>aria-labelledby</code>.
+        </p>
+        <p>
+          Radios don't need to be direct children: <code>useRadioGroup()</code> reads the group's{' '}
+          <code>{'{ name, value, disabled }'}</code> from any descendant. A radio with its own <code>checked</code>,{' '}
+          <code>defaultChecked</code> or <code>name</code> doesn't take that from the group. A <code>RadioButton</code> also
+          works alone, with native props.
+        </p>
+      </>
+    ),
+  },
+  examples: [
+    {
+      id: 'controlled',
+      title: 'Controlled',
+      description: <p>The value lives in the group; a radio's own <code>onChange</code> runs before the group's <code>onValueChange</code>.</p>,
+      file: ex.Controlled!,
+      stage: 'start',
+    },
+    { id: 'horizontal', title: 'In a row', file: ex.Horizontal!, stage: 'start' },
+    { id: 'disabled', title: 'Disabled', file: ex.Disabled!, stage: 'start' },
+    { id: 'in-a-form', title: 'In a form', description: <p>With <code>required</code>, submitting without a choice is stopped by the browser.</p>, file: ex.InAForm!, stage: 'start' },
+    {
+      id: 'custom-option',
+      title: 'Custom option with useRadioGroup',
+      description: <p>Each option reads the group's value and highlights itself when chosen.</p>,
+      file: ex.CustomOption!,
+      stage: 'start',
+    },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    keyboard: {
+      rows: [
+        { keys: ['Tab'], actions: ['Enters the group on the selected radio (or the first): one Tab stop for the whole group.'] },
+        { keys: ['↓', '→'], actions: ['Selects the next option, skipping disabled ones; wraps at the end (not in Safari).'] },
+        { keys: ['↑', '←'], actions: ['Selects the previous option; wraps at the start (not in Safari).'] },
+        { keys: ['Space'], actions: ['Selects the focused radio.'] },
+      ],
+    },
+    notes: [
+      {
+        title: 'Pattern',
+        body: 'Native radios with a shared name, in a fieldset with role="radiogroup" (WAI-ARIA APG radio group). The browser handles the keyboard and announces the position in the group.',
+      },
+      { title: 'Name', body: "The label text is each radio's name; RadioGroupLabel (a legend) names the group." },
+      {
+        title: 'Focus ring',
+        body: 'Safari drops :focus-visible on a radio reached with the arrows; matekit marks it so the focus ring still shows.',
+      },
+      { title: 'Disabled', body: 'disabled on the group is the fieldset’s: it disables every radio inside, also those that don’t read the group.' },
+    ],
+  },
+  decisions: [
+    { text: <>The value lives in the group (<code>value</code>, <code>defaultValue</code>, <code>onValueChange(value, event)</code>) and is shared by context, so both are Client components.</>, adrs: [12, 34] },
+    { text: 'Native radios and fieldset: no roving focus of our own; keyboard and form submission are the browser’s.', adrs: [12] },
+    { text: <><code>useRadioGroup()</code> is public, to compose custom options.</>, adrs: [12] },
+  ],
+  testBench: TestBench,
+}
+
+export function RadioButtonPage() {
+  return <ComponentPage doc={radioButtonDoc} />
 }

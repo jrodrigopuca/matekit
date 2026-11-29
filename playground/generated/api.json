@@ -1011,6 +1011,7 @@
           "type": "IconButtonShape",
           "required": false,
           "description": "Resting shape. When pressed it becomes squarer; when a toggle is selected, round becomes\nsquare and square becomes round.",
+          "default": "round",
           "values": [
             "'round'",
             "'square'"
@@ -1451,13 +1452,13 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name (becomes `aria-label`), for example \"Uploading photo\"."
+          "description": "Accessible name as text (becomes `aria-label`)."
         },
         {
           "name": "aria-labelledby",
           "type": "string",
           "required": false,
-          "description": "Id of the visible label that names the indicator."
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
         },
         {
           "name": "contained",
@@ -1507,13 +1508,13 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name (becomes `aria-label`), for example \"Uploading photo\"."
+          "description": "Accessible name as text (becomes `aria-label`)."
         },
         {
           "name": "aria-labelledby",
           "type": "string",
           "required": false,
-          "description": "Id of the visible label that names the indicator."
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
         },
         {
           "name": "value",
@@ -1575,13 +1576,13 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name (becomes `aria-label`), for example \"Uploading photo\"."
+          "description": "Accessible name as text (becomes `aria-label`)."
         },
         {
           "name": "aria-labelledby",
           "type": "string",
           "required": false,
-          "description": "Id of the visible label that names the indicator."
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
         },
         {
           "name": "value",
@@ -1740,13 +1741,13 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name (becomes `aria-label`), for example \"Uploading photo\"."
+          "description": "Accessible name as text (becomes `aria-label`)."
         },
         {
           "name": "aria-labelledby",
           "type": "string",
           "required": false,
-          "description": "Id of the visible label that names the indicator."
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
         },
         {
           "name": "aria-label",
@@ -1900,13 +1901,13 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name (becomes `aria-label`), for example \"Uploading photo\"."
+          "description": "Accessible name as text (becomes `aria-label`)."
         },
         {
           "name": "aria-labelledby",
           "type": "string",
           "required": false,
-          "description": "Id of the visible label that names the indicator."
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
         },
         {
           "name": "ref",
@@ -1950,13 +1951,13 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name (becomes `aria-label`), for example \"Uploading photo\"."
+          "description": "Accessible name as text (becomes `aria-label`)."
         },
         {
           "name": "aria-labelledby",
           "type": "string",
           "required": false,
-          "description": "Id of the visible label that names the indicator."
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
         },
         {
           "name": "ref",
@@ -3416,6 +3417,7 @@
           "type": "IconButtonShape",
           "required": false,
           "description": "Resting shape. When pressed it becomes squarer; when a toggle is selected, round becomes\nsquare and square becomes round.",
+          "default": "round",
           "values": [
             "'round'",
             "'square'"
@@ -5747,13 +5749,13 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name (becomes `aria-label`), for example \"Uploading photo\"."
+          "description": "Accessible name as text (becomes `aria-label`)."
         },
         {
           "name": "aria-labelledby",
           "type": "string",
           "required": false,
-          "description": "Id of the visible label that names the indicator."
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
         },
         {
           "name": "aria-label",
@@ -5920,13 +5922,13 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name (becomes `aria-label`), for example \"Uploading photo\"."
+          "description": "Accessible name as text (becomes `aria-label`)."
         },
         {
           "name": "aria-labelledby",
           "type": "string",
           "required": false,
-          "description": "Id of the visible label that names the indicator."
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
         },
         {
           "name": "clearLabel",
@@ -6622,7 +6624,8 @@
           "name": "orientation",
           "type": "ButtonGroupOrientation",
           "required": false,
-          "description": "Buttons in a row (the default) or in a column. In a column, the arrows are up and down.",
+          "description": "Buttons in a row or in a column. In a column, the arrows are up and down.",
+          "default": "horizontal",
           "values": [
             "'horizontal'",
             "'vertical'"
@@ -6645,13 +6648,13 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible name (becomes `aria-label`), for example \"Uploading photo\"."
+          "description": "Accessible name as text (becomes `aria-label`)."
         },
         {
           "name": "aria-labelledby",
           "type": "string",
           "required": false,
-          "description": "Id of the visible label that names the indicator."
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
         },
         {
           "name": "selectionMode",
@@ -6768,6 +6771,7 @@
           "type": "IconButtonShape",
           "required": false,
           "description": "Resting shape. When pressed it becomes squarer; when a toggle is selected, round becomes\nsquare and square becomes round.",
+          "default": "round",
           "values": [
             "'round'",
             "'square'"

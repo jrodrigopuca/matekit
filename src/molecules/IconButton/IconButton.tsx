@@ -32,7 +32,7 @@ interface IconButtonOwnProps {
   width?: IconButtonWidth | undefined
   /**
    * Resting shape. When pressed it becomes squarer; when a toggle is selected, round becomes
-   * square and square becomes round.
+   * square and square becomes round. Defaults to `round`.
    */
   shape?: IconButtonShape | undefined
   /** The icon. */

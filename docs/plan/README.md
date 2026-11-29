@@ -632,6 +632,7 @@ código que se ve es el que corre), la plantilla y la navegación de P1, y tres 
 Select, Dialog) con prueba de que la API generada coincide con los tipos.
 **P3. El resto de las páginas** con la plantilla, en inglés (incluye `playground/strings-es.ts`: decidir en
 P1 si queda como ejemplo de traducción).
+Avance: **tanda 1 hecha el 2026-11-29** (agente, sin cerrar P3): los grupos Actions e Inputs con la plantilla, en inglés y con ejemplos en archivos: `icon-button`, `button-group`, `split-button`, `fab`, `fab-menu`, `menu`, `toolbar`, `text-field`, `checkbox`, `radio-button`, `switch`, `slider` y `chips` (ids del DOM y `#menu?open=…` intactos). Quedan Navigation y Containment, después Feedback y Foundations, y las guías nuevas Theming y Server Components.
 **P4. Publicación en GitHub Pages** en `https://jrodrigopuca.github.io/matekit/` (decidido con el autor el
 2026-11-29). El flujo de despliegue (build del playground con la base `/matekit/` y la acción oficial de Pages)
 se prepara en P2; activar Pages en la configuración del repositorio lo hace el autor. Los avisos de la

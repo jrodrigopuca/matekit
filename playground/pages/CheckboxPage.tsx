@@ -1,82 +1,53 @@
 import { useState } from 'react'
-import { Checkbox } from '../../src/index.ts'
+import { Checkbox } from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, TextKnob, TryItStage } from '../site/Knobs.tsx'
 
-const FRUITS = ['Manzana', 'Banana', 'Naranja']
+const ex = exampleFiles(
+  import.meta.glob('../examples/checkbox/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/checkbox/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
 
-export function CheckboxPage() {
+type CheckState = 'unchecked' | 'checked' | 'indeterminate'
+
+function TryIt() {
+  const [state, setState] = useState<CheckState>('checked')
   const [error, setError] = useState(false)
   const [disabled, setDisabled] = useState(false)
-  const [picked, setPicked] = useState<string[]>(['Banana'])
+  const [label, setLabel] = useState('Label')
 
-  const all = picked.length === FRUITS.length
-  const some = picked.length > 0 && !all
+  const code = [
+    '<Checkbox',
+    state === 'checked' && 'checked',
+    state === 'indeterminate' && 'indeterminate',
+    error && 'error',
+    disabled && 'disabled',
+    'onChange={…}',
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .concat(`>${label}</Checkbox>`)
 
   return (
     <>
-      <section className="pg-section">
-        <h2>Interactivo: seleccionar todo</h2>
-        <div className="pg-controls">
-          <label className="pg-check">
-            <input type="checkbox" checked={error} onChange={(e) => setError(e.target.checked)} />
-            Error
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={disabled} onChange={(e) => setDisabled(e.target.checked)} />
-            Deshabilitado
-          </label>
-        </div>
-        <div className="pg-stage" style={{ placeItems: 'center start', padding: 24 }}>
-          <div style={{ display: 'grid' }}>
-            <Checkbox
-              checked={all}
-              indeterminate={some}
-              error={error}
-              disabled={disabled}
-              onChange={() => setPicked(all ? [] : FRUITS)}
-            >
-              Todas las frutas
-            </Checkbox>
-            <div style={{ display: 'grid', paddingInlineStart: 32 }}>
-              {FRUITS.map((f) => (
-                <Checkbox
-                  key={f}
-                  checked={picked.includes(f)}
-                  error={error}
-                  disabled={disabled}
-                  onChange={(e) =>
-                    setPicked(e.target.checked ? [...picked, f] : picked.filter((p) => p !== f))
-                  }
-                >
-                  {f}
-                </Checkbox>
-              ))}
-            </div>
-          </div>
-        </div>
-        <p className="pg-hint">
-          Seleccionadas: {picked.join(', ') || 'ninguna'}. La casilla de arriba queda indeterminada
-          cuando solo algunas están marcadas.
-        </p>
-      </section>
-
-      <section className="pg-section">
-        <h2>Estados</h2>
-        <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(4, max-content)' }}>
-          <span />
-          {['Normal', 'Error', 'Deshabilitado'].map((h) => (
-            <span key={h} className="pg-col-head">{h}</span>
-          ))}
-          {(
-            [
-              ['Sin marcar', {}],
-              ['Marcado', { defaultChecked: true }],
-              ['Indeterminado', { indeterminate: true }],
-            ] as const
-          ).map(([name, props]) => (
-            <Row key={name} name={name} props={props} />
-          ))}
-        </div>
-      </section>
+      <Knobs>
+        <EnumKnob<CheckState> label="State" value={state} options={['unchecked', 'checked', 'indeterminate']} onChange={setState} />
+        <TextKnob label="Label" value={label} onChange={setLabel} />
+        <BoolKnob label="Error" value={error} onChange={setError} />
+        <BoolKnob label="Disabled" value={disabled} onChange={setDisabled} />
+      </Knobs>
+      <TryItStage code={code}>
+        <Checkbox
+          checked={state === 'checked'}
+          indeterminate={state === 'indeterminate'}
+          error={error}
+          disabled={disabled}
+          onChange={(e) => setState(e.target.checked ? 'checked' : 'unchecked')}
+        >
+          {label}
+        </Checkbox>
+      </TryItStage>
     </>
   )
 }
@@ -85,9 +56,112 @@ function Row({ name, props }: { name: string; props: { defaultChecked?: boolean;
   return (
     <>
       <span className="pg-row-head">{name}</span>
-      <Checkbox {...props}>Etiqueta</Checkbox>
-      <Checkbox {...props} error>Etiqueta</Checkbox>
-      <Checkbox {...props} disabled>Etiqueta</Checkbox>
+      <Checkbox {...props}>Label</Checkbox>
+      <Checkbox {...props} error>
+        Label
+      </Checkbox>
+      <Checkbox {...props} disabled>
+        Label
+      </Checkbox>
     </>
   )
+}
+
+// Banco de pruebas: la matriz de estados de antes, en inglés (la página vieja no tenía ids propios).
+function TestBench() {
+  return (
+    <>
+      <h3>States</h3>
+      <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(4, max-content)' }}>
+        <span />
+        {['Default', 'Error', 'Disabled'].map((h) => (
+          <span key={h} className="pg-col-head">
+            {h}
+          </span>
+        ))}
+        {(
+          [
+            ['Unchecked', {}],
+            ['Checked', { defaultChecked: true }],
+            ['Indeterminate', { indeterminate: true }],
+          ] as const
+        ).map(([name, props]) => (
+          <Row key={name} name={name} props={props} />
+        ))}
+      </div>
+    </>
+  )
+}
+
+export const checkboxDoc: ComponentDoc = {
+  components: ['Checkbox'],
+  summary: (
+    <p>
+      Lets people turn options on or off, one or several from a list, on a native{' '}
+      <code>&lt;input type="checkbox"&gt;</code> that works in forms.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/components/checkbox/overview',
+  overview: ex.Overview!,
+  overviewStage: 'start',
+  whenToUse: {
+    use: [
+      'Choosing several options from a list, or none.',
+      'A single option that applies when the form is submitted ("I accept the terms").',
+      'A parent that checks or clears its children, with the indeterminate state.',
+    ],
+    instead: [
+      <><a href="#switch">Switch</a> for a setting that takes effect right away.</>,
+      <><a href="#radio-button">RadioButton</a> when exactly one option can be chosen.</>,
+      <><a href="#chips">FilterChip</a> for filters in a compact row.</>,
+    ],
+  },
+  examples: [
+    {
+      id: 'select-all',
+      title: 'Select all',
+      description: (
+        <p>
+          <code>indeterminate</code> shows that only some children are checked. It is a DOM property, applied on every
+          render, so the checkbox keeps following the prop after a click.
+        </p>
+      ),
+      file: ex.SelectAll!,
+      stage: 'start',
+    },
+    { id: 'in-a-form', title: 'In a form', description: <p>Submitting without the required box is stopped by the browser.</p>, file: ex.InAForm!, stage: 'start' },
+    { id: 'error-and-disabled', title: 'Error and disabled', file: ex.ErrorAndDisabled!, stage: 'start' },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    keyboard: {
+      rows: [
+        { keys: ['Tab'], actions: ['Moves focus to the checkbox (and shows the focus ring).'] },
+        { keys: ['Space'], actions: ['Checks or clears it.'] },
+      ],
+    },
+    notes: [
+      { title: 'Name', body: 'The label text is the accessible name; clicking it also toggles the checkbox.' },
+      {
+        title: 'States',
+        body: (
+          <>
+            Native <code>checked</code>, <code>indeterminate</code> (announced as mixed) and <code>disabled</code>. With{' '}
+            <code>error</code> the input gets <code>aria-invalid</code>.
+          </>
+        ),
+      },
+      { title: 'Target size', body: 'The input covers a 48 × 48 touch area around the box.' },
+      { title: 'Contrast', body: 'In forced colors the box keeps a visible border and mark.' },
+    ],
+  },
+  decisions: [
+    { text: 'A molecule on a native checkbox inside a label: forms, keyboard and screen readers work with no extra code.', adrs: [2] },
+    { text: <>Client only because <code>indeterminate</code> is a DOM property, not an attribute.</>, adrs: [3] },
+  ],
+  testBench: TestBench,
+}
+
+export function CheckboxPage() {
+  return <ComponentPage doc={checkboxDoc} />
 }

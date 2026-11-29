@@ -1,5 +1,6 @@
-// Nombre accesible obligatorio de los indicadores sin texto visible (LoadingIndicator,
-// LinearProgressIndicator y CircularProgressIndicator): ARIA exige nombre en un `progressbar`.
+// Nombre accesible obligatorio de los componentes sin texto visible propio que los nombre: los
+// indicadores (LoadingIndicator, LinearProgressIndicator y CircularProgressIndicator, porque ARIA exige
+// nombre en un `progressbar`), Slider y RangeSlider, ButtonGroup, Toolbar y Search.
 // Puede venir de tres lados, y el tipo exige al menos uno:
 // - `label`: un texto propio, que el componente pone en `aria-label`;
 // - `aria-labelledby`: el id de una etiqueta visible (manda sobre `aria-label` en el cálculo del
@@ -10,14 +11,14 @@
 /** Accessible name props: `label`, `aria-labelledby` or `aria-label` (at least one). */
 export type AccessibleNameProps =
   | {
-      /** Accessible name (becomes `aria-label`), for example "Uploading photo". */
+      /** Accessible name as text (becomes `aria-label`). */
       label: string
       'aria-labelledby'?: string | undefined
       'aria-label'?: undefined
     }
   | {
       label?: undefined
-      /** Id of the visible label that names the indicator. */
+      /** Id of a visible element whose text names the component (`aria-labelledby`). */
       'aria-labelledby': string
       'aria-label'?: string | undefined
     }

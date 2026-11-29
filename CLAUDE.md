@@ -413,6 +413,9 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
   - `:hover` desde un popover abierto (Select, comprobado el 2026-11-29): Firefox lo pasa a los ancestros
     del DOM del popover aunque esté en la capa superior (el campo que contiene la lista toma su hover);
     Chrome y WebKit no. Un `:has([popover]:hover)` en la exclusión lo resuelve en los tres.
+- Roboto Flex (F1, comprobado el 2026-11-29): WebKit en Linux (el del CI) no aplica
+  `font-optical-sizing: auto` con el eje `opsz` (el ancho a 57 px da igual con y sin él); el de macOS sí.
+  `src/test/fonts.test.tsx` saltea esa comprobación solo en WebKit sobre Linux.
 - axe en Firefox (Select, comprobado el 2026-11-29): `axe.commons.text.accessibleText` (la regla
   `aria-input-field-name`) sobre un combobox **abierto** nombrado por `aria-labelledby` deja a Firefox sin
   memoria y tira abajo la página entera de pruebas: la corrida se corta con "The firefox page crashed" y

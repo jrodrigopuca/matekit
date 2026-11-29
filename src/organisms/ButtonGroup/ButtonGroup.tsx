@@ -83,7 +83,7 @@ interface ButtonGroupBaseProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'defaultValue' | 'aria-label' | 'aria-labelledby' | 'aria-orientation'> {
   /** Defaults to `standard`. */
   variant?: ButtonGroupVariant | undefined
-  /** Buttons in a row (the default) or in a column. In a column, the arrows are up and down. */
+  /** Buttons in a row or in a column. In a column, the arrows are up and down. Defaults to `horizontal`. */
   orientation?: ButtonGroupOrientation | undefined
   /**
    * Button, IconButton (also wrapped in a Tooltip), ButtonGroupItem or ButtonGroupIconItem, all the

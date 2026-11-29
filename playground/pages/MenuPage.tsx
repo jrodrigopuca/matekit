@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   Button,
   CheckIcon,
@@ -18,16 +18,98 @@ import {
   SettingsIcon,
   ShareIcon,
   StarIcon,
-} from '../../src/index.ts'
+  type MenuColor,
+} from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, TryItStage } from '../site/Knobs.tsx'
 
+const ex = exampleFiles(
+  import.meta.glob('../examples/menu/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/menu/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
+
+const COLORS: MenuColor[] = ['standard', 'vibrant']
+
+function TryIt() {
+  const [color, setColor] = useState<MenuColor>('standard')
+  const [icons, setIcons] = useState(true)
+  const [disabled, setDisabled] = useState(false)
+  const [keepOpen, setKeepOpen] = useState(false)
+  const [log, setLog] = useState<string[]>([])
+  const note = (line: string) => setLog((l) => [line, ...l].slice(0, 4))
+  const items = [
+    { text: 'Edit', Icon: EditIcon, icon: 'EditIcon' },
+    { text: 'Share', Icon: ShareIcon, icon: 'ShareIcon', disabled },
+    { text: 'Download', Icon: DownloadIcon, icon: 'DownloadIcon' },
+  ]
+  const code = [
+    '<Menu onOpenChange={(open, reason) => …}>',
+    '  <MenuTrigger><IconButton label="More options"><MoreVertIcon /></IconButton></MenuTrigger>',
+    color === 'standard' ? '  <MenuContent>' : `  <MenuContent color="${color}">`,
+    ...items.map(
+      (i) =>
+        `    <MenuItem${i.disabled ? ' disabled' : ''}${keepOpen ? ' onSelect={(e) => e.preventDefault()}' : ''}>${icons ? `<MenuItemLeading><${i.icon} /></MenuItemLeading>` : ''}${i.text}</MenuItem>`,
+    ),
+    '  </MenuContent>',
+    '</Menu>',
+  ].join('\n')
+  return (
+    <>
+      <Knobs>
+        <EnumKnob label="Color" value={color} options={COLORS} onChange={setColor} />
+        <BoolKnob label="Leading icons" value={icons} onChange={setIcons} />
+        <BoolKnob label="Disabled item" value={disabled} onChange={setDisabled} />
+        <BoolKnob label="Keep open on select" value={keepOpen} onChange={setKeepOpen} />
+      </Knobs>
+      <TryItStage
+        code={code}
+        log={
+          <pre className="site-code site-log" aria-live="polite">
+            {log.join('\n') || 'Events show up here.'}
+          </pre>
+        }
+      >
+        <Menu onOpenChange={(open, reason) => note(`onOpenChange(${open}, "${reason}")`)}>
+          <MenuTrigger>
+            <IconButton label="More options">
+              <MoreVertIcon />
+            </IconButton>
+          </MenuTrigger>
+          <MenuContent color={color}>
+            {items.map(({ text, Icon, disabled: off }) => (
+              <MenuItem
+                key={text}
+                disabled={off}
+                onSelect={(e) => {
+                  if (keepOpen) e.preventDefault()
+                  note(`onSelect: ${text}`)
+                }}
+              >
+                {icons && (
+                  <MenuItemLeading>
+                    <Icon />
+                  </MenuItemLeading>
+                )}
+                {text}
+              </MenuItem>
+            ))}
+          </MenuContent>
+        </Menu>
+      </TryItStage>
+    </>
+  )
+}
+
+// Banco de pruebas: los casos de antes, controlados para abrir uno desde la URL (`#menu?open=…`).
 type Case = 'basic' | 'selected' | 'disabled' | 'vibrant' | 'edge'
 
 const CASES: Record<Case, string> = {
-  basic: 'Básico',
-  selected: 'Con iconos y seleccionado',
-  disabled: 'Con deshabilitados',
+  basic: 'Basic',
+  selected: 'With icons and selected',
+  disabled: 'With disabled items',
   vibrant: 'Vibrant',
-  edge: 'Cerca del borde',
+  edge: 'Near the edge',
 }
 
 /** Caso abierto al cargar, desde la URL (`#menu?open=selected`): solo para capturas. */
@@ -37,12 +119,24 @@ function initialCase(): Case | null {
 }
 
 type Sort = 'name' | 'date' | 'size'
-const SORTS: Record<Sort, string> = { name: 'Nombre', date: 'Fecha', size: 'Tamaño' }
+const SORTS: Record<Sort, string> = { name: 'Name', date: 'Date', size: 'Size' }
 
-export function MenuPage() {
-  // Todos los menús son controlados para poder abrir uno desde la URL; el de "Vibrant" deja
-  // ver además el modo no controlado si se quita `open`.
+function TestBench() {
   const [openCase, setOpenCase] = useState<Case | null>(initialCase)
+  // El caso "cerca del borde" es un botón fijo en la esquina: solo se dibuja si la URL lo pide
+  // (#menu?open=edge), así no flota sobre toda la página de documentación.
+  const [showEdge, setShowEdge] = useState(() => initialCase() === 'edge')
+  // El enlace de la nota cambia el hash sin recargar: escucharlo para dibujar el caso y abrirlo.
+  useEffect(() => {
+    const onHash = () => {
+      if (initialCase() === 'edge') {
+        setShowEdge(true)
+        setOpenCase('edge')
+      }
+    }
+    addEventListener('hashchange', onHash)
+    return () => removeEventListener('hashchange', onHash)
+  }, [])
   const [log, setLog] = useState<string[]>([])
   const [sort, setSort] = useState<Sort>('name')
   const [hidden, setHidden] = useState(false)
@@ -56,115 +150,112 @@ export function MenuPage() {
 
   return (
     <>
-      <section className="pg-section">
-        <h2>Casos</h2>
-        <div className="pg-controls" style={{ alignItems: 'center' }}>
-          <Labeled label={CASES.basic}>
-            <Menu {...control('basic')}>
-              <MenuTrigger>
-                <IconButton label="Más opciones"><MoreVertIcon /></IconButton>
-              </MenuTrigger>
-              <MenuContent>
-                <MenuItem onSelect={() => note('Editar')}>Editar</MenuItem>
-                <MenuItem onSelect={() => note('Compartir')}>Compartir</MenuItem>
-                <MenuItem onSelect={() => note('Descargar')}>Descargar</MenuItem>
-                <MenuDivider />
-                <MenuItem onSelect={() => note('Eliminar')}>Eliminar</MenuItem>
-              </MenuContent>
-            </Menu>
-          </Labeled>
+      <h3>Cases</h3>
+      <div className="pg-row" style={{ alignItems: 'start' }}>
+        <Labeled label={CASES.basic}>
+          <Menu {...control('basic')}>
+            <MenuTrigger>
+              <IconButton label="More options"><MoreVertIcon /></IconButton>
+            </MenuTrigger>
+            <MenuContent>
+              <MenuItem onSelect={() => note('Edit')}>Edit</MenuItem>
+              <MenuItem onSelect={() => note('Share')}>Share</MenuItem>
+              <MenuItem onSelect={() => note('Download')}>Download</MenuItem>
+              <MenuDivider />
+              <MenuItem onSelect={() => note('Delete')}>Delete</MenuItem>
+            </MenuContent>
+          </Menu>
+        </Labeled>
 
-          <Labeled label={CASES.selected}>
-            <Menu {...control('selected')}>
-              <MenuTrigger><Button variant="tonal">Ordenar: {SORTS[sort]}</Button></MenuTrigger>
-              <MenuContent>
-                {(Object.keys(SORTS) as Sort[]).map((s) => (
-                  <MenuItem key={s} type="radio" selected={sort === s} onSelect={() => { setSort(s); note(`Orden: ${SORTS[s]}`) }}>
-                    <MenuItemLeading>{sort === s ? <CheckIcon /> : null}</MenuItemLeading>
-                    {SORTS[s]}
-                  </MenuItem>
-                ))}
-                <MenuDivider />
-                <MenuItem
-                  type="checkbox"
-                  selected={hidden}
-                  onSelect={(e) => {
-                    // Un checkbox no cierra el menú: se puede cambiar varias veces.
-                    e.preventDefault()
-                    setHidden(!hidden)
-                    note(`Ocultos: ${!hidden ? 'sí' : 'no'}`)
-                  }}
-                >
-                  <MenuItemLeading>{hidden ? <CheckIcon /> : null}</MenuItemLeading>
-                  Mostrar ocultos
+        <Labeled label={CASES.selected}>
+          <Menu {...control('selected')}>
+            <MenuTrigger><Button variant="tonal">Sort: {SORTS[sort]}</Button></MenuTrigger>
+            <MenuContent>
+              {(Object.keys(SORTS) as Sort[]).map((s) => (
+                <MenuItem key={s} type="radio" selected={sort === s} onSelect={() => { setSort(s); note(`Sort: ${SORTS[s]}`) }}>
+                  <MenuItemLeading>{sort === s ? <CheckIcon /> : null}</MenuItemLeading>
+                  {SORTS[s]}
                 </MenuItem>
-                <MenuItem type="checkbox" selected={starred} onSelect={() => setStarred(!starred)}>
-                  <MenuItemLeading><StarIcon filled={starred} /></MenuItemLeading>
-                  Solo destacados
-                </MenuItem>
-              </MenuContent>
-            </Menu>
-          </Labeled>
+              ))}
+              <MenuDivider />
+              <MenuItem
+                type="checkbox"
+                selected={hidden}
+                onSelect={(e) => {
+                  // Un checkbox no cierra el menú: se puede cambiar varias veces.
+                  e.preventDefault()
+                  setHidden(!hidden)
+                  note(`Hidden: ${!hidden ? 'yes' : 'no'}`)
+                }}
+              >
+                <MenuItemLeading>{hidden ? <CheckIcon /> : null}</MenuItemLeading>
+                Show hidden
+              </MenuItem>
+              <MenuItem type="checkbox" selected={starred} onSelect={() => setStarred(!starred)}>
+                <MenuItemLeading><StarIcon filled={starred} /></MenuItemLeading>
+                Starred only
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </Labeled>
 
-          <Labeled label={CASES.disabled}>
-            <Menu {...control('disabled')}>
-              <MenuTrigger><Button variant="outlined">Archivo</Button></MenuTrigger>
-              <MenuContent>
-                <MenuItem aria-keyshortcuts="Control+E" onSelect={() => note('Editar')}>
-                  <MenuItemLeading><EditIcon /></MenuItemLeading>Editar<MenuItemTrailing>Ctrl+E</MenuItemTrailing>
-                </MenuItem>
-                <MenuItem disabled>
-                  <MenuItemLeading><ShareIcon /></MenuItemLeading>Compartir<MenuItemTrailing>Ctrl+S</MenuItemTrailing>
-                </MenuItem>
-                <MenuItem onSelect={() => note('Descargar')}>
-                  <MenuItemLeading><DownloadIcon /></MenuItemLeading>Descargar
-                </MenuItem>
-                <MenuDivider />
-                <MenuItem disabled>
-                  <MenuItemLeading><DeleteIcon /></MenuItemLeading>Eliminar
-                </MenuItem>
-              </MenuContent>
-            </Menu>
-          </Labeled>
+        <Labeled label={CASES.disabled}>
+          <Menu {...control('disabled')}>
+            <MenuTrigger><Button variant="outlined">File</Button></MenuTrigger>
+            <MenuContent>
+              <MenuItem aria-keyshortcuts="Control+E" onSelect={() => note('Edit')}>
+                <MenuItemLeading><EditIcon /></MenuItemLeading>Edit<MenuItemTrailing>Ctrl+E</MenuItemTrailing>
+              </MenuItem>
+              <MenuItem disabled>
+                <MenuItemLeading><ShareIcon /></MenuItemLeading>Share<MenuItemTrailing>Ctrl+S</MenuItemTrailing>
+              </MenuItem>
+              <MenuItem onSelect={() => note('Download')}>
+                <MenuItemLeading><DownloadIcon /></MenuItemLeading>Download
+              </MenuItem>
+              <MenuDivider />
+              <MenuItem disabled>
+                <MenuItemLeading><DeleteIcon /></MenuItemLeading>Delete
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </Labeled>
 
-          <Labeled label={CASES.vibrant}>
-            <Menu {...control('vibrant')}>
-              <MenuTrigger><IconButton variant="tonal" label="Ajustes"><SettingsIcon /></IconButton></MenuTrigger>
-              <MenuContent color="vibrant">
-                <MenuItem onSelect={() => note('Actualizar')}>
-                  <MenuItemLeading><RefreshIcon /></MenuItemLeading>Actualizar
-                </MenuItem>
-                <MenuItem type="radio" selected={sort === 'name'} onSelect={() => setSort('name')}>
-                  <MenuItemLeading><StarIcon filled={sort === 'name'} /></MenuItemLeading>Por nombre
-                </MenuItem>
-                <MenuItem type="radio" selected={sort === 'date'} onSelect={() => setSort('date')}>
-                  <MenuItemLeading><StarIcon filled={sort === 'date'} /></MenuItemLeading>Por fecha
-                </MenuItem>
-                <MenuDivider />
-                <MenuItem disabled><MenuItemLeading><DeleteIcon /></MenuItemLeading>Eliminar</MenuItem>
-              </MenuContent>
-            </Menu>
-          </Labeled>
-        </div>
-        <p className="pg-hint">
-          Enter, Espacio o flecha abajo abren y enfocan el primero; flecha arriba, el último. Flechas con vuelta,
-          Inicio/Fin, una letra para buscar, Escape o Tab cierran. Los deshabilitados se enfocan pero no se eligen. Para
-          abrir uno al cargar: <code>#menu?open=selected</code> ({Object.keys(CASES).join(', ')}). Últimos eventos:{' '}
-          {log.length ? log.join(' · ') : '—'}
-        </p>
-      </section>
+        <Labeled label={CASES.vibrant}>
+          <Menu {...control('vibrant')}>
+            <MenuTrigger><IconButton variant="tonal" label="Settings"><SettingsIcon /></IconButton></MenuTrigger>
+            <MenuContent color="vibrant">
+              <MenuItem onSelect={() => note('Refresh')}>
+                <MenuItemLeading><RefreshIcon /></MenuItemLeading>Refresh
+              </MenuItem>
+              <MenuItem type="radio" selected={sort === 'name'} onSelect={() => setSort('name')}>
+                <MenuItemLeading><StarIcon filled={sort === 'name'} /></MenuItemLeading>By name
+              </MenuItem>
+              <MenuItem type="radio" selected={sort === 'date'} onSelect={() => setSort('date')}>
+                <MenuItemLeading><StarIcon filled={sort === 'date'} /></MenuItemLeading>By date
+              </MenuItem>
+              <MenuDivider />
+              <MenuItem disabled><MenuItemLeading><DeleteIcon /></MenuItemLeading>Delete</MenuItem>
+            </MenuContent>
+          </Menu>
+        </Labeled>
+      </div>
+      <p className="site-caption" aria-live="polite">
+        Last events: {log.length ? log.join(' · ') : '—'}
+      </p>
 
       {/* Fijo en la esquina inferior derecha: el menú se da vuelta hacia arriba y hacia la izquierda. */}
+      {showEdge && (
       <div style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 1 }}>
         <Menu {...control('edge')}>
-          <MenuTrigger><IconButton variant="filled" label="Cerca del borde"><MoreVertIcon /></IconButton></MenuTrigger>
+          <MenuTrigger><IconButton variant="filled" label="Near the edge"><MoreVertIcon /></IconButton></MenuTrigger>
           <MenuContent>
-            <MenuItem onSelect={() => note('Borde: Editar')}><MenuItemLeading><EditIcon /></MenuItemLeading>Editar</MenuItem>
-            <MenuItem onSelect={() => note('Borde: Compartir')}><MenuItemLeading><ShareIcon /></MenuItemLeading>Compartir</MenuItem>
-            <MenuItem onSelect={() => note('Borde: Eliminar')}><MenuItemLeading><DeleteIcon /></MenuItemLeading>Eliminar</MenuItem>
+            <MenuItem onSelect={() => note('Edge: Edit')}><MenuItemLeading><EditIcon /></MenuItemLeading>Edit</MenuItem>
+            <MenuItem onSelect={() => note('Edge: Share')}><MenuItemLeading><ShareIcon /></MenuItemLeading>Share</MenuItem>
+            <MenuItem onSelect={() => note('Edge: Delete')}><MenuItemLeading><DeleteIcon /></MenuItemLeading>Delete</MenuItem>
           </MenuContent>
         </Menu>
       </div>
+      )}
     </>
   )
 }
@@ -172,8 +263,122 @@ export function MenuPage() {
 function Labeled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
-      <span className="pg-hint" style={{ margin: 0 }}>{label}</span>
+      <span className="site-caption">{label}</span>
       {children}
     </div>
   )
+}
+
+export const menuDoc: ComponentDoc = {
+  components: ['Menu', 'MenuTrigger', 'MenuContent', 'MenuItem', 'MenuItemLeading', 'MenuItemTrailing', 'MenuDivider'],
+  summary: (
+    <p>
+      A list of actions that opens from a button, with the WAI-ARIA menu button pattern. It sits next to its trigger in
+      the top layer and flips when it does not fit.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/components/menus/overview',
+  overview: ex.Overview!,
+  whenToUse: {
+    use: [
+      'Secondary actions behind a "More options" button, in an app bar, a card or a list item.',
+      'Actions that do not fit in a toolbar.',
+      'Options that change a view, like sorting (radio items) or showing hidden files (checkbox items).',
+    ],
+    instead: [
+      <><a href="#select">Select</a> for choosing a value in a form (a menu runs commands; a select holds a value).</>,
+      <><a href="#split-button">SplitButton</a> for a main action with alternatives next to it.</>,
+      <><a href="#fab-menu">FabMenu</a> for the variants of a screen's primary action.</>,
+      <><a href="#dialog">Dialog</a> when the choice needs explanation or confirmation.</>,
+    ],
+  },
+  anatomy: {
+    tree: {
+      name: 'Menu',
+      required: true,
+      note: 'renders no element',
+      children: [
+        { name: 'MenuTrigger', required: true, note: 'wraps a button' },
+        {
+          name: 'MenuContent',
+          required: true,
+          note: 'the popover',
+          children: [
+            { name: 'MenuItem', required: true, children: [{ name: 'MenuItemLeading', note: 'icon' }, { name: 'MenuItemTrailing', note: 'shortcut, icon' }] },
+            { name: 'MenuDivider', note: 'between groups' },
+          ],
+        },
+      ],
+    },
+    note: (
+      <>
+        <p>
+          <code>MenuTrigger</code> adds no element: its single child must be (or render) a <code>&lt;button&gt;</code> that
+          passes <code>id</code>, <code>style</code>, <code>ref</code>, the events and the <code>aria-*</code> attributes;{' '}
+          <code>Button</code> and <code>IconButton</code> do. Several children, text or nothing throws{' '}
+          <code>MK_TRIGGER_NOT_ELEMENT</code>.
+        </p>
+        <p>
+          A part outside its <code>Menu</code> throws <code>MK_PART_OUTSIDE_PARENT</code>. If an item's text mixes elements,
+          wrap it in a <code>&lt;span&gt;</code>.
+        </p>
+      </>
+    ),
+  },
+  examples: [
+    { id: 'icons-and-shortcuts', title: 'Icons, shortcuts and disabled items', description: <p>A disabled item is announced and focusable with the arrows, but does not activate.</p>, file: ex.IconsAndShortcuts! },
+    {
+      id: 'selectable-items',
+      title: 'Selectable items',
+      description: (
+        <p>
+          <code>selected</code> is announced as <code>aria-checked</code>. Separate a group of radio items from the rest with
+          dividers.
+        </p>
+      ),
+      file: ex.SelectableItems!,
+    },
+    { id: 'vibrant', title: 'Vibrant', description: <p>The kit's two color schemes, the same names as the Toolbar's.</p>, file: ex.Vibrant! },
+    { id: 'controlled', title: 'Controlled', file: ex.Controlled! },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    keyboard: {
+      columns: ['On the trigger', 'In the menu'],
+      rows: [
+        { keys: ['Enter', 'Space'], actions: ['Opens and focuses the first item', 'Chooses the item and closes'] },
+        { keys: ['↓'], actions: ['Opens and focuses the first item', 'Next item, wrapping around'] },
+        { keys: ['↑'], actions: ['Opens and focuses the last item', 'Previous item, wrapping around'] },
+        { keys: ['Home', 'End'], actions: ['—', 'First or last item'] },
+        { keys: ['A–Z'], actions: ['—', 'Focuses the next item starting with the letter'] },
+        { keys: ['Escape'], actions: ['—', 'Closes and returns focus to the trigger'] },
+        { keys: ['Tab'], actions: ['Moves on', 'Closes and moves to the next focusable'] },
+      ],
+    },
+    notes: [
+      { title: 'Pattern', body: 'WAI-ARIA APG menu button: the trigger gets aria-haspopup="menu", aria-expanded and aria-controls; the menu is role="menu", named after the trigger (aria-labelledby).' },
+      { title: 'Items', body: 'Items are buttons out of the Tab order: focus moves with the arrows. radio and checkbox items are menuitemradio and menuitemcheckbox with aria-checked.' },
+      { title: 'Choosing', body: <>Choosing calls <code>onSelect</code>, closes and returns focus to the trigger; <code>event.preventDefault()</code> keeps the menu open.</> },
+      { title: 'Pointer', body: 'A click outside the menu and the trigger closes it, without moving focus.' },
+    ],
+  },
+  diagnostics: ['MK_PART_OUTSIDE_PARENT', 'MK_TRIGGER_NOT_ELEMENT'],
+  decisions: [
+    { text: 'A popover in the top layer, placed with CSS anchor positioning, with a script fallback where anchor positioning is missing.', adrs: [7, 21] },
+    { text: <>Opening uses <code>open</code>, <code>defaultOpen</code> and <code>onOpenChange(open, reason)</code> with <code>MenuOpenChangeReason</code>; <code>color</code> is the color scheme.</>, adrs: [34] },
+    { text: 'Typeahead (a letter focuses the next item) is shared with Select.', adrs: [36] },
+    { text: 'Built from parts with flat names; the trigger is your own button.', adrs: [2] },
+  ],
+  testBench: TestBench,
+  testBenchNote: (
+    <>
+      Open a case from the URL with <code>#menu?open=basic</code> (also <code>selected</code>, <code>disabled</code>,{' '}
+      <code>vibrant</code> and <code>edge</code>). The edge case, a filled button fixed at the bottom right corner, is
+      only drawn when the URL asks for it: <a href="#menu?open=edge">open the edge case</a>.
+    </>
+  ),
+}
+
+export function MenuPage() {
+  return <ComponentPage doc={menuDoc} />
 }

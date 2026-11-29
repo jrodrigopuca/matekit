@@ -14,37 +14,37 @@ import { ButtonPage, buttonDoc } from './pages/ButtonPage.tsx'
 import { SelectPage, selectDoc } from './pages/SelectPage.tsx'
 import { DialogPage, dialogDoc } from './pages/DialogPage.tsx'
 import { CardPage } from './pages/CardPage.tsx'
-import { CheckboxPage } from './pages/CheckboxPage.tsx'
-import { ChipsPage } from './pages/ChipsPage.tsx'
+import { CheckboxPage, checkboxDoc } from './pages/CheckboxPage.tsx'
+import { ChipsPage, chipsDoc } from './pages/ChipsPage.tsx'
 import { SheetsPage } from './pages/SheetsPage.tsx'
 import { DividerPage } from './pages/DividerPage.tsx'
 import { ExamplesPage } from './pages/ExamplesPage.tsx'
-import { FabPage } from './pages/FabPage.tsx'
-import { FabMenuPage } from './pages/FabMenuPage.tsx'
-import { IconButtonPage } from './pages/IconButtonPage.tsx'
+import { FabPage, fabDoc } from './pages/FabPage.tsx'
+import { FabMenuPage, fabMenuDoc } from './pages/FabMenuPage.tsx'
+import { IconButtonPage, iconButtonDoc } from './pages/IconButtonPage.tsx'
 import { IconsPage } from './pages/IconsPage.tsx'
 import { InteractivePage } from './pages/InteractivePage.tsx'
 import { LayoutPage } from './pages/LayoutPage.tsx'
 import { ListPage } from './pages/ListPage.tsx'
 import { LoadingIndicatorPage } from './pages/LoadingIndicatorPage.tsx'
-import { MenuPage } from './pages/MenuPage.tsx'
+import { MenuPage, menuDoc } from './pages/MenuPage.tsx'
 import { NavigationBarPage } from './pages/NavigationBarPage.tsx'
 import { NavigationRailPage } from './pages/NavigationRailPage.tsx'
 import { NavigationSuitePage } from './pages/NavigationSuitePage.tsx'
 import { PaneScaffoldPage } from './pages/PaneScaffoldPage.tsx'
 import { ProgressIndicatorPage } from './pages/ProgressIndicatorPage.tsx'
-import { RadioButtonPage } from './pages/RadioButtonPage.tsx'
+import { RadioButtonPage, radioButtonDoc } from './pages/RadioButtonPage.tsx'
 import { SearchPage } from './pages/SearchPage.tsx'
 import { ShapesPage } from './pages/ShapesPage.tsx'
-import { SliderPage } from './pages/SliderPage.tsx'
-import { SwitchPage } from './pages/SwitchPage.tsx'
+import { SliderPage, sliderDoc } from './pages/SliderPage.tsx'
+import { SwitchPage, switchDoc } from './pages/SwitchPage.tsx'
 import { TabsPage } from './pages/TabsPage.tsx'
-import { TextFieldPage } from './pages/TextFieldPage.tsx'
+import { TextFieldPage, textFieldDoc } from './pages/TextFieldPage.tsx'
 import { SnackbarPage } from './pages/SnackbarPage.tsx'
 import { TooltipPage } from './pages/TooltipPage.tsx'
-import { ToolbarPage } from './pages/ToolbarPage.tsx'
-import { ButtonGroupPage } from './pages/ButtonGroupPage.tsx'
-import { SplitButtonPage } from './pages/SplitButtonPage.tsx'
+import { ToolbarPage, toolbarDoc } from './pages/ToolbarPage.tsx'
+import { ButtonGroupPage, buttonGroupDoc } from './pages/ButtonGroupPage.tsx'
+import { SplitButtonPage, splitButtonDoc } from './pages/SplitButtonPage.tsx'
 import { TopAppBarPage } from './pages/TopAppBarPage.tsx'
 import { TokensPage } from './pages/TokensPage.tsx'
 
@@ -105,21 +105,21 @@ export const PAGES: PageEntry[] = [
   legacy('interactive', 'Interactive', 'foundations', InteractivePage, ['atoms/Interactive', 'atoms/StateLayer', 'atoms/FocusRing', 'atoms/Ripple'], ['link', 'render', 'router']),
 
   component('button', 'Button', 'actions', ButtonPage, buttonDoc, ['action', 'link']),
-  legacy('icon-button', 'IconButton', 'actions', IconButtonPage, ['molecules/IconButton']),
-  legacy('button-group', 'ButtonGroup', 'actions', ButtonGroupPage, ['organisms/ButtonGroup'], ['segmented']),
-  legacy('split-button', 'SplitButton', 'actions', SplitButtonPage, ['organisms/SplitButton']),
-  legacy('fab', 'FAB', 'actions', FabPage, ['molecules/Fab'], ['floating action button']),
-  legacy('fab-menu', 'FabMenu', 'actions', FabMenuPage, ['organisms/FabMenu']),
-  legacy('menu', 'Menu', 'actions', MenuPage, ['organisms/Menu'], ['dropdown']),
-  legacy('toolbar', 'Toolbar', 'actions', ToolbarPage, ['organisms/Toolbar']),
+  component('icon-button', 'IconButton', 'actions', IconButtonPage, iconButtonDoc, ['icon', 'toggle', 'link']),
+  component('button-group', 'ButtonGroup', 'actions', ButtonGroupPage, buttonGroupDoc, ['segmented', 'segmented button', 'toggle group', 'useButtonGroup']),
+  component('split-button', 'SplitButton', 'actions', SplitButtonPage, splitButtonDoc, ['dropdown button', 'menu button']),
+  component('fab', 'FAB', 'actions', FabPage, fabDoc, ['floating action button', 'extended fab', 'primary action']),
+  component('fab-menu', 'FabMenu', 'actions', FabMenuPage, fabMenuDoc, ['fab menu', 'speed dial', 'floating action button']),
+  component('menu', 'Menu', 'actions', MenuPage, menuDoc, ['dropdown', 'menu button', 'context menu', 'overflow', 'more options']),
+  component('toolbar', 'Toolbar', 'actions', ToolbarPage, toolbarDoc, ['bottom app bar', 'action bar', 'floating toolbar', 'docked toolbar']),
 
-  legacy('text-field', 'TextField', 'inputs', TextFieldPage, ['molecules/TextField'], ['input', 'textarea']),
+  component('text-field', 'TextField', 'inputs', TextFieldPage, textFieldDoc, ['input', 'textarea', 'form', 'password', 'text input']),
   component('select', 'Select', 'inputs', SelectPage, selectDoc, ['dropdown', 'combobox', 'listbox', 'exposed dropdown menu']),
-  legacy('checkbox', 'Checkbox', 'inputs', CheckboxPage, ['molecules/Checkbox']),
-  legacy('radio-button', 'RadioButton', 'inputs', RadioButtonPage, ['molecules/RadioButton']),
-  legacy('switch', 'Switch', 'inputs', SwitchPage, ['molecules/Switch'], ['toggle']),
-  legacy('slider', 'Slider', 'inputs', SliderPage, ['molecules/Slider'], ['range']),
-  legacy('chips', 'Chips', 'inputs', ChipsPage, ['molecules/Chip']),
+  component('checkbox', 'Checkbox', 'inputs', CheckboxPage, checkboxDoc, ['check box', 'indeterminate', 'select all', 'form']),
+  component('radio-button', 'RadioButton', 'inputs', RadioButtonPage, radioButtonDoc, ['radio', 'RadioGroup', 'useRadioGroup', 'option', 'choice']),
+  component('switch', 'Switch', 'inputs', SwitchPage, switchDoc, ['toggle', 'on off', 'setting']),
+  component('slider', 'Slider', 'inputs', SliderPage, sliderDoc, ['range', 'RangeSlider', 'input range', 'volume']),
+  component('chips', 'Chips', 'inputs', ChipsPage, chipsDoc, ['chip', 'tag', 'filter', 'AssistChip', 'FilterChip', 'InputChip', 'SuggestionChip', 'token']),
 
   legacy('navigation-suite', 'NavigationSuite', 'navigation', NavigationSuitePage, ['organisms/NavigationSuite'], ['adaptive']),
   legacy('navigation-bar', 'NavigationBar', 'navigation', NavigationBarPage, ['organisms/NavigationBar'], ['bottom navigation']),

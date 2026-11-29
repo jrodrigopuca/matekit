@@ -270,6 +270,7 @@ export const buttonDoc: ComponentDoc = {
       { title: 'Motion and contrast', body: 'The shape change and the ripple follow the motion scheme and reduced motion; in forced colors the button keeps a visible border.' },
     ],
   },
+  diagnostics: ['MK_RENDER_NOT_ELEMENT'],
   decisions: [
     { text: <>A button, a link and a router link share one component with three forms: <code>href</code> or <code>render</code> choose the element.</>, adrs: [10, 20] },
     { text: 'Universal: no state or effects, so it renders in a Server Component; states are CSS.', adrs: [3] },
