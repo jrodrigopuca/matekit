@@ -11,6 +11,7 @@ import { modalNavigationRailStrings, type ModalNavigationRailStrings } from '../
 import { searchStrings, type SearchStrings } from '../organisms/Search/strings.ts'
 import { sideSheetStrings, type SideSheetStrings } from '../organisms/SideSheet/strings.ts'
 import { snackbarStrings, type SnackbarStrings } from '../organisms/Snackbar/strings.ts'
+import { splitButtonStrings, type SplitButtonStrings } from '../organisms/SplitButton/strings.ts'
 
 /** Los textos de todos los componentes, por componente; cada clave se llama como la prop que lo cambia. */
 export interface MatekitStrings {
@@ -20,6 +21,7 @@ export interface MatekitStrings {
   search: SearchStrings
   sideSheet: SideSheetStrings
   snackbar: SnackbarStrings
+  splitButton: SplitButtonStrings
 }
 
 /**
@@ -38,4 +40,5 @@ export const defaultStrings: MatekitStrings = {
   search: searchStrings,
   sideSheet: sideSheetStrings,
   snackbar: snackbarStrings,
+  splitButton: splitButtonStrings,
 }

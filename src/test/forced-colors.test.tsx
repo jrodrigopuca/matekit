@@ -89,6 +89,9 @@ import {
   Toolbar,
   ButtonGroup,
   ButtonGroupItem,
+  SplitButton,
+  SplitButtonAction,
+  SplitButtonTrigger,
   TopAppBar,
   TopAppBarActions,
   TopAppBarLeading,
@@ -916,6 +919,44 @@ describe('ButtonGroup', () => {
     expect(style(q(c, '.b')).backgroundColor).toBe(systemColor('Highlight'))
     expect(style(q(c, '.b')).color).toBe(systemColor('HighlightText'))
     expect(style(q(c, '.d')).color).toBe(systemColor('GrayText'))
+  })
+})
+
+describe('SplitButton', () => {
+  // Las dos partes conservan su forma con el contorno ButtonText del Button y el del menú abierto se
+  // marca con Highlight (split-button.css). Todo definido a mano: vale también en WebKit.
+  test('contorno ButtonText que sigue las esquinas, abierto en Highlight y deshabilitado en GrayText', async () => {
+    const c = await render(
+      <>
+        <SplitButton className="on">
+          <SplitButtonAction>Enviar</SplitButtonAction>
+          <Menu>
+            <SplitButtonTrigger />
+            <MenuContent><MenuItem>Programar</MenuItem></MenuContent>
+          </Menu>
+        </SplitButton>
+        <SplitButton className="off" disabled>
+          <SplitButtonAction>Guardar</SplitButtonAction>
+          <Menu>
+            <SplitButtonTrigger />
+            <MenuContent><MenuItem>Guardar como</MenuItem></MenuContent>
+          </Menu>
+        </SplitButton>
+      </>,
+    )
+    const a = style(q(c, '.on .mk-split-button-action'))
+    expect(a.outlineColor).toBe(systemColor('ButtonText'))
+    expect(a.outlineStyle).toBe('solid')
+    expect(a.borderTopLeftRadius).toBe('20px')
+    expect(a.borderTopRightRadius).toBe('4px')
+    const t = q(c, '.on .mk-split-button-trigger')
+    expect(style(t).outlineColor).toBe(systemColor('ButtonText'))
+    await userEvent.click(t)
+    await expect.poll(() => style(t).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(t).color).toBe(systemColor('HighlightText'))
+    expect(style(t).outlineColor).toBe(systemColor('Highlight'))
+    expect(style(q(c, '.off .mk-split-button-trigger')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off .mk-split-button-action')).color).toBe(systemColor('GrayText'))
   })
 })
 

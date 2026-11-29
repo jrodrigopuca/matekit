@@ -1243,6 +1243,53 @@ se pudo leer (la página carga con JavaScript; solo trae el título).
 | Esquinas interiores del connected con la interacción | **crecen** con hover, foco y presionado: 12 / 12 / 16 / 28 / 32 | se **achican** al presionar (`PressedInnerCornerCornerSize = CornerValueExtraSmall`, 8 → 4 en Small); hover y foco no cambian la forma | tokens de `@material/web`: presionado 4 / 4 / 4 / 12 / 16 (`pressed-inner-corner-corner-size`); labs: `:active` las achica, sin regla de hover ni foco | **Se achican al presionar, 4 / 4 / 4 / 12 / 16, y hover y foco no cambian la forma.** Es un conflicto real, no un error evidente del kit (sus variantes son coherentes). Decide la tercera fuente: los tokens de `@material/web` y, sobre todo, labs, una implementación de noviembre de 2026 que sigue al kit donde los tokens difieren (XS 4, square por tamaño) y aun así achica. Además, en toda la familia Expressive presionar vuelve más cuadrado (Button, IconButton). Confirmado con el autor el 2026-11-28. Revertir es cambiar dos variables por tamaño en `button-group.css` y sumar las de hover y foco. |
 | Colores del connected | toggle tonal: `secondary-container` / `secondary` | `ToggleButton` por defecto (los de su `toggleButtonColors`) | labs: el color del botón que se ponga | Vale el kit (tonal), por defecto en `ButtonGroupItem` dentro del connected. |
 
+## Split button
+
+Leído el 2026-11-28 (ítem 26, ADR-0032). Compose: `SplitButton.kt` (`SplitButtonLayout`, `SplitButtonDefaults`)
+y `tokens/SplitButton{XSmall,Small,Medium,Large,XLarge}Tokens.kt` (commit `76990c62ac`, del 2026-11-24; están
+los cinco tamaños), `HorizontalCenterOptically.kt` (mismo commit) y la muestra
+`samples/.../SplitButtonSamples.kt` (commit `110b235eb0`, del 2026-08-11). Tercera fuente: `@material/web`,
+`labs/gb/components/splitbutton/` (`split-button.scss`, `_split-button-tokens.scss`, `split-button-element.ts`;
+commit `22cc24473e`, del 2026-08-04); `docs/components/` no trae split button.
+
+### Lo que confirma
+
+- Separación 2 (`BetweenSpace = Space25`), alto del Button por tamaño (32 / 40 / 56 / 96 / 136) y
+  exteriores redondas (`OuterCornerCornerSizePercent = 50`, `ShapeDefaults.CornerFull`).
+- Interiores en reposo 4 / 4 / 4 / 8 / 12 (`InnerCornerCornerSize`: ExtraSmall, ExtraSmall, ExtraSmall,
+  Small, Medium), igual que el kit y labs.
+- **Las interiores crecen con hover y presionado**, como dice el kit: `InnerHoveredCornerCornerSize` =
+  `InnerPressedCornerCornerSize` = 8 / 12 / 12 / 20 / 20 (Small, Medium, Medium, LargeIncreased,
+  LargeIncreased); el kit da Small 4 → 12, igual. labs lo aplica con `:hover` y `:active` (sin regla de
+  foco). El código de Compose solo usa el presionado (`shapeByInteraction`, sin hover: es táctil), pero
+  sus tokens tienen el de hover con el mismo valor. **No hay conflicto** (a diferencia del ButtonGroup
+  connected, donde Compose y labs achicaban): se sigue al kit.
+- Trailing: icono 22 / 22 / 26 / 38 / 50 (`TrailingIconSize`) y ancho 48 / 48 / 56 / 96 / 136 (relleno 13,
+  13, 15, 29 y 43 a cada lado del icono), igual que el kit.
+- Trailing abierto: redondo entero (`TrailingInnerSelectedCornerCornerSizePercent = 50`,
+  `TrailingCheckedShape = CircleShape`) con el color del contenido encima al `PressedOpacity` (10 %), como el
+  "Selected" del kit. labs: redondo con `:has(:popover-open)`.
+
+### Datos nuevos (el kit no los trae)
+
+- Presionado gana sobre abierto (`shapeByInteraction`: `pressed` antes que `checked`). labs, por
+  especificidad, deja ganar al abierto; se sigue a Compose, como en el ButtonGroup (ADR-0031).
+- Flecha girada 180° al abrir: la muestra de Compose (`animateFloatAsState(if (checked) 180f else 0f)`,
+  `KeyboardArrowDown`) y labs (`rotate(180deg)` con `:has(:popover-open)`). El kit no la dibuja girada.
+- Accesibilidad en la muestra: el trailing lleva `contentDescription` y `stateDescription`
+  "Expanded"/"Collapsed" (en web, `aria-expanded`); el menú es un `DropdownMenu` aparte. labs: dos `<button>`
+  en ranuras, el del menú con `popovertarget`.
+- `SplitButtonLayout` mide primero el trailing (prioridad de ancho) y le da al leading lo que queda; los
+  dos con el mismo alto.
+
+### Diferencias menores y cómo se resolvieron
+
+| Tema | Kit | Compose | Tercera fuente (labs) | Decisión |
+|---|---|---|---|---|
+| Relleno interior de la acción (leading) en XS y S | "las medidas del Button de su tamaño" (12 y 16 a los dos lados) | `LeadingButtonTrailingSpace` 10 (XS, `Space125`) y 12 (S, `Space150`); M, L y XL iguales al Button | 10 y 12 | **10 y 12** del lado interior (ADR-0004, regla 3: dos fuentes contra una descripción general del kit, que no midió ese lado). Revertir: dos variables en `split-button.css`. |
+| Relleno del trailing (centrado óptico) | asimétrico, Small 12 al inicio y 14 al final | 13 y 13 con `horizontalCenterOptically`: corre el contenido 0,11 × (radio del inicio − radio del final), redondeado a píxel entero: Small −1,76 → 11 y 15 | 13 y 13, sin corrimiento | **La fórmula de Compose sin redondear** (11,24 y 14,76 en Small): da la asimetría del kit en los cinco tamaños (el kit solo trae Small) y la sigue en cada estado (presionado menos, abierto nada). Difiere del kit en 0,76 px. |
+| Foco | no lista cambio de forma con foco (solo hover y presionado) | sin forma de foco | sin regla de foco | Foco no cambia la forma. |
+
 ## No revisado
 
 La tipografía (`TypeScaleTokens.kt`, descargado pero sin comparar).

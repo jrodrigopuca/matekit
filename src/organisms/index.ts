@@ -253,3 +253,13 @@ export {
   type ButtonGroupIconItemProps,
   type ButtonGroupItemProps,
 } from './ButtonGroup/ButtonGroupItem.tsx'
+export {
+  SplitButton,
+  SplitButtonAction,
+  SplitButtonTrigger,
+  type SplitButtonActionProps,
+  type SplitButtonProps,
+  type SplitButtonSize,
+  type SplitButtonTriggerProps,
+  type SplitButtonVariant,
+} from './SplitButton/SplitButton.tsx'

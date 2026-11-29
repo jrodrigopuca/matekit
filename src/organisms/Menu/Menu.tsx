@@ -66,7 +66,12 @@ interface MenuContextValue {
 
 const MenuContext = createContext<MenuContextValue | null>(null)
 
-function useMenu(part: string): MenuContextValue {
+/**
+ * El estado del Menu más cercano; fuera de uno lanza `MK_PART_OUTSIDE_PARENT` con el nombre de la
+ * parte. Exportado para las partes de otros componentes que van dentro de un Menu
+ * (`SplitButtonTrigger`), que así nombran su propio error; no está en el índice público.
+ */
+export function useMenu(part: string): MenuContextValue {
   const ctx = use(MenuContext)
   if (!ctx) throw partOutsideParent(part, 'Menu')
   return ctx

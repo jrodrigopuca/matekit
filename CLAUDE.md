@@ -341,6 +341,9 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     solo entran al grupo pasan en local y falla la que sale con Tab a un `<button>` común. Un ensanche que
     se anima con relleno y margen compensado (ButtonGroup, standard) mide igual en los tres; Espacio
     mantenido con `userEvent.keyboard('[Space>]')` llega como un `keydown` y el `keyup` con `[/Space]`.
+  - Rellenos fraccionarios (SplitButton, comprobado el 2026-11-28): un `padding` calculado de 11,24 px se
+    lee como 11,24 en Chrome y como 11,2333 en Firefox (redondea a 1/60 px), y el ancho del elemento queda en
+    47,984 en Chrome (1/64 px): comparar esos valores con `toBeCloseTo(x, 1)`.
 - Snackbar (comprobado el 2026-11-26): un `popover` dentro de un `<dialog>` modal abierto se puede
   usar en los tres motores (fuera del diálogo queda inerte). Un F6 real que la página no atrapa
   saca el foco del documento en Firefox: para probar que un componente no atrapa una tecla, despachar

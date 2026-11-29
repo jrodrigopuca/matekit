@@ -1,0 +1,144 @@
+/* SplitButton de Material 3 Expressive (ADR-0032).
+
+   Fuentes:
+   - Kit de Figma, docs/research/05-medidas.md § Split button (2026-11-28): dos botones con
+     separación 2, alto y área exterior del Button, trailing de 48 / 48 / 56 / 96 / 136 con icono de
+     22 / 22 / 26 / 38 / 50 y relleno asimétrico (centrado óptico), exteriores redondas, interiores
+     4 / 4 / 4 / 8 / 12 que crecen con hover y presionado en el botón tocado (Small 4 → 12), trailing
+     abierto redondo entero con la capa al 10 %, colores del Button de cada estilo.
+   - Jetpack Compose, compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/
+     (commit 76990c62ac del 2026-11-24): tokens/SplitButton{XSmall,Small,Medium,Large,XLarge}Tokens.kt
+     (InnerCornerCornerSize, InnerHoveredCornerCornerSize, InnerPressedCornerCornerSize,
+     LeadingButtonLeadingSpace/TrailingSpace, TrailingButtonLeadingSpace/TrailingSpace,
+     TrailingIconSize, BetweenSpace = Space25) y SplitButton.kt (SplitButtonDefaults: presionado gana
+     sobre abierto en shapeByInteraction, abierto CircleShape con la capa al PressedOpacity,
+     horizontalCenterOptically con CenterOpticallyCoefficient = 0,11 en el trailing); la flecha gira
+     180° al abrir en samples/.../SplitButtonSamples.kt (commit 110b235eb0 del 2026-08-11).
+   - @material/web, labs/gb/components/splitbutton/ (commit 22cc24473e del 2026-08-04): mismos
+     valores; hover y :active agrandan las interiores, foco no; abierto redondo; la flecha gira.
+   Coinciden las tres en que las interiores crecen (a diferencia del ButtonGroup connected,
+   ADR-0031); diferencias menores (rellenos) en docs/research/07-jetpack-compose.md § Split button.
+
+   Radios por tamaño (XS / S / M / L / XL), en cada botón (--_height y --_radius-round son del botón):
+   - Interiores en reposo 4 / 4 / 4 / 8 / 12; con hover o presionado 8 / 12 / 12 / 20 / 20. Foco no
+     cambia la forma (el kit no lo lista; Compose y labs tampoco).
+   - Exteriores: la mitad del alto (--_radius-round, no corner-full, para que se anime).
+   - Trailing abierto (aria-expanded="true", que pone MenuTrigger): redondo entero; presionado gana
+     sobre abierto (Compose), y abierto sobre hover.
+   Las esquinas las arma Group (atoms/Group/group.css) con --mk-group-outer-radius y
+   --mk-group-inner-radius; el Button las lee (button.css). Inicio y fin son lógicos: RTL sale solo,
+   también el relleno asimétrico (padding-inline). */
+
+@layer matekit.components {
+  .mk-split-button {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Valores por tamaño (sm por defecto). */
+  .mk-split-button > .mk-button {
+    --_sb-inner: var(--md-sys-shape-corner-extra-small);
+    --_sb-inner-active: var(--md-sys-shape-corner-medium);
+    --mk-group-outer-radius: var(--_radius-round);
+    --mk-group-inner-radius: var(--_sb-inner);
+  }
+  .mk-split-button > .mk-button[data-size='xs'] {
+    --_sb-inner-active: var(--md-sys-shape-corner-small);
+  }
+  .mk-split-button > .mk-button[data-size='lg'] {
+    --_sb-inner: var(--md-sys-shape-corner-small);
+    --_sb-inner-active: var(--md-sys-shape-corner-large-increased);
+  }
+  .mk-split-button > .mk-button[data-size='xl'] {
+    --_sb-inner: var(--md-sys-shape-corner-medium);
+    --_sb-inner-active: var(--md-sys-shape-corner-large-increased);
+  }
+
+  /* Acción (leading): el relleno del Button, salvo el del lado interior en XS y S (10 y 12, Compose
+     LeadingButtonTrailingSpace = Space125 y Space150, igual que labs; ver 07-jetpack-compose.md). */
+  .mk-split-button > .mk-split-button-action {
+    padding-inline: var(--_padding) var(--_sb-action-end, var(--_padding));
+  }
+  .mk-split-button > .mk-split-button-action[data-size='xs'] {
+    --_sb-action-end: var(--md-sys-space-125);
+  }
+  .mk-split-button > .mk-split-button-action[data-size='sm'] {
+    --_sb-action-end: var(--md-sys-space-150);
+  }
+
+  /* Menú (trailing): icono y relleno por tamaño (TrailingIconSize y TrailingButton*Space de Compose):
+     13 + 22 + 13 = 48 en XS y S, 15 + 26 + 15 = 56, 29 + 38 + 29 = 96 y 43 + 50 + 43 = 136.
+     Centrado óptico de Compose (horizontalCenterOptically): el contenido se corre 0,11 × (radio del
+     inicio − radio del final), hacia el lado de las esquinas chicas; sigue a la forma, así que en
+     reposo se corre (Small: 11,24 y 14,76, el kit dibuja 12 y 14), presionado menos y abierto
+     (redondo) nada. */
+  .mk-split-button > .mk-split-button-trigger {
+    --_sb-space: 13px;
+    --_icon-size: 22px;
+    --_sb-shift: calc(0.11 * (var(--mk-group-inner-radius) - var(--_radius-round)));
+    gap: 0;
+    padding-inline: calc(var(--_sb-space) + var(--_sb-shift)) calc(var(--_sb-space) - var(--_sb-shift));
+    transition:
+      border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial-easing),
+      padding var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+      background-color var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects-easing),
+      color var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects-easing),
+      box-shadow var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects-easing);
+  }
+  .mk-split-button > .mk-split-button-trigger[data-size='md'] {
+    --_sb-space: 15px;
+    --_icon-size: 26px;
+  }
+  .mk-split-button > .mk-split-button-trigger[data-size='lg'] {
+    --_sb-space: 29px;
+    --_icon-size: 38px;
+  }
+  .mk-split-button > .mk-split-button-trigger[data-size='xl'] {
+    --_sb-space: 43px;
+    --_icon-size: 50px;
+  }
+
+  /* La flecha gira 180° al abrir (Compose, la muestra con animateFloatAsState; labs). Resorte
+     espacial: con movimiento reducido dura 0 (tokens/motion.css). */
+  .mk-split-button-trigger > :is(svg, .mk-icon) {
+    transition: rotate var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial-easing);
+  }
+  .mk-split-button-trigger[aria-expanded='true'] > :is(svg, .mk-icon) {
+    rotate: 180deg;
+  }
+
+  /* --- Estados: hover, abierto, presionado (foco no cambia la forma) --- */
+  @media (hover: hover) {
+    .mk-split-button > .mk-button:hover:not(:disabled, [aria-disabled='true']) {
+      --mk-group-inner-radius: var(--_sb-inner-active);
+    }
+  }
+  /* Abierto: redondo entero y la capa al 10 % (Compose dibuja el contenido al PressedOpacity; el kit,
+     "seleccionado" al 10 %). Gana sobre hover por orden (misma especificidad). */
+  .mk-split-button > .mk-split-button-trigger[aria-expanded='true']:not(:disabled, [aria-disabled='true']) {
+    --mk-group-inner-radius: var(--_radius-round);
+    --mk-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+  }
+  /* Presionado: interiores crecidas, también con el menú abierto (Compose: pressed antes que checked). */
+  .mk-split-button > .mk-button:active:not(:disabled, [aria-disabled='true']) {
+    --mk-group-inner-radius: var(--_sb-inner-active);
+  }
+
+  /* --- Alto contraste ---
+     Cada parte dibuja su forma con el contorno ButtonText del Button (button.css), que sigue las
+     esquinas; la separación de 2 deja ver dónde termina cada una. El del menú abierto se marca con
+     Highlight, como un toggle elegido. */
+  @media (forced-colors: active) {
+    .mk-split-button > .mk-split-button-trigger[aria-expanded='true']:not(:disabled, [aria-disabled='true']) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      outline-color: Highlight;
+    }
+  }
+}

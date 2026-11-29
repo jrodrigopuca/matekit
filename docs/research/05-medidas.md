@@ -105,6 +105,25 @@ Xlarge}` 57998:46886, :46931, :46976, :47021, :47066 con Selected y State). El S
   Medium; L 48 / 32, 12, 32, Headline Small; XL 64 / 48, 16, 40, Headline Large (los del Button).
   Seleccionado muestra el icono relleno (`Icon (selected)`).
 
+### Split button
+
+Leído del kit el 2026-11-28 (página Buttons; conjunto `Split button` 57994:15751 con Size XSmall a
+XLarge, Color Filled, Tonal, Elevated u Outlined, Leading state Enabled, Hovered, Focused, Pressed o
+Disabled y Trailing state Enabled, Hovered, Focused, Pressed, Disabled o Selected).
+
+- Dos botones unidos con separación 2: el principal (leading, etiqueta e icono opcional, con las
+  medidas del Button de su tamaño) y el del menú (trailing, solo un icono de flecha).
+- Alto visible y área exterior como el Button (32 y 40 dentro de 48; 56, 96, 136).
+- Trailing: ancho 48 / 48 / 56 / 96 / 136 (XS a XL); icono 22 / 22 / 26 / 38 / 50, con relleno
+  asimétrico (más al final que al inicio, por ejemplo 12 y 14 en Small: centrado óptico).
+- Radios: exteriores la mitad del alto (16 / 20 / 28 / 48 / 68); interiores en reposo 4 / 4 / 4 / 8 /
+  12. Con hover o presionado, las interiores del botón tocado **crecen** (Small: 4 → 12), en el
+  principal y en el del menú. Trailing seleccionado (menú abierto): redondo entero, con la capa al
+  10 % (en el kit la flecha no figura rotada; ver Compose).
+- Colores como el Button de cada estilo: Filled `Primary` / `On Primary`; Outlined sin relleno, borde
+  1 `Outline Variant`, contenido `On Surface Variant`; Tonal y Elevated, los del Button. Capas: hover y
+  presionado 8 %, foco y seleccionado 10 %.
+
 ## Text field
 
 Variantes consultadas: Filled en Enabled, Hovered, Focused, Error, Disabled y con texto

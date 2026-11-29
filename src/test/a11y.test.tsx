@@ -121,6 +121,9 @@ import {
   ButtonGroup,
   ButtonGroupIconItem,
   ButtonGroupItem,
+  SplitButton,
+  SplitButtonAction,
+  SplitButtonTrigger,
   ToolbarLayout,
   TopAppBar,
   TopAppBarActions,
@@ -653,6 +656,43 @@ const GALLERIES: Record<string, ReactNode> = {
         <ButtonGroupItem value="a" size="md" shape="square">Nombre</ButtonGroupItem>
         <ButtonGroupItem value="b" size="md" shape="square">Fecha</ButtonGroupItem>
       </ButtonGroup>
+    </>
+  ),
+  // SplitButton: los cuatro estilos, un tamaño grande, uno deshabilitado entero, uno con la acción
+  // deshabilitada, uno agrupado con nombre y uno con el menú abierto (aria-expanded y el menú con el
+  // nombre del disparador).
+  SplitButton: (
+    <>
+      {(['filled', 'tonal', 'elevated', 'outlined'] as const).map((variant) => (
+        <SplitButton key={variant} variant={variant}>
+          <SplitButtonAction><EditIcon />Editar {variant}</SplitButtonAction>
+          <Menu>
+            <SplitButtonTrigger label={`Más opciones ${variant}`} />
+            <MenuContent><MenuItem>Duplicar</MenuItem></MenuContent>
+          </Menu>
+        </SplitButton>
+      ))}
+      <SplitButton size="lg" variant="tonal" role="group" aria-label="Envío">
+        <SplitButtonAction>Enviar</SplitButtonAction>
+        <Menu>
+          <SplitButtonTrigger />
+          <MenuContent><MenuItem>Programar</MenuItem></MenuContent>
+        </Menu>
+      </SplitButton>
+      <SplitButton disabled>
+        <SplitButtonAction>Guardar</SplitButtonAction>
+        <Menu>
+          <SplitButtonTrigger label="Más opciones de guardado" />
+          <MenuContent><MenuItem>Guardar como</MenuItem></MenuContent>
+        </Menu>
+      </SplitButton>
+      <SplitButton variant="outlined">
+        <SplitButtonAction disabled>Publicar</SplitButtonAction>
+        <Menu defaultOpen>
+          <SplitButtonTrigger label="Más opciones de publicación" />
+          <MenuContent><MenuItem>Publicar más tarde</MenuItem><MenuItem>Vista previa</MenuItem></MenuContent>
+        </Menu>
+      </SplitButton>
     </>
   ),
   // Toolbar: docked y floating (horizontal y vertical), Standard y Vibrant, con toggles

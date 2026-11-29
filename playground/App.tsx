@@ -34,6 +34,7 @@ import { SnackbarPage } from './pages/SnackbarPage.tsx'
 import { TooltipPage } from './pages/TooltipPage.tsx'
 import { ToolbarPage } from './pages/ToolbarPage.tsx'
 import { ButtonGroupPage } from './pages/ButtonGroupPage.tsx'
+import { SplitButtonPage } from './pages/SplitButtonPage.tsx'
 import { TopAppBarPage } from './pages/TopAppBarPage.tsx'
 import { TokensPage } from './pages/TokensPage.tsx'
 
@@ -94,6 +95,7 @@ const PAGES = {
   search: { label: 'Search', group: 'organisms', Page: SearchPage },
   sheets: { label: 'Sheets', group: 'organisms', Page: SheetsPage },
   snackbar: { label: 'Snackbar', group: 'organisms', Page: SnackbarPage },
+  'split-button': { label: 'SplitButton', group: 'organisms', Page: SplitButtonPage },
   tabs: { label: 'Tabs', group: 'organisms', Page: TabsPage },
   toolbar: { label: 'Toolbar', group: 'organisms', Page: ToolbarPage },
   tooltip: { label: 'Tooltip', group: 'organisms', Page: TooltipPage },

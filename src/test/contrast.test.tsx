@@ -97,6 +97,9 @@ import {
   Toolbar,
   ButtonGroup,
   ButtonGroupItem,
+  SplitButton,
+  SplitButtonAction,
+  SplitButtonTrigger,
   TopAppBar,
   TopAppBarActions,
   TopAppBarLeading,
@@ -762,6 +765,29 @@ for (const scheme of SCHEMES) {
       )
       for (const sel of ['.off', '.on']) {
         expect(textContrast(q(c, sel)), sel).toBeGreaterThanOrEqual(TEXT)
+      }
+    })
+
+    // SplitButton: etiqueta de la acción a 4,5:1 y flecha del menú a 3:1 sobre su fondo (el del
+    // botón, o la superficie en el outlined), en los cuatro estilos. El deshabilitado está exento.
+    test('SplitButton: acción y flecha en los cuatro estilos', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          {(['filled', 'tonal', 'elevated', 'outlined'] as const).map((variant) => (
+            <SplitButton key={variant} variant={variant} className={variant}>
+              <SplitButtonAction>Enviar</SplitButtonAction>
+              <Menu>
+                <SplitButtonTrigger />
+                <MenuContent><MenuItem>Programar</MenuItem></MenuContent>
+              </Menu>
+            </SplitButton>
+          ))}
+        </Themed>,
+      )
+      for (const variant of ['filled', 'tonal', 'elevated', 'outlined']) {
+        expect(textContrast(q(c, `.${variant} .mk-split-button-action`)), `${variant} acción`).toBeGreaterThanOrEqual(TEXT)
+        const icon = q(c, `.${variant} .mk-split-button-trigger svg`)
+        expect(contrastRatio(cs(icon).fill, effectiveBackground(icon)), `${variant} flecha`).toBeGreaterThanOrEqual(NON_TEXT)
       }
     })
 

@@ -21,4 +21,5 @@ export const es: MatekitStrings = {
   },
   sideSheet: { closeLabel: 'Cerrar', backLabel: 'Volver' },
   snackbar: { closeLabel: 'Cerrar' },
+  splitButton: { label: 'Más opciones' },
 }
