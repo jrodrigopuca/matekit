@@ -1,0 +1,1146 @@
+<!doctype html>
+<!--
+  Maqueta navegable del sitio de documentación de matekit (P1 del plan, 2026-11-29).
+  Acompaña a docs/research/13-playground-documentacion.md. HTML y CSS a mano, sin dependencias:
+  abrir el archivo en el navegador. Los colores son los roles de src/tokens/color.css (baseline,
+  contraste estándar) copiados con light-dark(); el botón de tema cambia color-scheme.
+  Los componentes de las vistas previas son dibujos aproximados, no matekit: lo que se decide acá
+  es la estructura de la página y el armazón, no el aspecto de cada componente.
+
+  Páginas: #start (inicio), #button, #select, #dialog, #localization. Los textos están en inglés,
+  como el sitio.
+
+  Cambios de decisiones:
+  - 2026-11-29: primera versión.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>matekit docs mockup</title>
+<style>
+/* ---- Tokens (roles de src/tokens/color.css, baseline) ---- */
+:root {
+  color-scheme: light;
+  --md-sys-color-primary: light-dark(#6750a4, #d0bcff);
+  --md-sys-color-on-primary: light-dark(#ffffff, #381e72);
+  --md-sys-color-primary-container: light-dark(#eaddff, #4f378b);
+  --md-sys-color-on-primary-container: light-dark(#4f378b, #eaddff);
+  --md-sys-color-secondary-container: light-dark(#e8def8, #4a4458);
+  --md-sys-color-on-secondary-container: light-dark(#4a4458, #e8def8);
+  --md-sys-color-tertiary-container: light-dark(#ffd8e4, #633b48);
+  --md-sys-color-error: light-dark(#b3261e, #f2b8b5);
+  --md-sys-color-surface: light-dark(#fef7ff, #141218);
+  --md-sys-color-on-surface: light-dark(#1d1b20, #e6e0e9);
+  --md-sys-color-on-surface-variant: light-dark(#49454f, #cac4d0);
+  --md-sys-color-outline: light-dark(#79747e, #938f99);
+  --md-sys-color-outline-variant: light-dark(#cac4d0, #49454f);
+  --md-sys-color-surface-container-lowest: light-dark(#ffffff, #0f0d13);
+  --md-sys-color-surface-container-low: light-dark(#f7f2fa, #1d1b20);
+  --md-sys-color-surface-container: light-dark(#f3edf7, #211f26);
+  --md-sys-color-surface-container-high: light-dark(#ece6f0, #2b2930);
+  --md-sys-color-surface-container-highest: light-dark(#e6e0e9, #36343b);
+  /* Escala de espaciado de ADR-0016 (100 = 8) */
+  --space-50: 4px; --space-100: 8px; --space-150: 12px; --space-200: 16px; --space-300: 24px;
+  --space-400: 32px; --space-500: 40px; --space-600: 48px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-full: 999px;
+  --font: Roboto, "Roboto Flex", system-ui, sans-serif;
+  --mono: ui-monospace, "Roboto Mono", Menlo, monospace;
+  /* Armazón */
+  --header-h: 64px;
+  --nav-w: 280px;
+  --toc-w: 220px;
+  --prose: 72ch;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: 14px/20px var(--font);
+}
+a { color: var(--md-sys-color-primary); }
+code, pre { font-family: var(--mono); font-size: 13px; }
+:not(pre) > code {
+  padding: 1px 4px; border-radius: 4px;
+  background: var(--md-sys-color-surface-container-high);
+}
+svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+button { font: inherit; color: inherit; }
+
+/* ---- Cabecera: TopAppBar small ---- */
+.header {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: var(--space-100);
+  height: var(--header-h); padding-inline: var(--space-100) var(--space-200);
+  background: var(--md-sys-color-surface);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.icon-btn {
+  display: inline-grid; place-items: center; width: 48px; height: 48px;
+  border: 0; border-radius: var(--radius-full); background: none; cursor: pointer;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.icon-btn:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.brand { display: flex; align-items: baseline; gap: var(--space-100); font-size: 22px; font-weight: 500; text-decoration: none; color: inherit; padding-inline: var(--space-100); }
+.brand small { font-size: 11px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+.search {
+  position: relative; flex: 1; max-width: 420px; margin-inline: auto var(--space-100);
+}
+.search-bar {
+  display: flex; align-items: center; gap: var(--space-150);
+  height: 48px; padding-inline: var(--space-200);
+  border-radius: var(--radius-full); background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.search-bar input { flex: 1; min-width: 0; border: 0; background: none; font: 16px var(--font); color: var(--md-sys-color-on-surface); outline: none; }
+.kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 4px; }
+.search-view {
+  display: none; position: absolute; inset: 52px 0 auto 0;
+  padding: var(--space-100) 0; border-radius: var(--radius-md);
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: 0 2px 6px rgb(0 0 0 / .2), 0 6px 20px rgb(0 0 0 / .12);
+}
+.search:focus-within .search-view, .search.open .search-view { display: block; }
+.search-view h4 { margin: var(--space-100) var(--space-200) var(--space-50); font-size: 12px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+.search-view a { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-150); padding: var(--space-100) var(--space-200); text-decoration: none; color: inherit; }
+.search-view a[aria-selected="true"] { background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent); }
+.search-view a small { grid-column: 1; color: var(--md-sys-color-on-surface-variant); }
+.search-view a .where { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+.only-compact { display: none; }
+
+/* ---- Armazón: navegación | contenido | índice ---- */
+.shell { display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr) var(--toc-w); }
+.nav {
+  position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow-y: auto;
+  padding: var(--space-200) var(--space-150) var(--space-600);
+  background: var(--md-sys-color-surface-container-low);
+}
+.nav-group { margin: var(--space-200) var(--space-200) var(--space-50); font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+.nav-group:first-child { margin-top: 0; }
+.nav a {
+  display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding-inline: var(--space-200);
+  border-radius: var(--radius-full); color: var(--md-sys-color-on-surface); text-decoration: none;
+}
+.nav a:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+.nav a[aria-current="page"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-weight: 500; }
+.nav a .tag { font-size: 11px; color: var(--md-sys-color-on-surface-variant); }
+
+.main { min-width: 0; padding: var(--space-400) var(--space-500) var(--space-600); }
+.page { max-width: 880px; margin-inline: auto; }
+.page[hidden] { display: none; }
+
+.toc { position: sticky; top: var(--header-h); align-self: start; max-height: calc(100vh - var(--header-h)); overflow-y: auto; padding: var(--space-400) var(--space-200); font-size: 13px; }
+.toc h2 { margin: 0 0 var(--space-100); font-size: 12px; font-weight: 500; letter-spacing: .02em; color: var(--md-sys-color-on-surface-variant); }
+.toc ol { list-style: none; margin: 0; padding: 0; border-inline-start: 1px solid var(--md-sys-color-outline-variant); }
+.toc ol ol { border: 0; }
+.toc a { display: block; padding: 4px var(--space-150); color: var(--md-sys-color-on-surface-variant); text-decoration: none; margin-inline-start: -1px; border-inline-start: 2px solid transparent; }
+.toc ol ol a { padding-inline-start: var(--space-300); }
+.toc a.on { color: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); font-weight: 500; }
+.toc-inline { display: none; margin: 0 0 var(--space-300); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--radius-md); }
+.toc-inline summary { padding: var(--space-150) var(--space-200); cursor: pointer; font-weight: 500; }
+.toc-inline ol { margin: 0; padding: 0 var(--space-200) var(--space-150) var(--space-400); line-height: 28px; }
+
+/* ---- Cabecera de la página ---- */
+.overline { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .03em; color: var(--md-sys-color-on-surface-variant); }
+h1 { margin: var(--space-50) 0 var(--space-100); font-size: 45px; line-height: 52px; font-weight: 400; }
+h1[tabindex="-1"]:focus { outline: none; }
+.lead { max-width: var(--prose); margin: 0 0 var(--space-200); font-size: 16px; line-height: 24px; color: var(--md-sys-color-on-surface-variant); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); margin-bottom: var(--space-200); }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-50); height: 32px; padding-inline: var(--space-150);
+  border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); text-decoration: none; background: none;
+}
+.chip svg { width: 18px; height: 18px; }
+.chip.info { border-color: transparent; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.import {
+  display: flex; align-items: center; gap: var(--space-100); max-width: 100%;
+  padding: var(--space-50) var(--space-50) var(--space-50) var(--space-200); border-radius: var(--radius-md);
+  background: var(--md-sys-color-surface-container-highest); margin-bottom: var(--space-300);
+}
+.import code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: none; padding: 0; }
+
+/* ---- Secciones ---- */
+.section { margin-top: var(--space-600); scroll-margin-top: calc(var(--header-h) + var(--space-200)); }
+.section > h2, .sub > h3 { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); overflow-wrap: anywhere; }
+.section > h2 { margin: 0 0 var(--space-150); font-size: 28px; line-height: 36px; font-weight: 400; }
+.sub { margin-top: var(--space-400); scroll-margin-top: calc(var(--header-h) + var(--space-200)); }
+.sub > h3 { margin: 0 0 var(--space-100); font-size: 20px; line-height: 28px; font-weight: 500; }
+.anchor { opacity: 0; font-size: 18px; color: var(--md-sys-color-on-surface-variant); text-decoration: none; }
+h2:hover .anchor, h3:hover .anchor, .anchor:focus { opacity: 1; }
+.prose { max-width: var(--prose); }
+.prose p { margin: 0 0 var(--space-150); }
+.do-dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-200); }
+.do-dont > div { padding: var(--space-200); border-radius: var(--radius-md); background: var(--md-sys-color-surface-container-low); }
+.do-dont h4 { margin: 0 0 var(--space-100); font-size: 14px; }
+.do-dont ul { margin: 0; padding-inline-start: 18px; }
+.do-dont li { margin-bottom: var(--space-50); }
+
+/* ---- Bloque de ejemplo ---- */
+.example { margin-top: var(--space-150); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--radius-lg); overflow: hidden; }
+.stage {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-150);
+  min-height: 140px; padding: var(--space-400) var(--space-300);
+  background: var(--md-sys-color-surface-container-low);
+}
+.stage.start { justify-content: flex-start; }
+.bar {
+  display: flex; align-items: center; gap: var(--space-100); padding: var(--space-50) var(--space-100) var(--space-50) var(--space-200);
+  border-top: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface);
+}
+.bar .file { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--mono); color: var(--md-sys-color-on-surface-variant); }
+.text-btn { display: inline-flex; align-items: center; gap: var(--space-100); height: 40px; padding-inline: var(--space-150); border: 0; border-radius: var(--radius-full); background: none; color: var(--md-sys-color-primary); font-weight: 500; cursor: pointer; }
+.text-btn svg { width: 20px; height: 20px; }
+.text-btn:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+pre.code {
+  margin: 0; padding: var(--space-200); overflow-x: auto; line-height: 20px;
+  background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+pre.code[hidden] { display: none; }
+.caption { max-width: var(--prose); margin: var(--space-100) 0 0; color: var(--md-sys-color-on-surface-variant); }
+
+/* ---- Dibujos de componentes (aproximados) ---- */
+.b { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding-inline: 16px; border-radius: 20px; font-weight: 500; border: 0; white-space: nowrap; }
+.b svg { width: 20px; height: 20px; }
+.b.filled { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.b.tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.b.outlined { background: none; color: var(--md-sys-color-on-surface-variant); border: 1px solid var(--md-sys-color-outline-variant); }
+.b.elevated { background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-primary); box-shadow: 0 1px 3px rgb(0 0 0 / .3); }
+.b.text { background: none; color: var(--md-sys-color-primary); padding-inline: 12px; }
+.b.xs { height: 32px; padding-inline: 12px; font-size: 13px; }
+.b.md { height: 56px; padding-inline: 24px; border-radius: 28px; font-size: 16px; }
+.b.lg { height: 96px; padding-inline: 48px; border-radius: 48px; font-size: 24px; }
+.b.square { border-radius: 12px; }
+.b.sel { border-radius: 12px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.field { position: relative; width: 280px; max-width: 100%; }
+.field .box { display: flex; align-items: center; height: 56px; padding-inline: 16px 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 4px; font-size: 16px; }
+.field .box span { flex: 1; }
+.field .lbl { position: absolute; top: -8px; left: 12px; padding: 0 4px; font-size: 12px; background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface-variant); }
+.field .sup { padding: 4px 16px 0; font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+.field .list { margin-top: 2px; padding: 8px 0; border-radius: 4px; background: var(--md-sys-color-surface-container); box-shadow: 0 2px 6px rgb(0 0 0 / .2); }
+.field .list div { padding: 0 12px; line-height: 48px; }
+.field .list .on { background: var(--md-sys-color-tertiary-container); }
+.field .list .act { outline: 2px solid var(--md-sys-color-on-surface); outline-offset: -2px; }
+.dialog { width: 312px; max-width: 100%; padding: 24px; border-radius: 28px; background: var(--md-sys-color-surface-container-high); text-align: start; }
+.dialog .ic { display: block; margin: 0 auto 16px; color: var(--md-sys-color-secondary, #625b71); }
+.dialog h5 { margin: 0 0 16px; font-size: 24px; line-height: 32px; font-weight: 400; text-align: center; }
+.dialog p { margin: 0 0 24px; color: var(--md-sys-color-on-surface-variant); }
+.dialog .acts { display: flex; justify-content: flex-end; gap: 8px; }
+.part-tag { position: relative; }
+.part-tag::after { content: attr(data-part); position: absolute; inset-inline-start: calc(100% + 12px); top: 50%; translate: 0 -50%; white-space: nowrap; font: 12px var(--mono); color: var(--md-sys-color-primary); }
+
+/* ---- Anatomía ---- */
+.anatomy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-300); align-items: start; }
+.tree { margin: 0; padding: var(--space-200); border-radius: var(--radius-md); background: var(--md-sys-color-surface-container-highest); line-height: 24px; overflow-x: auto; }
+.tree .opt { color: var(--md-sys-color-on-surface-variant); }
+.tree .req { color: var(--md-sys-color-primary); font-weight: 600; }
+
+/* ---- Tablas (API, teclado, textos) ---- */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: var(--space-150) var(--space-150); text-align: start; vertical-align: top; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+th { font-size: 12px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+td.name code { background: none; padding: 0; font-weight: 600; color: var(--md-sys-color-on-surface); white-space: nowrap; }
+td .req { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 500; color: var(--md-sys-color-error); }
+td.type code { background: none; padding: 0; color: var(--md-sys-color-on-surface-variant); }
+.union { display: flex; flex-wrap: wrap; gap: 4px; }
+.union code { padding: 0 6px !important; border-radius: 4px; background: var(--md-sys-color-surface-container-high) !important; }
+.alias { display: block; margin-bottom: 4px; font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+td.def code { background: none; padding: 0; }
+.dash { color: var(--md-sys-color-outline); }
+.forms { display: grid; gap: var(--space-100); margin: var(--space-100) 0 var(--space-200); }
+.forms > div { display: grid; grid-template-columns: 180px 1fr; gap: var(--space-150); padding: var(--space-150) var(--space-200); border-radius: var(--radius-md); background: var(--md-sys-color-surface-container-low); }
+.inherits { margin: var(--space-150) 0 0; padding: var(--space-150) var(--space-200); border-radius: var(--radius-md); background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface-variant); }
+.part-list { display: flex; flex-wrap: wrap; gap: var(--space-100); margin: var(--space-100) 0 var(--space-200); }
+kbd { display: inline-block; min-width: 24px; padding: 1px 6px; border: 1px solid var(--md-sys-color-outline); border-bottom-width: 2px; border-radius: 6px; font: 12px var(--mono); text-align: center; background: var(--md-sys-color-surface-container-lowest); }
+
+/* ---- Avisos, decisiones, banco de pruebas ---- */
+.diag { display: grid; gap: var(--space-100); }
+.diag a { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-200); padding: var(--space-150) var(--space-200); border-radius: var(--radius-md); background: var(--md-sys-color-surface-container-low); text-decoration: none; color: inherit; }
+.diag code { grid-row: span 2; align-self: center; background: none !important; font-weight: 600; color: var(--md-sys-color-primary); }
+.diag small { color: var(--md-sys-color-on-surface-variant); }
+.level { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+.decisions { margin: 0; padding-inline-start: 18px; max-width: var(--prose); }
+.decisions li { margin-bottom: var(--space-100); }
+.testbench { margin-top: var(--space-600); padding-top: var(--space-300); border-top: 2px dashed var(--md-sys-color-outline-variant); }
+.testbench > p { max-width: var(--prose); color: var(--md-sys-color-on-surface-variant); }
+.matrix { display: grid; grid-template-columns: repeat(6, max-content); gap: var(--space-150) var(--space-200); align-items: center; overflow-x: auto; padding-bottom: var(--space-100); }
+.matrix .h { font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+
+/* ---- Knobs (Try it) ---- */
+.knobs { display: flex; flex-wrap: wrap; gap: var(--space-200) var(--space-300); padding: var(--space-200); background: var(--md-sys-color-surface); border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.knob { display: grid; gap: var(--space-50); }
+.knob > span { font-size: 12px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+.seg button { height: 32px; padding-inline: 12px; border: 0; background: var(--md-sys-color-surface-container-highest); font-size: 13px; cursor: pointer; }
+.seg button:first-child { border-radius: 16px 4px 4px 16px; }
+.seg button:last-child { border-radius: 4px 16px 16px 4px; }
+.seg button[aria-pressed="true"] { border-radius: 16px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.sw { display: inline-flex; align-items: center; gap: var(--space-100); }
+.sw i { width: 44px; height: 26px; border-radius: 13px; background: var(--md-sys-color-surface-container-highest); border: 2px solid var(--md-sys-color-outline); position: relative; }
+.sw i::after { content: ""; position: absolute; top: 5px; left: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--md-sys-color-outline); }
+.sw i.on { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
+.sw i.on::after { left: 21px; top: 2px; width: 18px; height: 18px; background: var(--md-sys-color-on-primary); }
+
+/* ---- Anterior y siguiente ---- */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-200); margin-top: var(--space-600); }
+.pager a { display: grid; gap: 2px; padding: var(--space-200); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--radius-md); text-decoration: none; color: inherit; }
+.pager a small { color: var(--md-sys-color-on-surface-variant); }
+.pager a b { font-size: 16px; font-weight: 500; color: var(--md-sys-color-primary); }
+.pager a:last-child { text-align: end; }
+
+/* ---- Inicio ---- */
+.steps { counter-reset: s; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-300); }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-200); }
+.steps > li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-weight: 500; }
+.steps h3 { margin: 4px 0 var(--space-100); font-size: 16px; font-weight: 500; }
+.steps pre { margin: var(--space-100) 0 0; padding: var(--space-150) var(--space-200); border-radius: var(--radius-md); background: var(--md-sys-color-surface-container-highest); overflow-x: auto; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-150); }
+.cards a { padding: var(--space-200); border-radius: var(--radius-md); background: var(--md-sys-color-surface-container-low); text-decoration: none; color: inherit; }
+.cards a b { display: block; margin-bottom: 4px; color: var(--md-sys-color-on-surface); font-weight: 500; }
+.cards a small { color: var(--md-sys-color-on-surface-variant); }
+.note { max-width: var(--prose); padding: var(--space-150) var(--space-200); border-radius: var(--radius-md); background: var(--md-sys-color-tertiary-container); }
+
+/* ---- Hoja de apariencia (SideSheet standard / BottomSheet en compacta) ---- */
+.sheet {
+  position: fixed; z-index: 6; top: var(--header-h); inset-inline-end: 0; bottom: 0; width: 320px; padding: var(--space-300);
+  background: var(--md-sys-color-surface-container-low); border-inline-start: 1px solid var(--md-sys-color-outline-variant);
+  overflow-y: auto; translate: 100% 0; transition: translate .25s;
+}
+.sheet.open { translate: 0 0; }
+.sheet h2 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 var(--space-200); font-size: 22px; font-weight: 400; }
+.sheet .knob { margin-bottom: var(--space-300); }
+.sheet .sel { display: flex; justify-content: space-between; align-items: center; height: 56px; padding-inline: 16px 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 4px; font-size: 16px; }
+.sheet .hint { font-size: 12px; color: var(--md-sys-color-on-surface-variant); margin-top: 4px; }
+
+/* ---- Modal de navegación en pantallas chicas ---- */
+.scrim { display: none; position: fixed; inset: 0; z-index: 7; background: rgb(0 0 0 / .32); }
+.scrim.open { display: block; }
+
+/* ---- Cortes (ADR-0016): large 1200, expanded 840, medium 600 ---- */
+@media (max-width: 1199.98px) {
+  .shell { grid-template-columns: var(--nav-w) minmax(0, 1fr); }
+  .toc { display: none; }
+  .toc-inline { display: block; }
+}
+@media (max-width: 839.98px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .nav {
+    position: fixed; z-index: 8; inset: 0 auto 0 0; width: min(18rem, calc(100vw - 48px)); height: auto;
+    border-radius: 0 16px 16px 0; background: var(--md-sys-color-surface-container); translate: -100% 0; transition: translate .25s;
+  }
+  .nav.open { translate: 0 0; }
+  .only-compact { display: inline-grid; }
+  .main { padding: var(--space-300) var(--space-200) var(--space-600); }
+}
+@media (max-width: 599.98px) {
+  .header { gap: 0; padding-inline: var(--space-50); }
+  .brand small { display: none; }
+  .search { flex: 0; margin-inline-start: auto; }
+  .search-bar { width: 48px; padding: 0; justify-content: center; background: none; }
+  .search-bar input, .search-bar .kbd { display: none; }
+  h1 { font-size: 36px; line-height: 44px; }
+  .section > h2 { font-size: 24px; line-height: 32px; }
+  .stage { padding: var(--space-300) var(--space-200); }
+  .anatomy { grid-template-columns: minmax(0, 1fr); }
+  .forms > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .sheet { top: auto; inset-inline: 0; width: auto; max-height: 75vh; border-radius: 28px 28px 0 0; border: 0; translate: 0 100%; }
+  /* Tabla de props apilada: una tarjeta por prop */
+  table.props thead { display: none; }
+  table.props tr { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--space-150); padding: var(--space-150) 0; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+  table.props td { padding: 0; border: 0; }
+  table.props td.name { grid-column: 1; }
+  table.props td.def { grid-column: 2; justify-self: end; }
+  table.props td.def::before { content: "Default "; font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+  table.props td.type, table.props td.desc { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .nav, .sheet { transition: none; } }
+</style>
+</head>
+<body>
+
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-menu" viewBox="0 -960 960 960"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></symbol>
+  <symbol id="i-search" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></symbol>
+  <symbol id="i-dark" viewBox="0 -960 960 960"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Z"/></symbol>
+  <symbol id="i-tune" viewBox="0 -960 960 960"><path d="M440-120v-240h80v80h320v80H520v80h-80Zm-320-80v-80h240v80H120Zm160-160v-80H120v-80h160v-80h80v240h-80Zm160-80v-80h400v80H440Zm160-160v-240h80v80h160v80H680v80h-80Zm-480-80v-80h400v80H120Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 -960 960 960"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Z"/></symbol>
+  <symbol id="i-code" viewBox="0 -960 960 960"><path d="M320-240 80-480l240-240 57 57-184 184 183 183-56 56Zm320 0-57-57 184-184-183-183 56-56 240 240-240 240Z"/></symbol>
+  <symbol id="i-add" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></symbol>
+  <symbol id="i-star" viewBox="0 -960 960 960"><path d="m354-287 126-76 126 77-33-144 111-96-146-13-58-136-58 135-146 13 111 97-33 143Zm-121 167 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z"/></symbol>
+  <symbol id="i-drop" viewBox="0 -960 960 960"><path d="M480-360 280-560h400L480-360Z"/></symbol>
+  <symbol id="i-delete" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360Z"/></symbol>
+  <symbol id="i-ext" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z"/></symbol>
+  <symbol id="i-close" viewBox="0 -960 960 960"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></symbol>
+</svg>
+
+<header class="header">
+  <button class="icon-btn only-compact" aria-label="Open navigation" data-open-nav><svg><use href="#i-menu"/></svg></button>
+  <a class="brand" href="#start">matekit <small>0.0.0 · draft</small></a>
+  <div class="search" role="search">
+    <label class="search-bar">
+      <svg><use href="#i-search"/></svg>
+      <input type="search" placeholder="Search components and props" aria-label="Search docs" aria-expanded="false">
+      <span class="kbd">/</span>
+    </label>
+    <!-- Estado mostrado: "open" con la consulta "onOpen". Agrupa por página, parte, prop y sección. -->
+    <div class="search-view" role="listbox" aria-label="Results">
+      <h4>Props</h4>
+      <a href="#select" aria-selected="true"><span><code>onOpenChange</code></span><small>(open: boolean, reason: SelectOpenChangeReason) =&gt; void</small><span class="where">Select › API</span></a>
+      <a href="#menu"><span><code>onOpenChange</code></span><small>(open: boolean, reason: MenuOpenChangeReason) =&gt; void</small><span class="where">Menu › API</span></a>
+      <h4>Sections</h4>
+      <a href="#dialog"><span>Open and close</span><small>Dialog has no trigger: it reports a close request</small><span class="where">Dialog</span></a>
+      <h4>Pages</h4>
+      <a href="#select"><span>Select</span><small>Pick one option from a list</small><span class="where">Inputs</span></a>
+    </div>
+  </div>
+  <button class="icon-btn" aria-label="Dark theme" aria-pressed="false" data-theme-toggle><svg><use href="#i-dark"/></svg></button>
+  <button class="icon-btn" aria-label="Appearance" aria-expanded="false" data-open-sheet><svg><use href="#i-tune"/></svg></button>
+</header>
+
+<div class="scrim" data-scrim></div>
+
+<div class="shell">
+  <!-- Navegación: List con ListItemAction (current) por grupo. En compacta, ModalNavigationRail. -->
+  <nav class="nav" aria-label="Docs">
+    <div class="nav-group">Get started</div>
+    <a href="#start">Introduction</a>
+    <a href="#theming">Theming</a>
+    <a href="#localization">Localization</a>
+    <a href="#ssr">Server Components</a>
+    <div class="nav-group">Foundations</div>
+    <a href="#tokens">Tokens</a>
+    <a href="#layout">Layout: Stack and Group</a>
+    <a href="#shapes">Shapes</a>
+    <a href="#icons">Icons</a>
+    <a href="#interactive">Interactive</a>
+    <div class="nav-group">Actions</div>
+    <a href="#button">Button</a>
+    <a href="#icon-button">IconButton</a>
+    <a href="#button-group">ButtonGroup</a>
+    <a href="#split-button">SplitButton</a>
+    <a href="#fab">FAB</a>
+    <a href="#fab-menu">FabMenu</a>
+    <a href="#menu">Menu</a>
+    <a href="#toolbar">Toolbar</a>
+    <div class="nav-group">Inputs</div>
+    <a href="#text-field">TextField</a>
+    <a href="#select">Select</a>
+    <a href="#checkbox">Checkbox</a>
+    <a href="#radio-button">RadioButton</a>
+    <a href="#switch">Switch</a>
+    <a href="#slider">Slider</a>
+    <a href="#chips">Chips</a>
+    <div class="nav-group">Navigation</div>
+    <a href="#navigation-suite">NavigationSuite</a>
+    <a href="#navigation-bar">NavigationBar</a>
+    <a href="#navigation-rail">NavigationRail</a>
+    <a href="#tabs">Tabs</a>
+    <a href="#top-app-bar">TopAppBar</a>
+    <a href="#search">Search</a>
+    <div class="nav-group">Containment</div>
+    <a href="#card">Card</a>
+    <a href="#list">List</a>
+    <a href="#dialog">Dialog</a>
+    <a href="#sheets">Sheets</a>
+    <a href="#divider">Divider</a>
+    <a href="#pane-scaffold">PaneScaffold</a>
+    <div class="nav-group">Feedback</div>
+    <a href="#snackbar">Snackbar</a>
+    <a href="#tooltip">Tooltip</a>
+    <a href="#progress-indicator">Progress indicators</a>
+    <a href="#loading-indicator">LoadingIndicator</a>
+    <div class="nav-group">Examples</div>
+    <a href="#examples">Sample screens</a>
+  </nav>
+
+  <main class="main" id="content" tabindex="-1">
+
+    <!-- ================= INICIO ================= -->
+    <article class="page" data-page="start">
+      <p class="overline">Get started</p>
+      <h1>matekit</h1>
+      <p class="lead">React 19 components for Material 3 Expressive. Native elements first, composition by parts, styles in CSS layers you can override. This site is also the library's manual test bench.</p>
+      <p class="note"><b>Draft.</b> <code>@matekit/react</code> is not on npm yet. The steps below show the intended setup; the build and the package entry points are still being decided.</p>
+
+      <section class="section" id="setup">
+        <h2>Set up <a class="anchor" href="#start/setup" aria-label="Link to this section">#</a></h2>
+        <ol class="steps">
+          <li><div><h3>Install</h3><p>React 19 and React DOM are peer dependencies.</p><pre>pnpm add @matekit/react react react-dom</pre></div></li>
+          <li><div><h3>Import the styles once</h3><p>Tokens, component styles and the optional palettes, in cascade layers (<code>@layer matekit</code>), so your own CSS wins without <code>!important</code>.</p><pre>import '@matekit/react/styles.css'</pre></div></li>
+          <li><div><h3>Use a component</h3><pre>import { Button } from '@matekit/react'
+
+export function Save() {
+  return &lt;Button&gt;Save&lt;/Button&gt;
+}</pre></div></li>
+          <li><div><h3>Pick a theme</h3><p>Light and dark follow the system; force one with <code>data-theme</code>. Palettes and contrast levels work the same way. See <a href="#theming">Theming</a>.</p><pre>&lt;html data-theme="dark" data-palette="green" data-contrast="high"&gt;</pre></div></li>
+        </ol>
+      </section>
+
+      <section class="section" id="concepts">
+        <h2>Things to know <a class="anchor" href="#start/concepts" aria-label="Link to this section">#</a></h2>
+        <div class="cards">
+          <a href="#ssr"><b>Universal or Client</b><small>Each page says whether the component works in a Server Component or needs <code>'use client'</code>.</small></a>
+          <a href="#button"><b>Composition by parts</b><small><code>Dialog</code>, <code>DialogHeadline</code>, <code>DialogActions</code>: flat names, no dot notation.</small></a>
+          <a href="#localization"><b>Default strings</b><small>English by default, every one replaceable by a prop. Includes a Spanish example.</small></a>
+          <a href="#button"><b>Diagnostics</b><small>Development warnings with a stable code and a fix, linked to the catalog.</small></a>
+        </div>
+      </section>
+
+      <section class="section" id="browse">
+        <h2>Browse components <a class="anchor" href="#start/browse" aria-label="Link to this section">#</a></h2>
+        <div class="cards">
+          <a href="#button"><b>Actions</b><small>Button, IconButton, ButtonGroup, SplitButton, FAB, FabMenu, Menu, Toolbar</small></a>
+          <a href="#select"><b>Inputs</b><small>TextField, Select, Checkbox, RadioButton, Switch, Slider, Chips</small></a>
+          <a href="#navigation-suite"><b>Navigation</b><small>NavigationSuite, NavigationBar, NavigationRail, Tabs, TopAppBar, Search</small></a>
+          <a href="#dialog"><b>Containment</b><small>Card, List, Dialog, Sheets, Divider, PaneScaffold</small></a>
+          <a href="#snackbar"><b>Feedback</b><small>Snackbar, Tooltip, Progress indicators, LoadingIndicator</small></a>
+          <a href="#tokens"><b>Foundations</b><small>Tokens, Stack and Group, Shapes, Icons, Interactive</small></a>
+        </div>
+      </section>
+    </article>
+
+    <!-- ================= BUTTON ================= -->
+    <article class="page" data-page="button" hidden>
+      <p class="overline">Actions</p>
+      <h1>Button</h1>
+      <p class="lead">Buttons let people take an action with one tap: save, send, create. With <code>href</code> it becomes a link that looks the same.</p>
+      <div class="meta">
+        <span class="chip info" title="ADR-0002">Molecule</span>
+        <span class="chip info" title="Renders on the server; no 'use client' needed">Universal</span>
+        <a class="chip" href="#">Material 3 spec <svg><use href="#i-ext"/></svg></a>
+        <a class="chip" href="#">Source <svg><use href="#i-ext"/></svg></a>
+      </div>
+      <div class="import"><code>import { Button } from '@matekit/react'</code><button class="icon-btn" aria-label="Copy import"><svg><use href="#i-copy"/></svg></button></div>
+
+      <details class="toc-inline"><summary>On this page</summary><ol>
+        <li><a href="#button/overview">Overview</a></li><li><a href="#button/usage">When to use</a></li><li><a href="#button/examples">Examples</a></li><li><a href="#button/try-it">Try it</a></li><li><a href="#button/api">API</a></li><li><a href="#button/accessibility">Accessibility</a></li><li><a href="#button/decisions">Design decisions</a></li><li><a href="#button/test-bench">Test bench</a></li>
+      </ol></details>
+
+      <section class="section" id="overview" style="margin-top: 0">
+        <div class="example">
+          <div class="stage">
+            <span class="b filled"><svg><use href="#i-add"/></svg>Create</span>
+            <span class="b tonal">Save draft</span>
+            <span class="b text">Cancel</span>
+          </div>
+          <div class="bar"><span class="file">examples/button/Overview.tsx</span>
+            <button class="text-btn" data-code-toggle aria-expanded="true"><svg><use href="#i-code"/></svg>Hide code</button>
+            <button class="icon-btn" aria-label="Copy code"><svg><use href="#i-copy"/></svg></button></div>
+<pre class="code">import { AddIcon, Button, Stack } from '@matekit/react'
+
+export default function Overview() {
+  return (
+    &lt;Stack direction="row" gap={150} wrap&gt;
+      &lt;Button&gt;&lt;AddIcon /&gt;Create&lt;/Button&gt;
+      &lt;Button variant="tonal"&gt;Save draft&lt;/Button&gt;
+      &lt;Button variant="text"&gt;Cancel&lt;/Button&gt;
+    &lt;/Stack&gt;
+  )
+}</pre>
+        </div>
+      </section>
+
+      <section class="section" id="usage">
+        <h2>When to use <a class="anchor" href="#button/usage" aria-label="Link to this section">#</a></h2>
+        <div class="do-dont">
+          <div><h4>Use it for</h4><ul><li>The main action of a screen or a dialog (one <code>filled</code> per view).</li><li>Secondary actions next to it, with less emphasis: <code>tonal</code>, <code>outlined</code>, <code>text</code>.</li><li>An on/off choice that looks like a button: pass <code>selected</code>.</li></ul></div>
+          <div><h4>Use something else</h4><ul><li>Only an icon: <a href="#icon-button">IconButton</a>.</li><li>The most important action, floating: <a href="#fab">FAB</a>.</li><li>Choosing between options: <a href="#button-group">ButtonGroup</a> or <a href="#chips">Chips</a>.</li><li>Going somewhere: still a Button, but with <code>href</code>, so it is a real link.</li></ul></div>
+        </div>
+      </section>
+
+      <section class="section" id="examples">
+        <h2>Examples <a class="anchor" href="#button/examples" aria-label="Link to this section">#</a></h2>
+        <div class="sub" id="variants">
+          <h3>Variants <a class="anchor" href="#button/variants" aria-label="Link to this section">#</a></h3>
+          <p class="caption">From most to least emphasis. <code>elevated</code> is for buttons over images or patterned backgrounds.</p>
+          <div class="example">
+            <div class="stage">
+              <span class="b filled">Filled</span><span class="b tonal">Tonal</span><span class="b outlined">Outlined</span><span class="b elevated">Elevated</span><span class="b text">Text</span>
+            </div>
+            <div class="bar"><span class="file">examples/button/Variants.tsx</span>
+              <button class="text-btn" data-code-toggle aria-expanded="false"><svg><use href="#i-code"/></svg>Show code</button>
+              <button class="icon-btn" aria-label="Copy code"><svg><use href="#i-copy"/></svg></button></div>
+<pre class="code" hidden>&lt;Button&gt;Filled&lt;/Button&gt;
+&lt;Button variant="tonal"&gt;Tonal&lt;/Button&gt;
+&lt;Button variant="outlined"&gt;Outlined&lt;/Button&gt;
+&lt;Button variant="elevated"&gt;Elevated&lt;/Button&gt;
+&lt;Button variant="text"&gt;Text&lt;/Button&gt;</pre>
+          </div>
+        </div>
+        <div class="sub" id="sizes">
+          <h3>Sizes and shape <a class="anchor" href="#button/sizes" aria-label="Link to this section">#</a></h3>
+          <p class="caption"><code>xs</code> to <code>xl</code>: 32, 40, 56, 96 and 136 px tall. Small sizes keep a 48 px touch target.</p>
+          <div class="example"><div class="stage"><span class="b filled xs">xs</span><span class="b filled">sm</span><span class="b filled md">md</span><span class="b filled lg">lg</span><span class="b filled square">square</span></div>
+            <div class="bar"><span class="file">examples/button/Sizes.tsx</span><button class="text-btn" data-code-toggle aria-expanded="false"><svg><use href="#i-code"/></svg>Show code</button><button class="icon-btn" aria-label="Copy code"><svg><use href="#i-copy"/></svg></button></div>
+<pre class="code" hidden>&lt;Button size="xs"&gt;xs&lt;/Button&gt; …</pre></div>
+        </div>
+        <div class="sub" id="toggle">
+          <h3>Toggle <a class="anchor" href="#button/toggle" aria-label="Link to this section">#</a></h3>
+          <p class="caption">With <code>selected</code> it is a toggle (<code>aria-pressed</code>) and turns square while selected. <code>text</code> has no toggle version.</p>
+          <div class="example"><div class="stage"><span class="b sel"><svg><use href="#i-star"/></svg>Favorite</span><span class="b outlined"><svg><use href="#i-star"/></svg>Favorite</span></div>
+            <div class="bar"><span class="file">examples/button/Toggle.tsx</span><button class="text-btn" data-code-toggle aria-expanded="false"><svg><use href="#i-code"/></svg>Show code</button><button class="icon-btn" aria-label="Copy code"><svg><use href="#i-copy"/></svg></button></div>
+<pre class="code" hidden>const [on, setOn] = useState(false)
+&lt;Button variant="outlined" selected={on} onClick={() =&gt; setOn(!on)}&gt;
+  &lt;StarIcon filled={on} /&gt;Favorite
+&lt;/Button&gt;</pre></div>
+        </div>
+        <div class="sub" id="as-link">
+          <h3>As a link <a class="anchor" href="#button/as-link" aria-label="Link to this section">#</a></h3>
+          <p class="caption">With <code>href</code>, or your router's link through <code>render</code>. It opens in a new tab from the context menu and screen readers announce a link.</p>
+        </div>
+      </section>
+
+      <section class="section" id="try-it">
+        <h2>Try it <a class="anchor" href="#button/try-it" aria-label="Link to this section">#</a></h2>
+        <div class="example">
+          <div class="knobs">
+            <div class="knob"><span>variant</span><div class="seg"><button aria-pressed="true">filled</button><button>tonal</button><button>outlined</button><button>elevated</button><button>text</button></div></div>
+            <div class="knob"><span>size</span><div class="seg"><button>xs</button><button aria-pressed="true">sm</button><button>md</button><button>lg</button><button>xl</button></div></div>
+            <div class="knob"><span>icon</span><span class="sw"><i class="on"></i></span></div>
+            <div class="knob"><span>disabled</span><span class="sw"><i></i></span></div>
+          </div>
+          <div class="stage"><span class="b filled"><svg><use href="#i-add"/></svg>Label</span></div>
+          <div class="bar"><span class="file">Generated from the controls</span><button class="icon-btn" aria-label="Copy code"><svg><use href="#i-copy"/></svg></button></div>
+<pre class="code">&lt;Button&gt;&lt;AddIcon /&gt;Label&lt;/Button&gt;</pre>
+        </div>
+      </section>
+
+      <section class="section" id="api">
+        <h2>API <a class="anchor" href="#button/api" aria-label="Link to this section">#</a></h2>
+        <div class="sub" id="api-button" style="margin-top: var(--space-200)">
+          <h3><code>Button</code> <a class="anchor" href="#button/api-button" aria-label="Link to this section">#</a></h3>
+          <p class="caption">Renders one of three elements, depending on the props:</p>
+          <div class="forms">
+            <div><b>No <code>href</code>, no <code>render</code></b><span><code>&lt;button type="button"&gt;</code> · accepts <code>disabled</code> and <code>selected</code></span></div>
+            <div><b>With <code>href</code></b><span><code>&lt;a&gt;</code> · accepts <code>target</code>, <code>download</code>…; not <code>selected</code> or <code>disabled</code></span></div>
+            <div><b>With <code>render</code></b><span>Your element, e.g. <code>render={&lt;Link href="/orders" /&gt;}</code></span></div>
+          </div>
+          <div class="table-wrap"><table class="props">
+            <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>variant</code></td><td class="type"><span class="alias">ButtonVariant</span><span class="union"><code>'filled'</code><code>'tonal'</code><code>'outlined'</code><code>'elevated'</code><code>'text'</code></span></td><td class="def"><code>'filled'</code></td><td class="desc">Color style.</td></tr>
+              <tr><td class="name"><code>size</code></td><td class="type"><span class="alias">ButtonSize</span><span class="union"><code>'xs'</code><code>'sm'</code><code>'md'</code><code>'lg'</code><code>'xl'</code></span></td><td class="def"><code>'sm'</code></td><td class="desc">Material 3 Expressive size: 32, 40, 56, 96 or 136 px tall.</td></tr>
+              <tr><td class="name"><code>shape</code></td><td class="type"><span class="alias">ButtonShape</span><span class="union"><code>'round'</code><code>'square'</code></span></td><td class="def"><code>'round'</code></td><td class="desc">Resting shape. When pressed, and when a toggle is selected, it turns square.</td></tr>
+              <tr><td class="name"><code>selected</code></td><td class="type"><code>boolean</code></td><td class="def"><span class="dash">—</span></td><td class="desc">Makes it a toggle (<code>aria-pressed</code>). Button form only.</td></tr>
+              <tr><td class="name"><code>render</code></td><td class="type"><code>ReactElement</code></td><td class="def"><span class="dash">—</span></td><td class="desc">Element to render instead, such as a router link (ADR-0010).</td></tr>
+              <tr><td class="name"><code>children</code></td><td class="type"><code>ReactNode</code></td><td class="def"><span class="dash">—</span></td><td class="desc">Icons and text.</td></tr>
+            </tbody>
+          </table></div>
+          <p class="inherits">Also accepts the native attributes of the rendered element and <code>ref</code> to it. <code>className</code> is merged.</p>
+        </div>
+        <div class="sub" id="css-variables">
+          <h3>CSS variables <a class="anchor" href="#button/css-variables" aria-label="Link to this section">#</a></h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Variable</th><th>Changes</th></tr></thead>
+            <tbody>
+              <tr><td><code>--mk-button-unselected-container</code> <code>--mk-button-unselected-color</code></td><td>Toggle colors of <code>filled</code> while unselected.</td></tr>
+              <tr><td><code>--mk-button-selected-container</code> <code>--mk-button-selected-color</code></td><td>Toggle colors of <code>filled</code> while selected.</td></tr>
+              <tr><td><code>--mk-button-selected-round: 1</code></td><td>Keeps a selected toggle round.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="section" id="accessibility">
+        <h2>Accessibility <a class="anchor" href="#button/accessibility" aria-label="Link to this section">#</a></h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Key</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Enter</kbd> <kbd>Space</kbd></td><td>Activates the button. A link reacts to <kbd>Enter</kbd> only, as links do.</td></tr>
+          </tbody>
+        </table></div>
+        <ul class="decisions" style="margin-top: var(--space-200)">
+          <li>Name: its text. An icon-only button is an <a href="#icon-button">IconButton</a>, which requires <code>label</code>.</li>
+          <li>Disabled uses the native <code>disabled</code>, so it leaves the tab order. A link cannot be disabled: render a button instead.</li>
+          <li>Focus ring only for keyboard focus. Touch target of 48 px even at <code>xs</code>.</li>
+        </ul>
+      </section>
+
+      <section class="section" id="decisions">
+        <h2>Design decisions <a class="anchor" href="#button/decisions" aria-label="Link to this section">#</a></h2>
+        <ul class="decisions">
+          <li>A button that navigates is a link: <code>href</code> or <code>render</code>, never <code>onClick</code> with <code>location</code>. <a href="#">ADR-0010</a></li>
+          <li>The link forms reject <code>selected</code> and <code>disabled</code> at the type level. <a href="#">ADR-0010</a></li>
+          <li>Universal: shape, sizes and states are CSS; only the ripple runs on the client. <a href="#">ADR-0003</a></li>
+          <li><code>variant</code> is the color style in every component. <a href="#">ADR-0034</a></li>
+        </ul>
+      </section>
+
+      <!-- Banco de pruebas: el contenido de hoy de ButtonPage, con sus ids, sin cambios -->
+      <section class="testbench section" id="test-bench">
+        <h2>Test bench <a class="anchor" href="#button/test-bench" aria-label="Link to this section">#</a></h2>
+        <p>State matrices for manual checks and screenshots. Not part of the usage docs.</p>
+        <div class="matrix">
+          <span></span><span class="h">Default</span><span class="h">Square</span><span class="h">Selected</span><span class="h">Unselected</span><span class="h">Disabled</span>
+          <span class="h">filled</span><span class="b filled">Label</span><span class="b filled square">Square</span><span class="b sel">Favorite</span><span class="b outlined">Favorite</span><span class="b outlined" style="opacity:.38">Disabled</span>
+          <span class="h">tonal</span><span class="b tonal">Label</span><span class="b tonal square">Square</span><span class="b sel">Favorite</span><span class="b tonal">Favorite</span><span class="b outlined" style="opacity:.38">Disabled</span>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Previous and next">
+        <a href="#interactive"><small>Previous · Foundations</small><b>Interactive</b></a>
+        <a href="#icon-button"><small>Next · Actions</small><b>IconButton</b></a>
+      </nav>
+    </article>
+
+    <!-- ================= SELECT ================= -->
+    <article class="page" data-page="select" hidden>
+      <p class="overline">Inputs</p>
+      <h1>Select</h1>
+      <p class="lead">Lets people pick one option from a list, in a text field box. It submits with a form and takes part in native validation.</p>
+      <div class="meta">
+        <span class="chip info">Organism</span>
+        <span class="chip info" title="Needs 'use client' in the file that uses it">Client</span>
+        <a class="chip" href="#">Material 3 spec <svg><use href="#i-ext"/></svg></a>
+        <a class="chip" href="#">Source <svg><use href="#i-ext"/></svg></a>
+      </div>
+      <div class="import"><code>import { Select, SelectContent, SelectLabel, SelectOption } from '@matekit/react'</code><button class="icon-btn" aria-label="Copy import"><svg><use href="#i-copy"/></svg></button></div>
+
+      <section class="section" id="overview" style="margin-top: 0">
+        <div class="example">
+          <div class="stage">
+            <div class="field"><div class="lbl">Subject</div><div class="box"><span>Billing</span><svg><use href="#i-drop"/></svg></div><div class="sup">We answer within 48 hours</div></div>
+          </div>
+          <div class="bar"><span class="file">examples/select/Overview.tsx</span><button class="text-btn" data-code-toggle aria-expanded="false"><svg><use href="#i-code"/></svg>Show code</button><button class="icon-btn" aria-label="Copy code"><svg><use href="#i-copy"/></svg></button></div>
+<pre class="code" hidden>&lt;Select variant="outlined" defaultValue="billing"&gt;
+  &lt;SelectLabel&gt;Subject&lt;/SelectLabel&gt;
+  &lt;SelectContent&gt;
+    &lt;SelectOption value="general"&gt;General question&lt;/SelectOption&gt;
+    &lt;SelectOption value="billing"&gt;Billing&lt;/SelectOption&gt;
+  &lt;/SelectContent&gt;
+  &lt;SelectSupporting&gt;We answer within 48 hours&lt;/SelectSupporting&gt;
+&lt;/Select&gt;</pre>
+        </div>
+      </section>
+
+      <section class="section" id="usage">
+        <h2>When to use <a class="anchor" href="#select/usage" aria-label="Link to this section">#</a></h2>
+        <div class="do-dont">
+          <div><h4>Use it for</h4><ul><li>One choice among 5 or more known options, in a form.</li><li>Saving space when the options don't need to be visible all the time.</li></ul></div>
+          <div><h4>Use something else</h4><ul><li>2 to 4 options: <a href="#radio-button">RadioButton</a> or <a href="#button-group">ButtonGroup</a>, so they are visible.</li><li>Typing to filter many options: <a href="#search">Search</a>.</li><li>Actions, not values: <a href="#menu">Menu</a>.</li></ul></div>
+        </div>
+      </section>
+
+      <section class="section" id="anatomy">
+        <h2>Anatomy <a class="anchor" href="#select/anatomy" aria-label="Link to this section">#</a></h2>
+        <div class="anatomy">
+<pre class="tree"><span class="req">Select</span>
+├─ <span class="opt">SelectLeading</span>      icon, optional
+├─ <span class="req">SelectLabel</span>        the field's name
+├─ <span class="opt">SelectSupporting</span>   help or error
+└─ <span class="req">SelectContent</span>      the list
+   ├─ <span class="req">SelectOption</span>
+   └─ <span class="opt">SelectGroup</span>
+      └─ SelectOption</pre>
+          <div class="prose"><p>Parts are direct children with flat names (ADR-0002) and their order does not matter: the field places them. A part outside its <code>Select</code> throws <code>MK_PART_OUTSIDE_PARENT</code>.</p><p><span style="color: var(--md-sys-color-primary); font-weight: 600">Bold</span> parts are needed for a usable field.</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="examples">
+        <h2>Examples <a class="anchor" href="#select/examples" aria-label="Link to this section">#</a></h2>
+        <div class="sub" id="open"><h3>Open list <a class="anchor" href="#select/open" aria-label="Link to this section">#</a></h3>
+          <div class="example"><div class="stage start"><div class="field"><div class="lbl">Subject</div><div class="box"><span>Billing</span><svg style="rotate: 180deg"><use href="#i-drop"/></svg></div><div class="list"><div>General question</div><div class="on">Billing</div><div class="act">Technical support</div><div>Sales</div></div></div></div>
+            <div class="bar"><span class="file">examples/select/Groups.tsx</span><button class="text-btn" data-code-toggle aria-expanded="false"><svg><use href="#i-code"/></svg>Show code</button><button class="icon-btn" aria-label="Copy code"><svg><use href="#i-copy"/></svg></button></div><pre class="code" hidden>…</pre></div>
+        </div>
+        <div class="sub" id="form"><h3>In a form <a class="anchor" href="#select/form" aria-label="Link to this section">#</a></h3><p class="caption"><code>name</code> and <code>required</code> work like a native <code>&lt;select&gt;</code>: <code>FormData</code>, <code>:invalid</code> and <code>form.reset()</code>.</p></div>
+        <div class="sub" id="controlled"><h3>Controlled <a class="anchor" href="#select/controlled" aria-label="Link to this section">#</a></h3></div>
+        <div class="sub" id="error"><h3>Error and disabled <a class="anchor" href="#select/error" aria-label="Link to this section">#</a></h3></div>
+      </section>
+
+      <section class="section" id="api">
+        <h2>API <a class="anchor" href="#select/api" aria-label="Link to this section">#</a></h2>
+        <div class="part-list"><a class="chip" href="#select/api-select">Select</a><a class="chip" href="#select/api-selectlabel">SelectLabel</a><a class="chip" href="#select/api-selectleading">SelectLeading</a><a class="chip" href="#select/api-selectsupporting">SelectSupporting</a><a class="chip" href="#select/api-selectcontent">SelectContent</a><a class="chip" href="#select/api-selectoption">SelectOption</a><a class="chip" href="#select/api-selectgroup">SelectGroup</a></div>
+        <div class="sub" id="api-select" style="margin-top: 0"><h3><code>Select</code> <a class="anchor" href="#select/api-select" aria-label="Link to this section">#</a></h3>
+          <div class="table-wrap"><table class="props">
+            <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>variant</code></td><td class="type"><span class="alias">SelectVariant</span><span class="union"><code>'filled'</code><code>'outlined'</code></span></td><td class="def"><code>'filled'</code></td><td class="desc">With a container and a bottom indicator, or with a border.</td></tr>
+              <tr><td class="name"><code>value</code></td><td class="type"><code>string</code></td><td class="def"><span class="dash">—</span></td><td class="desc">The chosen option's <code>value</code>, controlled. <code>''</code> means none.</td></tr>
+              <tr><td class="name"><code>defaultValue</code></td><td class="type"><code>string</code></td><td class="def"><code>''</code></td><td class="desc">The initial value when uncontrolled, and the one <code>form.reset()</code> restores.</td></tr>
+              <tr><td class="name"><code>onValueChange</code></td><td class="type"><code>(value: string, event: SelectChangeEvent) =&gt; void</code></td><td class="def"><span class="dash">—</span></td><td class="desc">The user chose an option with a different value. Not called by <code>form.reset()</code>.</td></tr>
+              <tr><td class="name"><code>open</code> · <code>defaultOpen</code></td><td class="type"><code>boolean</code></td><td class="def"><code>false</code></td><td class="desc">The list open or closed, controlled or initial.</td></tr>
+              <tr><td class="name"><code>onOpenChange</code></td><td class="type"><code>(open: boolean, reason: SelectOpenChangeReason) =&gt; void</code><span class="union" style="margin-top:4px"><code>'trigger'</code><code>'select'</code><code>'escape'</code><code>'tab'</code><code>'outside'</code><code>'focus-out'</code></span></td><td class="def"><span class="dash">—</span></td><td class="desc">The user asked to open or close the list, with the reason.</td></tr>
+              <tr><td class="name"><code>error</code></td><td class="type"><code>boolean</code></td><td class="def"><span class="dash">—</span></td><td class="desc">Error colors and <code>aria-invalid</code>. Put the message in <code>SelectSupporting</code>.</td></tr>
+              <tr><td class="name"><code>name</code> · <code>form</code> · <code>required</code> · <code>disabled</code></td><td class="type"><code>string</code> / <code>boolean</code></td><td class="def"><span class="dash">—</span></td><td class="desc">Form participation, as a native <code>&lt;select&gt;</code>.</td></tr>
+              <tr><td class="name"><code>inputRef</code></td><td class="type"><code>Ref&lt;HTMLSelectElement&gt;</code></td><td class="def"><span class="dash">—</span></td><td class="desc">The hidden native <code>&lt;select&gt;</code>, for its validity API.</td></tr>
+            </tbody>
+          </table></div>
+          <p class="inherits">Also accepts <code>&lt;div&gt;</code> attributes, except <code>color</code>, <code>defaultValue</code>, <code>onChange</code>, <code>onInvalid</code>, <code>role</code> and <code>placeholder</code>. <code>ref</code> and <code>id</code> go to the combobox; <code>className</code> and <code>style</code> to the field box.</p>
+        </div>
+        <div class="sub" id="api-selectoption"><h3><code>SelectOption</code> <a class="anchor" href="#select/api-selectoption" aria-label="Link to this section">#</a></h3>
+          <div class="table-wrap"><table class="props">
+            <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>value</code><br><span class="req">Required</span></td><td class="type"><code>string</code></td><td class="def"><span class="dash">—</span></td><td class="desc">The value the select takes and submits. Not empty.</td></tr>
+              <tr><td class="name"><code>textValue</code></td><td class="type"><code>string</code></td><td class="def">the option's text</td><td class="desc">Shown in the field and matched by typing. Needed when the content is not plain text.</td></tr>
+              <tr><td class="name"><code>disabled</code></td><td class="type"><code>boolean</code></td><td class="def"><span class="dash">—</span></td><td class="desc">Announced, skipped by the keyboard, not chosen by a click.</td></tr>
+            </tbody>
+          </table></div>
+          <p class="inherits">Also accepts <code>&lt;div&gt;</code> attributes, except <code>role</code> and <code>onSelect</code>, and <code>ref</code>.</p>
+        </div>
+        <div class="sub" id="api-selectlabel"><h3><code>SelectLabel</code>, <code>SelectLeading</code>, <code>SelectSupporting</code> <a class="anchor" href="#select/api-selectlabel" aria-label="Link to this section">#</a></h3>
+          <p class="inherits" style="margin-top:0">No props of their own. They accept the attributes of their element (<code>&lt;span&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;div&gt;</code>) and <code>ref</code>.</p>
+        </div>
+      </section>
+
+      <section class="section" id="accessibility">
+        <h2>Accessibility <a class="anchor" href="#select/accessibility" aria-label="Link to this section">#</a></h2>
+        <p class="prose">WAI-ARIA <a href="#">select-only combobox</a>. Focus never leaves the field; the active option is <code>aria-activedescendant</code>.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Key</th><th>Closed</th><th>Open</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>↓</kbd> <kbd>↑</kbd></td><td>Opens on the chosen option</td><td>Moves, without wrapping</td></tr>
+            <tr><td><kbd>Enter</kbd> <kbd>Space</kbd></td><td>Opens</td><td>Chooses and closes</td></tr>
+            <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Opens on the first or last</td><td>Jumps to the first or last</td></tr>
+            <tr><td><kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td><span class="dash">—</span></td><td>Jumps 10 options</td></tr>
+            <tr><td>Letters</td><td>Opens on the next match</td><td>Moves to the next match</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td><span class="dash">—</span></td><td>Closes without changing</td></tr>
+            <tr><td><kbd>Tab</kbd></td><td>Leaves</td><td>Chooses the active option and leaves</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section" id="diagnostics">
+        <h2>Diagnostics <a class="anchor" href="#select/diagnostics" aria-label="Link to this section">#</a></h2>
+        <div class="diag">
+          <a href="#"><code>MK_FIELD_UNNAMED</code><span><span class="level">Warning</span> · The select has no <code>SelectLabel</code>, <code>aria-label</code> or <code>aria-labelledby</code>.</span><small>A placeholder is not a name. Add a SelectLabel.</small></a>
+          <a href="#"><code>MK_OPTION_TEXT_UNRESOLVED</code><span><span class="level">Warning</span> · An option's text could not be read from its props.</span><small>Pass textValue to options with icons or wrapped content.</small></a>
+          <a href="#"><code>MK_PART_OUTSIDE_PARENT</code><span><span class="level">Error</span> · A Select part was rendered outside a Select.</span><small>Move it inside the Select.</small></a>
+        </div>
+      </section>
+
+      <section class="section" id="decisions">
+        <h2>Design decisions <a class="anchor" href="#select/decisions" aria-label="Link to this section">#</a></h2>
+        <ul class="decisions">
+          <li>Built by parts like TextField, not with an <code>options</code> array, so options can carry icons and groups. <a href="#">ADR-0036</a></li>
+          <li>A hidden native <code>&lt;select&gt;</code> takes part in the form; a hidden input would not validate. <a href="#">ADR-0036</a></li>
+          <li>The value's text is computed during render, so server HTML already shows it. <a href="#">ADR-0036</a></li>
+        </ul>
+      </section>
+
+      <section class="testbench section" id="test-bench">
+        <h2>Test bench <a class="anchor" href="#select/test-bench" aria-label="Link to this section">#</a></h2>
+        <p>States in both variants, a long list with type-ahead, and right-to-left. Unchanged from the playground.</p>
+      </section>
+
+      <nav class="pager" aria-label="Previous and next">
+        <a href="#text-field"><small>Previous · Inputs</small><b>TextField</b></a>
+        <a href="#checkbox"><small>Next · Inputs</small><b>Checkbox</b></a>
+      </nav>
+    </article>
+
+    <!-- ================= DIALOG ================= -->
+    <article class="page" data-page="dialog" hidden>
+      <p class="overline">Containment</p>
+      <h1>Dialog</h1>
+      <p class="lead">A modal surface that asks for a decision or a short task before going back to the page. Built on the native <code>&lt;dialog&gt;</code>.</p>
+      <div class="meta">
+        <span class="chip info">Organism</span>
+        <span class="chip info">Client</span>
+        <a class="chip" href="#">Material 3 spec <svg><use href="#i-ext"/></svg></a>
+        <a class="chip" href="#">Source <svg><use href="#i-ext"/></svg></a>
+      </div>
+      <div class="import"><code>import { Dialog, DialogHeadline, DialogContent, DialogSupporting, DialogActions } from '@matekit/react'</code><button class="icon-btn" aria-label="Copy import"><svg><use href="#i-copy"/></svg></button></div>
+
+      <section class="section" id="overview" style="margin-top: 0">
+        <div class="example">
+          <div class="stage" style="flex-direction: column; gap: var(--space-300)">
+            <span class="b tonal">Delete file…</span>
+            <div class="dialog" aria-hidden="true">
+              <svg class="ic part-tag" data-part="DialogIcon"><use href="#i-delete"/></svg>
+              <h5>Delete file?</h5>
+              <p>"budget-2026.pdf" will be deleted from all your devices.</p>
+              <div class="acts"><span class="b text">Cancel</span><span class="b text">Delete</span></div>
+            </div>
+          </div>
+          <div class="bar"><span class="file">examples/dialog/Overview.tsx</span><button class="text-btn" data-code-toggle aria-expanded="true"><svg><use href="#i-code"/></svg>Hide code</button><button class="icon-btn" aria-label="Copy code"><svg><use href="#i-copy"/></svg></button></div>
+<pre class="code">export default function Overview() {
+  const [open, setOpen] = useState(false)
+  return (
+    &lt;&gt;
+      &lt;Button variant="tonal" onClick={() =&gt; setOpen(true)}&gt;Delete file…&lt;/Button&gt;
+      &lt;Dialog open={open} onClose={() =&gt; setOpen(false)}&gt;
+        &lt;DialogIcon&gt;&lt;DeleteIcon /&gt;&lt;/DialogIcon&gt;
+        &lt;DialogHeadline&gt;Delete file?&lt;/DialogHeadline&gt;
+        &lt;DialogContent&gt;
+          &lt;DialogSupporting&gt;"budget-2026.pdf" will be deleted from all your devices.&lt;/DialogSupporting&gt;
+        &lt;/DialogContent&gt;
+        &lt;DialogActions&gt;
+          &lt;Button variant="text" onClick={() =&gt; setOpen(false)}&gt;Cancel&lt;/Button&gt;
+          &lt;Button variant="text" onClick={remove}&gt;Delete&lt;/Button&gt;
+        &lt;/DialogActions&gt;
+      &lt;/Dialog&gt;
+    &lt;/&gt;
+  )
+}</pre>
+        </div>
+        <p class="caption">The live example shows the button; the drawing of the open dialog is only in this mockup.</p>
+      </section>
+
+      <section class="section" id="usage">
+        <h2>When to use <a class="anchor" href="#dialog/usage" aria-label="Link to this section">#</a></h2>
+        <div class="do-dont">
+          <div><h4>Use it for</h4><ul><li>Confirming something that cannot be undone.</li><li>A short task that must be finished or cancelled before going on.</li></ul></div>
+          <div><h4>Use something else</h4><ul><li>Saying something happened: <a href="#snackbar">Snackbar</a>, which offers undo instead of asking first.</li><li>More content or a task that keeps the page visible: <a href="#sheets">Sheets</a>.</li><li>Long forms on phones: full-screen dialog (planned, item 24b).</li></ul></div>
+        </div>
+      </section>
+
+      <section class="section" id="anatomy">
+        <h2>Anatomy <a class="anchor" href="#dialog/anatomy" aria-label="Link to this section">#</a></h2>
+        <div class="anatomy">
+<pre class="tree"><span class="req">Dialog</span>                &lt;dialog&gt;
+├─ <span class="opt">DialogIcon</span>         centers the headline
+├─ <span class="req">DialogHeadline</span>     &lt;h2&gt;, the name
+├─ <span class="req">DialogContent</span>      scrolls when long
+│  └─ <span class="opt">DialogSupporting</span>  the description
+└─ <span class="req">DialogActions</span>      text buttons, end</pre>
+          <div class="prose"><p>The headline names the dialog. Only <code>DialogSupporting</code> describes it: a list or a form in <code>DialogContent</code> is not read out on open (ADR-0035).</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="examples">
+        <h2>Examples <a class="anchor" href="#dialog/examples" aria-label="Link to this section">#</a></h2>
+        <div class="sub" id="alert"><h3>Alert <a class="anchor" href="#dialog/alert" aria-label="Link to this section">#</a></h3><p class="caption"><code>alert</code> and <code>closeOnScrimClick={false}</code>: a destructive confirmation that demands an answer.</p></div>
+        <div class="sub" id="scrolling"><h3>Scrolling content <a class="anchor" href="#dialog/scrolling" aria-label="Link to this section">#</a></h3></div>
+        <div class="sub" id="form"><h3>Form <a class="anchor" href="#dialog/form" aria-label="Link to this section">#</a></h3></div>
+        <div class="sub" id="refuse-close"><h3>Ask before closing <a class="anchor" href="#dialog/refuse-close" aria-label="Link to this section">#</a></h3><p class="caption"><code>onClose(reason)</code> is a request: keep <code>open</code> to refuse it, for example on <code>'scrim'</code> with unsaved changes.</p></div>
+      </section>
+
+      <section class="section" id="api">
+        <h2>API <a class="anchor" href="#dialog/api" aria-label="Link to this section">#</a></h2>
+        <div class="sub" id="api-dialog" style="margin-top: 0"><h3><code>Dialog</code> <a class="anchor" href="#dialog/api-dialog" aria-label="Link to this section">#</a></h3>
+          <div class="table-wrap"><table class="props">
+            <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><code>open</code></td><td class="type"><code>boolean</code></td><td class="def"><code>false</code></td><td class="desc">Open (modal) or closed. Controlled: the dialog only changes when <code>open</code> changes.</td></tr>
+              <tr><td class="name"><code>onClose</code></td><td class="type"><code>(reason: DialogCloseReason) =&gt; void</code><span class="union" style="margin-top:4px"><code>'escape'</code><code>'scrim'</code><code>'native'</code></span></td><td class="def"><span class="dash">—</span></td><td class="desc">A close request. The app decides by passing <code>open={false}</code>, or refuses by keeping it.</td></tr>
+              <tr><td class="name"><code>closeOnScrimClick</code></td><td class="type"><code>boolean</code></td><td class="def"><code>true</code></td><td class="desc">Whether a click on the scrim asks to close.</td></tr>
+              <tr><td class="name"><code>alert</code></td><td class="type"><code>boolean</code></td><td class="def"><span class="dash">—</span></td><td class="desc"><code>role="alertdialog"</code>: an important message that demands an answer.</td></tr>
+            </tbody>
+          </table></div>
+          <p class="inherits">Also accepts <code>&lt;dialog&gt;</code> attributes, except <code>open</code> and <code>onClose</code>, and <code>ref</code> to it. Width: <code>--mk-dialog-width</code> (312 px, between 280 and 560).</p>
+        </div>
+        <div class="sub" id="api-parts"><h3>Parts <a class="anchor" href="#dialog/api-parts" aria-label="Link to this section">#</a></h3>
+          <p class="inherits" style="margin-top:0"><code>DialogIcon</code>, <code>DialogHeadline</code>, <code>DialogContent</code>, <code>DialogSupporting</code> and <code>DialogActions</code> have no props of their own: attributes of their element and <code>ref</code>.</p>
+        </div>
+      </section>
+
+      <section class="section" id="accessibility">
+        <h2>Accessibility <a class="anchor" href="#dialog/accessibility" aria-label="Link to this section">#</a></h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Key</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Tab</kbd> <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Moves through the dialog only; the page behind is inert.</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Calls <code>onClose('escape')</code>.</td></tr>
+          </tbody>
+        </table></div>
+        <ul class="decisions" style="margin-top: var(--space-200)">
+          <li>Focus on open: the first focusable element, or the one marked <code>data-autofocus</code> (React's <code>autoFocus</code> does not work in a closed dialog). On close, focus returns to where it was.</li>
+          <li>With reduced motion, the dialog fades instead of growing.</li>
+        </ul>
+      </section>
+
+      <section class="section" id="diagnostics">
+        <h2>Diagnostics <a class="anchor" href="#dialog/diagnostics" aria-label="Link to this section">#</a></h2>
+        <div class="diag"><a href="#"><code>MK_SURFACE_UNNAMED</code><span><span class="level">Warning</span> · The dialog opened without a name.</span><small>Add a DialogHeadline, aria-label or aria-labelledby.</small></a></div>
+      </section>
+
+      <section class="section" id="decisions">
+        <h2>Design decisions <a class="anchor" href="#dialog/decisions" aria-label="Link to this section">#</a></h2>
+        <ul class="decisions">
+          <li>No trigger part and no <code>onOpenChange</code>: the app opens it, the dialog reports close requests. <a href="#">ADR-0034</a></li>
+          <li>Description only when asked for, with <code>DialogSupporting</code>. <a href="#">ADR-0035</a></li>
+          <li>Modal behavior shared with sheets and the modal rail. <a href="#">ADR-0025</a></li>
+        </ul>
+      </section>
+
+      <section class="testbench section" id="test-bench">
+        <h2>Test bench <a class="anchor" href="#dialog/test-bench" aria-label="Link to this section">#</a></h2>
+        <p>The five cases, openable from the URL for screenshots: <code>#dialog?open=basic</code>, <code>icon</code>, <code>confirm</code>, <code>long</code>, <code>form</code>. Event log below.</p>
+      </section>
+
+      <nav class="pager" aria-label="Previous and next">
+        <a href="#list"><small>Previous · Containment</small><b>List</b></a>
+        <a href="#sheets"><small>Next · Containment</small><b>Sheets</b></a>
+      </nav>
+    </article>
+
+    <!-- ================= LOCALIZATION ================= -->
+    <article class="page" data-page="localization" hidden>
+      <p class="overline">Get started</p>
+      <h1>Localization</h1>
+      <p class="lead">matekit writes a few strings of its own: close buttons, search status, counts. They are in English and every one is a prop you can replace.</p>
+
+      <section class="section" id="strings">
+        <h2>Translate the defaults <a class="anchor" href="#localization/strings" aria-label="Link to this section">#</a></h2>
+        <p class="prose">Write one <code>MatekitStrings</code> object for your language. The type fails to compile when a new release adds a string you have not translated. Then spread each component's part.</p>
+        <div class="example">
+          <div class="stage start" style="gap: var(--space-300)">
+            <div class="field" style="width: 300px"><div class="box" style="border-radius: 28px; border: 0; background: var(--md-sys-color-surface-container-high)"><svg style="margin-inline-end: 12px"><use href="#i-search"/></svg><span>yerba</span><svg><use href="#i-close"/></svg></div><div class="sup">Clear button: <b>"Borrar búsqueda"</b> · <b>3 sugerencias</b></div></div>
+            <div class="knob"><span>Strings</span><div class="seg"><button>English</button><button aria-pressed="true">Español</button></div></div>
+          </div>
+          <div class="bar"><span class="file">examples/localization/es.ts</span><button class="text-btn" data-code-toggle aria-expanded="true"><svg><use href="#i-code"/></svg>Hide code</button><button class="icon-btn" aria-label="Copy code"><svg><use href="#i-copy"/></svg></button></div>
+<pre class="code">import type { MatekitStrings } from '@matekit/react'
+
+const plural = new Intl.PluralRules('es')
+
+export const es: MatekitStrings = {
+  search: {
+    clearLabel: 'Borrar búsqueda',
+    formatCount: (count) =&gt;
+      plural.select(count) === 'one' ? `${count} sugerencia` : `${count} sugerencias`,
+    // …
+  },
+  snackbar: { closeLabel: 'Cerrar' },
+  // …
+}
+
+// &lt;Search {...es.search}&gt; · &lt;SnackbarHost {...es.snackbar}&gt;</pre>
+        </div>
+        <p class="caption">The switch changes only this example. Other pages show the English defaults, so their code is what you would write.</p>
+      </section>
+
+      <section class="section" id="all-strings">
+        <h2>All default strings <a class="anchor" href="#localization/all-strings" aria-label="Link to this section">#</a></h2>
+        <p class="prose">Read at runtime from <code>defaultStrings</code>, so this table cannot drift. Each component page lists its own under <em>Default strings</em>.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Component</th><th>Prop</th><th>Default</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#search">Search</a></td><td><code>clearLabel</code></td><td>"Clear search"</td></tr>
+            <tr><td></td><td><code>emptyLabel</code></td><td>"No results"</td></tr>
+            <tr><td></td><td><code>formatCount</code></td><td><code>(count) =&gt; string</code> · "3 suggestions"</td></tr>
+            <tr><td><a href="#snackbar">SnackbarHost</a></td><td><code>closeLabel</code></td><td>"Close"</td></tr>
+            <tr><td><a href="#split-button">SplitButton</a></td><td><code>label</code></td><td>"More options"</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+    </article>
+
+    <!-- Páginas no maquetadas -->
+    <article class="page" data-page="todo" hidden>
+      <p class="overline">Not in this mockup</p>
+      <h1 data-todo-title>Page</h1>
+      <p class="lead">Only Introduction, Button, Select, Dialog and Localization are drawn. The rest follow the same template.</p>
+    </article>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol data-toc></ol>
+  </aside>
+</div>
+
+<!-- Apariencia: SideSheet standard (no tapa el contenido con un scrim, así se ve el cambio); BottomSheet en compacta -->
+<aside class="sheet" aria-label="Appearance" data-sheet>
+  <h2>Appearance <button class="icon-btn" aria-label="Close appearance" data-close-sheet><svg><use href="#i-close"/></svg></button></h2>
+  <div class="knob"><span>Theme</span><div class="seg"><button aria-pressed="true">System</button><button>Light</button><button>Dark</button></div></div>
+  <div class="knob"><span>Contrast</span><div class="seg"><button aria-pressed="true">System</button><button>Standard</button><button>Medium</button><button>High</button></div></div>
+  <div class="knob"><span>Palette</span><div class="sel">Baseline (kit) <svg><use href="#i-drop"/></svg></div></div>
+  <div class="knob"><span>Motion scheme</span><div class="seg"><button aria-pressed="true">Expressive</button><button>Standard</button></div><div class="hint">Reduced motion follows the system setting.</div></div>
+  <div class="knob"><span>Direction</span><div class="seg"><button aria-pressed="true">LTR</button><button>RTL</button></div></div>
+  <p class="hint">Saved in this browser. Applies to the whole site, chrome included.</p>
+</aside>
+
+<script>
+// Navegación por hash: #pagina o #pagina/seccion (P2 hace lo mismo en App.tsx).
+const drawn = new Set(['start', 'button', 'select', 'dialog', 'localization'])
+const pages = document.querySelectorAll('.page')
+const nav = document.querySelector('.nav')
+const toc = document.querySelector('[data-toc]')
+const scrim = document.querySelector('[data-scrim]')
+function closeNav() { nav.classList.remove('open'); scrim.classList.remove('open') }
+
+function route() {
+  const [id = 'start', section] = location.hash.slice(1).split('?')[0].split('/')
+  const pageId = id || 'start'
+  const shown = drawn.has(pageId) ? pageId : 'todo'
+  pages.forEach((p) => (p.hidden = p.dataset.page !== shown))
+  if (shown === 'todo') {
+    const link = nav.querySelector(`a[href="#${pageId}"]`)
+    document.querySelector('[data-todo-title]').textContent = link ? link.textContent : pageId
+  }
+  nav.querySelectorAll('a').forEach((a) => {
+    if (a.getAttribute('href') === `#${pageId}`) a.setAttribute('aria-current', 'page')
+    else a.removeAttribute('aria-current')
+  })
+  // Índice: los h2 de la página y los h3 de Examples y API.
+  const page = document.querySelector(`.page[data-page="${shown}"]`)
+  toc.innerHTML = ''
+  page.querySelectorAll(':scope > .section[id]').forEach((s) => {
+    const h = s.querySelector(':scope > h2')
+    const li = document.createElement('li')
+    li.innerHTML = `<a href="#${pageId}/${s.id}">${h ? h.firstChild.textContent.trim() : 'Overview'}</a>`
+    const subs = s.querySelectorAll(':scope > .sub[id]')
+    if (subs.length && (s.id === 'examples' || s.id === 'api')) {
+      const ol = document.createElement('ol')
+      subs.forEach((sub) => {
+        ol.insertAdjacentHTML('beforeend', `<li><a href="#${pageId}/${sub.id}">${sub.querySelector('h3').firstChild.textContent.trim() || sub.querySelector('h3').textContent.replace('#', '').trim()}</a></li>`)
+      })
+      li.append(ol)
+    }
+    toc.append(li)
+  })
+  closeNav()
+  if (section) page.querySelector(`#${CSS.escape(section)}`)?.scrollIntoView()
+  else {
+    scrollTo(0, 0)
+    // Al cambiar de página, el foco va al título (lo anuncia el lector de pantalla).
+    const h1 = page.querySelector('h1')
+    h1.tabIndex = -1
+    h1.focus({ preventScroll: true })
+  }
+}
+addEventListener('hashchange', route)
+route()
+
+// Sección actual marcada en el índice.
+const spy = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return
+    toc.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.getAttribute('href').endsWith('/' + e.target.id)))
+  })
+}, { rootMargin: '-80px 0px -70% 0px' })
+document.querySelectorAll('.section[id], .sub[id]').forEach((s) => spy.observe(s))
+
+// Mostrar u ocultar código.
+document.querySelectorAll('[data-code-toggle]').forEach((b) => b.addEventListener('click', () => {
+  const pre = b.closest('.example').querySelector('pre.code')
+  pre.hidden = !pre.hidden
+  b.setAttribute('aria-expanded', String(!pre.hidden))
+  b.lastChild.textContent = pre.hidden ? 'Show code' : 'Hide code'
+}))
+
+// Tema.
+document.querySelector('[data-theme-toggle]').addEventListener('click', (e) => {
+  const dark = document.documentElement.dataset.theme !== 'dark'
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  e.currentTarget.setAttribute('aria-pressed', String(dark))
+})
+
+// Navegación modal en compacta.
+document.querySelector('[data-open-nav]').addEventListener('click', () => { nav.classList.add('open'); scrim.classList.add('open') })
+scrim.addEventListener('click', closeNav)
+
+// Hoja de apariencia.
+const sheet = document.querySelector('[data-sheet]')
+document.querySelector('[data-open-sheet]').addEventListener('click', (e) => {
+  sheet.classList.toggle('open')
+  e.currentTarget.setAttribute('aria-expanded', String(sheet.classList.contains('open')))
+})
+document.querySelector('[data-close-sheet]').addEventListener('click', () => sheet.classList.remove('open'))
+
+// Estado para capturas: ?search abre los resultados, ?sheet la hoja, ?nav el menú, ?dark el tema.
+const q = new URLSearchParams(location.search)
+if (q.has('search')) { document.querySelector('.search').classList.add('open'); document.querySelector('.search input').value = 'onOpen' }
+if (q.has('sheet')) sheet.classList.add('open')
+if (q.has('nav')) { nav.classList.add('open'); scrim.classList.add('open') }
+if (q.has('dark')) document.documentElement.dataset.theme = 'dark'
+</script>
+</body>
+</html>

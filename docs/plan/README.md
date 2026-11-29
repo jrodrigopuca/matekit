@@ -610,10 +610,31 @@ capas (átomos, moléculas, organismos), con una prueba en `tests/` que detecte 
 se puede hacer sin falsos positivos (las letras del español, como hace `tests/strings.test.ts`). Después
 del 30, para traducir una sola vez.
 
+### Playground como documentación (anotado con el autor el 2026-11-29)
+
+Antes de la adaptabilidad: el autor quiere poder **usar** el playground, que sea cómodo de recorrer y
+sirva como documentación. Decidido con el autor el 2026-11-29: es el borrador del sitio de documentación
+de `@matekit/react`, **en inglés** (como el JSDoc y los mensajes), y las tablas de props se **generan de las
+declaraciones** (`.d.ts` emitidas por tsc, que conservan el JSDoc; TypeScript 7 no tiene API de JavaScript),
+sin dependencias nuevas. Las páginas siguen sirviendo de banco de pruebas manual (matrices de estados,
+capturas por `#id`, que no cambian).
+
+**P1. Diseño de las páginas y la navegación** (agente ux-ui). Arquitectura de información: plantilla de
+página (qué es y cuándo usarlo, ejemplos vivos con su código, API generada, textos por defecto, teclado y
+accesibilidad, decisiones con enlace al ADR, y dónde quedan las matrices de estados), navegación (grupos,
+búsqueda entre páginas y props, orden), pantallas chicas, tema y controles de la cabecera. Entrega: una
+especificación y maquetas como archivos locales.
+**P2. Infraestructura y páginas piloto** (agente senior-dev). Script que genera los datos de API desde las
+declaraciones (ADR nuevo), ejemplos en archivos propios mostrados con su código fuente (`?raw`, así el
+código que se ve es el que corre), la plantilla y la navegación de P1, y tres páginas piloto (Button,
+Select, Dialog) con prueba de que la API generada coincide con los tipos.
+**P3. El resto de las páginas** con la plantilla, en inglés (incluye `playground/strings-es.ts`: decidir en
+P1 si queda como ejemplo de traducción).
+
 ### Adaptabilidad: lo que falta para decir "responsive" sin asteriscos (anotado con el autor el 2026-11-28)
 
-Después de la coherencia (ítems 30 a 33; decidido con el autor el 2026-11-28: primero la Tanda D y la
-coherencia). Con NavigationSuite, PaneScaffold,
+Después de la coherencia (ítems 30 a 33) y del playground como documentación (P1 a P3; decidido con el
+autor el 2026-11-29). Con NavigationSuite, PaneScaffold,
 Search `auto`, el bottom sheet standard y las container queries de Card, List y Stack, la estructura
 adaptativa existe, pero se probó componente por componente y solo en los navegadores de Playwright.
 

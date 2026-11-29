@@ -424,6 +424,10 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
 
 ## Playground
 
+**Documentación en inglés (decidido con el autor el 2026-11-29):** el playground es el borrador del sitio de
+documentación de `@matekit/react`. Los textos nuevos de las páginas van en inglés; las páginas existentes se
+pasan en los ítems P2 y P3 del plan, junto con la plantilla de documentación (hasta entonces conviven).
+
 Cada componente suma `playground/pages/NombrePage.tsx` (controles interactivos, matriz de
 estados) y una entrada en `PAGES` de `playground/App.tsx` con su id de URL (`#id`, no cambiarlo
 después: lo usan capturas y notas), `label` y `group`, la capa del componente en `src/` (`atoms`,
