@@ -123,6 +123,7 @@ import {
   SearchBarTrailing,
   SearchSuggestion,
   SearchSuggestionGroup,
+  SearchSuggestionGroupLabel,
   SearchView,
   BottomSheet,
   BottomSheetContent,
@@ -701,7 +702,8 @@ for (const scheme of SCHEMES) {
           <Search className="docked" view="docked" defaultValue="ma">
             <SearchBar label="Buscar" />
             <SearchView>
-              <SearchSuggestionGroup label="Recientes">
+              <SearchSuggestionGroup>
+                <SearchSuggestionGroupLabel>Recientes</SearchSuggestionGroupLabel>
                 <SearchSuggestion value="mandarina" className="first">
                   <ListItemLeading><StarIcon /></ListItemLeading>
                   <ListItemHeadline>Mandarina</ListItemHeadline>

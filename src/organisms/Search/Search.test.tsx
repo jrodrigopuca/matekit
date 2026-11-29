@@ -6,6 +6,7 @@ import {
   SearchBar,
   SearchSuggestion,
   SearchSuggestionGroup,
+  SearchSuggestionGroupLabel,
   SearchView,
   type SearchChangeEvent,
   type SearchViewChoice,
@@ -337,10 +338,12 @@ describe('Search docked: combobox APG', () => {
       <Search view="docked" defaultValue="m">
         <SearchBar label="Buscar" />
         <SearchView>
-          <SearchSuggestionGroup label="Recientes">
+          <SearchSuggestionGroup>
+            <SearchSuggestionGroupLabel>Recientes</SearchSuggestionGroupLabel>
             <SearchSuggestion value="mate" />
           </SearchSuggestionGroup>
-          <SearchSuggestionGroup label="Sugeridas">
+          <SearchSuggestionGroup>
+            <SearchSuggestionGroupLabel>Sugeridas</SearchSuggestionGroupLabel>
             <SearchSuggestion value="mango">
               <ListItemHeadline>Mango</ListItemHeadline>
             </SearchSuggestion>
@@ -357,6 +360,72 @@ describe('Search docked: combobox APG', () => {
     expect(document.getElementById(ad(input(c)) ?? '')?.textContent).toBe('Mango')
     expect(listbox(c).children[0]?.getAttribute('role')).toBe('none')
     expect(listbox(c).children[0]?.firstElementChild?.getAttribute('role')).toBe('group')
+  })
+
+  test('SearchSuggestionGroupLabel: <li role="presentation"> con la clase común, nombra el grupo y conserva el aspecto de subtítulo de lista (no el del menú)', async () => {
+    const c = await render(
+      <Search view="docked" defaultValue="m">
+        <SearchBar label="Buscar" />
+        <SearchView>
+          <SearchSuggestionGroup>
+            <SearchSuggestionGroupLabel>Recientes</SearchSuggestionGroupLabel>
+            <SearchSuggestion value="mate" />
+          </SearchSuggestionGroup>
+          <SearchSuggestionGroup className="sin-etiqueta">
+            <SearchSuggestion value="mango" />
+          </SearchSuggestionGroup>
+        </SearchView>
+      </Search>,
+    )
+    input(c).focus()
+    await userEvent.keyboard('{ArrowDown}')
+    const label = q(c, '.mk-search-suggestion-group-label')
+    expect(label.tagName).toBe('LI')
+    expect(label.getAttribute('role')).toBe('presentation')
+    expect(label.className).toBe('mk-group-label mk-search-suggestion-group-label')
+    expect(label.closest('[role="group"]')?.getAttribute('aria-labelledby')).toBe(label.id)
+    expect(q(c, '.sin-etiqueta > ul').hasAttribute('aria-labelledby')).toBe(false)
+    // La primera flecha fue a la primera opción, no a la etiqueta.
+    expect(document.getElementById(ad(input(c)) ?? '')?.textContent).toBe('mate')
+    // Aspecto de search.css: Title Small, 12 arriba, 4 abajo y 16 a los lados; sin el alto mínimo ni
+    // el margen de la etiqueta de sección del menú.
+    const s = style(label)
+    expect(s.fontSize).toBe(`${tokenPx('--md-sys-typescale-title-small-size')}px`)
+    expect(s.fontWeight).toBe(token('--md-sys-typescale-title-small-weight'))
+    expect([s.paddingTop, s.paddingBottom, s.paddingLeft, s.paddingRight]).toEqual([
+      `${tokenPx('--md-sys-space-150')}px`,
+      `${tokenPx('--md-sys-space-50')}px`,
+      `${tokenPx('--md-sys-space-200')}px`,
+      `${tokenPx('--md-sys-space-200')}px`,
+    ])
+    expect(['auto', '0px']).toContain(s.minHeight)
+    expect([s.marginLeft, s.marginRight]).toEqual(['0px', '0px'])
+    expect(s.color).toBe(roleColor('on-surface-variant'))
+    expect(s.userSelect).toBe('none')
+  })
+
+  test('SearchSuggestionGroupLabel fuera de un grupo lanza MK_PART_OUTSIDE_PARENT; un aria-labelledby propio del grupo gana', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      await expect(render(<SearchSuggestionGroupLabel>Suelta</SearchSuggestionGroupLabel>)).rejects.toMatchObject({
+        code: 'MK_PART_OUTSIDE_PARENT',
+        details: { component: 'SearchSuggestionGroupLabel', parent: 'SearchSuggestionGroup' },
+      })
+    } finally {
+      error.mockRestore()
+    }
+    const c = await render(
+      <Search view="docked">
+        <SearchBar label="Buscar" />
+        <SearchView>
+          <SearchSuggestionGroup aria-labelledby="mine">
+            <SearchSuggestionGroupLabel>G</SearchSuggestionGroupLabel>
+            <SearchSuggestion value="a" />
+          </SearchSuggestionGroup>
+        </SearchView>
+      </Search>,
+    )
+    expect(q(c, '[role="group"]').getAttribute('aria-labelledby')).toBe('mine')
   })
 })
 

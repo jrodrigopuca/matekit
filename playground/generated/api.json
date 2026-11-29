@@ -6116,18 +6116,12 @@
     "SearchSuggestionGroup": {
       "name": "SearchSuggestionGroup",
       "summary": "A named group of suggestions: for example recent searches and suggested ones.",
-      "description": "A named group of suggestions: for example recent searches and suggested ones. Its children are\n`SearchSuggestion`s. It is a `<ul role=\"group\">` named by its visible heading (APG's grouped\nlistbox pattern), inside an `<li role=\"none\">` (an `<li>` does not allow the `group` role). Native\nprops and `ref` go to the `<ul>`.",
+      "description": "A named group of suggestions: for example recent searches and suggested ones. Its children are a\n`SearchSuggestionGroupLabel` and the `SearchSuggestion`s. It is a `<ul role=\"group\">` named by its\nlabel (APG's grouped listbox pattern), inside an `<li role=\"none\">` (an `<li>` does not allow the\n`group` role). Native props and `ref` go to the `<ul>`; an `aria-labelledby` of your own wins.\n\n```tsx\n<SearchSuggestionGroup>\n  <SearchSuggestionGroupLabel>Recent</SearchSuggestionGroupLabel>\n  {recent.map((r) => <SearchSuggestion key={r} value={r} />)}\n</SearchSuggestionGroup>\n```",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Search/Search.tsx",
       "element": "ul",
       "props": [
-        {
-          "name": "label",
-          "type": "string",
-          "required": true,
-          "description": "The group's name, visible above its suggestions (for example \"Recent\")."
-        },
         {
           "name": "ref",
           "type": "Ref<HTMLUListElement>",
@@ -6138,6 +6132,29 @@
       "inherits": {
         "element": "ul",
         "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "SearchSuggestionGroupLabel": {
+      "name": "SearchSuggestionGroupLabel",
+      "summary": "The visible name of a `SearchSuggestionGroup` (for example \"Recent\"), styled as a list subheader (Title Small, `on-surface-variant`).",
+      "description": "The visible name of a `SearchSuggestionGroup` (for example \"Recent\"), styled as a list subheader\n(Title Small, `on-surface-variant`). It names the group (`aria-labelledby`), without passing ids.\nIt is not a suggestion: the arrows skip it.\n\n```tsx\n<SearchSuggestionGroup><SearchSuggestionGroupLabel>Recent</SearchSuggestionGroupLabel>…</SearchSuggestionGroup>\n```",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Search/Search.tsx",
+      "element": "li",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLLIElement>",
+          "required": false,
+          "description": "Ref to the label element (an `<li role=\"presentation\">`)."
+        }
+      ],
+      "inherits": {
+        "element": "li",
+        "attributes": "LiHTMLAttributes",
         "omit": []
       },
       "cssVariables": []

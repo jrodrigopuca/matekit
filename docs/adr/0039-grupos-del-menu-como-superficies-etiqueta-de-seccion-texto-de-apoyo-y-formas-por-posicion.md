@@ -121,7 +121,7 @@
 2. **Base común de la etiqueta de grupo.** Al autor le resultaba confuso que un Menu usara algo llamado
    "Select…" (la clase) y al revés, y quiere que cada uno pueda crecer por su lado. Queda una base
    **interna** (`src/internal/group-label.tsx`, no exportada: no hay un tercer nombre público) que es
-   dueña del marcado (`<div>` sin rol ni `tabindex`), de la clase común `mk-group-label` (su CSS en
+   dueña del marcado (`<div>` sin rol ni `tabindex`; `<li>` con `as="li"`, ver la extensión de abajo), de la clase común `mk-group-label` (su CSS en
    `src/internal/group-label.css`, importado antes de `menu.css` y `select.css`, con el bloque de alto
    contraste), del registro del id que nombra el grupo (`useGroupLabel` en el grupo, `GroupLabel` en la
    etiqueta, con `useRegisteredId`) y de no ser un elemento de la lista (sin rol `menuitem*` u `option`,
@@ -131,10 +131,19 @@
    (`mk-group-label mk-select-group-label`, fuera de un `SelectGroup`, igual). El `SelectGroup` pierde la
    prop `label` sin transición (paquete sin publicar), por la decisión de "partes, como el TextField" del
    ADR-0036; ahora también puede ir sin etiqueta, y un `aria-labelledby` propio gana, como en el menú. El
-   color sigue saliendo de `--_group-label` de la lista (`.mk-menu`), con On Surface Variant de respaldo:
+   color sigue saliendo de `--_group-label` de la lista (`.mk-menu`):
    el resultado visual es el mismo (las pruebas de medidas y colores de los dos no cambiaron). La
    etiqueta del Select tenía `role="presentation"`; la base no lo pone (un `<div>` ya no tiene rol) y axe
    pasa en las galerías de los dos.
+   - Extensión (2026-11-29, aprobada por el autor): `SearchSuggestionGroup` también pierde su prop `label`
+     y gana `SearchSuggestionGroupLabel` sobre la misma base (ADR-0026). Su etiqueta tenía otro aspecto
+     (subtítulo de lista, Title Small, en `search.css`) y otro marcado (un `<li role="presentation">`
+     dentro del `<ul role="group">`), que se conservan: la base acepta `as="li"`, y el CSS se partió en
+     `.mk-group-label`, solo lo que no es aspecto (`box-sizing`, `user-select: none`, CanvasText en alto
+     contraste), y `.mk-menu .mk-group-label`, la etiqueta de sección del kit dentro de una lista de menú
+     (el `MenuContent` y la lista del `Select`, que reutiliza `.mk-menu`). Así la base no le impone el
+     aspecto del menú a las sugerencias, y Menu y Select siguen viéndose igual (sus pruebas de medidas,
+     colores, contraste y alto contraste no cambiaron).
 3. **Barra de desplazamiento de un menú con grupos.** Investigado antes de decidir (fuentes leídas con
    `gh api` en cada repositorio):
    - Material Web (`menu/internal/_menu.scss`, `menu.ts`): la superficie con la elevación no se desplaza

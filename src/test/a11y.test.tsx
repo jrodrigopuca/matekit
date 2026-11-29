@@ -144,6 +144,7 @@ import {
   SearchBarTrailing,
   SearchSuggestion,
   SearchSuggestionGroup,
+  SearchSuggestionGroupLabel,
   SearchView,
   Select,
   SelectContent,
@@ -1088,10 +1089,12 @@ describe('Accesibilidad automática (axe-core): PaneScaffold', () => {
 describe('Accesibilidad automática (axe-core): Search', () => {
   const suggestions = (
     <SearchView>
-      <SearchSuggestionGroup label="Recientes">
+      <SearchSuggestionGroup>
+        <SearchSuggestionGroupLabel>Recientes</SearchSuggestionGroupLabel>
         <SearchSuggestion value="mate" />
       </SearchSuggestionGroup>
-      <SearchSuggestionGroup label="Frutas">
+      <SearchSuggestionGroup>
+        <SearchSuggestionGroupLabel>Frutas</SearchSuggestionGroupLabel>
         <SearchSuggestion value="mandarina">
           <ListItemLeading><StarIcon /></ListItemLeading>
           <ListItemHeadline>Mandarina</ListItemHeadline>

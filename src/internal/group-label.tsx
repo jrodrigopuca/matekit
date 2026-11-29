@@ -1,18 +1,21 @@
 'use client'
 // Módulo interno (no se exporta desde src/index.ts): la base de la etiqueta de un grupo de elementos,
-// común a MenuGroupLabel (Menu, ADR-0039) y SelectGroupLabel (Select, ADR-0036). Decidido con el autor
+// común a MenuGroupLabel (Menu, ADR-0039), SelectGroupLabel (Select, ADR-0036) y
+// SearchSuggestionGroupLabel (Search, ADR-0026). Decidido con el autor
 // el 2026-11-29: una base interna y no una tercera parte pública, para que cada componente tenga su
 // parte con su nombre y pueda crecer por su lado sin que un Menu use algo llamado "Select…" ni al revés.
 //
 // La base es dueña de:
-// - el marcado: un <div> sin rol ni tabindex, con la clase común `mk-group-label` (group-label.css);
+// - el marcado: un <div> (o un <li>, con `as`) sin tabindex, con la clase común `mk-group-label`
+//   (group-label.css, que pone solo lo que no es aspecto; el aspecto es de cada lista);
 // - el registro del id con el que el grupo se nombra (`aria-labelledby`), sin que la app pase ids;
 // - no ser un elemento de la lista: sin rol de elemento (`menuitem*`, `option`) ni foco, así que las
 //   flechas y la búsqueda por letra, que buscan esos roles, la saltean.
 // Cada parte pública suma su comprobación de contexto (`partOutsideParent` con su nombre y el de su
-// grupo) y su clase propia (`mk-menu-group-label`, `mk-select-group-label`).
+// grupo) y su clase propia (`mk-menu-group-label`, `mk-select-group-label`,
+// `mk-search-suggestion-group-label`).
 
-import { useId, useMemo, useState, type HTMLAttributes, type Ref } from 'react'
+import { useId, useMemo, useState, type HTMLAttributes, type LiHTMLAttributes, type Ref } from 'react'
 import { cx } from './interactive.tsx'
 import { useRegisteredId } from './modal-dialog.ts'
 
@@ -34,18 +37,22 @@ export function useGroupLabel(ownLabelledBy: string | undefined): {
   return { registry, labelledBy: ownLabelledBy ?? labelId }
 }
 
-export interface GroupLabelProps extends HTMLAttributes<HTMLDivElement> {
-  ref?: Ref<HTMLDivElement> | undefined
-}
+// El elemento: un <div> (Menu, Select) o un <li> (Search, cuyo grupo es un <ul>, donde un <div> no es
+// HTML válido). Unión discriminada por `as` para que cada parte tipe su `ref` sin conversiones.
+type GroupLabelProps =
+  | ({ as?: 'div' | undefined; ref?: Ref<HTMLDivElement> | undefined } & HTMLAttributes<HTMLDivElement>)
+  | ({ as: 'li'; ref?: Ref<HTMLLIElement> | undefined } & LiHTMLAttributes<HTMLLIElement>)
 
 // La etiqueta: registra su id (el propio, si la app pasa uno) mientras está montada. `className`
 // trae la clase de la parte pública y la de la app.
-export function GroupLabel({
-  registry,
-  id,
-  className,
-  ...props
-}: GroupLabelProps & { registry: GroupLabelRegistry }) {
-  const ownId = useRegisteredId(id, registry.labelId, registry.setLabelId)
-  return <div {...props} id={ownId} className={cx('mk-group-label', className)} />
+export function GroupLabel(props: GroupLabelProps & { registry: GroupLabelRegistry }) {
+  const ownId = useRegisteredId(props.id, props.registry.labelId, props.registry.setLabelId)
+  if (props.as === 'li') {
+    const { as: _as, registry: _registry, className, ...rest } = props
+    return <li {...rest} id={ownId} className={cx(GROUP_LABEL_CLASS, className)} />
+  }
+  const { as: _as, registry: _registry, className, ...rest } = props
+  return <div {...rest} id={ownId} className={cx(GROUP_LABEL_CLASS, className)} />
 }
+
+const GROUP_LABEL_CLASS = 'mk-group-label'

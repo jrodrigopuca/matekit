@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   ListItemHeadline, ListItemLeading, ListItemSupporting, Search, SearchBar, SearchBarLeading,
-  SearchIcon, SearchSuggestion, SearchSuggestionGroup, SearchView, StarIcon,
+  SearchIcon, SearchSuggestion, SearchSuggestionGroup, SearchSuggestionGroupLabel, SearchView, StarIcon,
 } from '@matekit/react'
 
 const FRUITS = [
@@ -23,14 +23,16 @@ export default function RichSuggestions() {
       </SearchBar>
       <SearchView>
         {matches('Mate') && (
-          <SearchSuggestionGroup label="Favorites">
+          <SearchSuggestionGroup>
+            <SearchSuggestionGroupLabel>Favorites</SearchSuggestionGroupLabel>
             <SearchSuggestion value="mate">
               <ListItemLeading><StarIcon /></ListItemLeading>
               <ListItemHeadline>Mate</ListItemHeadline>
             </SearchSuggestion>
           </SearchSuggestionGroup>
         )}
-        <SearchSuggestionGroup label="Fruits">
+        <SearchSuggestionGroup>
+          <SearchSuggestionGroupLabel>Fruits</SearchSuggestionGroupLabel>
           {FRUITS.filter((f) => matches(f.name)).map((f) => (
             <SearchSuggestion key={f.id} value={f.id} textValue={f.name}>
               <ListItemHeadline>{f.name}</ListItemHeadline>

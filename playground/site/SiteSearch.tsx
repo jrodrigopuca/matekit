@@ -12,6 +12,7 @@ import {
   SearchIcon,
   SearchSuggestion,
   SearchSuggestionGroup,
+  SearchSuggestionGroupLabel,
   SearchView,
 } from '@matekit/react'
 import { search, type SearchEntry } from './search-index.ts'
@@ -94,7 +95,8 @@ export function SiteSearch({
           groups.map(
             ([label, list]) =>
               list.length > 0 && (
-                <SearchSuggestionGroup key={label} label={label}>
+                <SearchSuggestionGroup key={label}>
+                  <SearchSuggestionGroupLabel>{label}</SearchSuggestionGroupLabel>
                   {list.map((e) => (
                     <SearchSuggestion key={e.target + e.title} value={e.target} textValue={e.title}>
                       <ListItemHeadline>{e.title}</ListItemHeadline>

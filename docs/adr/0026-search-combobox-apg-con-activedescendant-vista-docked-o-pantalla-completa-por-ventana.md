@@ -69,7 +69,8 @@
         <SearchBarLeading><SearchIcon /></SearchBarLeading>
       </SearchBar>
       <SearchView loading={cargando}>
-        <SearchSuggestionGroup label="Recientes">
+        <SearchSuggestionGroup>
+          <SearchSuggestionGroupLabel>Recientes</SearchSuggestionGroupLabel>
           {recientes.map((r) => <SearchSuggestion key={r} value={r} />)}
         </SearchSuggestionGroup>
         {resultados.map((f) => <SearchSuggestion key={f.id} value={f.id} textValue={f.nombre} />)}
@@ -103,7 +104,8 @@
     `ListItemHeadline`, `ListItemSupporting`, `ListItemTrailing` son `<span>`, contenido de frase
     válido en una opción); sin hijos o con solo texto, el texto va en `ListItemHeadline`. No es un
     `ListItemAction` (botón): una opción no puede tener interactivos ni ser parada de Tab. Los
-    grupos son `<ul role="group">` nombrado por un `<li role="presentation">` visible, dentro de un
+    grupos son `<ul role="group">` nombrado por un `<li role="presentation">` visible (la parte
+    `SearchSuggestionGroupLabel` desde la actualización del 2026-11-29), dentro de un
     `<li role="none">` (axe: un `<li>` no admite `group`), el listbox agrupado de APG.
   - **Vista docked**: un `popover="manual"` (capa superior, sin recortes de `overflow`) anclado con
     CSS anchor positioning en `block-end center` y estirado (`justify-self: stretch`): del ancho de
@@ -163,3 +165,15 @@
   localizadores de las pruebas reconocen `<search>`; Safari en iOS no muestra el teclado al abrir la
   vista; o un proyecto necesita autocompletado en línea (`aria-autocomplete="both"`).
 - Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `onValueChange` del `Search` recibe el evento como segundo argumento (`SearchChangeEvent`: el `change` del input, el `keydown` de Escape o Enter, el `click` del botón de borrar o de una sugerencia), como RadioGroup, Slider, ChipGroup, ButtonGroup y Tabs.
+- Actualización (2026-11-29, revisión del autor del [ADR-0039](0039-grupos-del-menu-como-superficies-etiqueta-de-seccion-texto-de-apoyo-y-formas-por-posicion.md)):
+  el nombre visible del grupo deja de ser la prop `label` de `SearchSuggestionGroup` y pasa a ser la
+  parte `SearchSuggestionGroupLabel`, como `MenuGroupLabel` y `SelectGroupLabel`; la prop se quitó sin
+  período de transición (el paquete no está publicado). Las tres partes se construyen sobre la base
+  interna común (`src/internal/group-label.tsx`): registro del id que nombra el grupo
+  (`aria-labelledby`, con el propio de la app que gana), clase común `mk-group-label` y no ser una
+  opción (las flechas la saltean). El marcado del grupo no cambia: la etiqueta sigue siendo un
+  `<li role="presentation">` (la base acepta `as="li"`, porque el grupo es un `<ul>`). El aspecto
+  tampoco: el subtítulo de lista (Title Small) de `search.css`, distinto de la etiqueta de sección del
+  menú; la clase común solo pone lo que no es aspecto (`user-select: none`, y CanvasText en alto
+  contraste), y el aspecto de sección del menú se aplica solo dentro de una lista de menú
+  (`.mk-menu .mk-group-label`). Fuera de un `SearchSuggestionGroup`, `MK_PART_OUTSIDE_PARENT`.

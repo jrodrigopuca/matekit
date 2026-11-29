@@ -12,7 +12,8 @@
 // - SearchView: las sugerencias. Docked: una capa (popover) anclada debajo de la barra. A pantalla
 //   completa: un <dialog> modal con su propia barra (volver, el campo y borrar) y la lista.
 // - SearchSuggestion y SearchSuggestionGroup: las opciones (role="option", con las partes de
-//   ListItem) y sus grupos con nombre (role="group").
+//   ListItem) y sus grupos con nombre (role="group"), nombrados por SearchSuggestionGroupLabel, sobre la
+//   base común de etiqueta de grupo (src/internal/group-label.tsx, con MenuGroupLabel y SelectGroupLabel).
 //
 // Combobox (APG "Combobox" con listbox y autocompletado de lista): el foco se queda en el input;
 // la sugerencia activa es `aria-activedescendant` (foco visual, no real). Las opciones se recorren
@@ -35,6 +36,7 @@ import {
   type HTMLAttributes,
   type InputHTMLAttributes,
   type KeyboardEvent,
+  type LiHTMLAttributes,
   type MouseEvent,
   type ReactNode,
   type Ref,
@@ -50,6 +52,7 @@ import type { AccessibleNameProps } from '../../internal/accessible-name.ts'
 import { partOutsideParent } from '../../internal/diagnostics.ts'
 import { followAnchor, placeNextTo, supportsAnchorPositioning } from '../../internal/anchor-position.ts'
 import { cx } from '../../internal/interactive.tsx'
+import { GroupLabel, useGroupLabel, type GroupLabelRegistry } from '../../internal/group-label.tsx'
 import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useModalDialog } from '../../internal/modal-dialog.ts'
 import { settleAnimations } from '../../internal/settle-animations.ts'
@@ -1132,29 +1135,64 @@ export function SearchSuggestion({
   )
 }
 
+const SearchSuggestionGroupContext = createContext<GroupLabelRegistry | null>(null)
+
 export interface SearchSuggestionGroupProps extends HTMLAttributes<HTMLUListElement> {
-  /** The group's name, visible above its suggestions (for example "Recent"). */
-  label: string
   /** Ref to the `<ul role="group">`. */
   ref?: Ref<HTMLUListElement> | undefined
 }
 
 /**
- * A named group of suggestions: for example recent searches and suggested ones. Its children are
- * `SearchSuggestion`s. It is a `<ul role="group">` named by its visible heading (APG's grouped
- * listbox pattern), inside an `<li role="none">` (an `<li>` does not allow the `group` role). Native
- * props and `ref` go to the `<ul>`.
+ * A named group of suggestions: for example recent searches and suggested ones. Its children are a
+ * `SearchSuggestionGroupLabel` and the `SearchSuggestion`s. It is a `<ul role="group">` named by its
+ * label (APG's grouped listbox pattern), inside an `<li role="none">` (an `<li>` does not allow the
+ * `group` role). Native props and `ref` go to the `<ul>`; an `aria-labelledby` of your own wins.
+ *
+ * ```tsx
+ * <SearchSuggestionGroup>
+ *   <SearchSuggestionGroupLabel>Recent</SearchSuggestionGroupLabel>
+ *   {recent.map((r) => <SearchSuggestion key={r} value={r} />)}
+ * </SearchSuggestionGroup>
+ * ```
  */
-export function SearchSuggestionGroup({ label, className, children, ...rest }: SearchSuggestionGroupProps) {
-  const labelId = `${useId()}label`
+export function SearchSuggestionGroup({ className, ...rest }: SearchSuggestionGroupProps) {
+  const { registry, labelledBy } = useGroupLabel(rest['aria-labelledby'])
   return (
     <li role="none" className={cx('mk-search-suggestion-group', className)}>
-      <ul {...rest} role="group" aria-labelledby={labelId} className="mk-list mk-search-suggestion-group-list">
-        <li role="presentation" id={labelId} className="mk-search-suggestion-group-label">
-          {label}
-        </li>
-        {children}
-      </ul>
+      <SearchSuggestionGroupContext value={registry}>
+        <ul {...rest} role="group" aria-labelledby={labelledBy} className="mk-list mk-search-suggestion-group-list" />
+      </SearchSuggestionGroupContext>
     </li>
+  )
+}
+
+export interface SearchSuggestionGroupLabelProps extends LiHTMLAttributes<HTMLLIElement> {
+  /** Ref to the label element (an `<li role="presentation">`). */
+  ref?: Ref<HTMLLIElement> | undefined
+}
+
+/**
+ * The visible name of a `SearchSuggestionGroup` (for example "Recent"), styled as a list subheader
+ * (Title Small, `on-surface-variant`). It names the group (`aria-labelledby`), without passing ids.
+ * It is not a suggestion: the arrows skip it.
+ *
+ * ```tsx
+ * <SearchSuggestionGroup><SearchSuggestionGroupLabel>Recent</SearchSuggestionGroupLabel>…</SearchSuggestionGroup>
+ * ```
+ */
+export function SearchSuggestionGroupLabel({ className, ...props }: SearchSuggestionGroupLabelProps) {
+  const registry = use(SearchSuggestionGroupContext)
+  if (!registry) throw partOutsideParent('SearchSuggestionGroupLabel', 'SearchSuggestionGroup')
+  // La base (src/internal/group-label.tsx), común con MenuGroupLabel y SelectGroupLabel: el registro del
+  // id y la clase común. Un <li> porque el grupo es un <ul>; role="presentation" para que no sea un
+  // listitem dentro del listbox.
+  return (
+    <GroupLabel
+      role="presentation"
+      {...props}
+      as="li"
+      registry={registry}
+      className={cx('mk-search-suggestion-group-label', className)}
+    />
   )
 }

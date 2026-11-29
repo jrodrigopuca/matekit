@@ -1,29 +1,37 @@
 /* Etiqueta de un grupo de elementos (src/internal/group-label.tsx): la base común de MenuGroupLabel
-   (ADR-0039) y SelectGroupLabel (ADR-0036). Cada parte suma su clase (.mk-menu-group-label,
-   .mk-select-group-label) como gancho propio.
+   (ADR-0039), SelectGroupLabel (ADR-0036) y SearchSuggestionGroupLabel (ADR-0026). Cada parte suma
+   su clase (.mk-menu-group-label, .mk-select-group-label, .mk-search-suggestion-group-label) como
+   gancho propio.
 
-   Es la etiqueta de sección del kit (docs/research/05-medidas.md § Menu): 32 de alto, relleno
-   exterior 0, 4 e interior 6, 12, 0, 12, Label Large, On Surface Variant. El color sale de
-   --_group-label, que define la lista (.mk-menu en menu.css: On Tertiary Container en Vibrant); sin
-   ella, On Surface Variant. */
+   .mk-group-label lleva solo lo que no es aspecto: no se selecciona como texto y, en alto contraste,
+   va en CanvasText. El aspecto es de la lista que la contiene:
+   - En una lista de menú (.mk-menu: el MenuContent y la lista del Select, que reutiliza su CSS), la
+     etiqueta de sección del kit (docs/research/05-medidas.md § Menu): 32 de alto, relleno exterior
+     0, 4 e interior 6, 12, 0, 12, Label Large, On Surface Variant. El color sale de --_group-label,
+     que define .mk-menu en menu.css (On Tertiary Container en Vibrant).
+   - En las sugerencias del Search, el subtítulo de lista de search.css (Title Small), que no cambia. */
 
 @layer matekit.components {
   .mk-group-label {
     box-sizing: border-box;
+    user-select: none;
+  }
+
+  .mk-menu .mk-group-label {
     min-block-size: 32px;
     margin: var(--md-sys-space-0) var(--md-sys-space-50);
     padding: var(--md-sys-space-75) var(--md-sys-space-150) var(--md-sys-space-0);
-    color: var(--_group-label, var(--md-sys-color-on-surface-variant));
+    color: var(--_group-label);
     font-family: var(--md-sys-typescale-label-large-font);
     font-size: var(--md-sys-typescale-label-large-size);
     line-height: var(--md-sys-typescale-label-large-line-height);
     font-weight: var(--md-sys-typescale-label-large-weight);
     letter-spacing: var(--md-sys-typescale-label-large-tracking);
-    user-select: none;
   }
 
   @media (forced-colors: active) {
-    .mk-group-label {
+    .mk-group-label,
+    .mk-menu .mk-group-label {
       color: CanvasText;
     }
   }

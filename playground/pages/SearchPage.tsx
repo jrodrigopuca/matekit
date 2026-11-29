@@ -16,6 +16,7 @@ import {
   SearchIcon,
   SearchSuggestion,
   SearchSuggestionGroup,
+  SearchSuggestionGroupLabel,
   SearchView,
   TopAppBar,
   TopAppBarActions,
@@ -133,10 +134,12 @@ function TryIt() {
     `  <SearchView${remote ? ' loading={loading}' : ''}>`,
     ...(groups
       ? [
-          '    <SearchSuggestionGroup label="Recent">',
+          '    <SearchSuggestionGroup>',
+          '      <SearchSuggestionGroupLabel>Recent</SearchSuggestionGroupLabel>',
           '      {recent.map((r) => <SearchSuggestion key={r} value={r} onRemove={remove} />)}',
           '    </SearchSuggestionGroup>',
-          '    <SearchSuggestionGroup label="Fruits">',
+          '    <SearchSuggestionGroup>',
+          '      <SearchSuggestionGroupLabel>Fruits</SearchSuggestionGroupLabel>',
           '      {results.map((f) => <SearchSuggestion key={f.id} value={f.id} textValue={f.name} />)}',
           '    </SearchSuggestionGroup>',
         ]
@@ -192,7 +195,8 @@ function TryIt() {
             </SearchBar>
             <SearchView loading={remote && remoteState.loading}>
               {groups && recents.length > 0 && (
-                <SearchSuggestionGroup label="Recent">
+                <SearchSuggestionGroup>
+                  <SearchSuggestionGroupLabel>Recent</SearchSuggestionGroupLabel>
                   {recents.map((r) => (
                     <SearchSuggestion
                       key={r}
@@ -211,7 +215,8 @@ function TryIt() {
                 </SearchSuggestionGroup>
               )}
               {results.length > 0 && groups ? (
-                <SearchSuggestionGroup label="Fruits">
+                <SearchSuggestionGroup>
+                  <SearchSuggestionGroupLabel>Fruits</SearchSuggestionGroupLabel>
                   {results.map((f) => (
                     <SearchSuggestion key={f.id} value={f.id} textValue={f.name}>
                       <ListItemLeading>
@@ -304,7 +309,7 @@ function TestBench() {
 }
 
 export const searchDoc: ComponentDoc = {
-  components: ['Search', 'SearchBar', 'SearchBarLeading', 'SearchBarTrailing', 'SearchView', 'SearchSuggestionGroup', 'SearchSuggestion'],
+  components: ['Search', 'SearchBar', 'SearchBarLeading', 'SearchBarTrailing', 'SearchView', 'SearchSuggestionGroup', 'SearchSuggestionGroupLabel', 'SearchSuggestion'],
   summary: (
     <p>
       A search bar with suggestions, as a WAI-ARIA combobox. The suggestions open below the bar in medium and wider windows,
@@ -337,7 +342,7 @@ export const searchDoc: ComponentDoc = {
         {
           name: 'SearchView',
           note: 'the suggestions; makes the input a combobox',
-          children: [{ name: 'SearchSuggestionGroup', children: [{ name: 'SearchSuggestion' }] }, { name: 'SearchSuggestion', note: 'ListItem parts as children' }],
+          children: [{ name: 'SearchSuggestionGroup', children: [{ name: 'SearchSuggestionGroupLabel', note: 'names the group' }, { name: 'SearchSuggestion' }] }, { name: 'SearchSuggestion', note: 'ListItem parts as children' }],
         },
       ],
     },
@@ -383,7 +388,7 @@ export const searchDoc: ComponentDoc = {
       ],
     },
     notes: [
-      { title: 'Pattern', body: 'WAI-ARIA APG combobox with aria-activedescendant: focus stays in the input, the active suggestion is marked with aria-selected. The list is a listbox; groups are role="group" named by their visible label.' },
+      { title: 'Pattern', body: 'WAI-ARIA APG combobox with aria-activedescendant: focus stays in the input, the active suggestion is marked with aria-selected. The list is a listbox; groups are role="group" named by their SearchSuggestionGroupLabel, which the arrows skip.' },
       { title: 'Name', body: <>The bar needs <code>label</code>, <code>aria-labelledby</code> or <code>aria-label</code>: the <code>placeholder</code> is not a name. The root is a <code>&lt;search&gt;</code> landmark; with more than one on the page (this site has its own in the header), name each with <code>aria-label</code>.</> },
       { title: 'Full screen', body: 'In a compact window the view is a modal dialog with its own bar (back, the field, clear): focus is trapped inside, Escape and the back button close it, and focus returns to the bar. It opens only when the user interacts with the bar.' },
       { title: 'Announcements', body: 'The number of suggestions is announced in a polite live region half a second after the last change; loading and removing a suggestion are announced too (see Default strings).' },

@@ -299,8 +299,10 @@
     padding: 0;
     list-style: none;
   }
-  /* Nombre del grupo: como el subtítulo de una lista (Title Small, On Surface Variant), alineado
-     con el texto de los elementos (16 a los lados). */
+  /* Nombre del grupo (SearchSuggestionGroupLabel): como el subtítulo de una lista (Title Small, On
+     Surface Variant), alineado con el texto de los elementos (16 a los lados). Lleva también la clase
+     común .mk-group-label (src/internal/group-label.css), que fuera de un .mk-menu solo pone lo que no
+     es aspecto: el de acá no cambia. */
   .mk-search-suggestion-group-label {
     display: block;
     padding-block: var(--md-sys-space-150) var(--md-sys-space-50);
