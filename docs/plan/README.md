@@ -706,6 +706,16 @@ panel de apoyo debajo del principal en una ventana de un panel (Reflow de Compos
 ocultarse, dos paneles apilados con una ventana alta, panel flotante (Levitate, o superpuesto como
 `vaadin-master-detail-layout`), divisor arrastrable, y plegables con bisagra.
 
+**24d. `NavigationRailSection`** (anotado con el autor el 2026-11-29). Un grupo con título dentro del rail
+expandido y del `ModalNavigationRail` (ADR-0029: sin límite de destinos, así que una app querrá agruparlos y
+nombrarlos), por ejemplo `<NavigationRailSection label="Foundations">` con los destinos adentro, `role="group"`
+nombrado por su título y el divisor entre secciones puesto por el componente. Hoy el menú de páginas del sitio
+(`playground/PageNav.tsx`) lo arma a mano con un `<span>` de título y `Divider`. Antes de decidir la API: ni el
+kit ni el rail de Compose definen secciones; las medidas del título de sección y del divisor están en el navigation
+drawer que el kit marca como obsoleto (sección "Deprecated" de la página Navigation): leerlas de ahí, revisar si
+Compose sumó algo al rail expandido, y anotar la decisión (y el conflicto, si lo hay) en
+`07-jetpack-compose.md`. Cuando exista, el menú del sitio lo usa. Riesgo bajo.
+
 ### Tanda E: lo más complejo
 
 **28. Date y time pickers** (`DatePickerModalTokens.kt`, `TimePickerTokens.kt`): calendario

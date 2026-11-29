@@ -145,12 +145,15 @@ body {
 .pg-nav-rail {
   --mk-navigation-rail-expanded-width: 18rem;
 }
-/* Secciones de la navegación separadas como en el panel de navegación de Material 3: un divisor
-   Outline Variant y aire arriba, para que el título de grupo no se lea como un destino más. */
-.pg-nav > .mk-stack > .mk-stack + .mk-stack {
-  margin-block-start: var(--md-sys-space-100);
-  padding-block-start: var(--md-sys-space-200);
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+/* Secciones de la navegación separadas como en el panel de navegación de Material 3: un Divider de
+   matekit antes de cada grupo menos el primero (PageNav.tsx), con aire, para que el título de grupo
+   no se lea como un destino más. */
+.pg-nav-divider {
+  margin-block: var(--md-sys-space-100);
+}
+.pg-nav-rail-divider {
+  --mk-divider-inset: var(--md-sys-space-250);
+  margin-block: var(--md-sys-space-100) 0;
 }
 .pg-nav-group {
   padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--md-sys-space-50);
@@ -158,19 +161,6 @@ body {
   font-size: var(--md-sys-typescale-title-small-size);
   line-height: var(--md-sys-typescale-title-small-line-height);
   font-weight: var(--md-sys-typescale-title-small-weight);
-}
-/* En el rail modal, lo mismo: cada grupo después del primero empieza con un divisor dibujado aparte
-   (::before, con los márgenes del rail), sin correr los destinos. Los grupos se estiran al ancho del
-   rail para que todos los divisores midan lo mismo. */
-.pg-nav-rail-group {
-  align-self: stretch;
-}
-.pg-nav-rail-group + .pg-nav-rail-group::before {
-  content: '';
-  display: block;
-  block-size: 1px;
-  margin: var(--md-sys-space-100) var(--md-sys-space-250) 0;
-  background: var(--md-sys-color-outline-variant);
 }
 /* Encabezados de grupo alineados con el texto de los destinos (20 del borde + 16 del indicador). */
 .pg-nav-rail-group > .pg-nav-group {

@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef } from 'react'
+import { Fragment, useEffect, useId, useRef } from 'react'
 import {
+  Divider,
   List,
   ListItem,
   ListItemAction,
@@ -56,10 +57,13 @@ export function PageNav({ variant = 'list', groups, current }: PageNavProps) {
         <NavigationRailHeader>
           <ModalNavigationRailClose label="Close navigation" />
         </NavigationRailHeader>
-        {groups.map((group) => {
+        {groups.map((group, index) => {
           const labelId = `${baseId}${group.id}`
           return (
-            <div key={group.id} role="group" aria-labelledby={labelId} className="pg-nav-rail-group">
+            <Fragment key={group.id}>
+            {/* Secciones separadas como en el panel de navegación de Material 3 (el título solo no alcanza). */}
+            {index > 0 && <Divider decorative inset="both" className="pg-nav-rail-divider" />}
+            <div role="group" aria-labelledby={labelId} className="pg-nav-rail-group">
               <span id={labelId} className="pg-nav-group">
                 {group.label}
               </span>
@@ -69,6 +73,7 @@ export function PageNav({ variant = 'list', groups, current }: PageNavProps) {
                 </NavigationRailItem>
               ))}
             </div>
+            </Fragment>
           )
         })}
       </>
@@ -78,10 +83,11 @@ export function PageNav({ variant = 'list', groups, current }: PageNavProps) {
   return (
     <nav ref={navRef} className="pg-nav" aria-label="Documentation">
       <Stack gap={200}>
-        {groups.map((group) => {
+        {groups.map((group, index) => {
           const labelId = `${baseId}${group.id}`
           return (
             <Stack key={group.id} gap={50}>
+              {index > 0 && <Divider decorative className="pg-nav-divider" />}
               <span id={labelId} className="pg-nav-group">
                 {group.label}
               </span>
