@@ -340,6 +340,9 @@ body {
 /* Secciones */
 .site-section {
   display: grid;
+  /* Una columna que no crece con el contenido: sin esto, una barra de pestañas desplazable o una fila
+     fija directa en la sección la estiraba (Tabs medía 1217 px a 390). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--md-sys-space-300);
   min-width: 0;
   scroll-margin-top: calc(var(--site-header) + var(--md-sys-space-300));
@@ -349,6 +352,7 @@ body {
 }
 .site-subsection {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--md-sys-space-200);
   min-width: 0;
 }

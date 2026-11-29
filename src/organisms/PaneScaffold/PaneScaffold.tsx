@@ -58,10 +58,10 @@ export interface PaneScaffoldSupportingProps extends PaneScaffoldCommonProps {
 export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSupportingProps
 
 /**
- * Counts panes by **its own width, not the window's** (unlike `NavigationSuite`, which follows the
- * window): inside a layout with its own sidebar, a 900 px window can show the rail and a single pane.
  * Material 3 pane layout, list-detail or content with a supporting pane, showing one, two or three
- * panes like Compose's `ListDetailPaneScaffold` and `SupportingPaneScaffold`.
+ * panes like Compose's `ListDetailPaneScaffold` and `SupportingPaneScaffold`. It counts panes by
+ * **its own width, not the window's** (unlike `NavigationSuite`, which follows the window): inside a
+ * layout with its own sidebar, a 900 px window can show the rail and a single pane.
  *
  * ```tsx
  * <PaneScaffold pane={selected ? 'detail' : 'list'}>

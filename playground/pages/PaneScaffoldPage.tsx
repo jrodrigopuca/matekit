@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowBackIcon,
   BookmarkIcon,
@@ -24,45 +24,190 @@ import {
   Pane,
   PaneScaffold,
   type ListDetailPaneName,
+  type PaneName,
+  type PaneScaffoldVariant,
   SettingsIcon,
   StarIcon,
   type SupportingPaneName,
+  Switch,
   TopAppBar,
   TopAppBarActions,
   TopAppBarLeading,
   TopAppBarSubtitle,
   TopAppBarTitle,
   WINDOW_WIDTH,
-} from '../../src/index.ts'
-import { es } from '../strings-es.ts'
+} from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, TryItStage } from '../site/Knobs.tsx'
+
+const ex = exampleFiles(
+  import.meta.glob('../examples/pane-scaffold/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/pane-scaffold/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
 
 const px = (n: number) => `${n} px`
 
+/** Cuántos paneles muestra un scaffold de este ancho (los cortes de pane-scaffold.css). */
+const paneCount = (width: number) => (width >= WINDOW_WIDTH.large ? 3 : width >= WINDOW_WIDTH.expanded ? 2 : 1)
+
+/** El ancho de un elemento, en vivo. */
+function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  const [width, setWidth] = useState(0)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.round(entry!.contentBoxSize[0]!.inlineSize)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return [ref, width] as const
+}
+
+const NAMES: Record<PaneScaffoldVariant, readonly PaneName[]> = {
+  'list-detail': ['list', 'detail', 'extra'],
+  supporting: ['main', 'supporting', 'extra'],
+}
+type FrameWidth = 'fill' | '600' | '840' | '1200'
+
+function TryIt() {
+  const [variant, setVariant] = useState<PaneScaffoldVariant>('list-detail')
+  const [pane, setPane] = useState<PaneName>('list')
+  const [extra, setExtra] = useState(false)
+  const [nav, setNav] = useState(false)
+  const [frame, setFrame] = useState<FrameWidth>('fill')
+  const [ref, width] = useWidth<HTMLDivElement>()
+  // Al elegir un ancho, olvidar el que dejó el arrastre de la esquina (`resize` escribe `width`).
+  useEffect(() => {
+    ref.current?.style.removeProperty('width')
+  }, [frame, ref])
+  const names = NAMES[variant].filter((n) => extra || n !== 'extra')
+  const shown = names.includes(pane) ? pane : names[0]!
+  const code = [
+    `<PaneScaffold${variant === 'supporting' ? ' variant="supporting"' : ''} pane="${shown}">`,
+    ...(nav ? ['  <NavigationSuite aria-label="Main">…</NavigationSuite>'] : []),
+    ...names.map((n) => `  <Pane name="${n}">…</Pane>`),
+    '</PaneScaffold>',
+  ].join('\n')
+  const panes = names.map((n) => (
+    <Pane key={n} name={n} render={<section aria-label={`Pane ${n}`} />}>
+      <TopAppBar>
+        <TopAppBarTitle level={3}>{n}</TopAppBarTitle>
+      </TopAppBar>
+      <p style={{ margin: 0, padding: '0 16px' }}>{n === shown ? 'The pane prop.' : 'Shown by priority.'}</p>
+    </Pane>
+  ))
+  const navigation = nav && (
+    <NavigationSuite aria-label="Main">
+      <NavigationSuiteItem current>
+        <NavigationSuiteItemIcon>
+          <HomeIcon filled />
+        </NavigationSuiteItemIcon>
+        <NavigationSuiteItemLabel>Home</NavigationSuiteItemLabel>
+      </NavigationSuiteItem>
+      <NavigationSuiteItem>
+        <NavigationSuiteItemIcon>
+          <StarIcon />
+        </NavigationSuiteItemIcon>
+        <NavigationSuiteItemLabel>Starred</NavigationSuiteItemLabel>
+      </NavigationSuiteItem>
+    </NavigationSuite>
+  )
+  return (
+    <>
+      <Knobs>
+        <EnumKnob
+          label="Variant"
+          value={variant}
+          options={['list-detail', 'supporting'] as const}
+          onChange={(v) => {
+            setVariant(v)
+            setPane(NAMES[v][0]!)
+          }}
+        />
+        <EnumKnob label="Pane" value={shown} options={names} onChange={setPane} />
+        <BoolKnob label="Extra pane" value={extra} onChange={setExtra} />
+        <BoolKnob label="NavigationSuite" value={nav} onChange={setNav} />
+        <EnumKnob label="Frame width" value={frame} options={['fill', '600', '840', '1200'] as const} names={{ fill: '100%', 600: '600 px', 840: '840 px', 1200: '1200 px' }} onChange={setFrame} />
+      </Knobs>
+      <TryItStage
+        code={code}
+        log={
+          <p className="site-caption" aria-live="polite">
+            Scaffold width: {px(width)}, room for {paneCount(width)} {paneCount(width) === 1 ? 'pane' : 'panes'}. Drag the frame's
+            corner to resize it; a fixed width wider than the column scrolls sideways.
+          </p>
+        }
+      >
+        {/* El marco puede ser más ancho que la columna (840 o 1200, para ver dos o tres paneles): se
+            desplaza dentro de este contenedor, no la página. */}
+        <div style={{ inlineSize: '100%', overflowX: 'auto' }}>
+        <div
+          ref={ref}
+          style={{
+            inlineSize: frame === 'fill' ? '100%' : `${frame}px`,
+            minInlineSize: 200,
+            resize: 'horizontal',
+            overflow: 'hidden',
+            border: '1px solid var(--md-sys-color-outline-variant)',
+            borderRadius: 16,
+          }}
+        >
+          {variant === 'supporting' ? (
+            <PaneScaffold variant="supporting" pane={shown as SupportingPaneName} style={{ blockSize: 320 }}>
+              {navigation}
+              {panes}
+            </PaneScaffold>
+          ) : (
+            <PaneScaffold pane={shown as ListDetailPaneName} style={{ blockSize: 320 }}>
+              {navigation}
+              {panes}
+            </PaneScaffold>
+          )}
+        </div>
+        </div>
+      </TryItStage>
+    </>
+  )
+}
+
+// --- Banco de pruebas: las demostraciones de antes, en inglés ---
+
 const MESSAGES = Array.from({ length: 24 }, (_, i) => {
   const base = [
-    { from: 'Ana Rivas', initials: 'AR', subject: 'Reunión del jueves', body: '¿Nos vemos el jueves a las 10 para revisar el presupuesto? Traigo los números del trimestre.' },
-    { from: 'Martín Gómez', initials: 'MG', subject: 'Fotos del viaje', body: 'Te paso el enlace a las fotos; avisame si alguna no se ve.' },
-    { from: 'Lucía Pérez', initials: 'LP', subject: 'Factura de noviembre', body: 'Adjunto la factura. El vencimiento es el 10 del mes que viene.' },
+    { from: 'Ana Rivas', initials: 'AR', subject: 'Thursday meeting', body: 'Shall we meet on Thursday at 10 to go over the budget? I will bring the quarter numbers.' },
+    { from: 'Martín Gómez', initials: 'MG', subject: 'Trip photos', body: 'Here is the link to the photos; let me know if any of them does not load.' },
+    { from: 'Lucía Pérez', initials: 'LP', subject: 'November invoice', body: 'The invoice is attached. It is due on the 10th of next month.' },
   ][i % 3]!
-  return { id: `m${i + 1}`, when: i === 0 ? '10:24' : `${(i % 28) + 1} nov`, ...base }
+  return { id: `m${i + 1}`, when: i === 0 ? '10:24' : `Nov ${(i % 28) + 1}`, ...base }
 })
 
-const PARAGRAPHS = Array.from({ length: 12 }, (_, i) => `Párrafo ${i + 1} del mensaje, para que el panel tenga lo suficiente para desplazarse y se vea cómo la barra se queda arriba y cambia de color.`)
+const PARAGRAPHS = Array.from(
+  { length: 12 },
+  (_, i) => `Paragraph ${i + 1} of the message, long enough for the pane to scroll and show how its bar sticks to the top and changes color.`,
+)
 
 function AppNav() {
   return (
-    <NavigationSuite aria-label="Principal">
+    <NavigationSuite aria-label="Main">
       <NavigationSuiteItem href="#pane-scaffold" current onClick={(e) => e.preventDefault()}>
-        <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
-        <NavigationSuiteItemLabel>Entrada</NavigationSuiteItemLabel>
+        <NavigationSuiteItemIcon>
+          <HomeIcon filled />
+        </NavigationSuiteItemIcon>
+        <NavigationSuiteItemLabel>Inbox</NavigationSuiteItemLabel>
       </NavigationSuiteItem>
       <NavigationSuiteItem href="#pane-scaffold" onClick={(e) => e.preventDefault()}>
-        <NavigationSuiteItemIcon><StarIcon /></NavigationSuiteItemIcon>
-        <NavigationSuiteItemLabel>Destacados</NavigationSuiteItemLabel>
+        <NavigationSuiteItemIcon>
+          <StarIcon />
+        </NavigationSuiteItemIcon>
+        <NavigationSuiteItemLabel>Starred</NavigationSuiteItemLabel>
       </NavigationSuiteItem>
       <NavigationSuiteItem href="#pane-scaffold" onClick={(e) => e.preventDefault()}>
-        <NavigationSuiteItemIcon><SettingsIcon /></NavigationSuiteItemIcon>
-        <NavigationSuiteItemLabel>Ajustes</NavigationSuiteItemLabel>
+        <NavigationSuiteItemIcon>
+          <SettingsIcon />
+        </NavigationSuiteItemIcon>
+        <NavigationSuiteItemLabel>Settings</NavigationSuiteItemLabel>
       </NavigationSuiteItem>
     </NavigationSuite>
   )
@@ -77,29 +222,29 @@ function ListDetailDemo() {
   const message = MESSAGES.find((m) => m.id === open) ?? MESSAGES[0]!
   return (
     <>
-      <div className="pg-controls">
-        <label className="pg-check">
-          <input type="checkbox" checked={nav} onChange={(e) => setNav(e.target.checked)} />
-          Con NavigationSuite (rail o barra según la ventana)
-        </label>
-        <label className="pg-check">
-          <input type="checkbox" checked={extra} onChange={(e) => setExtra(e.target.checked)} />
-          Panel extra (información del mensaje)
-        </label>
-        <span className="pg-hint">
-          Panel actual: <code>{current}</code>
+      <div className="site-row">
+        <Switch checked={nav} onChange={(e) => setNav(e.currentTarget.checked)}>
+          With NavigationSuite
+        </Switch>
+        <Switch checked={extra} onChange={(e) => setExtra(e.currentTarget.checked)}>
+          Extra pane
+        </Switch>
+        <span className="site-caption">
+          Current pane: <code>{current}</code>
         </span>
       </div>
       <PaneScaffold pane={current} className="pg-panes-frame">
         {nav && <AppNav />}
-        <Pane name="list" render={<section aria-label="Mensajes" />}>
+        <Pane name="list" render={<section aria-label="Messages" />}>
           <TopAppBar>
-            <TopAppBarTitle level={2}>Entrada</TopAppBarTitle>
+            <TopAppBarTitle level={4}>Inbox</TopAppBarTitle>
           </TopAppBar>
-          <List aria-label="Mensajes">
+          <List aria-label="Messages">
             {MESSAGES.map((m) => (
               <ListItem key={m.id}>
-                <ListItemLeading variant="avatar"><span aria-hidden="true">{m.initials}</span></ListItemLeading>
+                <ListItemLeading variant="avatar">
+                  <span aria-hidden="true">{m.initials}</span>
+                </ListItemLeading>
                 <ListItemHeadline>
                   <ListItemAction
                     href={`#pane-scaffold-${m.id}`}
@@ -119,37 +264,47 @@ function ListDetailDemo() {
             ))}
           </List>
         </Pane>
-        <Pane name="detail" render={<section aria-label="Mensaje" />}>
+        <Pane name="detail" render={<section aria-label="Message" />}>
           <TopAppBar size="md">
             {/* Volver solo hace falta con un panel: con dos, la lista ya se ve (CSS de la app). */}
             <TopAppBarLeading className="pg-panes-back">
-              <IconButton label="Volver a la lista" onClick={() => setCurrent('list')}><ArrowBackIcon /></IconButton>
+              <IconButton label="Back to the list" onClick={() => setCurrent('list')}>
+                <ArrowBackIcon />
+              </IconButton>
             </TopAppBarLeading>
-            <TopAppBarTitle level={2}>{message.subject}</TopAppBarTitle>
+            <TopAppBarTitle level={4}>{message.subject}</TopAppBarTitle>
             <TopAppBarSubtitle>{message.from}</TopAppBarSubtitle>
             <TopAppBarActions>
-              <IconButton label="Guardar"><BookmarkIcon /></IconButton>
+              <IconButton label="Save">
+                <BookmarkIcon />
+              </IconButton>
               {extra && (
-                <IconButton label="Información" onClick={() => setCurrent('extra')}><InfoIcon /></IconButton>
+                <IconButton label="Information" onClick={() => setCurrent('extra')}>
+                  <InfoIcon />
+                </IconButton>
               )}
             </TopAppBarActions>
           </TopAppBar>
           <div className="pg-panes-body">
             <p>{message.body}</p>
-            {PARAGRAPHS.map((p) => <p key={p}>{p}</p>)}
+            {PARAGRAPHS.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
           </div>
         </Pane>
         {extra && (
-          <Pane name="extra" render={<aside aria-label="Información" />}>
+          <Pane name="extra" render={<aside aria-label="Information" />}>
             <TopAppBar>
               <TopAppBarLeading className="pg-panes-back-extra">
-                <IconButton label="Volver al mensaje" onClick={() => setCurrent('detail')}><ArrowBackIcon /></IconButton>
+                <IconButton label="Back to the message" onClick={() => setCurrent('detail')}>
+                  <ArrowBackIcon />
+                </IconButton>
               </TopAppBarLeading>
-              <TopAppBarTitle level={2}>Información</TopAppBarTitle>
+              <TopAppBarTitle level={4}>Information</TopAppBarTitle>
             </TopAppBar>
             <div className="pg-panes-body">
-              <p>De: {message.from}</p>
-              <p>Recibido: {message.when}</p>
+              <p>From: {message.from}</p>
+              <p>Received: {message.when}</p>
             </div>
           </Pane>
         )}
@@ -163,27 +318,35 @@ function SupportingDemo() {
   const [current, setCurrent] = useState<SupportingPaneName>('main')
   return (
     <PaneScaffold variant="supporting" pane={current} className="pg-panes-frame pg-panes-short">
-      <Pane name="main" render={<section aria-label="Artículo" />}>
+      <Pane name="main" render={<section aria-label="Article" />}>
         <TopAppBar>
-          <TopAppBarTitle level={2}>Cómo cebar un buen mate</TopAppBarTitle>
+          <TopAppBarTitle level={4}>How to brew a good mate</TopAppBarTitle>
           <TopAppBarActions>
-            <IconButton label="Relacionados" className="pg-panes-to-supporting" onClick={() => setCurrent('supporting')}><InfoIcon /></IconButton>
+            <IconButton label="Related" className="pg-panes-to-supporting" onClick={() => setCurrent('supporting')}>
+              <InfoIcon />
+            </IconButton>
           </TopAppBarActions>
         </TopAppBar>
         <div className="pg-panes-body">
-          {PARAGRAPHS.slice(0, 6).map((p) => <p key={p}>{p}</p>)}
+          {PARAGRAPHS.slice(0, 6).map((p) => (
+            <p key={p}>{p}</p>
+          ))}
         </div>
       </Pane>
-      <Pane name="supporting" render={<aside aria-label="Relacionados" />}>
+      <Pane name="supporting" render={<aside aria-label="Related" />}>
         <TopAppBar>
           <TopAppBarLeading className="pg-panes-back">
-            <IconButton label="Volver al artículo" onClick={() => setCurrent('main')}><ArrowBackIcon /></IconButton>
+            <IconButton label="Back to the article" onClick={() => setCurrent('main')}>
+              <ArrowBackIcon />
+            </IconButton>
           </TopAppBarLeading>
-          <TopAppBarTitle level={2}>Relacionados</TopAppBarTitle>
+          <TopAppBarTitle level={4}>Related</TopAppBarTitle>
         </TopAppBar>
         <List>
-          {['La yerba y el agua', 'Bombillas', 'Mates de calabaza', 'Termos'].map((t) => (
-            <ListItem key={t}><ListItemHeadline>{t}</ListItemHeadline></ListItem>
+          {['Yerba and water', 'Bombillas', 'Gourd mates', 'Thermoses'].map((t) => (
+            <ListItem key={t}>
+              <ListItemHeadline>{t}</ListItemHeadline>
+            </ListItem>
           ))}
         </List>
       </Pane>
@@ -191,7 +354,7 @@ function SupportingDemo() {
   )
 }
 
-const PLACES = Array.from({ length: 12 }, (_, i) => ({ name: `Parada ${i + 1}`, where: `${(i + 1) * 120} m` }))
+const PLACES = Array.from({ length: 12 }, (_, i) => ({ name: `Stop ${i + 1}`, where: `${(i + 1) * 120} m` }))
 
 /** Bottom sheet standard: asomado sobre el contenido, que sigue usable. */
 function StandardSheetDemo() {
@@ -200,29 +363,31 @@ function StandardSheetDemo() {
   const [state, setState] = useState<BottomSheetState>('partial')
   return (
     <>
-      <div className="pg-controls">
-        <label className="pg-check">
-          <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} />
-          Visible (<code>open</code>)
-        </label>
-        <label className="pg-check">
-          <input type="checkbox" checked={closable} onChange={(e) => setClosable(e.target.checked)} />
-          Se puede ocultar arrastrando (<code>onClose</code>)
-        </label>
-        <span className="pg-hint">Estado: <code>{state}</code></span>
+      <div className="site-row">
+        <Switch checked={open} onChange={(e) => setOpen(e.currentTarget.checked)}>
+          Visible (open)
+        </Switch>
+        <Switch checked={closable} onChange={(e) => setClosable(e.currentTarget.checked)}>
+          Can be hidden by dragging (onClose)
+        </Switch>
+        <span className="site-caption">
+          State: <code>{state}</code>
+        </span>
       </div>
       <PaneScaffold variant="supporting" className="pg-panes-frame pg-panes-short">
-        <Pane name="main" render={<section aria-label="Mapa" />}>
+        <Pane name="main" render={<section aria-label="Map" />}>
           <TopAppBar>
-            <TopAppBarTitle level={2}>Paradas cercanas</TopAppBarTitle>
+            <TopAppBarTitle level={4}>Nearby stops</TopAppBarTitle>
           </TopAppBar>
           <div className="pg-panes-body">
-            {PARAGRAPHS.slice(0, 8).map((p) => <p key={p}>{p}</p>)}
+            {PARAGRAPHS.slice(0, 8).map((p) => (
+              <p key={p}>{p}</p>
+            ))}
           </div>
         </Pane>
-        <Pane name="supporting" render={<aside aria-label="Filtros" />}>
+        <Pane name="supporting" render={<aside aria-label="Filters" />}>
           <TopAppBar>
-            <TopAppBarTitle level={2}>Filtros</TopAppBarTitle>
+            <TopAppBarTitle level={4}>Filters</TopAppBarTitle>
           </TopAppBar>
         </Pane>
         <BottomSheet
@@ -232,12 +397,8 @@ function StandardSheetDemo() {
           onStateChange={(next) => setState(next)}
           onClose={closable ? () => setOpen(false) : undefined}
         >
-          <BottomSheetHandle
-            expandLabel={es.bottomSheet.expandLabel}
-            collapseLabel={es.bottomSheet.collapseLabel}
-            closeLabel={es.bottomSheet.closeLabel}
-          />
-          <BottomSheetTitle>Paradas</BottomSheetTitle>
+          <BottomSheetHandle />
+          <BottomSheetTitle>Stops</BottomSheetTitle>
           <BottomSheetContent>
             <List>
               {PLACES.map((p) => (
@@ -254,46 +415,145 @@ function StandardSheetDemo() {
   )
 }
 
-export function PaneScaffoldPage() {
+function TestBench() {
   return (
     <>
-      <p className="pg-note">
-        Cuántos paneles se ven depende del <strong>ancho del scaffold</strong> (este recuadro), con los
-        cortes de las clases de ventana: 1 debajo de {px(WINDOW_WIDTH.expanded)}, 2 desde ahí y 3 desde{' '}
-        {px(WINDOW_WIDTH.large)}. La barra lateral del playground le quita lugar: con una ventana de 840 el
-        recuadro mide unos 500 y muestra un panel. Rail o barra lo sigue decidiendo la ventana. En una app
-        real, el scaffold ocupa toda la pantalla (<code>100dvh</code>).
+      <h3>List and detail</h3>
+      <ListDetailDemo />
+      <p className="site-caption">
+        With one pane, choosing a message goes to the detail and back returns to the list where it was. With two, the
+        back button is hidden by the app's container query.
       </p>
-
-      <section className="pg-section">
-        <h2>Lista y detalle</h2>
-        <ListDetailDemo />
-        <p className="pg-hint">
-          Con un panel, elegir un mensaje pasa al detalle y volver regresa a la lista donde estaba (los
-          paneles ocultos quedan montados). Con dos, la lista de 360 y el detalle con el resto; el botón
-          de volver se oculta con CSS de la app. Cada panel se desplaza solo y su barra se queda arriba.
-        </p>
-      </section>
-
-      <section className="pg-section">
-        <h2>Contenido con panel de apoyo</h2>
-        <SupportingDemo />
-        <p className="pg-hint">
-          El principal primero, el de apoyo de 360 al final (412 desde {px(WINDOW_WIDTH.large)}). Un{' '}
-          <code>SideSheet modal={'{false}'}</code> no reemplaza a este panel: es para contenido que la
-          persona abre y cierra, no para lo que decide la ventana (ADR-0030).
-        </p>
-      </section>
-
-      <section className="pg-section">
-        <h2>Bottom sheet standard</h2>
-        <StandardSheetDemo />
-        <p className="pg-hint">
-          <code>BottomSheet modal={'{false}'}</code>: asoma 56 sobre el área de los paneles, sin scrim; lo de
-          atrás sigue usable y los paneles reciben ese relleno abajo. El asa alterna asomado y expandido (con
-          el teclado, Tab y Enter); arrastrarlo también.
-        </p>
-      </section>
+      <h3>Content with a supporting pane</h3>
+      <SupportingDemo />
+      <h3>Standard bottom sheet</h3>
+      <StandardSheetDemo />
+      <p className="site-caption">The handle toggles peeking and expanded (with the keyboard, Tab and Enter); so does dragging.</p>
     </>
   )
+}
+
+export const paneScaffoldDoc: ComponentDoc = {
+  components: ['PaneScaffold', 'Pane'],
+  summary: (
+    <p>
+      Material 3 pane layout: list and detail, or content with a supporting pane, showing one, two or three panes like
+      Compose's <code>ListDetailPaneScaffold</code> and <code>SupportingPaneScaffold</code>. It counts panes by{' '}
+      <strong>its own width</strong>, not the window's: 1 pane below {px(WINDOW_WIDTH.expanded)}, 2 from there and 3
+      from {px(WINDOW_WIDTH.large)}. The examples on this page are as wide as the text column, under 840 px, so they show
+      one pane; <a href="#pane-scaffold/try-it">Try it</a> makes the frame 840 or 1200 px wide (scrolling sideways),
+      resizable from its corner, and shows the measured width.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/foundations/layout/canonical-layouts/list-detail',
+  overview: ex.Overview!,
+  overviewStage: 'start',
+  whenToUse: {
+    use: [
+      'A list whose items open a detail: mail, messages, settings, files.',
+      'Main content with related content beside it on wide screens (a supporting pane).',
+      'A screen-level layout that adapts from one pane on a phone to two or three on a large window.',
+    ],
+    instead: [
+      <><a href="#sheets">SideSheet</a> for content the user opens and closes, not what the width decides (ADR-0030).</>,
+      <><a href="#navigation-suite">NavigationSuite</a> alone for the app's destinations, without panes.</>,
+      <><a href="#layout">Stack and Group</a> for layout inside a pane.</>,
+    ],
+  },
+  anatomy: {
+    tree: {
+      name: 'PaneScaffold',
+      required: true,
+      children: [
+        { name: 'NavigationSuite', note: 'optional; rail at the start or bar at the bottom' },
+        { name: 'Pane', required: true, note: 'list or main', children: [{ name: 'TopAppBar', note: 'first child; sticks in the pane' }] },
+        { name: 'Pane', required: true, note: 'detail or supporting' },
+        { name: 'Pane', note: 'extra, optional' },
+        { name: 'BottomSheet', note: 'standard (modal={false}), optional' },
+      ],
+    },
+    note: (
+      <>
+        <p>
+          Panes go as direct children, in start-to-end order (list, detail, extra; or main, supporting, extra), which is
+          also the reading and Tab order. A <code>Pane</code> with a name from the other variant is never shown and warns{' '}
+          <code>MK_PANE_NOT_IN_VARIANT</code>.
+        </p>
+        <p>
+          Give each pane semantics with <code>render</code>: <code>&lt;main /&gt;</code> for the detail,{' '}
+          <code>&lt;nav aria-label="…" /&gt;</code> or <code>&lt;section aria-label="…" /&gt;</code> for the list.
+        </p>
+      </>
+    ),
+  },
+  examples: [
+    {
+      id: 'supporting-pane',
+      title: 'Supporting pane',
+      description: (
+        <p>
+          The supporting pane is 360 px wide (412 from {px(WINDOW_WIDTH.large)}); the main pane takes the rest, with 24
+          between them.
+        </p>
+      ),
+      file: ex.Supporting!,
+      stage: 'start',
+    },
+    {
+      id: 'with-navigation',
+      title: 'With a NavigationSuite',
+      description: (
+        <p>
+          Unlike the panes, rail or bar is decided by the <strong>window</strong> (ADR-0029): resize the browser, not the
+          frame. Panes stick to the rail.
+        </p>
+      ),
+      file: ex.WithNavigation!,
+      stage: 'start',
+    },
+    {
+      id: 'standard-bottom-sheet',
+      title: 'Standard bottom sheet',
+      description: (
+        <p>
+          <code>BottomSheet modal={'{false}'}</code> peeks 56 px (80 with a title; <code>--mk-bottom-sheet-peek-height</code>
+          ) over the panes, with no scrim: what is behind stays usable. Without <code>onClose</code> it cannot be hidden by
+          dragging. See <a href="#sheets">Sheets</a>.
+        </p>
+      ),
+      file: ex.StandardBottomSheet!,
+      stage: 'start',
+    },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    notes: [
+      { title: 'Hidden panes', body: 'Panes the width leaves out stay mounted but hidden, also from accessibility; their state and scroll position are kept.' },
+      { title: 'Order', body: 'DOM order is start-to-end, so reading and Tab order follow what is on screen.' },
+      { title: 'Landmarks', body: <>Each pane is a <code>&lt;div&gt;</code> by default: use <code>render</code> to make it a landmark with a name.</> },
+      { title: 'One pane', body: 'With one pane, the app moves between panes with pane; give the detail a back button and hide it with the same container query when two panes show.' },
+      { title: 'Safe areas', body: <>With <code>viewport-fit=cover</code>, the scaffold keeps panes inside <code>env(safe-area-inset-*)</code>, except where the NavigationSuite already takes them.</> },
+    ],
+  },
+  diagnostics: ['MK_PANE_NOT_IN_VARIANT', 'MK_RENDER_NOT_ELEMENT'],
+  decisions: [
+    {
+      text: (
+        <>
+          Universal: a grid that changes with its own width through container queries (
+          <code>@container mk-pane-scaffold</code>), hidden panes kept mounted, surface from 600, safe areas in one place,
+          and the standard bottom sheet.
+        </>
+      ),
+      adrs: [30],
+    },
+    { text: 'The NavigationSuite inside still follows the window, with its own media queries.', adrs: [29] },
+    { text: <>The current pane is <code>pane</code>, not <code>current</code>, which names a navigation destination.</>, adrs: [34] },
+    { text: 'A TopAppBar as the first child of a pane sticks and collapses with that pane’s scroll.', adrs: [24] },
+  ],
+  testBench: TestBench,
+}
+
+export function PaneScaffoldPage() {
+  return <ComponentPage doc={paneScaffoldDoc} />
 }

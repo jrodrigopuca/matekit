@@ -72,7 +72,8 @@ export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
  *   fit), 44 at the top and 56 at the bottom, 4 between destinations, safe area at the top, bottom
  *   and start.
  * - **Placement:** the app places it in its layout (at the bottom for the bar, at the start for the
- *   rail) with the same media queries; see the playground page.
+ *   rail) with the same media queries (`(width < 37.5rem), (height < 30rem)`), or puts it inside a
+ *   `PaneScaffold`, which places it.
  * - **Expanded rail:** there is none. To expand, the menu button in the header opens a
  *   `ModalNavigationRail` with the same destinations (like Compose's `ModalWideNavigationRail`), or
  *   the app uses `NavigationRail` with `expanded`.

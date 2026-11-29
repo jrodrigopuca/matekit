@@ -13,11 +13,11 @@ import { LocalizationPage, localizationToc } from './pages/LocalizationPage.tsx'
 import { ButtonPage, buttonDoc } from './pages/ButtonPage.tsx'
 import { SelectPage, selectDoc } from './pages/SelectPage.tsx'
 import { DialogPage, dialogDoc } from './pages/DialogPage.tsx'
-import { CardPage } from './pages/CardPage.tsx'
+import { CardPage, cardDoc } from './pages/CardPage.tsx'
 import { CheckboxPage, checkboxDoc } from './pages/CheckboxPage.tsx'
 import { ChipsPage, chipsDoc } from './pages/ChipsPage.tsx'
-import { SheetsPage } from './pages/SheetsPage.tsx'
-import { DividerPage } from './pages/DividerPage.tsx'
+import { SheetsPage, sheetsDoc } from './pages/SheetsPage.tsx'
+import { DividerPage, dividerDoc } from './pages/DividerPage.tsx'
 import { ExamplesPage } from './pages/ExamplesPage.tsx'
 import { FabPage, fabDoc } from './pages/FabPage.tsx'
 import { FabMenuPage, fabMenuDoc } from './pages/FabMenuPage.tsx'
@@ -25,27 +25,27 @@ import { IconButtonPage, iconButtonDoc } from './pages/IconButtonPage.tsx'
 import { IconsPage } from './pages/IconsPage.tsx'
 import { InteractivePage } from './pages/InteractivePage.tsx'
 import { LayoutPage } from './pages/LayoutPage.tsx'
-import { ListPage } from './pages/ListPage.tsx'
+import { ListPage, listDoc } from './pages/ListPage.tsx'
 import { LoadingIndicatorPage } from './pages/LoadingIndicatorPage.tsx'
 import { MenuPage, menuDoc } from './pages/MenuPage.tsx'
-import { NavigationBarPage } from './pages/NavigationBarPage.tsx'
-import { NavigationRailPage } from './pages/NavigationRailPage.tsx'
-import { NavigationSuitePage } from './pages/NavigationSuitePage.tsx'
-import { PaneScaffoldPage } from './pages/PaneScaffoldPage.tsx'
+import { NavigationBarPage, navigationBarDoc } from './pages/NavigationBarPage.tsx'
+import { NavigationRailPage, navigationRailDoc } from './pages/NavigationRailPage.tsx'
+import { NavigationSuitePage, navigationSuiteDoc } from './pages/NavigationSuitePage.tsx'
+import { PaneScaffoldPage, paneScaffoldDoc } from './pages/PaneScaffoldPage.tsx'
 import { ProgressIndicatorPage } from './pages/ProgressIndicatorPage.tsx'
 import { RadioButtonPage, radioButtonDoc } from './pages/RadioButtonPage.tsx'
-import { SearchPage } from './pages/SearchPage.tsx'
+import { SearchPage, searchDoc } from './pages/SearchPage.tsx'
 import { ShapesPage } from './pages/ShapesPage.tsx'
 import { SliderPage, sliderDoc } from './pages/SliderPage.tsx'
 import { SwitchPage, switchDoc } from './pages/SwitchPage.tsx'
-import { TabsPage } from './pages/TabsPage.tsx'
+import { TabsPage, tabsDoc } from './pages/TabsPage.tsx'
 import { TextFieldPage, textFieldDoc } from './pages/TextFieldPage.tsx'
 import { SnackbarPage } from './pages/SnackbarPage.tsx'
 import { TooltipPage } from './pages/TooltipPage.tsx'
 import { ToolbarPage, toolbarDoc } from './pages/ToolbarPage.tsx'
 import { ButtonGroupPage, buttonGroupDoc } from './pages/ButtonGroupPage.tsx'
 import { SplitButtonPage, splitButtonDoc } from './pages/SplitButtonPage.tsx'
-import { TopAppBarPage } from './pages/TopAppBarPage.tsx'
+import { TopAppBarPage, topAppBarDoc } from './pages/TopAppBarPage.tsx'
 import { TokensPage } from './pages/TokensPage.tsx'
 
 export const GROUPS = {
@@ -121,19 +121,19 @@ export const PAGES: PageEntry[] = [
   component('slider', 'Slider', 'inputs', SliderPage, sliderDoc, ['range', 'RangeSlider', 'input range', 'volume']),
   component('chips', 'Chips', 'inputs', ChipsPage, chipsDoc, ['chip', 'tag', 'filter', 'AssistChip', 'FilterChip', 'InputChip', 'SuggestionChip', 'token']),
 
-  legacy('navigation-suite', 'NavigationSuite', 'navigation', NavigationSuitePage, ['organisms/NavigationSuite'], ['adaptive']),
-  legacy('navigation-bar', 'NavigationBar', 'navigation', NavigationBarPage, ['organisms/NavigationBar'], ['bottom navigation']),
-  legacy('navigation-rail', 'NavigationRail', 'navigation', NavigationRailPage, ['organisms/NavigationRail'], ['drawer']),
-  legacy('tabs', 'Tabs', 'navigation', TabsPage, ['organisms/Tabs']),
-  legacy('top-app-bar', 'TopAppBar', 'navigation', TopAppBarPage, ['organisms/TopAppBar'], ['header']),
-  legacy('search', 'Search', 'navigation', SearchPage, ['organisms/Search']),
+  component('navigation-suite', 'NavigationSuite', 'navigation', NavigationSuitePage, navigationSuiteDoc, ['adaptive', 'responsive navigation', 'NavigationSuiteScaffold', 'bar or rail', 'window size']),
+  component('navigation-bar', 'NavigationBar', 'navigation', NavigationBarPage, navigationBarDoc, ['bottom navigation', 'tab bar', 'bottom bar', 'destinations']),
+  component('navigation-rail', 'NavigationRail', 'navigation', NavigationRailPage, navigationRailDoc, ['drawer', 'navigation drawer', 'side navigation', 'ModalNavigationRail', 'wide navigation rail', 'sidebar']),
+  component('tabs', 'Tabs', 'navigation', TabsPage, tabsDoc, ['tab', 'tab bar', 'TabNav', 'TabLink', 'tabpanel', 'segmented views']),
+  component('top-app-bar', 'TopAppBar', 'navigation', TopAppBarPage, topAppBarDoc, ['header', 'app bar', 'toolbar', 'title bar', 'collapsing header', 'sticky header']),
+  component('search', 'Search', 'navigation', SearchPage, searchDoc, ['search bar', 'search view', 'autocomplete', 'combobox', 'suggestions', 'recent searches']),
 
-  legacy('card', 'Card', 'containment', CardPage, ['molecules/Card']),
-  legacy('list', 'List', 'containment', ListPage, ['organisms/List']),
+  component('card', 'Card', 'containment', CardPage, cardDoc, ['surface', 'tile', 'CardPrimaryAction', 'grid', 'media']),
+  component('list', 'List', 'containment', ListPage, listDoc, ['list item', 'ListItem', 'rows', 'settings', 'accordion', 'list detail', 'segmented']),
   component('dialog', 'Dialog', 'containment', DialogPage, dialogDoc, ['modal', 'alert', 'popup']),
-  legacy('sheets', 'Sheets', 'containment', SheetsPage, ['organisms/BottomSheet', 'organisms/SideSheet'], ['drawer']),
-  legacy('divider', 'Divider', 'containment', DividerPage, ['atoms/Divider']),
-  legacy('pane-scaffold', 'PaneScaffold', 'containment', PaneScaffoldPage, ['organisms/PaneScaffold'], ['list detail', 'layout']),
+  component('sheets', 'Sheets', 'containment', SheetsPage, sheetsDoc, ['bottom sheet', 'side sheet', 'drawer', 'modal', 'drag', 'BottomSheetHandle']),
+  component('divider', 'Divider', 'containment', DividerPage, dividerDoc, ['separator', 'hr', 'line', 'subhead', 'DividerSubhead']),
+  component('pane-scaffold', 'PaneScaffold', 'containment', PaneScaffoldPage, paneScaffoldDoc, ['list detail', 'supporting pane', 'two pane', 'adaptive', 'canonical layout', 'layout']),
 
   legacy('snackbar', 'Snackbar', 'feedback', SnackbarPage, ['organisms/Snackbar'], ['toast']),
   legacy('tooltip', 'Tooltip', 'feedback', TooltipPage, ['organisms/Tooltip']),

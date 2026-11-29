@@ -25,73 +25,84 @@ import {
   WINDOW_HEIGHT,
   WINDOW_WIDTH,
   type NavigationSuiteLayout,
-} from '../../src/index.ts'
-import { es } from '../strings-es.ts'
+} from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, TryItStage } from '../site/Knobs.tsx'
+
+const ex = exampleFiles(
+  import.meta.glob('../examples/navigation-suite/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/navigation-suite/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
 
 /** Los destinos, como datos: se escriben una vez y se dibujan en la suite y en el rail modal. */
-const DESTINATIONS: { id: string; label: string; icon: (active: boolean) => ReactNode; badge?: ReactNode }[] = [
-  { id: 'inicio', label: 'Inicio', icon: (a) => <HomeIcon filled={a} /> },
-  { id: 'favoritos', label: 'Favoritos', icon: (a) => <StarIcon filled={a} />, badge: <Badge label="Novedades" /> },
-  { id: 'buscar', label: 'Buscar', icon: (a) => <SearchIcon filled={a} /> },
-  { id: 'guardados', label: 'Guardados', icon: (a) => <BookmarkIcon filled={a} />, badge: <Badge label="3 nuevos">3</Badge> },
-  { id: 'me-gusta', label: 'Me gusta', icon: (a) => <FavoriteIcon filled={a} /> },
-  { id: 'ajustes', label: 'Ajustes', icon: (a) => <SettingsIcon filled={a} /> },
+const DESTINATIONS: { id: string; label: string; icon: string; render: (active: boolean) => ReactNode; badge?: ReactNode; badgeCode?: string }[] = [
+  { id: 'home', label: 'Home', icon: 'HomeIcon', render: (a) => <HomeIcon filled={a} /> },
+  { id: 'favorites', label: 'Favorites', icon: 'StarIcon', render: (a) => <StarIcon filled={a} />, badge: <Badge label="New" />, badgeCode: '<Badge label="New" />' },
+  { id: 'search', label: 'Search', icon: 'SearchIcon', render: (a) => <SearchIcon filled={a} /> },
+  { id: 'saved', label: 'Saved', icon: 'BookmarkIcon', render: (a) => <BookmarkIcon filled={a} />, badge: <Badge label="3 new">3</Badge>, badgeCode: '<Badge label="3 new">3</Badge>' },
+  { id: 'liked', label: 'Liked', icon: 'FavoriteIcon', render: (a) => <FavoriteIcon filled={a} /> },
+  { id: 'settings', label: 'Settings', icon: 'SettingsIcon', render: (a) => <SettingsIcon filled={a} /> },
 ]
 
-const px = (n: number) => `${n}px`
+const LAYOUTS: NavigationSuiteLayout[] = ['auto', 'bar', 'rail']
+const COUNTS = ['3', '4', '5', '6'] as const
+const px = (n: number) => `${n} px`
 
-export function NavigationSuitePage() {
+function TryIt() {
   const [layout, setLayout] = useState<NavigationSuiteLayout>('auto')
-  const [count, setCount] = useState(4)
+  const [count, setCount] = useState<(typeof COUNTS)[number]>('4')
   const [header, setHeader] = useState(true)
-  const [active, setActive] = useState('inicio')
+  const [active, setActive] = useState('home')
   const [open, setOpen] = useState(false)
-  const shown = DESTINATIONS.slice(0, count)
+  const shown = DESTINATIONS.slice(0, Number(count))
   const current = shown.some((d) => d.id === active) ? active : (shown[0]?.id ?? '')
-
+  const code = [
+    layout === 'auto' ? '<NavigationSuite aria-label="Main">' : `<NavigationSuite aria-label="Main" layout="${layout}">`,
+    ...(header
+      ? [
+          '  <NavigationSuiteHeader>',
+          '    <IconButton label="Open navigation" aria-haspopup="dialog" size="md" shape="square" onClick={…}><MenuIcon /></IconButton>',
+          '    <Fab label="Write" color="tertiary-container"><EditIcon /></Fab>',
+          '  </NavigationSuiteHeader>',
+        ]
+      : []),
+    ...shown.flatMap((d) => {
+      const on = d.id === current
+      return [
+        `  <NavigationSuiteItem${on ? ' current' : ''} href="/${d.id}">`,
+        `    <NavigationSuiteItemIcon><${d.icon}${on ? ' filled' : ''} /></NavigationSuiteItemIcon>`,
+        `    <NavigationSuiteItemLabel>${d.label}</NavigationSuiteItemLabel>`,
+        ...(d.badgeCode ? [`    ${d.badgeCode}`] : []),
+        '  </NavigationSuiteItem>',
+      ]
+    }),
+    '</NavigationSuite>',
+  ].join('\n')
   return (
     <>
-      <section className="pg-section">
-        <h2>Interactivo</h2>
-        <p className="pg-note">
-          <strong>Límite:</strong> De 3 a 5 destinos en cualquier ventana, porque en una compacta es una barra (Material); con <code>layout=&quot;rail&quot;</code>, de 3 a 7. Más allá, en desarrollo aparece el aviso <code>MK_NAVIGATION_TOO_MANY_DESTINATIONS</code>; como barra se achican hasta 24 px sin desbordar y como rail se desplaza.
-        </p>
-        <div className="pg-controls">
-          <label className="pg-field">
-            Presentación
-            <select value={layout} onChange={(e) => setLayout(e.target.value as NavigationSuiteLayout)}>
-              <option value="auto">Según la ventana (auto)</option>
-              <option value="bar">Barra (bar)</option>
-              <option value="rail">Rail (rail)</option>
-            </select>
-          </label>
-          <label className="pg-field">
-            Destinos
-            <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-              {[3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={header} onChange={(e) => setHeader(e.target.checked)} />
-            Bloque superior (menú y FAB, solo en el rail)
-          </label>
-        </div>
+      <Knobs>
+        <EnumKnob label="Layout" value={layout} options={LAYOUTS} onChange={setLayout} />
+        <EnumKnob label="Destinations" value={count} options={COUNTS} onChange={setCount} />
+        <BoolKnob label="Header (rail only)" value={header} onChange={setHeader} />
+      </Knobs>
+      <TryItStage code={code}>
         {/* La app ubica la suite con las mismas media queries: abajo la barra, al inicio el rail. */}
-        <div className="pg-suite-frame" data-layout={layout}>
-          <NavigationSuite aria-label="Principal" layout={layout} className="pg-suite-nav">
+        <div className="pg-suite-frame" data-layout={layout} style={{ inlineSize: '100%' }}>
+          <NavigationSuite aria-label="Main" layout={layout} className="pg-suite-nav">
             {header && (
               <NavigationSuiteHeader>
-                <IconButton label="Abrir navegación" aria-haspopup="dialog" size="md" shape="square" onClick={() => setOpen(true)}>
+                <IconButton label="Open navigation" aria-haspopup="dialog" size="md" shape="square" onClick={() => setOpen(true)}>
                   <MenuIcon />
                 </IconButton>
-                <Fab label="Redactar" color="tertiary-container"><EditIcon /></Fab>
+                <Fab label="Write" color="tertiary-container">
+                  <EditIcon />
+                </Fab>
               </NavigationSuiteHeader>
             )}
             {shown.map((d) => (
               <NavigationSuiteItem key={d.id} current={d.id === current} onClick={() => setActive(d.id)}>
-                <NavigationSuiteItemIcon>{d.icon(d.id === current)}</NavigationSuiteItemIcon>
+                <NavigationSuiteItemIcon>{d.render(d.id === current)}</NavigationSuiteItemIcon>
                 <NavigationSuiteItemLabel>{d.label}</NavigationSuiteItemLabel>
                 {d.badge}
               </NavigationSuiteItem>
@@ -100,62 +111,181 @@ export function NavigationSuitePage() {
           <div className="pg-suite-content">{shown.find((d) => d.id === current)?.label}</div>
         </div>
         {/* El menú del rail abre el rail expandido modal con los mismos destinos (los datos de arriba). */}
-        <ModalNavigationRail
-          open={open}
-          onClose={() => setOpen(false)}
-          label={es.modalNavigationRail.label}
-        >
+        <ModalNavigationRail open={open} onClose={() => setOpen(false)}>
           <NavigationRailHeader>
-            <ModalNavigationRailClose label={es.modalNavigationRail.closeLabel} />
+            <ModalNavigationRailClose />
           </NavigationRailHeader>
           {shown.map((d) => (
             <NavigationRailItem key={d.id} current={d.id === current} onClick={() => setActive(d.id)}>
-              <NavigationRailItemIcon>{d.icon(d.id === current)}</NavigationRailItemIcon>
+              <NavigationRailItemIcon>{d.render(d.id === current)}</NavigationRailItemIcon>
               <NavigationRailItemLabel>{d.label}</NavigationRailItemLabel>
               {d.badge}
             </NavigationRailItem>
           ))}
         </ModalNavigationRail>
-        <p className="pg-hint">
-          Con <code>auto</code>, la ventana elige (regla de Compose): menos de {px(WINDOW_WIDTH.medium)} de
-          ancho, barra con destinos verticales; si no, con menos de {px(WINDOW_HEIGHT.medium)} de alto
-          (un teléfono acostado), barra con destinos horizontales; si no, rail contraído, también desde{' '}
-          {px(WINDOW_WIDTH.large)}. Es CSS: cambiá el tamaño de la ventana. El bloque superior solo se ve
-          en el rail; su botón de menú abre el <code>ModalNavigationRail</code> con los mismos destinos,
-          que se cierra al elegir uno.
-        </p>
-      </section>
+      </TryItStage>
+      <p className="site-caption">
+        Six destinations go over the limit unless the layout is <code>rail</code>: the console shows{' '}
+        <code>MK_NAVIGATION_TOO_MANY_DESTINATIONS</code> in development.
+      </p>
+    </>
+  )
+}
 
-      <section className="pg-section">
-        <h2>Elección forzada</h2>
-        <div className="pg-suite-fixed">
-          <figure>
-            <figcaption><code>layout="bar"</code></figcaption>
-            <NavigationSuite aria-label="Barra fija" layout="bar">
+function TestBench() {
+  return (
+    <>
+      <h3>Forced layout</h3>
+      <div className="pg-suite-fixed">
+        <figure>
+          <figcaption>
+            <code>layout="bar"</code>
+          </figcaption>
+          <NavigationSuite aria-label="Fixed bar" layout="bar">
+            {DESTINATIONS.slice(0, 3).map((d, i) => (
+              <NavigationSuiteItem key={d.id} current={i === 0}>
+                <NavigationSuiteItemIcon>{d.render(i === 0)}</NavigationSuiteItemIcon>
+                <NavigationSuiteItemLabel>{d.label}</NavigationSuiteItemLabel>
+              </NavigationSuiteItem>
+            ))}
+          </NavigationSuite>
+        </figure>
+        <figure>
+          <figcaption>
+            <code>layout="rail"</code>
+          </figcaption>
+          <div className="pg-suite-rail-box">
+            <NavigationSuite aria-label="Fixed rail" layout="rail">
               {DESTINATIONS.slice(0, 3).map((d, i) => (
                 <NavigationSuiteItem key={d.id} current={i === 0}>
-                  <NavigationSuiteItemIcon>{d.icon(i === 0)}</NavigationSuiteItemIcon>
+                  <NavigationSuiteItemIcon>{d.render(i === 0)}</NavigationSuiteItemIcon>
                   <NavigationSuiteItemLabel>{d.label}</NavigationSuiteItemLabel>
+                  {d.badge}
                 </NavigationSuiteItem>
               ))}
             </NavigationSuite>
-          </figure>
-          <figure>
-            <figcaption><code>layout="rail"</code></figcaption>
-            <div className="pg-suite-rail-box">
-              <NavigationSuite aria-label="Rail fijo" layout="rail">
-                {DESTINATIONS.slice(0, 3).map((d, i) => (
-                  <NavigationSuiteItem key={d.id} current={i === 0}>
-                    <NavigationSuiteItemIcon>{d.icon(i === 0)}</NavigationSuiteItemIcon>
-                    <NavigationSuiteItemLabel>{d.label}</NavigationSuiteItemLabel>
-                    {d.badge}
-                  </NavigationSuiteItem>
-                ))}
-              </NavigationSuite>
-            </div>
-          </figure>
-        </div>
-      </section>
+          </div>
+        </figure>
+      </div>
     </>
   )
+}
+
+export const navigationSuiteDoc: ComponentDoc = {
+  components: ['NavigationSuite', 'NavigationSuiteHeader', 'NavigationSuiteItem', 'NavigationSuiteItemIcon', 'NavigationSuiteItemLabel'],
+  summary: (
+    <p>
+      Adaptive navigation: write the destinations once and get a <a href="#navigation-bar">NavigationBar</a> or a
+      collapsed <a href="#navigation-rail">NavigationRail</a> depending on the <strong>window</strong>, like Compose's{' '}
+      <code>NavigationSuiteScaffold</code>. The choice is CSS, so it works in a Server Component.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/foundations/layout/applying-layout/window-size-classes',
+  overview: ex.Overview!,
+  whenToUse: {
+    use: [
+      'An app that runs on phones and on larger screens with the same 3 to 5 top-level destinations.',
+      'Server-rendered layouts: the HTML is the same on the server and the client, and nothing jumps on hydration.',
+    ],
+    instead: [
+      <><a href="#navigation-bar">NavigationBar</a> or <a href="#navigation-rail">NavigationRail</a> to choose by hand, or to expand the rail in place.</>,
+      <>The <code>ModalNavigationRail</code> (on the <a href="#navigation-rail">NavigationRail</a> page) for more destinations than fit.</>,
+      <><a href="#pane-scaffold">PaneScaffold</a> around it when the screen has list and detail panes: it places the suite for you.</>,
+    ],
+  },
+  anatomy: {
+    tree: {
+      name: 'NavigationSuite',
+      required: true,
+      children: [
+        { name: 'NavigationSuiteHeader', note: 'rail only: menu button, FAB' },
+        {
+          name: 'NavigationSuiteItem',
+          required: true,
+          note: '3 to 5; rail: 3 to 7',
+          children: [
+            { name: 'NavigationSuiteItemIcon', required: true },
+            { name: 'NavigationSuiteItemLabel', note: 'or aria-label on the item' },
+            { name: 'Badge', note: 'direct child' },
+          ],
+        },
+      ],
+    },
+    note: (
+      <>
+        <p>
+          The item is the <code>NavigationBarItem</code> (same code and CSS): an <code>&lt;a&gt;</code> with{' '}
+          <code>href</code>, a <code>&lt;button&gt;</code> without it, or your router's link with <code>render</code>.
+        </p>
+        <p>
+          The header is not shown in the bar, as in Compose: if its action must always be available, place it outside the
+          bar too. There is no expanded suite: the header's menu button can open a <code>ModalNavigationRail</code> with
+          the same destinations.
+        </p>
+      </>
+    ),
+  },
+  examples: [
+    {
+      id: 'forced-layout',
+      title: 'Forced layout',
+      description: (
+        <p>
+          <code>layout="bar"</code> always uses the bar and <code>layout="rail"</code> the collapsed rail, in any window.
+        </p>
+      ),
+      file: ex.ForcedLayout!,
+    },
+    { id: 'with-modal-rail', title: 'Expanding with a modal rail', file: ex.WithModalRail! },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    keyboard: {
+      rows: [
+        { keys: ['Tab'], actions: ['Moves through the header and the destinations'] },
+        { keys: ['Enter'], actions: ['Follows a link, or activates a button'] },
+        { keys: ['Space'], actions: ['Activates a button'] },
+      ],
+    },
+    notes: [
+      {
+        title: 'Window, not container',
+        body: (
+          <>
+            With <code>layout="auto"</code> (the default), the window chooses, with Compose's rule: under{' '}
+            {px(WINDOW_WIDTH.medium)} wide, a bar with vertical destinations; otherwise, under {px(WINDOW_HEIGHT.medium)}{' '}
+            tall (a phone in landscape), a bar with horizontal destinations; otherwise a collapsed rail, also from{' '}
+            {px(WINDOW_WIDTH.large)}. The examples on this page change only when you resize the window, not their frame.
+          </>
+        ),
+      },
+      {
+        title: 'Placement',
+        body: (
+          <>
+            The app places it with the same media queries (<code>(width &lt; 37.5rem), (height &lt; 30rem)</code>): the
+            bar at the bottom, the rail at the start. Inside a <a href="#pane-scaffold">PaneScaffold</a> it places
+            itself.
+          </>
+        ),
+      },
+      { title: 'Landmark', body: <>A single <code>&lt;nav&gt;</code> in every presentation; with more than one on the page, name it with <code>aria-label</code>.</> },
+      { title: 'Current destination and names', body: <><code>current</code> sets <code>aria-current="page"</code>. The name is the label and then the badge's <code>label</code>; the icon is decorative.</> },
+    ],
+  },
+  diagnostics: ['MK_NAVIGATION_TOO_MANY_DESTINATIONS', 'MK_RENDER_NOT_ELEMENT'],
+  decisions: [
+    {
+      text: 'One structure that changes presentation with media queries (Compose\'s rule, no automatic expanded rail), instead of rendering both or choosing with matchMedia.',
+      adrs: [29],
+    },
+    { text: 'Destinations limit: 3 to 5 (as a bar in a compact window), 3 to 7 with layout="rail"; above it, a development warning.', adrs: [29] },
+    { text: 'The window breakpoints are data (WINDOW_WIDTH, WINDOW_HEIGHT), written in rem in the CSS.', adrs: [16] },
+    { text: 'Inside a PaneScaffold, the scaffold places the suite: the rail at the start, the bar at the bottom.', adrs: [30] },
+  ],
+  testBench: TestBench,
+}
+
+export function NavigationSuitePage() {
+  return <ComponentPage doc={navigationSuiteDoc} />
 }
