@@ -41,7 +41,7 @@ diseño oficial.
 Todavía no está publicado en npm; mientras tanto se usa desde `src/`. Una vez por aplicación:
 
 ```ts
-import '@matekit/react/styles.css'           // tokens y componentes (obligatoria)
+import '@matekit/react/styles.css'           // tokens, componentes y la fuente (obligatoria)
 import '@matekit/react/palettes/orange.css'  // opcional: una paleta (ADR-0008)
 import '@matekit/react/shapes.css'           // opcional: las formas del átomo Shape (ADR-0011)
 ```
@@ -49,23 +49,19 @@ import '@matekit/react/shapes.css'           // opcional: las formas del átomo 
 - **Tema, paleta y contraste** se eligen con atributos en `<html>` o en cualquier contenedor:
   `data-theme="light|dark"` (sin él, sigue al sistema), `data-palette="…"` y
   `data-contrast="standard|medium|high"` (sin él, `prefers-contrast: more` elige el alto).
-- **La tipografía no viene incluida.** Los tokens piden Roboto
-  (`--md-ref-typeface-brand` y `--md-ref-typeface-plain`, con `system-ui` como respaldo) y
-  matekit no la descarga: cada aplicación la carga como prefiera. Con Google Fonts:
+- **La tipografía viene incluida:** `styles.css` carga Roboto Flex, alojada en el paquete (sin pedidos a
+  terceros; el navegador baja solo los subconjuntos que la página usa, unos 120 KB para texto latino), con un
+  respaldo ajustado para que el diseño no salte al cargar
+  ([ADR-0038](docs/adr/0038-roboto-flex-alojada-en-el-paquete-con-respaldo-ajustado.md)). Para usar otra
+  familia, redefinir `--md-ref-typeface-brand` y `--md-ref-typeface-plain`, e importar
+  `styles-no-fonts.css` en lugar de `styles.css` para que el build no copie los archivos de Roboto Flex:
 
-  ```html
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" />
+  ```css
+  :root {
+    --md-ref-typeface-brand: 'Mi Marca', system-ui, sans-serif;
+    --md-ref-typeface-plain: 'Mi Texto', system-ui, sans-serif;
+  }
   ```
-
-  Con Next.js, `next/font` y la variable apuntando a la fuente cargada:
-
-  ```tsx
-  const roboto = Roboto({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-roboto' })
-  // <html className={roboto.variable}>, y en el CSS de la app:
-  // :root { --md-ref-typeface-brand: var(--font-roboto); --md-ref-typeface-plain: var(--font-roboto); }
-  ```
-
-  Con otra familia, basta con redefinir esas dos variables.
 
 ## Documentación
 

@@ -6,6 +6,8 @@ import type { TocEntry } from '../site/Toc.tsx'
 
 export const introductionToc: TocEntry[] = [
   { id: 'get-started', title: 'Get started', level: 2 },
+  { id: 'typography', title: 'Typography', level: 2 },
+  { id: 'typography-swap', title: 'Use another family', level: 3 },
   { id: 'concepts', title: 'Concepts', level: 2 },
   { id: 'browse', title: 'Browse the components', level: 2 },
 ]
@@ -25,9 +27,9 @@ const STEPS = [
     title: 'Import the styles once',
     body: (
       <p>
-        One stylesheet holds the tokens and every component (plain CSS in <code>@layer matekit.*</code>, so your styles win
-        without fighting specificity). In the repository it is <code>src/styles.css</code>; the published path is not
-        decided yet.
+        One stylesheet holds the tokens, every component and the font (plain CSS in <code>@layer matekit.*</code>, so your
+        styles win without fighting specificity). In the repository it is <code>src/styles.css</code>; the published path
+        is not decided yet.
       </p>
     ),
     code: "import '<path-to-matekit>/src/styles.css' // published path not decided",
@@ -105,6 +107,37 @@ export function IntroductionPage() {
             </li>
           ))}
         </ol>
+      </Section>
+      <Section id="typography" title="Typography">
+        <p>
+          matekit uses <strong>Roboto Flex</strong>, the variable family that Material 3's own tokens name for variable
+          type. One file covers every weight (100 to 1000), the optical size (<code>opsz</code>, applied automatically:
+          display text gets tighter letterforms, small labels more open ones) and the grade axis (<code>GRAD</code>).
+        </p>
+        <p>
+          The font ships <strong>inside the package</strong> and <code>styles.css</code> loads it: no request to a third
+          party, so no visitor IP sent to a font CDN. It is split by script (Latin, Latin Extended, Cyrillic, Cyrillic
+          Extended, Greek, Vietnamese); the browser downloads only the parts a page uses, about 120 KB for English text.
+          While it loads, text is drawn with a local fallback (Arial or Liberation Sans) resized to Roboto Flex's
+          metrics, so the layout does not shift when the font arrives (in Safari the width matches; the baseline may move
+          slightly). The font is licensed under the SIL Open Font License 1.1, next to the files.
+        </p>
+        <h3 id="typography-swap">Use another family</h3>
+        <p>
+          Set the two typeface tokens; every type style follows. The browser never downloads Roboto Flex if no text uses
+          it, but your build still copies its files: import <code>styles-no-fonts.css</code> instead of{' '}
+          <code>styles.css</code> to leave them out, and load your font yourself (ideally self-hosted too).
+        </p>
+        <CodeLine
+          code={":root {\n  --md-ref-typeface-brand: 'My Brand', system-ui, sans-serif; /* display, headline, title-large */\n  --md-ref-typeface-plain: 'My Text', system-ui, sans-serif;  /* everything else */\n}"}
+          label="Copy: typeface tokens"
+        />
+        <p>
+          <strong>Google Sans Flex</strong> is a common choice for a Material look. It is open (OFL 1.1) but weigh it
+          first: it has no Cyrillic or Greek (those characters fall back mid-line), it is heavier (about 50 KB per script
+          with weight only, 135 KB with optical size), its published version has no grade axis, and the name is a Google
+          trademark that must not suggest Google endorses your product.
+        </p>
       </Section>
       <Section id="concepts" title="Concepts">
         <div className="site-cards">

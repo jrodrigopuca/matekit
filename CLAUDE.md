@@ -37,6 +37,7 @@ Antes de decidir algo que cueste revertir, leer `docs/adr/README.md` y aplicar l
 | `pnpm test:browser` | Solo las pruebas de componentes, en el Chrome del sistema; `MK_BROWSERS=firefox` o `webkit` (separados por coma) los corre en esos motores, que el CI prueba en cada push |
 | `pnpm tokens` | Regenera `src/tokens/*.css`, `src/tokens/palettes/*.css` y `src/tokens/space.ts` y `breakpoints.ts` desde `tokens/*.json` (paletas: ADR-0008; espaciado y cortes de ventana: ADR-0016) |
 | `pnpm icons` / `pnpm icons:fetch` | Regenera los iconos (ver ADR-0006) |
+| `pnpm fonts:fetch` | Baja Roboto Flex de Google Fonts (ejes y subconjuntos fijados en `fonts/roboto-flex.json`, con versión y sumas: falla si cambió; `--update` acepta el cambio) y genera `src/fonts/roboto-flex/` (woff2 y `OFL.txt`) y `src/fonts.css` con el respaldo ajustado (ADR-0038) |
 | `pnpm shapes` | Regenera las 35 formas decorativas (`shapes/material-shapes.json`, `src/atoms/Shape/shapes.ts` y la hoja opcional `src/shapes.css`), los datos del indicador de carga (`src/molecules/LoadingIndicator/loading-indicator-data.ts`) y los contornos del progreso circular ondulado (`src/molecules/ProgressIndicator/circular-wavy-data.ts`) con la portación de `scripts/lib/shapes/` (ADR-0011) |
 
 ## Estructura y capas (ADR-0002)
@@ -50,6 +51,9 @@ scripts/lib/shapes/  portación a TypeScript de androidx.graphics.shapes (con Mo
                  CircularWavyProgressModifiers.kt (Apache 2.0, con el aviso y el commit de
                  origen en cada archivo; ADR-0011); mismas reglas que scripts/lib/
 shapes/          contornos SVG generados de las 35 formas decorativas (pnpm shapes)
+fonts/           registro fijado de la fuente (roboto-flex.json: ejes, subconjuntos, versión, sumas y
+                 medidas), que lee y escribe pnpm fonts:fetch; scripts/lib/font-tables.ts lee las tablas
+                 de un WOFF2 o TTF (ADR-0038)
 src/tokens/      CSS generado (y space.ts y breakpoints.ts para TypeScript): no editar a mano
 src/atoms/       primitivas: StateLayer, FocusRing, Ripple, Interactive (el <a>, <button> o
                  elemento de render de ADR-0010, pública por ADR-0020), Icon, Shape, Divider, y
@@ -58,6 +62,8 @@ src/molecules/   controles y piezas con significado propio: Button, Checkbox, Ba
                  LoadingIndicator, …
 src/organisms/   combinan controles: Dialog, Menu, NavigationBar, List, …
 src/icons/       iconos generados
+src/fonts/       Roboto Flex alojada: un woff2 variable por subconjunto y su OFL.txt (generados,
+                 versionados; pnpm fonts:fetch)
 src/internal/    ayudas compartidas entre componentes, no exportadas (interactive.tsx: cx,
                  assertRenderElement, el error de render con el nombre del componente, y los
                  tipos de botón que también es enlace, ToggleButtonOrLinkProps;
@@ -91,7 +97,9 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  MenuContent y Select (ADR-0036)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
-src/styles.css   hoja única: importa tokens, átomos y componentes
+src/styles.css   hoja que importa la app: la fuente (src/fonts.css, generada) y styles-no-fonts.css
+src/styles-no-fonts.css  tokens, átomos y el CSS de cada componente, sin la fuente (para la app que
+                 pone otra familia; ADR-0038)
 playground/      sitio de documentación en borrador y banco de pruebas manual (ver § Playground)
 docs/research/   datos extraídos del kit de Figma y de Jetpack Compose
 docs/diagnostics.md  catálogo de avisos y errores por código (en inglés: es salida de la librería)
@@ -99,7 +107,8 @@ docs/adr/        decisiones de arquitectura
 ```
 
 Cada componente vive en su carpeta: `Nombre.tsx`, `nombre.css`, `Nombre.test.tsx` y, si pone textos
-propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se importa en `src/styles.css`.
+propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se importa en `src/styles-no-fonts.css`
+(que `src/styles.css` importa después de la fuente).
 
 ## Cómo se escribe un componente
 
@@ -420,6 +429,11 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
   `hover`, una demora de 500 ms se cumplía con 499 ms de avance; el mecanismo no se buscó). Una
   demora medida a través de ellos sale más corta y varía. Para medir demoras: eventos despachados a
   mano y esperas cuadro a cuadro (`requestAnimationFrame`), como en `Tooltip.test.tsx`.
+- **Fuente en las pruebas (ADR-0038):** `src/test/render.tsx` importa `styles.css`, carga cada cara de Roboto Flex
+  antes de la primera prueba (si una no carga, fallan todas con el motivo) y cada prueba espera
+  `document.fonts.ready`: Linux y macOS miden el texto con los mismos glifos. Medir texto vale, con la
+  tolerancia de subpíxeles del motor (Firefox ubica en 1/60 px: `toBeCloseTo(x, 1)` para una posición que
+  depende del ancho de una etiqueta). `src/test/fonts.test.tsx` comprueba la fuente en los tres motores.
 - `src/test/render.tsx` aísla cada prueba: desmonta lo renderizado al terminar y deja el
   puntero en una esquina antes de empezar. No repetir eso en cada archivo. Para detectar
   dependencias de orden: `pnpm exec vitest run --sequence.shuffle --sequence.seed=<n>`.

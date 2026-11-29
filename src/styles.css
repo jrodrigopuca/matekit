@@ -1,73 +1,11 @@
-/* Hoja de estilos única de matekit: se importa una vez en la aplicación.
-   El orden de las capas permite que cualquier estilo propio (fuera de @layer) gane.
-   Las paletas opcionales (src/tokens/palettes/*.css, ADR-0008) se importan aparte y van en
-   matekit.palettes, después de los tokens base. Las máscaras de las formas decorativas
-   (src/shapes.css, ADR-0011) también son una hoja opcional. */
+/* Hoja de estilos de matekit: se importa una vez en la aplicación. Trae la fuente (Roboto Flex
+   alojada en el paquete, src/fonts.css, ADR-0038) y todo lo de styles-no-fonts.css: tokens, átomos
+   y componentes. Las paletas opcionales (src/tokens/palettes/*.css, ADR-0008) y las máscaras de las
+   formas decorativas (src/shapes.css, ADR-0011) se importan aparte.
+   El orden de las capas permite que cualquier estilo propio (fuera de @layer) gane; un @font-face
+   propio de la app con el mismo nombre también le gana al de matekit, que va en matekit.tokens. */
 
 @layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;
 
-@import './tokens/index.css' layer(matekit.tokens);
-@import './atoms/Icon/icon.css';
-@import './atoms/StateLayer/state-layer.css';
-@import './atoms/FocusRing/focus-ring.css';
-@import './atoms/Ripple/ripple.css';
-@import './atoms/Shape/shape.css';
-@import './atoms/Divider/divider.css';
-@import './atoms/Stack/stack.css';
-@import './atoms/Group/group.css';
-/* Latido de actividad de los indicadores indeterminados con movimiento reducido. */
-@import './internal/activity-pulse.css';
-@import './molecules/Button/button.css';
-/* Después de button.css: usa su base común y la sobrescribe por orden. */
-@import './molecules/IconButton/icon-button.css';
-@import './molecules/Fab/fab.css';
-@import './molecules/Checkbox/checkbox.css';
-@import './molecules/RadioButton/radio-button.css';
-@import './molecules/Switch/switch.css';
-@import './molecules/Slider/slider.css';
-/* Después de icon-button.css: ajusta el color de un IconButton dentro del icono final. */
-@import './molecules/TextField/text-field.css';
-@import './molecules/Badge/badge.css';
-@import './molecules/LoadingIndicator/loading-indicator.css';
-@import './molecules/ProgressIndicator/linear-progress-indicator.css';
-@import './molecules/ProgressIndicator/circular-progress-indicator.css';
-@import './molecules/Card/card.css';
-@import './molecules/Chip/chip.css';
-@import './organisms/Dialog/dialog.css';
-@import './organisms/BottomSheet/bottom-sheet.css';
-/* Después de icon-button.css: los márgenes de volver y cerrar le ganan por orden. */
-@import './organisms/SideSheet/side-sheet.css';
-@import './organisms/Menu/menu.css';
-@import './organisms/Tooltip/tooltip.css';
-@import './organisms/Snackbar/snackbar.css';
-/* Después de badge.css: ubica la insignia sobre el icono del elemento. */
-@import './organisms/NavigationBar/navigation-bar.css';
-/* Después de navigation-bar.css: usa su base común de destinos y la sobrescribe por orden. */
-@import './organisms/NavigationRail/navigation-rail.css';
-/* Después de navigation-rail.css: el rail expandido adentro del diálogo ocupa todo su ancho. */
-@import './organisms/NavigationRail/modal-navigation-rail.css';
-/* Después de navigation-bar.css y navigation-rail.css: usa sus destinos y su bloque superior, y
-   cambia su disposición por la ventana. */
-@import './organisms/NavigationSuite/navigation-suite.css';
-/* Después de badge.css: ubica la insignia sobre el icono de la pestaña. */
-@import './organisms/Tabs/tabs.css';
-/* Después de icon-button.css: fija el color del icono de inicio y de las acciones. */
-@import './organisms/TopAppBar/top-app-bar.css';
-@import './organisms/Toolbar/toolbar.css';
-/* Después de button.css, icon-button.css y group.css: define en los botones del grupo las entradas
-   de Group y los corrimientos del ensanche al presionar. */
-@import './organisms/ButtonGroup/button-group.css';
-/* Después de button.css y group.css: define en las dos partes las entradas de Group, el relleno
-   asimétrico y el tamaño del icono del botón del menú. */
-@import './organisms/SplitButton/split-button.css';
-@import './organisms/FabMenu/fab-menu.css';
-/* Después de navigation-suite.css y top-app-bar.css: ubica la suite como rail o barra y pinta la
-   barra de un panel con superficie del color del panel. */
-@import './organisms/PaneScaffold/pane-scaffold.css';
-/* Después de los controles (checkbox.css, switch.css, radio-button.css) y de group.css: ubica el
-   control de selección en la fila y le gana a sus estilos sueltos por orden y especificidad. */
-@import './organisms/List/list.css';
-/* Después de list.css: las sugerencias son elementos de lista y muestran sus átomos. */
-@import './organisms/Search/search.css';
-/* Después de text-field.css y menu.css: la caja y la lista del Select son las suyas, con ajustes. */
-@import './organisms/Select/select.css';
+@import './fonts.css' layer(matekit.tokens);
+@import './styles-no-fonts.css';

@@ -1,0 +1,86 @@
+{
+  "$comment": "Fuente fijada de pnpm fonts:fetch (scripts/fetch-fonts.ts, ADR-0038). Lo escrito a mano: familia, ejes, subconjuntos, navegador y commit de la licencia. 'served' y las sumas los escribe el script; sin --update, una corrida que no coincida falla.",
+  "family": "Roboto Flex",
+  "axes": [
+    {
+      "tag": "opsz",
+      "min": 8,
+      "max": 144
+    },
+    {
+      "tag": "wght",
+      "min": 100,
+      "max": 1000
+    },
+    {
+      "tag": "GRAD",
+      "min": -200,
+      "max": 150
+    }
+  ],
+  "subsets": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "vietnamese"
+  ],
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+  "license": {
+    "repository": "google/fonts",
+    "commit": "2888baa32fbf16f242c684fbd6ab2daecbeb82fe",
+    "path": "ofl/robotoflex/OFL.txt",
+    "sha256": "9cbaed04b20c853f99840efe5dc96956f6f6120ed83a0ade35f9281a2b63e5d0"
+  },
+  "served": {
+    "css": "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght,GRAD@8..144,100..1000,-200..150&display=swap",
+    "version": "v31",
+    "fontVersion": "Version 3.200;gftools[0.9.32]",
+    "files": {
+      "latin": {
+        "url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNeepOXO_NexZs0b5QrzlOHb8wXqDGRY6mZsaJ8__OGfttPZktqc2VdZ80KvCLZaPcSBZtOx2MifRuWR28sPJtUMbsFEK6cRrleUx9Xgbm3WLHa_F4Ep4Fm0PN19Ik5Dntczx0wZGzhPlL1YNMYKbv9_1IQXOw7AiUJVXRrV8cWW4O8LJCoXjCnwSRSaLshNP1d9-EmF8tqHbE.woff2",
+        "bytes": 122248,
+        "sha256": "1df52a0152065f2d81704be378bb457a201fab313a85c96174aca43748a5182f"
+      },
+      "latin-ext": {
+        "url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNeepOXO_NexZs0b5QrzlOHb8wXqDGRY6mZsaJ8__OGfttPZktqc2VdZ80KvCLZaPcSBZtOx2MifRuWR28sPJtUMbsFEK6cRrleUx9Xgbm3WLHa_F4Ep4Fm0PN19Ik5Dntczx0wZGzhPlL1YNMYKbv9_1IQXOw7AiUJVXRrV8cWW4O8LJCoXjCnwSRSaLshNP1d9-8mF8tqHbFvug.woff2",
+        "bytes": 84984,
+        "sha256": "dc9882c46c8de259623ffcbb8f44c3d031b8f816d0504cab64d46cb2c15d93e4"
+      },
+      "cyrillic": {
+        "url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNeepOXO_NexZs0b5QrzlOHb8wXqDGRY6mZsaJ8__OGfttPZktqc2VdZ80KvCLZaPcSBZtOx2MifRuWR28sPJtUMbsFEK6cRrleUx9Xgbm3WLHa_F4Ep4Fm0PN19Ik5Dntczx0wZGzhPlL1YNMYKbv9_1IQXOw7AiUJVXRrV8cWW4O8LJCoXjCnwSRSaLshNP1d9-UmF8tqHbFvug.woff2",
+        "bytes": 63268,
+        "sha256": "80f3b24117e738e09cc06c7c9fb867e70b8004302154f34a9e854efda53ea790"
+      },
+      "cyrillic-ext": {
+        "url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNeepOXO_NexZs0b5QrzlOHb8wXqDGRY6mZsaJ8__OGfttPZktqc2VdZ80KvCLZaPcSBZtOx2MifRuWR28sPJtUMbsFEK6cRrleUx9Xgbm3WLHa_F4Ep4Fm0PN19Ik5Dntczx0wZGzhPlL1YNMYKbv9_1IQXOw7AiUJVXRrV8cWW4O8LJCoXjCnwSRSaLshNP1d9-wmF8tqHbFvug.woff2",
+        "bytes": 39764,
+        "sha256": "5d1720bd26d711eddcf2f2a8807c99955cb385f41dfcc5404231b1d2ef81be43"
+      },
+      "greek": {
+        "url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNeepOXO_NexZs0b5QrzlOHb8wXqDGRY6mZsaJ8__OGfttPZktqc2VdZ80KvCLZaPcSBZtOx2MifRuWR28sPJtUMbsFEK6cRrleUx9Xgbm3WLHa_F4Ep4Fm0PN19Ik5Dntczx0wZGzhPlL1YNMYKbv9_1IQXOw7AiUJVXRrV8cWW4O8LJCoXjCnwSRSaLshNP1d9-ImF8tqHbFvug.woff2",
+        "bytes": 41652,
+        "sha256": "3b4f32c2fc5705b5dfeae9c892ac69ac25b8b327098a96ecf0ddbf0f6aecb438"
+      },
+      "vietnamese": {
+        "url": "https://fonts.gstatic.com/s/robotoflex/v31/NaNeepOXO_NexZs0b5QrzlOHb8wXqDGRY6mZsaJ8__OGfttPZktqc2VdZ80KvCLZaPcSBZtOx2MifRuWR28sPJtUMbsFEK6cRrleUx9Xgbm3WLHa_F4Ep4Fm0PN19Ik5Dntczx0wZGzhPlL1YNMYKbv9_1IQXOw7AiUJVXRrV8cWW4O8LJCoXjCnwSRSaLshNP1d9-4mF8tqHbFvug.woff2",
+        "bytes": 32856,
+        "sha256": "ed0535a9a9ca530a2db3e03b40856b6a21a041bc05520ec6434d93899373492b"
+      }
+    }
+  },
+  "metrics": {
+    "sample": "Save changes? Your draft will be discarded if you leave this page. Search settings, Inbox (12), Sent, Drafts; Select a date: 29 November 2026. Sign in with your account to continue. Turn on notifications for new messages and replies.",
+    "sampleEm": 101.951171875,
+    "arialSampleEm": 102.9462890625,
+    "ascentEm": 0.927734375,
+    "descentEm": 0.244140625,
+    "fallback": {
+      "sizeAdjust": "99.03%",
+      "ascent": "93.68%",
+      "descent": "24.65%",
+      "lineGap": "0%"
+    }
+  }
+}

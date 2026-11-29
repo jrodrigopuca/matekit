@@ -1,9 +1,9 @@
 /* Generado por scripts/build-tokens.ts desde tokens/. No editar a mano.
-   Fuente: Material 3 Design Kit (Figma), colección Typescale y variables Static∕*. Extraído el 2026-11-24. Tamaño, interlineado y espaciado en px del kit (dp). */
+   Fuente: Material 3 Design Kit (Figma), colección Typescale y variables Static∕*. Extraído el 2026-11-24. Tamaño, interlineado y espaciado en px del kit (dp). Familias: Roboto Flex, decidido con el autor el 2026-11-29 (ADR-0038); el kit dice Roboto. Roboto Flex Fallback es el respaldo ajustado de src/fonts.css (pnpm fonts:fetch); el generador suma system-ui y sans-serif al final. */
 
 :root {
-  --md-ref-typeface-brand: Roboto, system-ui, sans-serif;
-  --md-ref-typeface-plain: Roboto, system-ui, sans-serif;
+  --md-ref-typeface-brand: "Roboto Flex", "Roboto Flex Fallback", "Roboto", system-ui, sans-serif;
+  --md-ref-typeface-plain: "Roboto Flex", "Roboto Flex Fallback", "Roboto", system-ui, sans-serif;
   --md-ref-typeface-weight-regular: 400;
   --md-ref-typeface-weight-medium: 500;
   --md-ref-typeface-weight-semibold: 600;

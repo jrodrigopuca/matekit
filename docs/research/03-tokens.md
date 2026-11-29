@@ -16,6 +16,9 @@ Los valores están en la unidad del kit (dp); en web equivalen a px.
 
 Fuente: Roboto en todos los estilos. Columnas: tamaño / interlineado, peso, espaciado entre letras.
 
+> matekit usa **Roboto Flex** en lugar de Roboto, por decisión del autor (2026-11-29, ADR-0038): es la familia
+> variable que nombra Compose y queda a menos de 1 % de ancho. Los valores de esta tabla no cambian.
+
 | Estilo | Tamaño / interlineado | Peso | Espaciado | Peso enfatizado |
 |---|---|---|---|---|
 | Display Large | 57 / 64 | 400 | -0.25 | 500 |

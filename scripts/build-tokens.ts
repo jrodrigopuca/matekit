@@ -83,11 +83,15 @@ function buildPalettes(): Record<string, string> {
   return out
 }
 
+// Pila de familias: los nombres entre comillas y las genéricas del sistema al final.
+const fontStack = (families: string[]): string =>
+  [...families.map((f) => `"${f}"`), 'system-ui', 'sans-serif'].join(', ')
+
 function buildTypescale(): string {
   const t = read<TypescaleTokens>('typescale.json')
   const out: Record<string, string | number> = {
-    'md-ref-typeface-brand': `${t.typeface.brand}, system-ui, sans-serif`,
-    'md-ref-typeface-plain': `${t.typeface.plain}, system-ui, sans-serif`,
+    'md-ref-typeface-brand': fontStack(t.typeface.brand),
+    'md-ref-typeface-plain': fontStack(t.typeface.plain),
     'md-ref-typeface-weight-regular': t.weight.regular,
     'md-ref-typeface-weight-medium': t.weight.medium,
     'md-ref-typeface-weight-semibold': t.weight.semibold,
@@ -101,7 +105,7 @@ function buildTypescale(): string {
     out[`${p}-weight`] = s.weight
     out[`${p}-weight-emphasized`] = s.weightEmphasized
   }
-  return header(t.$source) + '\n' + block(':root', vars(out, ''))
+  return header(`${t.$source} ${t.$typefaceSource}`) + '\n' + block(':root', vars(out, ''))
 }
 
 function buildShape(): string {

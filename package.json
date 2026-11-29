@@ -18,6 +18,7 @@
     "docs:api": "node scripts/build-api.ts",
     "docs:build": "MK_DOCS_BASE=/matekit/ vite build --config playground/vite.config.ts",
     "icons:fetch": "node scripts/fetch-icons.ts && node scripts/build-icons.ts",
+    "fonts:fetch": "node scripts/fetch-fonts.ts",
     "typecheck": "tsc -p .",
     "lint:css": "node scripts/lint-css.ts",
     "test": "pnpm test:tokens && pnpm test:browser",

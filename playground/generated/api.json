@@ -7369,6 +7369,10 @@
     "0037": {
       "file": "0037-datos-de-api-generados-de-las-declaraciones-con-un-analizador-propio.md",
       "title": "Datos de API del sitio generados de las declaraciones (`.d.ts`) con un analizador propio"
+    },
+    "0038": {
+      "file": "0038-roboto-flex-alojada-en-el-paquete-con-respaldo-ajustado.md",
+      "title": "Roboto Flex como fuente de matekit, alojada en el paquete y cargada por `styles.css`"
     }
   }
 }

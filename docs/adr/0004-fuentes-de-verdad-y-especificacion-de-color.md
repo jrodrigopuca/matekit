@@ -33,3 +33,6 @@
   `material-color-utilities` cambia su `DEFAULT_SPEC_VERSION`; entonces evaluar pasar el
   color dinámico a 2025. Si aparece una fuente oficial legible para m3.material.io, pasa a
   ser la primera en la prioridad de fuentes.
+- Actualización (2026-11-29, ADR-0038): la familia tipográfica es la excepción decidida con el autor a
+  "el kit manda en lo visual": Roboto Flex en lugar de la Roboto del kit (la familia variable que nombra
+  Compose). Tamaños, pesos, interlineados y espaciados siguen siendo los del kit.

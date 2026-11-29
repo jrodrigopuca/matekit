@@ -26,7 +26,9 @@ export interface TypeStyle {
 
 export interface TypescaleTokens {
   $source: string
-  typeface: { brand: string; plain: string }
+  $typefaceSource: string
+  // Familias en orden de preferencia; el generador las entrecomilla y suma system-ui, sans-serif.
+  typeface: { brand: string[]; plain: string[] }
   weight: { regular: number; medium: number; semibold: number }
   styles: Record<string, TypeStyle>
 }

@@ -76,9 +76,29 @@ function focusAway() {
   spot.remove()
 }
 
+// La fuente de matekit (Roboto Flex alojada en el paquete, src/fonts.css, ADR-0038) se carga antes de
+// la primera prueba: así el CI de Linux y macOS miden el texto con los mismos glifos, y no con la
+// fuente del sistema mientras llega la propia (font-display: swap). Se cargan todos los subconjuntos,
+// uno por uno: `document.fonts.load()` con un texto no alcanza, porque a veces corre antes de que el
+// navegador registre los @font-face de la hoja recién insertada y resuelve sin cargar nada (pasó en
+// Chrome con a11y.test.tsx y forced-colors.test.tsx). Si un archivo no carga (una url rota, la hoja
+// sin importar), fallan todas las pruebas con este motivo en vez de medir en silencio con otra fuente.
+const robotoFlexFaces = (): FontFace[] =>
+  [...document.fonts].filter((f) => f.family.replaceAll(/["']/g, '') === 'Roboto Flex')
+for (let frame = 0; frame < 120 && robotoFlexFaces().length === 0; frame++) {
+  await new Promise(requestAnimationFrame)
+}
+const loadedFaces = await Promise.allSettled(robotoFlexFaces().map((f) => f.load()))
+if (loadedFaces.length === 0 || loadedFaces.some((r) => r.status === 'rejected')) {
+  const states = robotoFlexFaces().map((f) => `${f.unicodeRange.slice(0, 14)}…: ${f.status}`)
+  throw new Error(`Roboto Flex no cargó (${states.join('; ') || 'sin @font-face'}): revisar src/fonts.css`)
+}
+
 // Cada prueba empieza aislada de la anterior: sin componentes montados (un diálogo abierto
-// dejaría la página sin scroll), con el puntero lejos y sin foco.
+// dejaría la página sin scroll), con el puntero lejos y sin foco. También espera las fuentes que
+// la prueba anterior haya pedido (otro subconjunto), para no medir durante el cambio.
 beforeEach(async () => {
+  await document.fonts.ready
   await pointerAway()
   focusAway()
 })

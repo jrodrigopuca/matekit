@@ -361,8 +361,10 @@ describe('Tabs: medidas (kit y Compose)', () => {
     const ind = indicator(tab)
     expect(rect(ind).height).toBeCloseTo(3, 2)
     expect(rect(tab).bottom - rect(ind).bottom).toBeCloseTo(0, 2)
-    expect(rect(ind).left - rect(content).left).toBeCloseTo(2, 2)
-    expect(rect(content).right - rect(ind).right).toBeCloseTo(2, 2)
+    // El ancho del contenido es el de la etiqueta, fraccionario con Roboto Flex: Firefox ubica en 1/60
+    // px y el indicador quedaba a 2,0167 (comprobado el 2026-11-29, ADR-0038). Precisión de décimas.
+    expect(rect(ind).left - rect(content).left).toBeCloseTo(2, 1)
+    expect(rect(content).right - rect(ind).right).toBeCloseTo(2, 1)
     expect(rect(content).width).toBeCloseTo(rect(q(tab, '.mk-tab-label')).width, 2)
     // Radio completo arriba (corner-full, que el navegador reduce a la mitad del alto) y 0 abajo.
     const full = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-shape-corner-full').trim()

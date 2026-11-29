@@ -95,6 +95,14 @@ test('tipografía: tamaño, interlineado y espaciado en rem equivalen a los px d
     assert.equal(d[`${p}-font`], `var(--md-ref-typeface-${s.typeface})`, `${name} fuente`)
   }
   assert.equal(Object.keys(src.styles).length, 15)
+  // Roboto Flex primero, su respaldo ajustado de src/fonts.css y las genéricas al final (ADR-0038).
+  for (const role of ['brand', 'plain'] as const) {
+    assert.equal(
+      d[`--md-ref-typeface-${role}`],
+      '"Roboto Flex", "Roboto Flex Fallback", "Roboto", system-ui, sans-serif',
+      `familia ${role}`,
+    )
+  }
 })
 
 test('esquinas, elevación y estados coinciden con la fuente', () => {

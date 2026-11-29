@@ -1,8 +1,9 @@
 {
   "$source": "Material 3 Design Kit (Figma), colección Typescale y variables Static/*. Extraído el 2026-11-24. Tamaño, interlineado y espaciado en px del kit (dp).",
+  "$typefaceSource": "Familias: Roboto Flex, decidido con el autor el 2026-11-29 (ADR-0038); el kit dice Roboto. Roboto Flex Fallback es el respaldo ajustado de src/fonts.css (pnpm fonts:fetch); el generador suma system-ui y sans-serif al final.",
   "typeface": {
-    "brand": "Roboto",
-    "plain": "Roboto"
+    "brand": ["Roboto Flex", "Roboto Flex Fallback", "Roboto"],
+    "plain": ["Roboto Flex", "Roboto Flex Fallback", "Roboto"]
   },
   "weight": {
     "regular": 400,

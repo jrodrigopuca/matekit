@@ -44,7 +44,7 @@ confirmarlo.
 | `@material/web`, `docs/theming/typography.md` (revisado 2026-07-31) | "if you do not change the typeface, be sure to load the default 'Roboto' font", con un enlace a Google Fonts ([archivo](https://github.com/material-components/material-web/blob/main/docs/theming/typography.md)) | 2026-11-29 |
 | Wear OS, guía de fuentes de Expressive | "Replace all instances of Roboto with Roboto Flex. Tailor a baseline type scale that is optimized for the watch and the Material 3 Expressive design language." ([página](https://developer.android.com/design/ui/wear/guides/styles/typography/fonts)) | 2026-11-29 (sin fecha en la página) |
 | Android, `fonts.xml` de AOSP | `sans-serif` = `Roboto-Regular.ttf` en todos los pesos ([espejo en GitHub](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/data/fonts/fonts.xml)). El espejo se actualizó por última vez el 2024-10-20: no verificado para Android 16 | 2026-11-29 |
-| m3.material.io, páginas de tipografía | **No verificado.** La página se dibuja con JavaScript y la lectura automática solo devolvió el título (igual que en [README.md](README.md#fuentes)) | 2026-11-29 |
+| m3.material.io (el sitio, no la especificación) | Inspeccionado por el autor en el navegador (página Snackbar, HTML renderizado): el sitio usa sus fuentes de marca, ver abajo. Las páginas de tipografía de la especificación siguen sin leerse | 2026-11-29 |
 
 Lo que se puede afirmar de esto:
 
@@ -56,6 +56,31 @@ Lo que se puede afirmar de esto:
 - Los Pixel con Expressive se ven con Google Sans (Flex) en la interfaz del sistema y en las apps de
   Google. Eso es la marca de Google, no el valor de los tokens para apps de terceros (de memoria y por
   la prensa; ver la sección siguiente).
+
+### Qué fuentes usa el sitio m3.material.io (inspeccionado por el autor, 2026-11-29)
+
+El autor copió el HTML renderizado de una página del sitio (Snackbar, guías). Lo que muestra:
+
+- **Display y headline:** `Google Sans` (`--mio-theme-display-font-family: "Google Sans", sans-serif`),
+  variable, peso 475, con ejes `opsz` (18) y `GRAD`; servida por `fonts.gstatic.com` con `font-display: block`.
+- **Title, body y label:** `Google Sans Text` (`--mio-theme-text-font-family`), pesos 400, 500 y 700, `opsz` 17.
+- **Código:** `Google Sans Mono`. **Iconos:** las fuentes `Google Symbols`, `Google Material Icons` y `Material Icons`.
+- **El eje de grado (`GRAD`) se usa para la interacción:** 50 con hover, -50 al presionar y 125 en lo seleccionado
+  (pestañas, navegación, índice). Es decir: el sitio "engrosa" el texto por estado sin cambiar su ancho.
+- La escala del sitio es la de Material 3 (Display L 57/64, Headline M 28/36, Title L 22/30, Body L 16/24,
+  Label L 14/20…), con algunos tamaños propios (Hero 96, Display XL 88).
+
+Qué significa para matekit:
+
+- Es la tipografía **del sitio de Google**, su marca, no la que la especificación pide para los componentes de una
+  app. El kit de Figma, @material/web y Compose siguen diciendo Roboto (sección 1). Material 3 separa
+  `brand` y `plain` justamente para que cada producto ponga su marca: Google pone la suya en su sitio.
+- `Google Sans` y `Google Sans Text` (las del sitio) no tienen licencia abierta conocida; la abierta es
+  `Google Sans Flex` (OFL, con marca registrada, ver abajo), que no es exactamente la misma familia que sirve el
+  sitio. No se puede copiar la del sitio.
+- Lo reutilizable es la técnica: **el eje `GRAD` para los estados**. Roboto Flex lo tiene; Roboto no. Es un argumento
+  más para ofrecer Roboto Flex como hoja opcional (y, si se adopta, usar `GRAD` en hover, presionado y seleccionado,
+  como el sitio y como el "grado" del tema oscuro).
 
 ### Google Sans Flex y Expressive: qué está verificado
 
@@ -246,7 +271,7 @@ Ninguna de las cinco trae archivos de fuente propios.
   medio de una línea) y descarga 50 a 135 KB por subconjunto. La marca de Google sigue aplicando.
 - **Safari sin `ascent-override`:** el respaldo ajustado solo corrige el ancho; queda un pequeño salto
   vertical al cargar.
-- **m3.material.io no se pudo leer.** Si dice algo distinto sobre Roboto Flex o Google Sans Flex, el
+- **Las páginas de tipografía de m3.material.io no se pudieron leer** (el sitio sí: usa sus fuentes de marca, ver § 1). Si dice algo distinto sobre Roboto Flex o Google Sans Flex, el
   ADR-0004 lo pondría primero en la prioridad. Conviene que el autor lo mire con el navegador antes de
   cerrar el ADR.
 
