@@ -3,8 +3,12 @@ import {
   Button,
   InfoIcon,
   Select,
+  SelectContent,
   SelectGroup,
+  SelectLabel,
+  SelectLeading,
   SelectOption,
+  SelectSupporting,
   type SelectOpenChangeReason,
   type SelectVariant,
 } from '../../src/index.ts'
@@ -27,6 +31,33 @@ const COUNTRIES = [
   'India', 'Irlanda', 'Italia', 'Japón', 'México', 'Nicaragua', 'Noruega', 'Nueva Zelanda', 'Países Bajos',
   'Panamá', 'Paraguay', 'Perú', 'Portugal', 'Reino Unido', 'República Dominicana', 'Suecia', 'Suiza',
   'Uruguay', 'Venezuela',
+]
+
+const subjectOptions = (
+  <SelectContent>
+    {SUBJECTS.map((s) => (
+      <SelectOption key={s.value} value={s.value} disabled={s.disabled}>
+        {s.label}
+      </SelectOption>
+    ))}
+  </SelectContent>
+)
+
+interface StateCase {
+  name: string
+  defaultValue?: string
+  error?: boolean
+  disabled?: boolean
+  supporting?: string
+  leading?: boolean
+}
+
+const STATES: StateCase[] = [
+  { name: 'Vacío' },
+  { name: 'Con valor', defaultValue: 'billing' },
+  { name: 'Error', defaultValue: 'billing', error: true, supporting: 'Asunto no disponible' },
+  { name: 'Deshabilitado', defaultValue: 'billing', disabled: true },
+  { name: 'Con icono', defaultValue: 'support', leading: true },
 ]
 
 export function SelectPage() {
@@ -58,10 +89,7 @@ export function SelectPage() {
         <div className="pg-stage" style={{ placeItems: 'center start', padding: 24 }}>
           <Select
             variant={variant}
-            label="Asunto"
             placeholder="Elegí uno"
-            leadingIcon={leading ? <InfoIcon /> : undefined}
-            supportingText={error ? 'Elegí un asunto para seguir' : 'Respondemos en 48 horas'}
             error={error}
             disabled={disabled}
             value={subject}
@@ -71,11 +99,14 @@ export function SelectPage() {
             }}
             onOpenChange={(open: boolean, reason: SelectOpenChangeReason) => note(`onOpenChange(${open}, "${reason}")`)}
           >
-            {SUBJECTS.map((s) => (
-              <SelectOption key={s.value} value={s.value} disabled={s.disabled}>
-                {s.label}
-              </SelectOption>
-            ))}
+            {leading && (
+              <SelectLeading>
+                <InfoIcon />
+              </SelectLeading>
+            )}
+            <SelectLabel>Asunto</SelectLabel>
+            {subjectOptions}
+            <SelectSupporting>{error ? 'Elegí un asunto para seguir' : 'Respondemos en 48 horas'}</SelectSupporting>
           </Select>
         </div>
         <pre className="pg-code" aria-live="polite">{log.join('\n') || 'Los avisos aparecen acá.'}</pre>
@@ -88,23 +119,24 @@ export function SelectPage() {
           {VARIANTS.map((v) => (
             <span key={v} className="pg-col-head">{v}</span>
           ))}
-          {(
-            [
-              ['Vacío', {}],
-              ['Con valor', { defaultValue: 'billing' }],
-              ['Error', { defaultValue: 'billing', error: true, supportingText: 'Asunto no disponible' }],
-              ['Deshabilitado', { defaultValue: 'billing', disabled: true }],
-              ['Con icono', { defaultValue: 'support', leadingIcon: <InfoIcon /> }],
-            ] as const
-          ).map(([name, extra]) => (
-            <Row key={name} name={name}>
+          {STATES.map((s) => (
+            <Row key={s.name} name={s.name}>
               {VARIANTS.map((v) => (
-                <Select key={v} variant={v} label="Asunto" {...extra}>
-                  {SUBJECTS.map((s) => (
-                    <SelectOption key={s.value} value={s.value} disabled={s.disabled}>
-                      {s.label}
-                    </SelectOption>
-                  ))}
+                <Select
+                  key={v}
+                  variant={v}
+                  defaultValue={s.defaultValue}
+                  error={s.error}
+                  disabled={s.disabled}
+                >
+                  {s.leading && (
+                    <SelectLeading>
+                      <InfoIcon />
+                    </SelectLeading>
+                  )}
+                  <SelectLabel>Asunto</SelectLabel>
+                  {subjectOptions}
+                  {s.supporting && <SelectSupporting>{s.supporting}</SelectSupporting>}
                 </Select>
               ))}
             </Row>
@@ -124,21 +156,28 @@ export function SelectPage() {
       <section className="pg-section">
         <h2>Lista larga y grupos</h2>
         <div className="pg-row" style={{ alignItems: 'start' }}>
-          <Select label="País" defaultValue="Uruguay" supportingText="Escribí para buscar">
-            {COUNTRIES.map((c) => (
-              <SelectOption key={c} value={c}>{c}</SelectOption>
-            ))}
+          <Select defaultValue="Uruguay">
+            <SelectLabel>País</SelectLabel>
+            <SelectContent>
+              {COUNTRIES.map((c) => (
+                <SelectOption key={c} value={c}>{c}</SelectOption>
+              ))}
+            </SelectContent>
+            <SelectSupporting>Escribí para buscar</SelectSupporting>
           </Select>
-          <Select variant="outlined" label="Fruta o verdura">
-            <SelectGroup label="Frutas">
-              <SelectOption value="manzana">Manzana</SelectOption>
-              <SelectOption value="pera">Pera</SelectOption>
-              <SelectOption value="uva">Uva</SelectOption>
-            </SelectGroup>
-            <SelectGroup label="Verduras">
-              <SelectOption value="zapallo">Zapallo</SelectOption>
-              <SelectOption value="acelga">Acelga</SelectOption>
-            </SelectGroup>
+          <Select variant="outlined">
+            <SelectLabel>Fruta o verdura</SelectLabel>
+            <SelectContent>
+              <SelectGroup label="Frutas">
+                <SelectOption value="manzana">Manzana</SelectOption>
+                <SelectOption value="pera">Pera</SelectOption>
+                <SelectOption value="uva">Uva</SelectOption>
+              </SelectGroup>
+              <SelectGroup label="Verduras">
+                <SelectOption value="zapallo">Zapallo</SelectOption>
+                <SelectOption value="acelga">Acelga</SelectOption>
+              </SelectGroup>
+            </SelectContent>
           </Select>
         </div>
       </section>
@@ -146,10 +185,16 @@ export function SelectPage() {
       <section className="pg-section">
         <h2>Derecha a izquierda</h2>
         <div dir="rtl" className="pg-stage" style={{ placeItems: 'center start', padding: 24 }}>
-          <Select variant="outlined" label="الموضوع" leadingIcon={<InfoIcon />} defaultValue="b">
-            <SelectOption value="a">استفسار عام</SelectOption>
-            <SelectOption value="b">الفواتير</SelectOption>
-            <SelectOption value="c">الدعم الفني</SelectOption>
+          <Select variant="outlined" defaultValue="b">
+            <SelectLeading>
+              <InfoIcon />
+            </SelectLeading>
+            <SelectLabel>الموضوع</SelectLabel>
+            <SelectContent>
+              <SelectOption value="a">استفسار عام</SelectOption>
+              <SelectOption value="b">الفواتير</SelectOption>
+              <SelectOption value="c">الدعم الفني</SelectOption>
+            </SelectContent>
           </Select>
         </div>
       </section>
@@ -169,17 +214,18 @@ function FormDemo() {
       onReset={() => setSent(null)}
       style={{ display: 'grid', gap: 16, justifyItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)' }}
     >
-      <Select variant="outlined" label="Asunto" name="subject" required supportingText="Obligatorio">
-        {SUBJECTS.map((s) => (
-          <SelectOption key={s.value} value={s.value} disabled={s.disabled}>
-            {s.label}
-          </SelectOption>
-        ))}
+      <Select variant="outlined" name="subject" required>
+        <SelectLabel>Asunto</SelectLabel>
+        {subjectOptions}
+        <SelectSupporting>Obligatorio</SelectSupporting>
       </Select>
-      <Select variant="outlined" label="Prioridad" name="priority" defaultValue="normal">
-        <SelectOption value="low">Baja</SelectOption>
-        <SelectOption value="normal">Normal</SelectOption>
-        <SelectOption value="high">Alta</SelectOption>
+      <Select variant="outlined" name="priority" defaultValue="normal">
+        <SelectLabel>Prioridad</SelectLabel>
+        <SelectContent>
+          <SelectOption value="low">Baja</SelectOption>
+          <SelectOption value="normal">Normal</SelectOption>
+          <SelectOption value="high">Alta</SelectOption>
+        </SelectContent>
       </Select>
       <div className="pg-row">
         <Button type="submit">Enviar</Button>

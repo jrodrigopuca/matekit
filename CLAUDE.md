@@ -393,6 +393,9 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     lado con más lugar; WebKit dice soportarlo (`CSS.supports`) y no lo aplica (queda abajo aunque arriba
     haya más). Un `max-height` en porcentaje dentro de `position-area` se mide contra el área elegida en
     los tres; con un mínimo que no entra abajo, `flip-block` sube la capa igual en los tres.
+  - `:hover` desde un popover abierto (Select, comprobado el 2026-11-29): Firefox lo pasa a los ancestros
+    del DOM del popover aunque esté en la capa superior (el campo que contiene la lista toma su hover);
+    Chrome y WebKit no. Un `:has([popover]:hover)` en la exclusión lo resuelve en los tres.
 - Snackbar (comprobado el 2026-11-26): un `popover` dentro de un `<dialog>` modal abierto se puede
   usar en los tres motores (fuera del diálogo queda inerte). Un F6 real que la página no atrapa
   saca el foco del documento en Firefox: para probar que un componente no atrapa una tecla, despachar

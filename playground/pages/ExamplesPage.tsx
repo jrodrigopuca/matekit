@@ -13,6 +13,8 @@ import {
   EditIcon,
   LoadingIndicator,
   Select,
+  SelectContent,
+  SelectLabel,
   SelectOption,
   Shape,
   Switch,
@@ -95,18 +97,20 @@ function ContactForm() {
               en el formulario con name, como los demás campos. */}
           <Select
             variant="outlined"
-            label="Asunto"
             name="subject"
             required
             value={subject}
             onValueChange={(v) => setSubject(v as Subject)}
             disabled={status === 'sending'}
           >
-            {SUBJECTS.map((s) => (
-              <SelectOption key={s} value={s}>
-                {s}
-              </SelectOption>
-            ))}
+            <SelectLabel>Asunto</SelectLabel>
+            <SelectContent>
+              {SUBJECTS.map((s) => (
+                <SelectOption key={s} value={s}>
+                  {s}
+                </SelectOption>
+              ))}
+            </SelectContent>
           </Select>
 
           {/* Un solo estilo de campo en el formulario: outlined, el de menos énfasis, que Material

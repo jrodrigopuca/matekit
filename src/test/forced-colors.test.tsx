@@ -50,6 +50,8 @@ import {
   MenuItem,
   MenuTrigger,
   Select,
+  SelectContent,
+  SelectLabel,
   SelectOption,
   StarIcon,
   Switch,
@@ -514,10 +516,12 @@ describe('Menu', () => {
 
 describe('Select', () => {
   const select = (props: { disabled?: boolean } = {}) => (
-    <Select label="Asunto" defaultValue="b" {...props}>
-      <SelectOption value="a" className="plain">Consulta</SelectOption>
+    <Select defaultValue="b" {...props}><SelectLabel>Asunto</SelectLabel>
+      <SelectContent>
+        <SelectOption value="a" className="plain">Consulta</SelectOption>
       <SelectOption value="b" className="on">Ventas</SelectOption>
       <SelectOption value="c" disabled className="off">Otro</SelectOption>
+      </SelectContent>
     </Select>
   )
 

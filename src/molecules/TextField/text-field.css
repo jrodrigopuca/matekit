@@ -31,7 +31,8 @@
    Ganchos para otro control en la misma caja (el Select, ADR-0036): `.mk-text-field-control` es un
    control que no es un <input> (no tiene :placeholder-shown ni :disabled) y ocupa la celda del
    input; la raíz con `data-populated` hace flotar la etiqueta (hay valor) y con `data-disabled`
-   toma el aspecto deshabilitado. El TextField no los usa. */
+   toma el aspecto deshabilitado. El TextField no los usa. El hover de la caja excluye, como el
+   texto de ayuda, un `[popover]` hijo (la lista del Select, que vive dentro de la caja). */
 
 @layer matekit.components {
   .mk-text-field {
@@ -328,15 +329,15 @@
      (con su hover y su foco) < deshabilitado. El hover es sobre el campo, no sobre el texto
      de ayuda. */
   @media (hover: hover) {
-    .mk-text-field[data-variant]:where(:hover:not(:has(.mk-text-field-supporting:hover))) {
+    .mk-text-field[data-variant]:where(:hover:not(:has(:is(.mk-text-field-supporting, [popover]):hover))) {
       --_indicator-color: var(--md-sys-color-on-surface);
       --_outline-color: var(--md-sys-color-on-surface);
     }
-    .mk-text-field[data-variant]:where(:hover:not(:has(.mk-text-field-supporting:hover))) .mk-text-field-container {
+    .mk-text-field[data-variant]:where(:hover:not(:has(:is(.mk-text-field-supporting, [popover]):hover))) .mk-text-field-container {
       --mk-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
     }
     /* Compose: la etiqueta del outlined pasa a on-surface; la del filled no cambia. */
-    .mk-text-field[data-variant='outlined']:where(:hover:not(:has(.mk-text-field-supporting:hover))) {
+    .mk-text-field[data-variant='outlined']:where(:hover:not(:has(:is(.mk-text-field-supporting, [popover]):hover))) {
       --_label-color: var(--md-sys-color-on-surface);
     }
   }
@@ -358,7 +359,7 @@
     --_caret-color: var(--md-sys-color-error);
   }
   @media (hover: hover) {
-    .mk-text-field[data-variant][data-error]:where(:hover:not(:has(.mk-text-field-supporting:hover))) {
+    .mk-text-field[data-variant][data-error]:where(:hover:not(:has(:is(.mk-text-field-supporting, [popover]):hover))) {
       --_indicator-color: var(--md-sys-color-on-error-container);
       --_outline-color: var(--md-sys-color-on-error-container);
       --_label-color: var(--md-sys-color-on-error-container);

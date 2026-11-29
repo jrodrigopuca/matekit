@@ -1,23 +1,35 @@
 'use client'
 // Organismo interactivo (ADR-0003, ADR-0036): la caja del TextField con el patrón "select-only
 // combobox" de WAI-ARIA APG y la lista con el aspecto del Menu. Necesita estado (valor, abierto,
-// opción activa), efectos (popover, clic afuera, reinicio del formulario) y contexto (las opciones
-// leen el valor y la activa), así que todo el módulo es cliente.
+// opción activa), efectos (popover, clic afuera, reinicio del formulario) y contexto (las partes leen
+// el valor, la activa y los ids), así que todo el módulo es cliente; SelectLeading, sin nada de eso,
+// es universal (SelectSlots.tsx).
 //
+// - Partes como el TextField (decidido con el autor el 2026-11-29): SelectLabel, SelectLeading,
+//   SelectSupporting y la lista SelectContent con SelectOption y SelectGroup, todas hijas de Select
+//   y ubicadas por clase en la grilla de la caja. La lista (un popover en la capa superior) queda
+//   dentro de la caja en el DOM: los clics que suben desde ella se ignoran y el hover de la caja la
+//   excluye (text-field.css, `[popover]`).
 // - El foco se queda en el combobox (un <div tabindex="0">) también con la lista abierta: la opción
 //   activa es aria-activedescendant, como en Search (ADR-0026) y en el ejemplo de APG. Por eso la
 //   lista no es un MenuContent (que mueve el foco a sus elementos con role="menu"): reutiliza su CSS
 //   (.mk-menu, .mk-menu-item) y su posicionamiento (src/internal/anchor-position.ts).
 // - La caja usa las clases del TextField y sus ganchos para un control que no es un <input>
-//   (.mk-text-field-control, data-populated, data-disabled en text-field.css): la etiqueta flotante,
-//   los estados, el error y el borde con corte salen de ahí sin copiarlos.
+//   (.mk-text-field-control, data-populated, data-disabled en text-field.css).
+// - El texto del valor sale de los hijos en el render (SelectContent → SelectOption y SelectGroup,
+//   con `textValue` o un texto simple), así el HTML del servidor ya lo muestra; si no se puede (una
+//   opción envuelta en un componente propio, contenido con elementos sin `textValue`), se lee del DOM
+//   después de montar y se avisa en desarrollo (MK_OPTION_TEXT_UNRESOLVED).
 // - Formulario: un <select> nativo oculto (aria-hidden, fuera del orden de Tab) bajo la caja lleva
 //   `name`, `required`, `disabled` y `form`; da FormData, la validación nativa (:invalid,
 //   checkValidity, el globo del navegador) y el reinicio. Elegido con una sonda en los tres motores
 //   (CLAUDE.md, "Motores", 2026-11-29): un <input type="hidden"> no participa de la validación.
 
 import {
+  Children,
   createContext,
+  Fragment,
+  isValidElement,
   use,
   useCallback,
   useEffect,
@@ -35,6 +47,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from 'react'
 import { FocusRing } from '../../atoms/FocusRing/FocusRing.tsx'
 import { Ripple } from '../../atoms/Ripple/Ripple.tsx'
@@ -68,10 +81,20 @@ export type SelectOpenChangeReason = 'trigger' | 'select' | 'escape' | 'tab' | '
 export type SelectChangeEvent = MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>
 
 interface SelectContextValue {
+  variant: SelectVariant
   value: string
   activeId: string | null
   setActiveId: (id: string | null) => void
   choose: (option: HTMLElement, event: SelectChangeEvent) => void
+  labelId: string
+  supportingId: string
+  setLabelId: (id: string | null) => void
+  setSupportingId: (id: string | null) => void
+  listboxRef: RefObject<HTMLDivElement | null>
+  listboxId: string
+  anchorName: string
+  /** Nombre de la lista: el mismo que el del campo. */
+  listName: { 'aria-labelledby'?: string | undefined; 'aria-label'?: string | undefined }
 }
 
 const SelectContext = createContext<SelectContextValue | null>(null)
@@ -94,38 +117,60 @@ function enabledOptions(listbox: HTMLElement | null): HTMLElement[] {
   return [...listbox.querySelectorAll<HTMLElement>(`${OPTION_SELECTOR}:not([aria-disabled="true"])`)]
 }
 
-/** Texto de una opción: el que se muestra en el campo y el que busca la búsqueda por letra. */
+/** Texto de una opción en el DOM: el que busca la búsqueda por letra (y el respaldo del campo). */
 const optionText = (option: HTMLElement) => option.dataset['textValue'] ?? option.textContent?.trim() ?? ''
 
-/** La opción con ese valor (también deshabilitada: un valor puesto por la app se muestra igual). */
-function optionFor(listbox: HTMLElement | null, value: string): HTMLElement | null {
-  if (!listbox || value === '') return null
-  return (
-    [...listbox.querySelectorAll<HTMLElement>(OPTION_SELECTOR)].find((option) => option.dataset['value'] === value) ??
-    null
-  )
+/** Texto simple de unos hijos (textos y números, también en un arreglo); `undefined` si hay elementos. */
+function plainText(children: ReactNode): string | undefined {
+  let text = ''
+  let plain = true
+  Children.forEach(children, (child) => {
+    if (typeof child === 'string' || typeof child === 'number') text += String(child)
+    else if (child != null && typeof child !== 'boolean') plain = false
+  })
+  return plain ? text.trim() : undefined
+}
+
+/** Lo que el render sabe de los hijos: las partes del campo y el texto de la opción con el valor. */
+interface Scan {
+  labelId: string | null
+  supportingId: string | null
+  /** Hay una opción con el valor y su texto se pudo sacar de las props. */
+  text: string | undefined
+}
+
+/**
+ * Recorre los hijos de Select (y los de SelectContent y SelectGroup, a través de fragmentos) sin
+ * renderizar: así la etiqueta, la ayuda y el texto del valor ya están en el HTML del servidor. Un
+ * componente propio que envuelve una parte no se ve; para eso están el registro de las partes y la
+ * lectura del DOM (ver arriba).
+ */
+function scanChildren(children: ReactNode, value: string, ids: { label: string; supporting: string }, scan: Scan) {
+  Children.forEach(children, (child) => {
+    if (!isValidElement<{ children?: ReactNode; id?: string; value?: string; textValue?: string }>(child)) return
+    const { type, props } = child
+    if (type === Fragment || type === SelectContent || type === SelectGroup) {
+      scanChildren(props.children, value, ids, scan)
+    } else if (type === SelectLabel) {
+      scan.labelId = props.id ?? ids.label
+    } else if (type === SelectSupporting) {
+      scan.supportingId = props.id ?? ids.supporting
+    } else if (type === SelectOption && value !== '' && props.value === value && scan.text === undefined) {
+      scan.text = props.textValue ?? plainText(props.children)
+    }
+  })
 }
 
 export interface SelectProps
   extends Omit<
     HTMLAttributes<HTMLDivElement>,
-    'color' | 'children' | 'defaultValue' | 'onChange' | 'onInvalid' | 'role' | 'placeholder'
+    'color' | 'defaultValue' | 'onChange' | 'onInvalid' | 'role' | 'placeholder'
   > {
   /** `filled` (default, with a container and a bottom indicator) or `outlined` (with a border). */
   variant?: SelectVariant | undefined
   /**
-   * The floating label, which also names the field (`aria-labelledby`). Without one, pass
-   * `aria-label` or `aria-labelledby`; development builds warn when the field ends up unnamed
-   * (`MK_FIELD_UNNAMED`).
-   */
-  label?: ReactNode
-  /** Text below the field (its description, `aria-describedby`). With `error`, put the message here. */
-  supportingText?: ReactNode
-  /** An icon at the start of the field (24 px in a 48 px area), decorative. */
-  leadingIcon?: ReactNode
-  /**
-   * Shown in the field while no option is chosen: with a label, only once the label floats (focus or
-   * open), as in Material 3. Not a name.
+   * Shown in the field while no option is chosen: with a `SelectLabel`, only once the label floats
+   * (focus), as in Material 3. Not a name.
    */
   placeholder?: ReactNode
   /** The chosen option's `value`, controlled. `''` means none. */
@@ -143,7 +188,7 @@ export interface SelectProps
   defaultOpen?: boolean | undefined
   /** The user asked to open or close the list, with the reason (`SelectOpenChangeReason`). */
   onOpenChange?: ((open: boolean, reason: SelectOpenChangeReason) => void) | undefined
-  /** Error state: error colours and `aria-invalid`. */
+  /** Error state: error colours and `aria-invalid`. Put the message in `SelectSupporting`. */
   error?: boolean | undefined
   /** Disabled: not focusable, not submitted and not validated, like a disabled `<select>`. */
   disabled?: boolean | undefined
@@ -162,21 +207,27 @@ export interface SelectProps
   inputRef?: Ref<HTMLSelectElement> | undefined
   /** Ref to the field (`role="combobox"`), the element that takes focus. */
   ref?: Ref<HTMLDivElement> | undefined
-  /** The options: `SelectOption` and `SelectGroup`. */
+  /** The parts: `SelectLabel`, `SelectLeading`, `SelectSupporting` and `SelectContent` with the options. */
   children?: ReactNode
 }
 
 /**
- * Material 3 select (the "exposed dropdown menu"): the text field box (filled or outlined, floating
- * label, supporting text, error) that opens a list of options, with the WAI-ARIA APG "select-only
- * combobox" pattern. It submits with `name` in a `<form>`, and `required` takes part in native
- * validation.
+ * Material 3 select (the "exposed dropdown menu"), built by composition like `TextField`: the text
+ * field box (filled or outlined, floating label, supporting text, error) that opens a list of
+ * options, with the WAI-ARIA APG "select-only combobox" pattern. It submits with `name` in a
+ * `<form>`, and `required` takes part in native validation. The parts are direct children, placed
+ * by class (their order does not matter):
  *
  * ```tsx
- * <Select label="Subject" name="subject" required defaultValue="general">
- *   <SelectOption value="general">General question</SelectOption>
- *   <SelectOption value="billing">Billing</SelectOption>
- *   <SelectOption value="bug" disabled>Bug report</SelectOption>
+ * <Select variant="outlined" name="subject" required value={v} onValueChange={setV} error={!!err}>
+ *   <SelectLabel>Subject</SelectLabel>
+ *   <SelectContent>
+ *     <SelectOption value="general">General question</SelectOption>
+ *     <SelectGroup label="Sales">
+ *       <SelectOption value="billing">Billing</SelectOption>
+ *     </SelectGroup>
+ *   </SelectContent>
+ *   <SelectSupporting>{err ?? 'We answer within 48 hours'}</SelectSupporting>
  * </Select>
  * ```
  *
@@ -191,12 +242,12 @@ export interface SelectProps
  * - The list is as wide as the field, below it (above if there is no room) and scrolls when long.
  * - Native props, `id` and `ref` go to the combobox element; `className` and `style` to the field
  *   box. Default width 280 px, like `TextField`.
+ * - The field shows the chosen option's text already in the server HTML when the option is a
+ *   `SelectOption` written inside `SelectContent` (or a `SelectGroup`) with plain-text children or
+ *   `textValue`.
  */
 export function Select({
   variant = 'filled',
-  label,
-  supportingText,
-  leadingIcon,
   placeholder,
   value: controlledValue,
   defaultValue = '',
@@ -221,8 +272,8 @@ export function Select({
 }: SelectProps) {
   const id = useId()
   const comboboxId = props.id ?? `${id}combobox`
-  const labelId = `${id}label`
-  const supportingId = `${id}supporting`
+  const defaultLabelId = `${id}label`
+  const defaultSupportingId = `${id}supporting`
   const listboxId = `${id}listbox`
   // anchor-name tiene que ser un <dashed-ident>: sin los caracteres que pone useId.
   const anchorName = `--mk-select-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
@@ -233,6 +284,15 @@ export function Select({
   const { isOpen, setOpen } = useOpenState<SelectOpenChangeReason>({ open, defaultOpen, onOpenChange })
   const expanded = isOpen && !disabled
   const [activeId, setActiveId] = useState<string | null>(null)
+
+  // Las partes del campo y el texto del valor, desde los hijos (también en el servidor). Las partes
+  // además registran su id al montar, para las que vienen dentro de un componente propio.
+  const scan: Scan = { labelId: null, supportingId: null, text: undefined }
+  scanChildren(children, value, { label: defaultLabelId, supporting: defaultSupportingId }, scan)
+  const [registeredLabelId, setLabelId] = useState<string | null>(null)
+  const [registeredSupportingId, setSupportingId] = useState<string | null>(null)
+  const labelId = registeredLabelId ?? scan.labelId
+  const supportingId = registeredSupportingId ?? scan.supportingId
 
   const fieldRef = useRef<HTMLDivElement | null>(null)
   const boxRef = useRef<HTMLSpanElement | null>(null)
@@ -245,16 +305,32 @@ export function Select({
   // La opción que se activa al abrir: la elegida o la primera (o la que pidió la tecla).
   const openTarget = useRef<'selected' | 'first' | 'last' | HTMLElement>('selected')
 
-  // El texto del campo: el de la opción con el valor, leído del DOM (las opciones están siempre
-  // montadas dentro de la lista oculta); un MutationObserver lo sigue si cambian. En el HTML del
-  // servidor el campo sale vacío hasta hidratar.
-  const [display, setDisplay] = useState('')
+  // Respaldo del texto: si el render no lo pudo sacar de los hijos, se lee de la opción en el DOM (las
+  // opciones están siempre montadas en la lista oculta) y se sigue con un MutationObserver.
+  const resolved = value === '' || scan.text !== undefined
+  const [domText, setDomText] = useState('')
+  const warnedText = useRef({})
   useLayoutEffect(() => {
     const listbox = listboxRef.current
-    if (!listbox) return
+    if (resolved || !listbox) return
     const update = () => {
-      const option = optionFor(listbox, value)
-      setDisplay(option ? optionText(option) : '')
+      const option = [...listbox.querySelectorAll<HTMLElement>(OPTION_SELECTOR)].find(
+        (o) => o.dataset['value'] === value,
+      )
+      setDomText(option ? optionText(option) : '')
+      if (option && isDevelopment()) {
+        mkWarn(
+          'MK_OPTION_TEXT_UNRESOLVED',
+          {
+            component: 'Select',
+            problem:
+              "the chosen option's text could not be read from its props, so the server HTML shows an empty field until hydration",
+            fix: 'give the SelectOption plain-text children or a textValue, and write it directly inside SelectContent or a SelectGroup',
+          },
+          { value },
+          { once: warnedText.current },
+        )
+      }
     }
     update()
     const observer = new MutationObserver(update)
@@ -265,7 +341,8 @@ export function Select({
       attributeFilter: ['data-value', 'data-text-value'],
     })
     return () => observer.disconnect()
-  }, [value])
+  }, [resolved, value])
+  const display = value === '' ? '' : (scan.text ?? domText)
 
   const commit = useCallback(
     (next: string, event: SelectChangeEvent) => {
@@ -285,12 +362,6 @@ export function Select({
     [commit, setOpen],
   )
 
-  const requestOpen = (target: typeof openTarget.current) => {
-    openTarget.current = target
-    if (expanded) applyOpenTarget()
-    else setOpen(true, 'trigger')
-  }
-
   // Al abrir, la activa según el pedido. Se resuelve en el DOM porque las opciones son hijos libres.
   const applyOpenTarget = useCallback(() => {
     const options = enabledOptions(listboxRef.current)
@@ -303,6 +374,12 @@ export function Select({
     else option = options.find((o) => o.dataset['value'] === value && value !== '') ?? options[0]
     setActiveId(option?.id ?? null)
   }, [value])
+
+  const requestOpen = (target: typeof openTarget.current) => {
+    openTarget.current = target
+    if (expanded) applyOpenTarget()
+    else setOpen(true, 'trigger')
+  }
 
   // Mostrar y ocultar la lista (popover manual, como el Menu), con la salida animada.
   const closing = useRef<object | null>(null)
@@ -350,13 +427,13 @@ export function Select({
     [],
   )
 
-  // Abierta: un clic afuera de la caja y de la lista la cierra (el foco queda donde lo puso el
-  // clic); sin anchor positioning, seguir a la caja al desplazarse la página.
+  // Abierta: un clic afuera de la caja (que contiene la lista) la cierra (el foco queda donde lo puso
+  // el clic); sin anchor positioning, seguir a la caja al desplazarse la página.
   useEffect(() => {
     if (!expanded) return
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null
-      if (!target || fieldRef.current?.contains(target) || listboxRef.current?.contains(target)) return
+      if (!target || fieldRef.current?.contains(target)) return
       setOpen(false, 'outside')
     }
     document.addEventListener('pointerdown', onPointerDown, true)
@@ -382,27 +459,25 @@ export function Select({
   // form.reset(): el evento llega antes del reinicio, así que se espera a que el navegador termine.
   // Sin controlar, vuelve a `defaultValue`; controlado, el valor es de la app (como un <input>
   // controlado de React). En los dos casos el <select> oculto vuelve a mostrar el valor del campo.
-  const resetTo = useRef({ controlled, defaultValue })
-  resetTo.current = { controlled, defaultValue }
+  const latest = useRef({ controlled, defaultValue, value })
+  latest.current = { controlled, defaultValue, value }
   useEffect(() => {
     const owner = nativeRef.current?.form
     if (!owner) return
     const onReset = () => {
       setTimeout(() => {
-        const { controlled: isControlled, defaultValue: initial } = resetTo.current
+        const { controlled: isControlled, defaultValue: initial, value: current } = latest.current
         if (!isControlled) setUncontrolledValue(initial)
         const native = nativeRef.current
-        if (native) native.value = isControlled ? latestValue.current : initial
+        if (native) native.value = isControlled ? current : initial
       })
     }
     owner.addEventListener('reset', onReset)
     return () => owner.removeEventListener('reset', onReset)
   }, [form])
-  const latestValue = useRef(value)
-  latestValue.current = value
 
   // Sin nombre accesible (MK_FIELD_UNNAMED, ADR-0035): medido en el DOM un cuadro después de montar.
-  const warned = useRef({})
+  const warnedName = useRef({})
   useEffect(() => {
     if (!isDevelopment()) return
     const frame = requestAnimationFrame(() => {
@@ -414,10 +489,10 @@ export function Select({
           component: 'Select',
           problem:
             'the field has no accessible name, so a screen reader announces only its role; a placeholder is not a label',
-          fix: 'pass label to the Select (<Select label="Subject">), or aria-label or aria-labelledby',
+          fix: 'add a <SelectLabel> to the Select (<SelectLabel>Subject</SelectLabel>), or pass aria-label or aria-labelledby to the <Select>',
         },
         undefined,
-        { once: warned.current },
+        { once: warnedName.current },
       )
     })
     return () => cancelAnimationFrame(frame)
@@ -510,35 +585,44 @@ export function Select({
     onBlur?.(e)
     if (!expanded) return
     const next = e.relatedTarget as Node | null
-    if (next && (listboxRef.current?.contains(next) || fieldRef.current?.contains(next))) return
+    if (next && fieldRef.current?.contains(next)) return
     setOpen(false, 'focus-out')
   }
 
   // Un clic en la caja (también en la etiqueta, los iconos o el borde) abre o cierra, salvo en el
-  // texto de ayuda.
+  // texto de ayuda y en la lista (que está dentro de la caja en el árbol de React y en el DOM).
   const handleFieldClick = (e: MouseEvent<HTMLDivElement>) => {
     if (disabled || e.button !== 0) return
-    if ((e.target as Element).closest('.mk-text-field-supporting, .mk-select-native')) return
+    if ((e.target as Element).closest('.mk-text-field-supporting, .mk-select-native, .mk-select-listbox')) return
     comboboxRef.current?.focus()
     if (expanded) setOpen(false, 'trigger')
     else requestOpen('selected')
   }
 
-  // Un clic en la lista no le saca el foco al combobox (APG).
-  const keepFocus = (e: MouseEvent) => {
-    if (e.button === 0) e.preventDefault()
-  }
+  const ariaLabel = props['aria-label']
+  const labelledBy = props['aria-labelledby'] ?? (labelId && !ariaLabel ? labelId : undefined)
+  const describedBy = [props['aria-describedby'], supportingId].filter(Boolean).join(' ') || undefined
 
   const ctx = useMemo<SelectContextValue>(
-    () => ({ value, activeId, setActiveId, choose }),
-    [value, activeId, choose],
+    () => ({
+      variant,
+      value,
+      activeId,
+      setActiveId,
+      choose,
+      labelId: defaultLabelId,
+      supportingId: defaultSupportingId,
+      setLabelId,
+      setSupportingId,
+      listboxRef,
+      listboxId,
+      anchorName,
+      listName: labelledBy ? { 'aria-labelledby': labelledBy } : { 'aria-label': ariaLabel },
+    }),
+    [variant, value, activeId, choose, defaultLabelId, defaultSupportingId, listboxId, anchorName, labelledBy, ariaLabel],
   )
 
-  const populated = value !== '' && display !== ''
-  const labelledBy = props['aria-labelledby'] ?? (label != null && !props['aria-label'] ? labelId : undefined)
-  const describedBy =
-    [props['aria-describedby'], supportingText != null ? supportingId : undefined].filter(Boolean).join(' ') ||
-    undefined
+  const populated = display !== ''
 
   return (
     <SelectContext value={ctx}>
@@ -562,25 +646,6 @@ export function Select({
         >
           <StateLayer />
         </span>
-        {leadingIcon != null && (
-          <span className="mk-text-field-leading" aria-hidden="true">
-            {leadingIcon}
-          </span>
-        )}
-        {label != null && (
-          <>
-            <span id={labelId} className="mk-text-field-label">
-              {label}
-            </span>
-            {variant === 'outlined' && (
-              <fieldset className="mk-text-field-outline" aria-hidden="true">
-                <legend className="mk-text-field-notch">
-                  <span>{label}</span>
-                </legend>
-              </fieldset>
-            )}
-          </>
-        )}
         <div
           {...props}
           ref={setComboboxRef}
@@ -609,7 +674,8 @@ export function Select({
         <span className="mk-text-field-trailing mk-select-arrow" aria-hidden="true">
           <ArrowDropDownIcon />
         </span>
-        {/* El valor en el formulario y la validación nativa (ver arriba). */}
+        {/* El valor en el formulario y la validación nativa (ver arriba). Con `value`, React marca la
+            opción elegida también en el HTML del servidor. */}
         <select
           ref={setNativeRef}
           className="mk-select-native"
@@ -628,27 +694,103 @@ export function Select({
           <option value="" />
           {value !== '' && <option value={value}>{display}</option>}
         </select>
-        {supportingText != null && (
-          <div id={supportingId} className="mk-text-field-supporting">
-            {supportingText}
-          </div>
-        )}
-      </div>
-      <div
-        ref={listboxRef}
-        id={listboxId}
-        role="listbox"
-        popover="manual"
-        aria-labelledby={labelledBy}
-        aria-label={labelledBy ? undefined : props['aria-label']}
-        className="mk-menu mk-select-listbox"
-        data-color="standard"
-        style={{ '--_anchor': anchorName } as CSSProperties}
-        onMouseDown={keepFocus}
-      >
         {children}
       </div>
     </SelectContext>
+  )
+}
+
+/** Registra en el Select el id de una parte del campo (para las que vienen envueltas en otro componente). */
+function useRegisteredId(id: string, register: (id: string | null) => void) {
+  useLayoutEffect(() => {
+    register(id)
+    return () => register(null)
+  }, [id, register])
+}
+
+export interface SelectLabelProps extends HTMLAttributes<HTMLSpanElement> {
+  /** The label text. In the outlined field it is repeated, hidden, to open the border's notch. */
+  children?: ReactNode
+}
+
+/**
+ * The field's label, the same as `TextFieldLabel`: in place of the text at rest (Body Large), it
+ * floats up (Body Small) with focus or a value. It names the field and the list (`aria-labelledby`;
+ * not a `<label>`, since the combobox is not a labelable element).
+ *
+ * In the outlined field it also draws the border with a notch (a hidden `<fieldset>`/`<legend>`), so
+ * its content should be plain text.
+ */
+export function SelectLabel({ id, className, children, ...props }: SelectLabelProps) {
+  const ctx = useSelect('SelectLabel')
+  const ownId = id ?? ctx.labelId
+  useRegisteredId(ownId, ctx.setLabelId)
+  return (
+    <>
+      <span {...props} id={ownId} className={cx('mk-text-field-label', className)}>
+        {children}
+      </span>
+      {ctx.variant === 'outlined' && (
+        <fieldset className="mk-text-field-outline" aria-hidden="true">
+          <legend className="mk-text-field-notch">
+            <span>{children}</span>
+          </legend>
+        </fieldset>
+      )}
+    </>
+  )
+}
+
+export interface SelectSupportingProps extends HTMLAttributes<HTMLDivElement> {}
+
+/**
+ * Text below the field (Body Small), the same as `TextFieldSupporting`: the field's description
+ * (`aria-describedby`). With `error` on the `Select` it takes the error colour: to show the error
+ * message, change its content.
+ */
+export function SelectSupporting({ id, className, ...props }: SelectSupportingProps) {
+  const ctx = useSelect('SelectSupporting')
+  const ownId = id ?? ctx.supportingId
+  useRegisteredId(ownId, ctx.setSupportingId)
+  return <div {...props} id={ownId} className={cx('mk-text-field-supporting', className)} />
+}
+
+export interface SelectContentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'color'> {
+  /** Ref to the list (`role="listbox"`, a popover). */
+  ref?: Ref<HTMLDivElement> | undefined
+  /** The options: `SelectOption` and `SelectGroup`. */
+  children?: ReactNode
+}
+
+/**
+ * The list of options (`role="listbox"`), drawn as a Material 3 menu like `MenuContent`: a popover
+ * in the top layer, as wide as the field, below it (above if there is no room), scrolling when
+ * long. Named like the field. Always mounted, hidden while closed. Native props, `className`,
+ * `style` and `ref` go to the list.
+ */
+export function SelectContent({ className, style, children, ref, onMouseDown, ...props }: SelectContentProps) {
+  const ctx = useSelect('SelectContent')
+  const { listboxRef } = ctx
+  const setRef = useMemo(() => mergeRefs<HTMLDivElement>(listboxRef, ref), [listboxRef, ref])
+  return (
+    <div
+      {...ctx.listName}
+      {...props}
+      ref={setRef}
+      id={ctx.listboxId}
+      role="listbox"
+      popover="manual"
+      className={cx('mk-menu mk-select-listbox', className)}
+      data-color="standard"
+      style={{ ...style, '--_anchor': ctx.anchorName } as CSSProperties}
+      onMouseDown={(e) => {
+        onMouseDown?.(e)
+        // Un clic en la lista no le saca el foco al combobox (APG).
+        if (e.button === 0) e.preventDefault()
+      }}
+    >
+      {children}
+    </div>
   )
 }
 
@@ -656,8 +798,8 @@ export interface SelectOptionProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** The value the select takes (and submits) when this option is chosen. Not empty. */
   value: string
   /**
-   * The text shown in the field and matched by typing, when the content is not plain text. Defaults
-   * to the option's text.
+   * The text shown in the field and matched by typing. Needed when the content is not plain text
+   * (development builds warn with `MK_OPTION_TEXT_UNRESOLVED`); defaults to the option's text.
    */
   textValue?: string | undefined
   /** Disabled: announced (`aria-disabled`), skipped by the keyboard and not chosen by a click. */
@@ -667,9 +809,10 @@ export interface SelectOptionProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 }
 
 /**
- * An option of a `Select` (`role="option"`), drawn as a Material 3 menu item: 48 px rows, Label
- * Large, the chosen one in `tertiary-container`. It never takes focus: the keyboard marks the
- * active option with `aria-activedescendant` and `aria-selected`.
+ * An option of a `Select` (`role="option"`), inside `SelectContent` or a `SelectGroup`, drawn as a
+ * Material 3 menu item: 48 px rows, Label Large, the chosen one in `tertiary-container`. It never
+ * takes focus: the keyboard marks the active option with `aria-activedescendant` and
+ * `aria-selected`.
  *
  * ```tsx
  * <SelectOption value="ar">Argentina</SelectOption>
@@ -731,8 +874,8 @@ export interface SelectGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 }
 
 /**
- * A group of options with a heading (`role="group"` named by it), the kit's menu section label.
- * The keyboard moves through all options as one list.
+ * A group of options inside `SelectContent`, with a heading (`role="group"` named by it), the kit's
+ * menu section label. The keyboard moves through all options as one list.
  *
  * ```tsx
  * <SelectGroup label="Fruit"><SelectOption value="apple">Apple</SelectOption></SelectGroup>

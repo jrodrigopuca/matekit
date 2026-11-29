@@ -50,7 +50,10 @@ import {
   MenuItemTrailing,
   MenuTrigger,
   Select,
+  SelectContent,
+  SelectLabel,
   SelectOption,
+  SelectSupporting,
   EditIcon,
   ExtendedFab,
   Fab,
@@ -1065,9 +1068,11 @@ for (const scheme of SCHEMES) {
       test(`Select ${variant}: valor, etiqueta, ayuda, flecha, borde y opciones`, async () => {
         const c = await render(
           <Themed scheme={scheme}>
-            <Select variant={variant} label="Asunto" supportingText="Ayuda" defaultValue="b" defaultOpen>
+            <Select variant={variant} defaultValue="b" defaultOpen><SelectLabel>Asunto</SelectLabel><SelectSupporting>Ayuda</SelectSupporting>
+              <SelectContent>
               <SelectOption value="a" className="plain">Consulta</SelectOption>
               <SelectOption value="b" className="on">Ventas</SelectOption>
+              </SelectContent>
             </Select>
           </Themed>,
         )

@@ -1,10 +1,21 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { renderToString } from 'react-dom/server'
 import { describe, expect, test, vi } from 'vitest'
-import { commands, page, server, userEvent } from 'vitest/browser'
-import { Select, SelectGroup, SelectOption, type SelectProps } from './Select.tsx'
+import { commands, page, userEvent } from 'vitest/browser'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectLabel,
+  SelectOption,
+  SelectSupporting,
+  type SelectProps,
+} from './Select.tsx'
+import { SelectLeading } from './SelectSlots.tsx'
 import { TextField, TextFieldInput, TextFieldLabel } from '../../molecules/TextField/TextField.tsx'
 import { InfoIcon } from '../../icons/icons.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
+import { hydrate } from '../../test/hydrate.tsx'
 
 const q = <T extends Element = HTMLElement>(c: ParentNode, sel: string) => c.querySelector(sel) as T
 const combobox = (c: ParentNode = document) => q(c, '[role="combobox"]')
@@ -28,14 +39,24 @@ const FRUITS = [
   { value: 'cherry', label: 'Cherry' },
 ]
 
-function Fruits(props: Partial<SelectProps>) {
+function Fruits({
+  label = 'Fruit',
+  supporting = 'Pick one',
+  leading,
+  ...props
+}: Partial<SelectProps> & { label?: string | null; supporting?: string | null; leading?: ReactNode }) {
   return (
-    <Select label="Fruit" supportingText="Pick one" {...props}>
-      {FRUITS.map((f) => (
-        <SelectOption key={f.value} value={f.value} disabled={f.disabled}>
-          {f.label}
-        </SelectOption>
-      ))}
+    <Select {...props}>
+      {label != null && <SelectLabel>{label}</SelectLabel>}
+      {leading != null && <SelectLeading>{leading}</SelectLeading>}
+      <SelectContent>
+        {FRUITS.map((f) => (
+          <SelectOption key={f.value} value={f.value} disabled={f.disabled}>
+            {f.label}
+          </SelectOption>
+        ))}
+      </SelectContent>
+      {supporting != null && <SelectSupporting>{supporting}</SelectSupporting>}
     </Select>
   )
 }
@@ -67,9 +88,9 @@ describe('estructura y accesibilidad', () => {
 
   test('aria-label propio sin etiqueta nombra el campo y la lista; el valor es el texto del campo', async () => {
     await render(
-      <Select aria-label="Fruit" defaultValue="banana">
+      <Select aria-label="Fruit" defaultValue="banana"><SelectContent>
         <SelectOption value="banana">Banana</SelectOption>
-      </Select>,
+      </SelectContent></Select>,
     )
     await expect.element(page.getByRole('combobox', { name: 'Fruit' })).toHaveTextContent('Banana')
     expect(listbox().getAttribute('aria-label')).toBe('Fruit')
@@ -103,9 +124,9 @@ describe('estructura y accesibilidad', () => {
   test('placeholder: sin etiqueta se ve vacío; con etiqueta, solo al flotar', async () => {
     const c = await render(
       <>
-        <Select aria-label="Sin etiqueta" placeholder="Choose">
+        <Select aria-label="Sin etiqueta" placeholder="Choose"><SelectContent>
           <SelectOption value="a">A</SelectOption>
-        </Select>
+        </SelectContent></Select>
         <Fruits placeholder="Choose" />
       </>,
     )
@@ -255,10 +276,10 @@ describe('teclado', () => {
 
   test('Espacio dentro de una búsqueda es parte del texto', async () => {
     await render(
-      <Select label="City">
+      <Select><SelectLabel>City</SelectLabel><SelectContent>
         <SelectOption value="ny">New Jersey</SelectOption>
         <SelectOption value="nyc">New York</SelectOption>
-      </Select>,
+      </SelectContent></Select>,
     )
     await userEvent.tab()
     await userEvent.keyboard('{ArrowDown}')
@@ -371,9 +392,9 @@ describe('estado', () => {
       const [label, setLabel] = useState('Old')
       return (
         <>
-          <Select label="X" defaultValue="a">
+          <Select defaultValue="a"><SelectLabel>X</SelectLabel><SelectContent>
             <SelectOption value="a">{label}</SelectOption>
-          </Select>
+          </SelectContent></Select>
           <button type="button" onClick={() => setLabel('New')}>
             Rename
           </button>
@@ -388,25 +409,25 @@ describe('estado', () => {
 
   test('textValue se muestra en el campo cuando el contenido no es solo texto', async () => {
     await render(
-      <Select label="X" defaultValue="a">
+      <Select defaultValue="a"><SelectLabel>X</SelectLabel><SelectContent>
         <SelectOption value="a" textValue="Alpha">
           <b>Alpha</b> (first)
         </SelectOption>
-      </Select>,
+      </SelectContent></Select>,
     )
     expect(combobox().textContent).toBe('Alpha')
   })
 
   test('grupos: role="group" nombrado por su etiqueta; el teclado los recorre como una lista', async () => {
     await render(
-      <Select label="Food">
+      <Select><SelectLabel>Food</SelectLabel><SelectContent>
         <SelectGroup label="Fruit">
           <SelectOption value="apple">Apple</SelectOption>
         </SelectGroup>
         <SelectGroup label="Vegetables">
           <SelectOption value="leek">Leek</SelectOption>
         </SelectGroup>
-      </Select>,
+      </SelectContent></Select>,
     )
     await expect.element(page.getByRole('group', { name: 'Vegetables', includeHidden: true })).toBeInTheDocument()
     await userEvent.tab()
@@ -446,7 +467,7 @@ describe('formulario', () => {
     const c = await render(
       <form>
         <Fruits name="fruit" defaultValue="apple" />
-        <Fruits name="off" defaultValue="banana" disabled required aria-label="Off" label={undefined} />
+        <Fruits name="off" defaultValue="banana" disabled required aria-label="Off" label={null} />
       </form>,
     )
     const form = q<HTMLFormElement>(c, 'form')
@@ -494,7 +515,7 @@ describe('medidas', () => {
             <TextFieldLabel>Fruit</TextFieldLabel>
             <TextFieldInput defaultValue="Apple" />
           </TextField>
-          <Fruits variant={variant} defaultValue="apple" supportingText={undefined} />
+          <Fruits variant={variant} defaultValue="apple" supporting={null} />
         </div>,
       )
       const tf = q(c, '.mk-text-field:not(.mk-select)')
@@ -563,7 +584,7 @@ describe('medidas', () => {
   test('RTL: la lista coincide con los dos bordes de la caja y la flecha va a la izquierda', async () => {
     await render(
       <div dir="rtl">
-        <Fruits defaultValue="apple" leadingIcon={<InfoIcon />} />
+        <Fruits defaultValue="apple" leading={<InfoIcon />} />
       </div>,
     )
     await userEvent.click(combobox())
@@ -582,13 +603,13 @@ describe('medidas', () => {
     const many = Array.from({ length: 40 }, (_, i) => `Item ${String(i).padStart(2, '0')}`)
     await render(
       <div style={{ position: 'fixed', left: 8, bottom: 80 }}>
-        <Select label="Many" defaultValue="Item 39">
+        <Select defaultValue="Item 39"><SelectLabel>Many</SelectLabel><SelectContent>
           {many.map((m) => (
             <SelectOption key={m} value={m}>
               {m}
             </SelectOption>
           ))}
-        </Select>
+        </SelectContent></Select>
       </div>,
     )
     await userEvent.click(combobox())
@@ -644,5 +665,163 @@ describe('colores', () => {
   })
 })
 
-// El motor solo importa para los comentarios de las pruebas salteadas; se deja referenciado.
-void server
+
+describe('partes', () => {
+  test('las partes fuera de un Select lanzan MK_PART_OUTSIDE_PARENT con su nombre', async () => {
+    const prev = console.error
+    console.error = () => {}
+    try {
+      for (const [part, ui] of [
+        ['SelectLabel', <SelectLabel>X</SelectLabel>],
+        ['SelectSupporting', <SelectSupporting>X</SelectSupporting>],
+        ['SelectContent', <SelectContent />],
+        ['SelectOption', <SelectOption value="a">A</SelectOption>],
+        ['SelectGroup', <SelectGroup label="G" />],
+      ] as const) {
+        await expect(render(ui)).rejects.toMatchObject({
+          code: 'MK_PART_OUTSIDE_PARENT',
+          details: { component: part, parent: 'Select' },
+        })
+      }
+    } finally {
+      console.error = prev
+    }
+  })
+
+  test('el orden de las partes no importa; ids propios de la etiqueta y la ayuda se respetan', async () => {
+    await render(
+      <Select defaultValue="a">
+        <SelectSupporting id="my-help">Help</SelectSupporting>
+        <SelectContent>
+          <SelectOption value="a">A</SelectOption>
+        </SelectContent>
+        <SelectLabel id="my-label">Letter</SelectLabel>
+      </Select>,
+    )
+    expect(combobox().getAttribute('aria-labelledby')).toBe('my-label')
+    expect(combobox().getAttribute('aria-describedby')).toBe('my-help')
+    await expect.element(page.getByRole('combobox', { name: 'Letter' })).toHaveAccessibleDescription('Help')
+    const f = field().getBoundingClientRect()
+    expect(q(document, '.mk-text-field-label').getBoundingClientRect().top - f.top).toBeLessThan(56)
+    expect(q(document, '.mk-text-field-supporting').getBoundingClientRect().top - f.top).toBeCloseTo(56, 0)
+  })
+
+  test('una etiqueta y una ayuda envueltas en un componente propio se registran al montar', async () => {
+    const MyLabel = () => <SelectLabel>Wrapped</SelectLabel>
+    const MyHelp = () => <SelectSupporting>Wrapped help</SelectSupporting>
+    await render(
+      <Select>
+        <MyLabel />
+        <MyHelp />
+        <SelectContent>
+          <SelectOption value="a">A</SelectOption>
+        </SelectContent>
+      </Select>,
+    )
+    await expect.element(page.getByRole('combobox', { name: 'Wrapped' })).toHaveAccessibleDescription('Wrapped help')
+  })
+
+  // La lista vive dentro de la caja en el DOM. Firefox pasa el :hover de un popover de la capa superior a
+  // sus ancestros del DOM (Chrome y WebKit no; comprobado el 2026-11-29): sin la exclusión de `[popover]`
+  // en text-field.css esta prueba falla solo en Firefox.
+  test('el hover sobre la lista no marca el hover de la caja', async () => {
+    await render(<Fruits />)
+    await userEvent.click(combobox())
+    await userEvent.hover(option('cherry'))
+    expect(style(q(document, '.mk-text-field-container .mk-state-layer')).opacity).toBe('0')
+  })
+})
+
+describe('texto del valor en el render (servidor)', () => {
+  test('el HTML del servidor ya muestra el texto elegido y el <select> nativo con la opción elegida; hidratar no cambia nada', async () => {
+    const errors = vi.spyOn(console, 'error')
+    const ui = (
+      <form>
+        <Fruits name="fruit" defaultValue="cherry" />
+        <Select name="food" value="leek">
+          <SelectLabel>Food</SelectLabel>
+          <SelectContent>
+            <>
+              <SelectGroup label="Vegetables">
+                <SelectOption value="leek" textValue="Leek">
+                  <b>Leek</b> (green)
+                </SelectOption>
+              </SelectGroup>
+            </>
+          </SelectContent>
+        </Select>
+      </form>
+    )
+    const host = document.createElement('div')
+    // hydrate() monta `<>{ui}<Hydrated /></>`: el servidor tiene que ver la misma forma de árbol, o los
+    // ids de useId (combobox, etiqueta, lista) no coinciden.
+    const Sibling = () => null
+    host.innerHTML = renderToString(
+      <>
+        {ui}
+        <Sibling />
+      </>,
+    )
+    document.body.append(host)
+    try {
+      const [fruit, food] = [...host.querySelectorAll<HTMLElement>('[role="combobox"]')]
+      expect(fruit!.textContent).toBe('Cherry')
+      expect(food!.textContent).toBe('Leek')
+      expect(fruit!.getAttribute('aria-labelledby')).toBeTruthy()
+      expect(fruit!.getAttribute('aria-describedby')).toBeTruthy()
+      expect(host.querySelectorAll('.mk-select[data-populated]')).toHaveLength(2)
+      const form = q<HTMLFormElement>(host, 'form')
+      expect(new FormData(form).get('fruit')).toBe('cherry')
+      expect(new FormData(form).get('food')).toBe('leek')
+      const { root, recoverable } = await hydrate(host, ui)
+      await frame()
+      expect(recoverable).toEqual([])
+      expect(host.querySelectorAll('[role="combobox"]')[0]).toBe(fruit)
+      expect(fruit!.textContent).toBe('Cherry')
+      expect(food!.textContent).toBe('Leek')
+      expect(new FormData(form).get('fruit')).toBe('cherry')
+      expect(errors).not.toHaveBeenCalled()
+      root.unmount()
+    } finally {
+      host.remove()
+      errors.mockRestore()
+    }
+  })
+
+  test('sin texto en las props (opción envuelta o con elementos sin textValue) lo lee del DOM y avisa MK_OPTION_TEXT_UNRESOLVED', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const MyOption = () => <SelectOption value="w">Wrapped</SelectOption>
+      await render(
+        <>
+          <Select aria-label="A" defaultValue="w">
+            <SelectContent>
+              <MyOption />
+            </SelectContent>
+          </Select>
+          <Select aria-label="B" defaultValue="b">
+            <SelectContent>
+              <SelectOption value="b">
+                <b>Bold</b>
+              </SelectOption>
+            </SelectContent>
+          </Select>
+          <Select aria-label="C" defaultValue="c">
+            <SelectContent>
+              <SelectOption value="c">Plain {3}</SelectOption>
+            </SelectContent>
+          </Select>
+        </>,
+      )
+      const [a, b, c] = [...document.querySelectorAll<HTMLElement>('[role="combobox"]')]
+      await expect.poll(() => a!.textContent).toBe('Wrapped')
+      expect(b!.textContent).toBe('Bold')
+      expect(c!.textContent).toBe('Plain 3')
+      const codes = warn.mock.calls.map((call) => (call[1] as { code?: string } | undefined)?.code)
+      expect(codes.filter((code) => code === 'MK_OPTION_TEXT_UNRESOLVED')).toHaveLength(2)
+      expect(String(warn.mock.calls.find((call) => String(call[0]).includes('MK_OPTION_TEXT_UNRESOLVED'))?.[0])).toContain('Fix:')
+    } finally {
+      warn.mockRestore()
+    }
+  })
+})

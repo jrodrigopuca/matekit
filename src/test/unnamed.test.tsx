@@ -15,6 +15,8 @@ import {
   SideSheetContent,
   SideSheetTitle,
   Select,
+  SelectContent,
+  SelectLabel,
   SelectOption,
   TextField,
   TextFieldInput,
@@ -115,14 +117,14 @@ describe('MK_FIELD_UNNAMED', () => {
     expect(warnings('MK_FIELD_UNNAMED')).toHaveLength(0)
   })
 
-  test('Select sin label, aria-label ni aria-labelledby avisa; con cualquiera de ellos no', async () => {
+  test('Select sin SelectLabel, aria-label ni aria-labelledby avisa; con cualquiera de ellos no', async () => {
     await render(
       <>
-        <Select placeholder="Choose"><SelectOption value="a">A</SelectOption></Select>
-        <Select label="Subject"><SelectOption value="a">A</SelectOption></Select>
-        <Select aria-label="Subject"><SelectOption value="a">A</SelectOption></Select>
+        <Select placeholder="Choose"><SelectContent><SelectOption value="a">A</SelectOption></SelectContent></Select>
+        <Select><SelectLabel>Subject</SelectLabel><SelectContent><SelectOption value="a">A</SelectOption></SelectContent></Select>
+        <Select aria-label="Subject"><SelectContent><SelectOption value="a">A</SelectOption></SelectContent></Select>
         <span id="select-externa">Ciudad</span>
-        <Select aria-labelledby="select-externa"><SelectOption value="a">A</SelectOption></Select>
+        <Select aria-labelledby="select-externa"><SelectContent><SelectOption value="a">A</SelectOption></SelectContent></Select>
       </>,
     )
     await expect.poll(() => warnings('MK_FIELD_UNNAMED').length).toBe(1)

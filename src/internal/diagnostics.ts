@@ -41,6 +41,7 @@ export const MATEKIT_WARNING_CODES = [
   'MK_SURFACE_UNNAMED',
   'MK_FIELD_UNNAMED',
   'MK_TAB_LABEL_TRUNCATED',
+  'MK_OPTION_TEXT_UNRESOLVED',
 ] as const
 
 /** Código de un `MatekitError`: estable, para distinguir el error con `error.code`. */

@@ -241,15 +241,22 @@ export {
 export { SearchBarLeading, SearchBarTrailing, type SearchBarPartProps } from './Search/SearchSlots.tsx'
 export {
   Select,
+  SelectContent,
   SelectGroup,
+  SelectLabel,
   SelectOption,
+  SelectSupporting,
   type SelectChangeEvent,
+  type SelectContentProps,
   type SelectGroupProps,
+  type SelectLabelProps,
   type SelectOpenChangeReason,
   type SelectOptionProps,
   type SelectProps,
+  type SelectSupportingProps,
   type SelectVariant,
 } from './Select/Select.tsx'
+export { SelectLeading, type SelectLeadingProps } from './Select/SelectSlots.tsx'
 export {
   Pane,
   PaneScaffold,

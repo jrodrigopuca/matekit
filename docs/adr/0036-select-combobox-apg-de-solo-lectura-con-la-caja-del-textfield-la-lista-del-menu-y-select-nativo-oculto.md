@@ -1,8 +1,14 @@
 # ADR-0036: Select como combobox APG de solo lectura con `aria-activedescendant`, la caja del TextField, la lista con el CSS del Menu y un `<select>` nativo oculto para el formulario
 
 - Status: accepted (2026-11-29)
-- Complementa: [ADR-0002](0002-api-por-composicion-con-capas-atomicas.md) (una excepción acotada:
-  `label`, `supportingText` y `leadingIcon` como props), [ADR-0003](0003-componentes-universales-e-interactivos.md)
+- Actualización (2026-11-29, decidido con el autor: partes, como el TextField): la primera versión
+  llevaba `label`, `supportingText` y `leadingIcon` como props del `Select` (una excepción al
+  ADR-0002, con las opciones como hijos directos). Se cambió a partes con los nombres y la conducta de
+  las del TextField (`SelectLabel`, `SelectLeading`, `SelectSupporting`) y la lista como parte
+  (`SelectContent`), sin excepción al ADR-0002. Con el mismo cambio, el texto del valor se calcula en
+  el render desde los hijos (antes se leía del DOM y el HTML del servidor salía vacío).
+- Complementa: [ADR-0002](0002-api-por-composicion-con-capas-atomicas.md) (partes con nombres planos,
+  como el TextField), [ADR-0003](0003-componentes-universales-e-interactivos.md)
   (cliente), [ADR-0007](0007-menu-popover-y-anchor-positioning.md) (popover anclado y su respaldo),
   [ADR-0026](0026-search-combobox-apg-con-activedescendant-vista-docked-o-pantalla-completa-por-ventana.md)
   (el otro combobox, con `aria-activedescendant`), [ADR-0028](0028-diagnosticos-con-formato-unico-codigos-estables-y-catalogo.md)
@@ -21,27 +27,44 @@
     participación en el formulario, `reset()`, `validity`/`setCustomValidity`, `error` que la app pone.
   - WAI-ARIA APG, "Select-Only Combobox" (consultado el 2026-11-29).
 - Decision:
-  - **API**: un `Select` (props nativas, `id` y `ref` al combobox; `className` y `style` a la caja)
-    con `SelectOption` (`value`, `textValue`, `disabled`) y `SelectGroup` (`label`) como hijos.
+  - **API por partes, como el TextField** (ADR-0002): `Select` es la caja (props nativas, `id` y `ref`
+    al combobox; `className` y `style` a la caja) y sus hijos son las partes, ubicadas por clase en la
+    grilla (el orden no importa): `SelectLabel` (como `TextFieldLabel`: etiqueta flotante y corte del
+    outlined), `SelectLeading` (como `TextFieldLeading`, universal en `SelectSlots.tsx`),
+    `SelectSupporting` (como `TextFieldSupporting`: descripción; con `error` en el `Select` toma el
+    color de error y el mensaje se pone cambiando su contenido) y `SelectContent`, la lista, con
+    `SelectOption` (`value`, `textValue`, `disabled`) y `SelectGroup` (`label`). Props del `Select`:
     `variant` `filled`/`outlined`; `value`/`defaultValue`/`onValueChange(value, event)` (`''` es sin
     valor, como el `<select>` nativo; avisa solo si el valor cambia, y no en `form.reset()`, como el
-    `change` nativo); `open`/`defaultOpen`/`onOpenChange(open, reason)` con
-    `SelectOpenChangeReason` = `trigger` | `select` | `escape` | `tab` | `outside` | `focus-out` (el
-    vocabulario del ítem 30); `error`, `disabled`, `required`, `name`, `form`, `placeholder`,
-    `onInvalid` e `inputRef` (el `<select>` oculto, para `setCustomValidity`).
+    `change` nativo); `open`/`defaultOpen`/`onOpenChange(open, reason)` con `SelectOpenChangeReason` =
+    `trigger` | `select` | `escape` | `tab` | `outside` | `focus-out` (el vocabulario del ítem 30);
+    `error`, `disabled`, `required`, `name`, `form`, `placeholder` (como el de `TextFieldInput`, que
+    es una prop), `onInvalid` e `inputRef` (el `<select>` oculto, para `setCustomValidity`). Las partes
+    con contexto fuera de un `Select` lanzan `MK_PART_OUTSIDE_PARENT`; `SelectLeading`, universal, no
+    (como `TextFieldLeading`).
     ```tsx
-    <Select label="Asunto" name="subject" required value={v} onValueChange={setV}>
-      <SelectOption value="general">Consulta general</SelectOption>
-      <SelectOption value="bug" disabled>Error</SelectOption>
+    <Select variant="outlined" name="subject" required value={v} onValueChange={setV}>
+      <SelectLabel>Asunto</SelectLabel>
+      <SelectContent>
+        <SelectOption value="general">Consulta general</SelectOption>
+        <SelectGroup label="Ventas">
+          <SelectOption value="billing">Facturación</SelectOption>
+        </SelectGroup>
+      </SelectContent>
+      <SelectSupporting>Respondemos en 48 horas</SelectSupporting>
     </Select>
     ```
-  - **`label`, `supportingText` y `leadingIcon` como props** (excepción acotada al ADR-0002): los hijos
-    son las opciones (lo que el uso arma libremente) y las piezas del campo son una caja fija (un
-    texto de etiqueta, una línea de ayuda, un icono decorativo) sin disposición propia. Separar partes
-    de campo y opciones entre los hijos obligaría a filtrar hijos por tipo (se rompe con envoltorios) o
-    a un nivel más (`SelectField`/`SelectList`) para el caso más común. Es la forma de `@material/web`
-    (`label`, `supporting-text`) y la de los nombres por `label` que ya existen (SearchBar, IconButton,
-    SplitButtonTrigger). El ADR-0002 prevé atajos así ("Revisit if").
+  - **`SelectContent`** y no `SelectOptions` ni `SelectList`: es el nombre de la lista desplegable del
+    Menu (`MenuContent`), cuyo CSS, anclaje y salida usa; también la parte que agrupa las opciones en
+    Radix (`Select.Content`). La lista vive dentro de la caja en el DOM (un popover en la capa
+    superior): los clics que suben desde ella se ignoran en la caja, y el hover de la caja excluye un
+    `[popover]` hijo (`text-field.css`), porque Firefox pasa el `:hover` del popover a sus ancestros
+    del DOM (Chrome y WebKit no; comprobado el 2026-11-29).
+  - **Ids de las partes en el render**: el `Select` recorre sus hijos (y los de `SelectContent` y
+    `SelectGroup`, a través de fragmentos) con `Children` e `isValidElement`; si encuentra
+    `SelectLabel` o `SelectSupporting`, pone `aria-labelledby` y `aria-describedby` ya en el HTML del
+    servidor. Una parte envuelta en un componente propio no se ve en el recorrido: registra su id al
+    montar (como `TextFieldSupporting`).
   - **Combobox de solo lectura de APG con `aria-activedescendant`**: el foco se queda en el combobox
     (un `<div role="combobox" tabindex="0">`, como el ejemplo de APG) también con la lista abierta; la
     activa es `aria-activedescendant` más `aria-selected` (APG lo pone en la activa) y el foco visual
@@ -108,21 +131,28 @@
       lo pone la app con `error` (por ejemplo en `onInvalid`). El globo aparece sobre el `<select>`
       invisible que cubre la caja; que siga visible después de pasar el foco al combobox **no se
       comprobó** (no se ve en una captura).
-  - **Nombre accesible**: `label` (por `aria-labelledby`), o `aria-label`/`aria-labelledby` de la app;
+  - **Nombre accesible**: `SelectLabel` (por `aria-labelledby`), o `aria-label`/`aria-labelledby` de la app;
     la lista se llama igual. Sin ninguno, `MK_FIELD_UNNAMED` (componente `Select`), medido en el DOM un
     cuadro después de montar, como el TextField. La ayuda es la descripción (`aria-describedby`).
-  - **Texto del campo**: el de la opción con el valor (`textValue` o su texto), leído del DOM (las
-    opciones están siempre montadas en la lista oculta) y seguido con un `MutationObserver`.
+  - **Texto del campo en el render** (para que el HTML del servidor ya lo muestre): el recorrido de los
+    hijos busca el `SelectOption` con el valor y toma su `textValue` o, si sus hijos son solo textos y
+    números, ese texto. El `<select>` oculto recibe el mismo `value`, así que React marca su opción
+    `selected` también en el servidor (`FormData` correcto antes de hidratar). Si el texto no se puede
+    sacar de las props (la opción está envuelta en un componente propio, o su contenido tiene
+    elementos y no hay `textValue`), se lee de la opción en el DOM después de montar (seguida con un
+    `MutationObserver`) y se avisa en desarrollo con `MK_OPTION_TEXT_UNRESOLVED` (en el servidor el
+    campo saldría vacío). Se eligió derivar y avisar, no exigir `textValue` siempre: el caso común
+    (`<SelectOption value="ar">Argentina</SelectOption>`) no necesita nada más.
   - **Sin textos por defecto**: el placeholder es de la app (no hay `strings.ts`).
-- Tradeoff accepted: tres props de contenido en lugar de partes. En el HTML del servidor el campo sale
-  vacío hasta hidratar (el texto se lee del DOM de las opciones; `@material/web` tiene `displayText`
-  para esto). El valor es un `string` (`''` = ninguno; una opción con valor vacío no se puede elegir
+- Tradeoff accepted: más líneas que con props (`SelectLabel` y `SelectContent` en cada uso), como el
+  TextField. El recorrido de los hijos en cada render cuesta lo que la cantidad de opciones (una lista
+  de cientos se recorre entera), y no ve a través de componentes propios: ahí el texto del servidor
+  queda vacío y avisa. El valor es un `string` (`''` = ninguno; una opción con valor vacío no se puede elegir
   como valor). Sin selección múltiple, sin buscar escribiendo en el campo (eso es un combobox editable,
   como Search) y sin divisores (un `listbox` solo admite opciones y grupos). El aspecto de error ante un
   envío fallido queda a cargo de la app, como en el TextField.
 - Revisit if: un proyecto necesita selección múltiple, autocompletar o valores que no son texto; el
-  render del servidor tiene que mostrar el valor (sumar un `displayText` o registrar las opciones en el
-  render); se comprueba a mano que el globo de validación desaparece al pasar el foco al combobox en
+  recorrido de los hijos se nota en listas muy largas (pasar a una lista de datos o a un registro); se comprueba a mano que el globo de validación desaparece al pasar el foco al combobox en
   algún motor (entonces, mostrar `validationMessage` en la ayuda con `error`); WebKit aplica
-  `position-try-order` (usarlo y quitar el mínimo); o la composición con partes de campo se vuelve
-  necesaria (un campo con contador, iconos finales propios).
+  `position-try-order` (usarlo y quitar el mínimo); o un campo necesita un final propio (un contador, un
+  icono final además de la flecha).

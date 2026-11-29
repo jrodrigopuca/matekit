@@ -143,8 +143,12 @@ import {
   SearchSuggestionGroup,
   SearchView,
   Select,
+  SelectContent,
   SelectGroup,
+  SelectLabel,
+  SelectLeading,
   SelectOption,
+  SelectSupporting,
   ArrowBackIcon,
   BottomSheet,
   BottomSheetContent,
@@ -1120,13 +1124,13 @@ describe('Accesibilidad automática (axe-core): Search', () => {
 
 describe('Accesibilidad automática (axe-core): Select', () => {
   const options = (
-    <>
+    <SelectContent>
       <SelectOption value="general">Consulta general</SelectOption>
       <SelectGroup label="Ventas">
         <SelectOption value="billing">Facturación</SelectOption>
         <SelectOption value="other" disabled>Otro</SelectOption>
       </SelectGroup>
-    </>
+    </SelectContent>
   )
   for (const theme of THEMES) {
     const themeName = theme === 'light' ? 'claro' : 'oscuro'
@@ -1135,12 +1139,12 @@ describe('Accesibilidad automática (axe-core): Select', () => {
         <Themed theme={theme}>
           {(['filled', 'outlined'] as const).map((v) => (
             <div key={v}>
-              <Select variant={v} label={`Asunto ${v}`} defaultValue="general" supportingText="Respondemos en 48 horas" required>
+              <Select variant={v} defaultValue="general" required><SelectLabel>{`Asunto ${v}`}</SelectLabel><SelectSupporting>Respondemos en 48 horas</SelectSupporting>
                 {options}
               </Select>
-              <Select variant={v} label={`Vacío ${v}`} placeholder="Elegí uno">{options}</Select>
-              <Select variant={v} label={`Error ${v}`} error supportingText="Obligatorio">{options}</Select>
-              <Select variant={v} aria-label={`Con icono ${v}`} leadingIcon={<StarIcon />} defaultValue="general">
+              <Select variant={v} placeholder="Elegí uno"><SelectLabel>{`Vacío ${v}`}</SelectLabel>{options}</Select>
+              <Select variant={v} error><SelectLabel>{`Error ${v}`}</SelectLabel><SelectSupporting>Obligatorio</SelectSupporting>{options}</Select>
+              <Select variant={v} aria-label={`Con icono ${v}`} defaultValue="general"><SelectLeading><StarIcon /></SelectLeading>
                 {options}
               </Select>
             </div>
@@ -1156,7 +1160,7 @@ describe('Accesibilidad automática (axe-core): Select', () => {
       const c = await render(
         <Themed theme={theme}>
           {(['filled', 'outlined'] as const).map((v) => (
-            <Select key={v} variant={v} label={`Deshabilitado ${v}`} disabled defaultValue="billing">
+            <Select key={v} variant={v} disabled defaultValue="billing"><SelectLabel>{`Deshabilitado ${v}`}</SelectLabel>
               {options}
             </Select>
           ))}
@@ -1167,7 +1171,7 @@ describe('Accesibilidad automática (axe-core): Select', () => {
     test(`abierta con una opción activa, tema ${themeName}`, async () => {
       const c = await render(
         <Themed theme={theme}>
-          <Select variant="outlined" label="Asunto" defaultValue="billing">{options}</Select>
+          <Select variant="outlined" defaultValue="billing"><SelectLabel>Asunto</SelectLabel>{options}</Select>
         </Themed>,
       )
       await userEvent.click(c.querySelector('[role="combobox"]') as HTMLElement)
