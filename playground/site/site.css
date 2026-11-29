@@ -27,7 +27,9 @@ body {
   line-height: var(--md-sys-typescale-body-large-line-height);
 }
 
-.site :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre):not(.site-legacy *) {
+/* El reinicio no toca las partes de matekit (clases mk-*): este CSS está fuera de las capas y les
+   ganaría (borraba el margen del título del SideSheet, un <h2>, en el panel Appearance). */
+.site :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre):not(.site-legacy *, [class*='mk-']) {
   margin: 0;
 }
 .site :where(code, kbd, pre) {
@@ -91,6 +93,8 @@ body {
   font-weight: 400;
 }
 .site-shortcut {
+  /* Centrado en el lugar de un icono final de 48 (la barra tiene 4 de relleno): no queda pegado al borde. */
+  margin-inline-end: var(--md-sys-space-100);
   display: inline-grid;
   place-items: center;
   min-width: 1.5rem;
@@ -824,7 +828,8 @@ h3.site-heading {
   white-space: nowrap;
 }
 
-/* En el BottomSheet, los ajustes con el mismo margen que su título. */
-.mk-bottom-sheet .site-appearance {
+/* Los ajustes con el mismo margen que el título del sheet (16: el SideSheet deja el contenido libre,
+   como el kit, y el título va a 4 + 12 del borde). */
+:is(.mk-bottom-sheet, .mk-side-sheet) .site-appearance {
   padding: 0 var(--md-sys-space-200) var(--md-sys-space-300);
 }
