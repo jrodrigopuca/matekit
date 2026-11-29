@@ -6,6 +6,8 @@ declare module 'vitest' {
   interface ProvidedContext {
     /** true con MK_SERIAL=1: los archivos de prueba corren de a uno. */
     serial: boolean
+    /** process.platform de Node que corre las pruebas (linux en el CI, darwin en local). */
+    platform: string
   }
 }
 

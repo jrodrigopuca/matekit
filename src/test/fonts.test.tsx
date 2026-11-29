@@ -3,7 +3,7 @@
 // carga. Las cifras esperadas salen de las tablas del woff2 (pnpm fonts:fetch las anota en
 // fonts/roboto-flex.json), no de una corrida: así no dependen del motor ni del sistema operativo.
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, inject, test } from 'vitest'
 import { server } from 'vitest/browser'
 import pin from '../../fonts/roboto-flex.json' with { type: 'json' }
 import { render } from './render.tsx'
@@ -51,7 +51,8 @@ describe('fuente: Roboto Flex alojada', () => {
   // WebKit en Linux (el del CI) no aplica el tamaño óptico automático: el ancho a 57 px dio igual con y
   // sin font-optical-sizing (diferencia 0, CI del 2026-11-29); en el WebKit de macOS sí lo aplica. Sin
   // efecto en el diseño (solo el dibujo de las letras grandes); se saltea solo ahí.
-  const webkitLinux = server.browser === 'webkit' && navigator.userAgent.includes('Linux')
+  // La plataforma viene de Node (provide en vitest.config.ts): el UA del WebKit de Playwright no dice Linux.
+  const webkitLinux = server.browser === 'webkit' && inject('platform') === 'linux'
   test.skipIf(webkitLinux)('el tamaño óptico es automático: a 57 px no mide lo mismo que con opsz fijo en 14', async () => {
     const auto = (await line('"Roboto Flex"', 57)).getBoundingClientRect().width
     const fixed = (await line('"Roboto Flex"', 57, 'font-optical-sizing: none')).getBoundingClientRect().width

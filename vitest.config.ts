@@ -83,7 +83,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.tsx'],
     fileParallelism: !serial,
-    provide: { serial },
+    // platform: el sistema donde corre el navegador (el UA de WebKit de Playwright no dice Linux).
+    provide: { serial, platform: process.platform },
     browser: {
       enabled: true,
       headless: true,
