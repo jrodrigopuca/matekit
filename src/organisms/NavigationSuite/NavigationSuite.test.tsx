@@ -1,5 +1,4 @@
 import { createRef, type AnchorHTMLAttributes, type ReactNode, type Ref } from 'react'
-import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { commands, page } from 'vitest/browser'
@@ -7,6 +6,7 @@ import { EditIcon, HomeIcon, MenuIcon, SearchIcon, StarIcon } from '../../icons/
 import { Badge } from '../../molecules/Badge/Badge.tsx'
 import { Fab } from '../../molecules/Fab/Fab.tsx'
 import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
+import { hydrate } from '../../test/hydrate.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
 import { NavigationBar, NavigationBarItem, NavigationBarItemIcon, NavigationBarItemLabel, type NavigationBarLayout } from '../NavigationBar/NavigationBar.tsx'
 import {
@@ -380,8 +380,9 @@ describe('NavigationSuite: universal, sin salto al hidratar', () => {
       // Antes de hidratar: ya es la barra (CSS, sin JavaScript).
       expect(presentation(nav)).toBe('bar-vertical')
       const before = layoutOf(nav)
-      const root = hydrateRoot(host, <Suite header />)
+      const { root, recoverable } = await hydrate(host, <Suite header />)
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      expect(recoverable).toEqual([])
       expect(suite(host)).toBe(nav)
       expectSameLayout(layoutOf(nav), before)
       expect(errors).not.toHaveBeenCalled()

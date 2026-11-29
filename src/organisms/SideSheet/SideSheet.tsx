@@ -106,7 +106,10 @@ export type SideSheetProps = SideSheetModalProps | SideSheetStandardProps
  * - **Standard** (`modal={false}`): un `<aside>` (región complementaria) en el flujo de la
  *   página, sin radio y con un divisor del lado del contenido (el inicio: va al final de la fila).
  *   Con `open={false}` queda oculto, y `SideSheetClose` lo pide como en el modal.
- * - **Nombre:** sale de `SideSheetTitle` (`aria-labelledby`); sin título, pasar `aria-label`.
+ * - **Name:** from `SideSheetTitle` (`aria-labelledby`); without a title, pass `aria-label` or
+ *   `aria-labelledby`. A modal sheet with none of them warns in development (`MK_SURFACE_UNNAMED`)
+ *   once it opens. There is no description by default: point `aria-describedby` at a paragraph of
+ *   your own if the sheet needs one.
  *
  * Las props nativas y `ref` llegan al `<dialog>` o al `<aside>`; `className` y `style` también.
  */
@@ -140,6 +143,10 @@ function ModalSideSheet({
     closeOnScrimClick,
     ref,
     contentSelector: '.mk-side-sheet-content',
+    unnamed: {
+      component: 'SideSheet',
+      fix: 'add a <SideSheetTitle>, or pass aria-label (<SideSheet aria-label="Filters">) or aria-labelledby',
+    },
     onCancel,
     onClick,
     onKeyDown,

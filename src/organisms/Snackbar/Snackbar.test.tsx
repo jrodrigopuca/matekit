@@ -4,7 +4,8 @@ import { commands, page, userEvent } from 'vitest/browser'
 import { Snackbar, SnackbarAction, SnackbarClose, SnackbarMessage } from './Snackbar.tsx'
 import { SnackbarHost, useSnackbar, type SnackbarHostProps } from './SnackbarHost.tsx'
 import { createSnackbarQueue, SNACKBAR_DURATION_MS, type SnackbarResult } from './snackbar-queue.ts'
-import { Dialog, DialogContent, DialogHeadline } from '../Dialog/Dialog.tsx'
+import { Dialog, DialogHeadline } from '../Dialog/Dialog.tsx'
+import { DialogContent } from '../Dialog/DialogSlots.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
 
 const q = <T extends Element = HTMLElement>(c: ParentNode, sel: string) => {

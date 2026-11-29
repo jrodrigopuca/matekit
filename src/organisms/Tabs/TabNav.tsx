@@ -14,6 +14,7 @@ import { cx } from '../../internal/interactive.tsx'
 import { mergeRefs } from '../../internal/merge-refs.ts'
 import { scrollTabIntoView, slideIndicator } from './tab-motion.ts'
 import type { TabBarProps } from './Tabs.tsx'
+import { useTruncatedLabelWarning } from './tab-fit.ts'
 
 export interface TabNavProps extends TabBarProps, HTMLAttributes<HTMLElement> {
   /** Referencia al `<nav>`. */
@@ -40,6 +41,7 @@ const currentLink = (nav: HTMLElement) =>
 export function TabNav({ variant = 'primary', layout = 'fixed', className, ref, ...rest }: TabNavProps) {
   const navRef = useRef<HTMLElement>(null)
   const mergedRef = useMemo(() => mergeRefs<HTMLElement>(ref, navRef), [ref])
+  useTruncatedLabelWarning(navRef, layout, 'TabNav')
 
   useLayoutEffect(() => {
     const nav = navRef.current

@@ -59,7 +59,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  merge-refs.ts: mergeRefs une varias ref con la limpieza de
                  React 19, sin hooks: memorizarla al llamarla, como Dialog y Menu;
                  accessible-name.ts: AccessibleNameProps, el nombre obligatorio por label,
-                 aria-labelledby o aria-label de los indicadores; activity-pulse.css: el latido
+                 aria-labelledby o aria-label de los indicadores, y hasAccessibleName, la
+                 comprobación en el DOM de los avisos de nombre (ADR-0035); activity-pulse.css: el latido
                  de los indicadores indeterminados con movimiento reducido; layout-element.tsx:
                  el `<div>` (o `<header>`) o el elemento de `render` de Stack, Group y
                  TopAppBar; anchored-drag.ts: computeTarget y VelocityTracker, la decisión al soltar un
@@ -76,8 +77,9 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  settle-animations.ts: settleAnimations, la espera de la salida animada de Snackbar, Tooltip, Menu, Dialog y los sheets, que no se traba si una
                  transición se cancela (con `subtree`, también la de los descendientes: el FabMenu, ADR-0033); modal-dialog.ts: useModalDialog, el ciclo de vida modal
                  sobre `<dialog>` (showModal, foco inicial, Escape y scrim, vuelta de Tab, salida
-                 y foco devuelto, con el motivo de cada pedido de cierre) de Dialog, BottomSheet,
-                 SideSheet modal y ModalNavigationRail, ADR-0025, ADR-0029 y ADR-0034)
+                 y foco devuelto, con el motivo de cada pedido de cierre, y el aviso de capa sin
+                 nombre) de Dialog, BottomSheet, SideSheet modal y ModalNavigationRail, ADR-0025,
+                 ADR-0029, ADR-0034 y ADR-0035)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja única: importa tokens, átomos y componentes
@@ -344,9 +346,11 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     responden igual en los tres; esperar el tamaño nuevo con `expect.poll` sobre `innerWidth` e
     `innerHeight` y devolver la ventana a 414 × 896 al terminar. Una etiqueta centrada con
     `translate(-50%)` queda 0,08 px corrida en WebKit (redondeo de subpíxeles). Para probar el HTML
-    del servidor, `renderToString` y `hydrateRoot` en la prueba (`react-dom/server` está en
+    del servidor, `renderToString` y `hydrate(host, ui)` de `src/test/hydrate.tsx` (`react-dom/server` está en
     `optimizeDeps` de `vitest.config.ts`: si Vite lo descubre a mitad de la corrida, recarga y deja
-    dos copias de React).
+    dos copias de React). `hydrate` espera a que la hidratación termine y junta los errores recuperables:
+    con `hydrateRoot` solo, una actualización temprana de la raíz salió una vez como error sin manejar en
+    el CI de WebKit (2026-11-29) y hizo fallar la corrida con todas las pruebas en verde.
   - Paneles ocultos (PaneScaffold, comprobado el 2026-11-28): un contenedor que se desplaza conserva
     lo desplazado al pasar por `display: none` en los tres motores, **salvo en WebKit si su contenido usa
     container queries** (la `List`): vuelve a 0. Con `visibility: hidden` se conserva en los tres. Con

@@ -38,6 +38,9 @@ export const MATEKIT_WARNING_CODES = [
   'MK_NAVIGATION_TOO_MANY_DESTINATIONS',
   'MK_PANE_NOT_IN_VARIANT',
   'MK_BUTTON_GROUP_FOREIGN_CHILD',
+  'MK_SURFACE_UNNAMED',
+  'MK_FIELD_UNNAMED',
+  'MK_TAB_LABEL_TRUNCATED',
 ] as const
 
 /** Código de un `MatekitError`: estable, para distinguir el error con `error.code`. */

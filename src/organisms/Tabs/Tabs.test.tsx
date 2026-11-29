@@ -750,3 +750,77 @@ describe('TabNav: enlaces para navegar entre páginas', () => {
     expect(style(q(c, '.l8')).color).toBe(roleColor('on-surface'))
   })
 })
+
+// MK_TAB_LABEL_TRUNCATED (ADR-0023, actualización del 2026-11-28): medido en el cliente con
+// scrollWidth > clientWidth (más de 1 px) un cuadro después de cada cambio de tamaño. Los anchos
+// dejan márgenes grandes para que el resultado no dependa de la fuente ni del motor.
+describe('Tabs: aviso de etiquetas recortadas en fixed', () => {
+  const truncWarnings = (warn: { mock: { calls: unknown[][] } }) =>
+    warn.mock.calls.filter(([, info]) => (info as { code?: string } | undefined)?.code === 'MK_TAB_LABEL_TRUNCATED')
+  const frames = async (n = 3) => {
+    for (let i = 0; i < n; i++) await new Promise((resolve) => requestAnimationFrame(resolve))
+  }
+  const LONG = ['Inicio de la cuenta', 'Favoritos guardados', 'Búsquedas recientes', 'Configuración general', 'Notificaciones', 'Ayuda y soporte']
+  const bar = (layout: TabsLayout, labels: string[], width: number) => (
+    <div style={{ width }}>
+      <Tabs defaultValue="0">
+        <TabList layout={layout} aria-label="Secciones">
+          {labels.map((label, i) => <Tab key={label} value={String(i)}>{label}</Tab>)}
+        </TabList>
+      </Tabs>
+    </div>
+  )
+
+  test('seis etiquetas largas en 320 px avisan una vez con Fix: y sugieren scrollable', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const c = await render(bar('fixed', LONG, 320))
+    await expect.poll(() => truncWarnings(warn).length).toBe(1)
+    const [text, info] = truncWarnings(warn)[0]!
+    expect(text).toContain('Fix:')
+    expect(text).toContain('layout="scrollable"')
+    expect(info).toMatchObject({ code: 'MK_TAB_LABEL_TRUNCATED', component: 'TabList' })
+    // Una vez por instancia: otro cambio de tamaño no repite el aviso.
+    ;(c.firstElementChild as HTMLElement).style.width = '240px'
+    await frames()
+    expect(truncWarnings(warn)).toHaveLength(1)
+    warn.mockRestore()
+  })
+
+  test('avisa al achicarse: entraba y deja de entrar', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const c = await render(bar('fixed', ['Uno', 'Dos', 'Tres'], 400))
+    await frames()
+    expect(truncWarnings(warn)).toHaveLength(0)
+    ;(c.firstElementChild as HTMLElement).style.width = '60px'
+    await expect.poll(() => truncWarnings(warn).length).toBe(1)
+    warn.mockRestore()
+  })
+
+  test('etiquetas que entran, scrollable con etiquetas largas y una barra oculta no avisan', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await render(
+      <>
+        {bar('fixed', ['Uno', 'Dos', 'Tres'], 400)}
+        {bar('scrollable', LONG, 320)}
+        <div hidden>{bar('fixed', LONG, 320)}</div>
+      </>,
+    )
+    await frames()
+    expect(truncWarnings(warn)).toHaveLength(0)
+    warn.mockRestore()
+  })
+
+  test('TabNav fixed también avisa', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await render(
+      <div style={{ width: 240 }}>
+        <TabNav aria-label="Cuenta">
+          {LONG.map((label, i) => <TabLink key={label} href={`#${i}`} current={i === 0}>{label}</TabLink>)}
+        </TabNav>
+      </div>,
+    )
+    await expect.poll(() => truncWarnings(warn).length).toBe(1)
+    expect(truncWarnings(warn)[0]![1]).toMatchObject({ component: 'TabNav' })
+    warn.mockRestore()
+  })
+})

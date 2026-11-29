@@ -43,6 +43,7 @@ import {
   DialogContent,
   DialogHeadline,
   DialogIcon,
+  DialogSupporting,
   DeleteIcon,
   IconButton,
   Menu,
@@ -806,7 +807,9 @@ describe('Accesibilidad automática (axe-core)', () => {
             <Dialog open alert={alert}>
               <DialogIcon><DeleteIcon /></DialogIcon>
               <DialogHeadline>¿Eliminar archivo?</DialogHeadline>
-              <DialogContent>No se puede deshacer.</DialogContent>
+              <DialogContent>
+                <DialogSupporting>No se puede deshacer.</DialogSupporting>
+              </DialogContent>
               <DialogActions>
                 <Button variant="text">Cancelar</Button>
                 <Button variant="text">Eliminar</Button>

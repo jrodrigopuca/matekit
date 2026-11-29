@@ -1,8 +1,8 @@
 import { createRef, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
-import { Dialog, DialogContent, DialogHeadline, type DialogCloseReason, type DialogProps } from './Dialog.tsx'
-import { DialogActions, DialogIcon } from './DialogSlots.tsx'
+import { Dialog, DialogHeadline, DialogSupporting, type DialogCloseReason, type DialogProps } from './Dialog.tsx'
+import { DialogActions, DialogContent, DialogIcon } from './DialogSlots.tsx'
 import { Button } from '../../molecules/Button/Button.tsx'
 import { TextField, TextFieldInput, TextFieldLabel } from '../../molecules/TextField/TextField.tsx'
 import { DeleteIcon } from '../../icons/icons.tsx'
@@ -13,6 +13,7 @@ const q = <T extends Element = HTMLElement>(c: ParentNode, sel: string) => c.que
 const dialog = (c: ParentNode) => q<HTMLDialogElement>(c, '.mk-dialog')
 const headline = (c: ParentNode) => q(c, '.mk-dialog-headline')
 const content = (c: ParentNode) => q(c, '.mk-dialog-content')
+const supporting = (c: ParentNode) => q(c, '.mk-dialog-supporting')
 const actions = (c: ParentNode) => q(c, '.mk-dialog-actions')
 const icon = (c: ParentNode) => q(c, '.mk-dialog-icon')
 const buttons = (c: ParentNode) => [...actions(c).querySelectorAll<HTMLButtonElement>('button')]
@@ -87,7 +88,7 @@ function Harness({ initialOpen = false, ignoreClose = false, onCloseSpy, withIco
         )}
         <DialogHeadline>¿Eliminar archivo?</DialogHeadline>
         <DialogContent>
-          {long ? Array.from({ length: 60 }, (_, i) => <p key={i}>Línea {i + 1} de un texto largo.</p>) : 'No se puede deshacer.'}
+          {long ? Array.from({ length: 60 }, (_, i) => <p key={i}>Línea {i + 1} de un texto largo.</p>) : <DialogSupporting>No se puede deshacer.</DialogSupporting>}
         </DialogContent>
         <DialogActions>
           <Button variant="text" onClick={() => setOpen(false)}>Cancelar</Button>
@@ -290,25 +291,77 @@ describe('Dialog: foco y teclado', () => {
 })
 
 describe('Dialog: accesibilidad', () => {
-  test('nombre desde el título y descripción desde el texto', async () => {
+  test('nombre desde el título y descripción desde DialogSupporting', async () => {
     const c = await render(<Harness initialOpen />)
     const el = page.getByRole('dialog', { name: '¿Eliminar archivo?' }).element()
     expect(el).toBe(dialog(c))
     expect(el.getAttribute('aria-labelledby')).toBe(headline(c).id)
-    expect(el.getAttribute('aria-describedby')).toBe(content(c).id)
+    expect(el.getAttribute('aria-describedby')).toBe(supporting(c).id)
+    expect(supporting(c).parentElement).toBe(content(c))
     expect(headline(c).tagName).toBe('H2')
     await expect.element(page.getByRole('dialog')).toHaveAccessibleDescription('No se puede deshacer.')
   })
 
-  test('respeta ids propios y aria-describedby="" quita la descripción', async () => {
+  // ADR-0035: DialogContent ya no es la descripción; con una lista o un formulario adentro, el
+  // lector leía todo al abrir.
+  test('DialogContent solo no describe: sin DialogSupporting no hay aria-describedby', async () => {
     const c = await render(
-      <Dialog open aria-describedby="">
-        <DialogHeadline id="mi-titulo">Título</DialogHeadline>
-        <DialogContent>Texto</DialogContent>
+      <Dialog open>
+        <DialogHeadline>Renombrar</DialogHeadline>
+        <DialogContent>
+          <TextField>
+            <TextFieldLabel>Nombre</TextFieldLabel>
+            <TextFieldInput />
+          </TextField>
+        </DialogContent>
       </Dialog>,
     )
-    expect(dialog(c).getAttribute('aria-labelledby')).toBe('mi-titulo')
     expect(dialog(c).hasAttribute('aria-describedby')).toBe(false)
+    await expect.element(page.getByRole('dialog')).toHaveAccessibleDescription('')
+  })
+
+  test('DialogSupporting antes de un formulario describe solo la introducción', async () => {
+    const c = await render(
+      <Dialog open>
+        <DialogHeadline>Renombrar</DialogHeadline>
+        <DialogContent>
+          <DialogSupporting>Se ve en la pantalla principal.</DialogSupporting>
+          <TextField>
+            <TextFieldLabel>Nombre</TextFieldLabel>
+            <TextFieldInput />
+          </TextField>
+        </DialogContent>
+      </Dialog>,
+    )
+    await expect.element(page.getByRole('dialog')).toHaveAccessibleDescription('Se ve en la pantalla principal.')
+    // La separación de 16 del kit entre bloques del contenido.
+    expect(style(supporting(c)).marginBottom).toBe('16px')
+  })
+
+  test('respeta ids propios; un aria-describedby propio gana y "" quita la descripción', async () => {
+    const c = await render(
+      <>
+        <p id="propia">Descripción propia</p>
+        <Dialog open aria-describedby="propia">
+          <DialogHeadline id="mi-titulo">Título</DialogHeadline>
+          <DialogContent>
+            <DialogSupporting id="mi-texto">Texto</DialogSupporting>
+          </DialogContent>
+        </Dialog>
+      </>,
+    )
+    expect(dialog(c).getAttribute('aria-labelledby')).toBe('mi-titulo')
+    expect(dialog(c).getAttribute('aria-describedby')).toBe('propia')
+    expect(supporting(c).id).toBe('mi-texto')
+    const d = await render(
+      <Dialog open aria-describedby="">
+        <DialogHeadline>Título</DialogHeadline>
+        <DialogContent>
+          <DialogSupporting>Texto</DialogSupporting>
+        </DialogContent>
+      </Dialog>,
+    )
+    expect(dialog(d).hasAttribute('aria-describedby')).toBe(false)
   })
 
   test('sin título no apunta a un id inexistente', async () => {
@@ -329,7 +382,91 @@ describe('Dialog: accesibilidad', () => {
   test('las partes fuera de un Dialog avisan con un error', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     await expect(render(<DialogHeadline>Suelto</DialogHeadline>)).rejects.toMatchObject({ code: 'MK_PART_OUTSIDE_PARENT', details: { component: 'DialogHeadline', parent: 'Dialog' } })
+    await expect(render(<DialogSupporting>Suelto</DialogSupporting>)).rejects.toMatchObject({ code: 'MK_PART_OUTSIDE_PARENT', details: { component: 'DialogSupporting', parent: 'Dialog' } })
     err.mockRestore()
+  })
+})
+
+describe('Dialog: aviso sin nombre (MK_SURFACE_UNNAMED)', () => {
+  const surfaceWarnings = (warn: { mock: { calls: unknown[][] } }) =>
+    warn.mock.calls.filter(([, info]) => (info as { code?: string } | undefined)?.code === 'MK_SURFACE_UNNAMED')
+  /** Un par de cuadros: el aviso se mide un cuadro después de abrir. */
+  const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+
+  test('abierto sin título, aria-label ni aria-labelledby avisa una vez por instancia', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    let setOpen: (open: boolean) => void = () => {}
+    function Unnamed() {
+      const [open, set] = useState(true)
+      setOpen = set
+      return (
+        <Dialog open={open} onClose={() => set(false)}>
+          <DialogContent>Sin nombre</DialogContent>
+        </Dialog>
+      )
+    }
+    await render(<Unnamed />)
+    await expect.poll(() => surfaceWarnings(warn).length).toBe(1)
+    const [text, info] = surfaceWarnings(warn)[0]!
+    expect(text).toContain('Fix:')
+    expect(info).toMatchObject({ code: 'MK_SURFACE_UNNAMED', component: 'Dialog' })
+    // Cerrar y volver a abrir la misma instancia no repite el aviso.
+    setOpen(false)
+    await frames()
+    setOpen(true)
+    await frames()
+    expect(surfaceWarnings(warn)).toHaveLength(1)
+    warn.mockRestore()
+  })
+
+  test('aria-labelledby a un id sin texto cuenta como sin nombre', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await render(
+      <Dialog open aria-labelledby="no-existe">
+        <DialogContent>Texto</DialogContent>
+      </Dialog>,
+    )
+    await expect.poll(() => surfaceWarnings(warn).length).toBe(1)
+    warn.mockRestore()
+  })
+
+  test('con DialogHeadline, aria-label o aria-labelledby no avisa; cerrado tampoco', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await render(
+      <>
+        <h2 id="externo">Externo</h2>
+        <Harness initialOpen />
+        <Dialog open aria-label="Aviso"><DialogContent>Texto</DialogContent></Dialog>
+        <Dialog open aria-labelledby="externo"><DialogContent>Texto</DialogContent></Dialog>
+        <Dialog open={false}><DialogContent>Cerrado</DialogContent></Dialog>
+      </>,
+    )
+    await frames()
+    await frames()
+    expect(surfaceWarnings(warn)).toHaveLength(0)
+    warn.mockRestore()
+  })
+
+  test('el título montado solo al abrir también cuenta (se mide después del registro)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    function Lazy() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button id="opener" onClick={() => setOpen(true)}>Abrir</button>
+          <Dialog open={open} onClose={() => setOpen(false)}>
+            {open && <DialogHeadline>Tardío</DialogHeadline>}
+            <DialogContent>Texto</DialogContent>
+          </Dialog>
+        </>
+      )
+    }
+    const c = await render(<Lazy />)
+    await open(c)
+    await frames()
+    await frames()
+    expect(surfaceWarnings(warn)).toHaveLength(0)
+    warn.mockRestore()
   })
 })
 

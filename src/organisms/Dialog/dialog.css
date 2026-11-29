@@ -166,6 +166,15 @@
     outline: none;
   }
 
+  /* Texto de apoyo (la descripción, ADR-0035): hereda la tipografía del contenido. Antes de una
+     lista o un formulario, la separación de 16 del kit entre bloques del contenido. */
+  .mk-dialog-supporting {
+    margin: 0;
+  }
+  .mk-dialog-content > .mk-dialog-supporting:not(:last-child) {
+    margin-block-end: var(--md-sys-space-200);
+  }
+
   .mk-dialog-content > :first-child {
     margin-top: 0;
   }

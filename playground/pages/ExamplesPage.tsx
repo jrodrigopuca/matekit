@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
+  DialogSupporting,
   DialogHeadline,
   DialogIcon,
   EditIcon,
@@ -116,7 +117,9 @@ function ContactForm() {
             </Menu>
           </div>
 
-          <TextField variant="filled">
+          {/* Un solo estilo de campo en el formulario: outlined, el de menos énfasis, que Material
+              recomienda donde van muchos campos juntos (y el del botón de Asunto). */}
+          <TextField variant="outlined">
             <TextFieldLabel>Mensaje</TextFieldLabel>
             <TextFieldTextarea name="message" rows={4} disabled={status === 'sending'} />
           </TextField>
@@ -147,7 +150,9 @@ function ContactForm() {
       <Dialog alert open={confirmDiscard} onClose={() => setConfirmDiscard(false)}>
         <DialogIcon><DeleteIcon /></DialogIcon>
         <DialogHeadline>¿Descartar el mensaje?</DialogHeadline>
-        <DialogContent>Se borra lo que escribiste. No se puede deshacer.</DialogContent>
+        <DialogContent>
+          <DialogSupporting>Se borra lo que escribiste. No se puede deshacer.</DialogSupporting>
+        </DialogContent>
         <DialogActions>
           <Button variant="text" type="button" data-autofocus onClick={() => setConfirmDiscard(false)}>
             Seguir escribiendo

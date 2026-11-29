@@ -11,9 +11,11 @@
 import {
   createContext,
   use,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type HTMLAttributes,
   type InputHTMLAttributes,
@@ -23,7 +25,10 @@ import {
   type TextareaHTMLAttributes,
 } from 'react'
 import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
-import { partOutsideParent } from '../../internal/diagnostics.ts'
+import { mkWarn, partOutsideParent } from '../../internal/diagnostics.ts'
+import { hasAccessibleName } from '../../internal/accessible-name.ts'
+import { isDevelopment } from '../../internal/dev.ts'
+import { mergeRefs } from '../../internal/merge-refs.ts'
 
 export type TextFieldVariant = 'filled' | 'outlined'
 
@@ -161,6 +166,37 @@ function useInputId(id: string | undefined, part: string) {
   return ctx
 }
 
+/**
+ * El `<input>` o `<textarea>` sin nombre accesible (MK_FIELD_UNNAMED): sin `TextFieldLabel`, un
+ * `<label>` propio, `aria-label` ni `aria-labelledby`, el lector anuncia solo "edit text". Se mide en
+ * el DOM un cuadro después de montar (la etiqueta apunta a un id que puede registrarse en un efecto),
+ * una vez por instancia. Devuelve la `ref` del campo combinada con la de la app.
+ */
+function useFieldName<T extends HTMLInputElement | HTMLTextAreaElement>(part: string, ref: Ref<T> | undefined) {
+  const own = useRef<T | null>(null)
+  const setRef = useMemo(() => mergeRefs<T>(own, ref), [ref])
+  const warned = useRef({})
+  useEffect(() => {
+    if (!isDevelopment()) return
+    const frame = requestAnimationFrame(() => {
+      const field = own.current
+      if (!field?.isConnected || hasAccessibleName(field)) return
+      mkWarn(
+        'MK_FIELD_UNNAMED',
+        {
+          component: part,
+          problem: 'the field has no accessible name, so a screen reader announces only its role; a placeholder is not a label',
+          fix: `add a <TextFieldLabel> to the TextField (<TextFieldLabel>Email</TextFieldLabel>), or pass aria-label or aria-labelledby to the <${part}>`,
+        },
+        undefined,
+        { once: warned.current },
+      )
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [part])
+  return setRef
+}
+
 const describedBy = (own: string | undefined, supporting: string | undefined) =>
   [own, supporting].filter(Boolean).join(' ') || undefined
 
@@ -173,16 +209,21 @@ export interface TextFieldInputProps extends Omit<InputHTMLAttributes<HTMLInputE
  * El `<input>` nativo del campo. Acepta todas sus props (`type`, `value`, `defaultValue`,
  * `onChange`, `name`, `required`, `maxLength`, `autoComplete`…) y `ref`.
  *
+ * Its accessible name comes from `TextFieldLabel`; without one, pass `aria-label` or
+ * `aria-labelledby` (a `placeholder` is not a name). Development builds warn when it ends up
+ * unnamed (`MK_FIELD_UNNAMED`).
+ *
  * Sin `placeholder` se usa uno de un espacio: la etiqueta flotante lo necesita para saber, con
  * `:placeholder-shown`, si el campo está vacío. Un `placeholder` propio se muestra solo
  * cuando la etiqueta ya flotó (con foco), como en Material 3.
  */
 export function TextFieldInput({ id, className, placeholder, ref, ...props }: TextFieldInputProps) {
   const ctx = useInputId(id, 'TextFieldInput')
+  const setRef = useFieldName('TextFieldInput', ref)
   return (
     <input
       {...props}
-      ref={ref}
+      ref={setRef}
       id={id ?? ctx.inputId}
       className={cx('mk-text-field-input', className)}
       placeholder={placeholder || ' '}
@@ -205,10 +246,11 @@ export interface TextFieldTextareaProps extends Omit<TextareaHTMLAttributes<HTML
  */
 export function TextFieldTextarea({ id, className, placeholder, ref, ...props }: TextFieldTextareaProps) {
   const ctx = useInputId(id, 'TextFieldTextarea')
+  const setRef = useFieldName('TextFieldTextarea', ref)
   return (
     <textarea
       {...props}
-      ref={ref}
+      ref={setRef}
       id={id ?? ctx.inputId}
       className={cx('mk-text-field-input mk-text-field-textarea', className)}
       placeholder={placeholder || ' '}

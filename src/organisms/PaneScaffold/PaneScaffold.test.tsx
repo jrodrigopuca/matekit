@@ -1,9 +1,9 @@
 import { createRef, useState, type ReactNode } from 'react'
-import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { HomeIcon, StarIcon } from '../../icons/icons.tsx'
+import { hydrate } from '../../test/hydrate.tsx'
 import { render, roleColor, style } from '../../test/render.tsx'
 import { List, ListItem, ListItemHeadline } from '../List/List.tsx'
 import {
@@ -645,8 +645,9 @@ describe('PaneScaffold: universal, sin salto al hidratar', () => {
       expect(shown(host)).toEqual(['list', 'detail'])
       const before = [...host.querySelectorAll('.mk-pane, .mk-navigation-suite')].map((el) => rect(el).toJSON())
       const list = pane(host, 'list')
-      const root = hydrateRoot(host, ui)
+      const { root, recoverable } = await hydrate(host, ui)
       await frames(2)
+      expect(recoverable).toEqual([])
       expect(pane(host, 'list')).toBe(list)
       const after = [...host.querySelectorAll('.mk-pane, .mk-navigation-suite')].map((el) => rect(el).toJSON())
       expect(after).toEqual(before)

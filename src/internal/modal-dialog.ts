@@ -16,6 +16,7 @@
 // Lo propio de cada componente (forma, posición, arrastre) queda en el componente.
 
 import {
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -28,6 +29,9 @@ import {
 } from 'react'
 import { mergeRefs } from './merge-refs.ts'
 import { settleAnimations } from './settle-animations.ts'
+import { hasAccessibleName } from './accessible-name.ts'
+import { isDevelopment } from './dev.ts'
+import { mkWarn } from './diagnostics.ts'
 
 /** El punto del evento cae fuera de la caja de la capa: el clic fue en el fondo (::backdrop). */
 export function onScrim(dialog: HTMLDialogElement, e: { target: EventTarget; clientX: number; clientY: number }) {
@@ -118,6 +122,12 @@ export interface ModalDialogOptions<R extends string = never> extends ModalDialo
   onOpen?: ((dialog: HTMLDialogElement) => void) | undefined
   /** Al terminar la salida, después de `close()`. */
   onClosed?: ((dialog: HTMLDialogElement) => void) | undefined
+  /**
+   * El aviso `MK_SURFACE_UNNAMED` si la capa abierta queda sin nombre accesible: el componente que
+   * escribió la app y cómo se nombra en ese componente (su parte de título o su prop). Sin esto no
+   * se mide: la vista de Search ya exige nombre en los tipos (el de su `SearchBar`).
+   */
+  unnamed?: { component: string; fix: string } | undefined
 }
 
 export interface ModalDialog<R extends string = never> {
@@ -146,6 +156,7 @@ export function useModalDialog<R extends string = never>({
   contentSelector,
   onOpen,
   onClosed,
+  unnamed,
   onCancel,
   onClick,
   onKeyDown,
@@ -210,6 +221,30 @@ export function useModalDialog<R extends string = never>({
       hooks.current.onClosed?.(dialog)
     })
   }, [open, contentSelector])
+
+  // Sin nombre accesible, el lector anuncia solo "diálogo" (MK_SURFACE_UNNAMED). Se mide en el DOM
+  // al abrir, un cuadro después: el título es una parte que registra su id en un efecto (y la capa
+  // lo escribe en el render siguiente), y una app puede montar el contenido solo con `open`. Una
+  // vez por instancia; cerrada no se expone, así que no se mide.
+  const warnedUnnamed = useRef({})
+  const unnamedMessage = useRef(unnamed)
+  unnamedMessage.current = unnamed
+  useEffect(() => {
+    if (!open || !unnamedMessage.current || !isDevelopment()) return
+    const frame = requestAnimationFrame(() => {
+      const dialog = dialogRef.current
+      const message = unnamedMessage.current
+      if (!message || !dialog?.open || hasAccessibleName(dialog)) return
+      const { component, fix } = message
+      mkWarn(
+        'MK_SURFACE_UNNAMED',
+        { component, problem: 'opened without an accessible name, so a screen reader announces only "dialog"', fix },
+        undefined,
+        { once: warnedUnnamed.current },
+      )
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [open])
 
   // Al desmontar no queda ningún cierre pendiente.
   useLayoutEffect(

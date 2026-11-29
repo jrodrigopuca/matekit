@@ -114,8 +114,9 @@ export interface ModalNavigationRailProps extends Omit<DialogHTMLAttributes<HTML
   /** Si el clic en el scrim pide cerrar. Por defecto `true`. */
   closeOnScrimClick?: boolean | undefined
   /**
-   * Nombre accesible del diálogo (su `aria-label`). Por defecto "Navigation rail". Con
-   * `aria-labelledby`, gana este.
+   * Accessible name of the dialog (its `aria-label`). Defaults to "Navigation rail". With
+   * `aria-labelledby`, that one wins. An empty label leaves the rail unnamed and warns in
+   * development (`MK_SURFACE_UNNAMED`).
    */
   label?: string | undefined
   'aria-label'?: never
@@ -206,6 +207,12 @@ export function ModalNavigationRail({
     closeOnScrimClick,
     ref,
     contentSelector: '.mk-navigation-rail',
+    // Tiene nombre por defecto ("Navigation rail"): avisa solo con `label=""` o un aria-labelledby
+    // que no apunta a nada con texto.
+    unnamed: {
+      component: 'ModalNavigationRail',
+      fix: 'keep the default label or pass a non-empty one (<ModalNavigationRail label="Main menu">), or point aria-labelledby at an element with text',
+    },
     // El foco inicial va al destino actual (como el menú de páginas de una app); data-autofocus,
     // que el hook enfoca después, le gana.
     onOpen: (dialog) => {

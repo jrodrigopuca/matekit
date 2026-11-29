@@ -45,6 +45,7 @@ import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useRovingFocus, type RovingFocusOptions } from '../../internal/roving-focus.ts'
 import { tabContent, warnIfUnnamed } from './tab-content.tsx'
 import { scrollTabIntoView, slideIndicator } from './tab-motion.ts'
+import { useTruncatedLabelWarning } from './tab-fit.ts'
 
 export type TabsActivation = 'automatic' | 'manual'
 export type TabsVariant = 'primary' | 'secondary'
@@ -156,10 +157,11 @@ export interface TabBarProps {
    */
   variant?: TabsVariant | undefined
   /**
-   * `fixed` (por defecto): pestañas de igual ancho que llenan la barra; la etiqueta que no entra se
-   * recorta con puntos suspensivos. Para más de cuatro pestañas o etiquetas largas, `scrollable`: cada
-   * pestaña del ancho de su contenido (mínimo 90), la barra se desplaza a lo ancho sin barra de
-   * desplazamiento y la elegida se trae a la vista.
+   * `fixed` (default): equal-width tabs that fill the bar; a label that does not fit is cut off with
+   * an ellipsis, and development builds warn (`MK_TAB_LABEL_TRUNCATED`, measured after layout and on
+   * resize). For more than four tabs or long labels, `scrollable`: each tab as wide as its content
+   * (at least 90), the bar scrolls horizontally without a scrollbar and the selected tab is brought
+   * into view.
    */
   layout?: TabsLayout | undefined
 }
@@ -188,6 +190,8 @@ export function TabList(props: TabListProps) {
   const { value, activation, select } = useTabsContext('TabList')
   const listRef = useRef<HTMLDivElement>(null)
   const mergedRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, listRef), [ref])
+
+  useTruncatedLabelWarning(listRef, layout, 'TabList')
 
   const roving = useRovingFocus(listRef, {
     ...ROVING,

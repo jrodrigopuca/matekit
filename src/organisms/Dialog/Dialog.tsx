@@ -4,10 +4,14 @@
 // además escucha Escape (cancel) y el clic en el fondo, y espera el fin de la animación de
 // salida antes de close(). Todo eso necesita efectos y eventos en el cliente.
 //
-// El título y el texto comparten ids con el <dialog> para aria-labelledby y aria-describedby;
-// esos ids viajan por contexto, así que DialogHeadline y DialogContent también son cliente
-// (mismo patrón que TextFieldLabel y TextFieldSupporting). DialogIcon y DialogActions no
-// necesitan nada de eso y son universales: están en DialogSlots.tsx.
+// El título y el texto de apoyo comparten ids con el <dialog> para aria-labelledby y
+// aria-describedby; esos ids viajan por contexto, así que DialogHeadline y DialogSupporting también
+// son cliente (mismo patrón que TextFieldLabel y TextFieldSupporting). DialogIcon, DialogContent y
+// DialogActions no necesitan nada de eso y son universales: están en DialogSlots.tsx.
+//
+// Descripción (ADR-0035): solo DialogSupporting (o el aria-describedby de la app) describe el
+// diálogo. Antes lo hacía todo DialogContent, y con una lista o un formulario adentro el lector leía
+// todo al abrir.
 
 import {
   createContext,
@@ -24,9 +28,9 @@ import { partOutsideParent } from '../../internal/diagnostics.ts'
 
 interface DialogContextValue {
   headlineId: string
-  contentId: string
+  supportingId: string
   setHeadlineId: (id: string | undefined) => void
-  setContentId: (id: string | undefined) => void
+  setSupportingId: (id: string | undefined) => void
 }
 
 const DialogContext = createContext<DialogContextValue | null>(null)
@@ -69,8 +73,10 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
    */
   closeOnScrimClick?: boolean | undefined
   /**
-   * Diálogo de alerta (`role="alertdialog"`): un mensaje importante que exige respuesta, como
-   * una confirmación destructiva. Equivale a `type="alert"` de `@material/web`.
+   * Alert dialog (`role="alertdialog"`): an important message that demands an answer, such as a
+   * destructive confirmation. Same as `type="alert"` in `@material/web`. Put the message in
+   * `DialogSupporting` so it is announced with the headline (APG: an alert dialog is described by its
+   * message).
    */
   alert?: boolean | undefined
   /** Referencia al `<dialog>` nativo. */
@@ -87,7 +93,9 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
  * <Dialog open={open} onClose={() => setOpen(false)}>
  *   <DialogIcon><DeleteIcon /></DialogIcon>
  *   <DialogHeadline>Delete file?</DialogHeadline>
- *   <DialogContent>This cannot be undone.</DialogContent>
+ *   <DialogContent>
+ *     <DialogSupporting>This cannot be undone.</DialogSupporting>
+ *   </DialogContent>
  *   <DialogActions>
  *     <Button variant="text" onClick={() => setOpen(false)}>Cancel</Button>
  *     <Button variant="text" onClick={remove}>Delete</Button>
@@ -110,10 +118,13 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
  *     }}
  *   >
  *   ```
- * - **Name and description:** from `DialogHeadline` (`aria-labelledby`) and `DialogContent`
- *   (`aria-describedby`), without passing ids. Without a headline, pass `aria-label`. If the
- *   content is long or complex (a list, a form), avoid reading it all as the description:
- *   `aria-describedby=""` removes it, or point it at a paragraph of your own.
+ * - **Name:** from `DialogHeadline` (`aria-labelledby`), without passing ids. Without a headline,
+ *   pass `aria-label` or `aria-labelledby`; with none of them, development builds warn
+ *   (`MK_SURFACE_UNNAMED`) once the dialog opens.
+ * - **Description:** only what you ask for. `DialogSupporting` (the supporting text, usually inside
+ *   `DialogContent`) becomes the `aria-describedby`, read together with the name on open; or pass
+ *   your own `aria-describedby`. `DialogContent` alone is not a description: a list or a form in it
+ *   would be read in full before the user can act.
  * - **Focus:** on open, the browser focuses the first focusable element (or the dialog, if there
  *   is none); mark another one with `data-autofocus`. React's `autoFocus` does not work here: React
  *   does not write the attribute, it calls `focus()` on mount, while the dialog is still closed. On
@@ -148,6 +159,10 @@ export function Dialog({
     closeOnScrimClick,
     ref,
     contentSelector: '.mk-dialog-content',
+    unnamed: {
+      component: 'Dialog',
+      fix: 'add a <DialogHeadline>, or pass aria-label (<Dialog aria-label="Delete file">) or aria-labelledby',
+    },
     onCancel,
     onClick,
     onKeyDown,
@@ -155,20 +170,20 @@ export function Dialog({
   })
   const generatedId = useId()
   const [headlineId, setHeadlineId] = useState<string | undefined>(undefined)
-  const [contentId, setContentId] = useState<string | undefined>(undefined)
+  const [supportingId, setSupportingId] = useState<string | undefined>(undefined)
 
   const ctx = useMemo<DialogContextValue>(
     () => ({
       headlineId: `${generatedId}headline`,
-      contentId: `${generatedId}content`,
+      supportingId: `${generatedId}supporting`,
       setHeadlineId,
-      setContentId,
+      setSupportingId,
     }),
     [generatedId],
   )
 
   const labelledBy = props['aria-labelledby'] ?? headlineId
-  const describedBy = props['aria-describedby'] ?? contentId
+  const describedBy = props['aria-describedby'] ?? supportingId
 
   return (
     <DialogContext value={ctx}>
@@ -188,13 +203,13 @@ export function Dialog({
 }
 
 export interface DialogHeadlineProps extends HTMLAttributes<HTMLHeadingElement> {
-  /** Referencia al `<h2>`. */
+  /** Ref to the `<h2>`. */
   ref?: Ref<HTMLHeadingElement> | undefined
 }
 
 /**
- * Título del diálogo (Headline Small, `on-surface`), en un `<h2>`. Es el nombre accesible
- * del diálogo. Con `DialogIcon`, se centra.
+ * Dialog headline (Headline Small, `on-surface`), in an `<h2>`. It is the dialog's accessible name
+ * (`aria-labelledby`). With `DialogIcon`, it is centered.
  */
 export function DialogHeadline({ id, className, ...props }: DialogHeadlineProps) {
   const ctx = useDialog('DialogHeadline')
@@ -202,18 +217,35 @@ export function DialogHeadline({ id, className, ...props }: DialogHeadlineProps)
   return <h2 {...props} id={ownId} className={cx('mk-dialog-headline', className)} />
 }
 
-export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
-  /** Referencia al contenedor del texto. */
+export interface DialogSupportingProps extends HTMLAttributes<HTMLDivElement> {
+  /** Ref to the text container. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
 /**
- * Texto o contenido del diálogo (Body Medium, `on-surface-variant`). Es la descripción
- * accesible del diálogo. Si no entra en la pantalla, se desplaza solo esta parte: el título
- * y las acciones quedan fijos.
+ * Supporting text of the dialog (the kit's "supporting text", Compose's `text`): the message that
+ * explains the headline. It is the dialog's accessible description (`aria-describedby`), so a screen
+ * reader reads it with the name on open. Place it inside `DialogContent` (it scrolls with it):
+ *
+ * ```tsx
+ * <DialogContent>
+ *   <DialogSupporting>This cannot be undone.</DialogSupporting>
+ * </DialogContent>
+ * ```
+ *
+ * Before a list or a form, it describes just the intro, not the controls:
+ *
+ * ```tsx
+ * <DialogContent>
+ *   <DialogSupporting>Choose where to save the copy.</DialogSupporting>
+ *   <List>…</List>
+ * </DialogContent>
+ * ```
+ *
+ * One per dialog. With your own `aria-describedby` on the `Dialog`, that one wins.
  */
-export function DialogContent({ id, className, ...props }: DialogContentProps) {
-  const ctx = useDialog('DialogContent')
-  const ownId = useRegisteredId(id, ctx.contentId, ctx.setContentId)
-  return <div {...props} id={ownId} className={cx('mk-dialog-content', className)} />
+export function DialogSupporting({ id, className, ...props }: DialogSupportingProps) {
+  const ctx = useDialog('DialogSupporting')
+  const ownId = useRegisteredId(id, ctx.supportingId, ctx.setSupportingId)
+  return <div {...props} id={ownId} className={cx('mk-dialog-supporting', className)} />
 }

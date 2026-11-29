@@ -6,6 +6,7 @@ import {
   DialogContent,
   DialogHeadline,
   DialogIcon,
+  DialogSupporting,
   DeleteIcon,
   TextField,
   TextFieldInput,
@@ -74,7 +75,9 @@ export function DialogPage() {
 
       <Dialog open={isOpen('basic')} onClose={(reason) => close(`Básico: ${reason}`)}>
         <DialogHeadline>¿Descartar el borrador?</DialogHeadline>
-        <DialogContent>El mensaje se va a borrar de este dispositivo y no se puede recuperar.</DialogContent>
+        <DialogContent>
+          <DialogSupporting>El mensaje se va a borrar de este dispositivo y no se puede recuperar.</DialogSupporting>
+        </DialogContent>
         <DialogActions>
           <Button variant="text" onClick={() => close('Básico: Cancelar')}>Cancelar</Button>
           <Button variant="text" onClick={() => close('Básico: Descartar')}>Descartar</Button>
@@ -87,7 +90,7 @@ export function DialogPage() {
         </DialogIcon>
         <DialogHeadline>¿Eliminar el archivo?</DialogHeadline>
         <DialogContent>
-          "presupuesto-2026.pdf" se va a eliminar de forma permanente de todos tus dispositivos.
+          <DialogSupporting>"presupuesto-2026.pdf" se va a eliminar de forma permanente de todos tus dispositivos.</DialogSupporting>
         </DialogContent>
         <DialogActions>
           <Button variant="text" onClick={() => close('Con icono: Cancelar')}>Cancelar</Button>
@@ -105,15 +108,17 @@ export function DialogPage() {
           <WarningIcon />
         </DialogIcon>
         <DialogHeadline>¿Restablecer la configuración?</DialogHeadline>
-        <DialogContent>Se van a perder los cambios de todas las cuentas. Esta acción no se puede deshacer.</DialogContent>
+        <DialogContent>
+          <DialogSupporting>Se van a perder los cambios de todas las cuentas. Esta acción no se puede deshacer.</DialogSupporting>
+        </DialogContent>
         <DialogActions>
           <Button variant="text" onClick={() => close('Confirmación: Cancelar')}>Cancelar</Button>
           <Button variant="text" onClick={() => close('Confirmación: Restablecer')}>Restablecer</Button>
         </DialogActions>
       </Dialog>
 
-      {/* Contenido largo: no se usa como descripción accesible (se leería entero). */}
-      <Dialog open={isOpen('long')} aria-describedby="" onClose={(reason) => close(`Lista: ${reason}`)}>
+      {/* Contenido largo sin DialogSupporting: el diálogo no tiene descripción (no se lee la lista entera al abrir). */}
+      <Dialog open={isOpen('long')} onClose={(reason) => close(`Lista: ${reason}`)}>
         <DialogHeadline>Elegí un país</DialogHeadline>
         <DialogContent>
           <div role="radiogroup" aria-label="País" className="pg-dialog-list">
@@ -137,9 +142,11 @@ export function DialogPage() {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={isOpen('form')} aria-describedby="" onClose={(reason) => close(`Formulario: ${reason}`)}>
+      {/* Formulario: DialogSupporting describe solo la introducción, no el campo. */}
+      <Dialog open={isOpen('form')} onClose={(reason) => close(`Formulario: ${reason}`)}>
         <DialogHeadline>Renombrar lista</DialogHeadline>
         <DialogContent>
+          <DialogSupporting>Si la lista está compartida, también cambia para quienes la ven.</DialogSupporting>
           <form id="pg-rename" onSubmit={onSubmit}>
             <TextField variant="outlined" error={name.trim() === ''} style={{ width: '100%', marginTop: 8 }}>
               <TextFieldLabel>Nombre</TextFieldLabel>

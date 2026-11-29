@@ -20,6 +20,20 @@ export function DialogIcon({ className, ...props }: DialogIconProps) {
   return <span {...props} className={className ? `mk-dialog-icon ${className}` : 'mk-dialog-icon'} />
 }
 
+export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
+  /** Ref to the content container. */
+  ref?: Ref<HTMLDivElement> | undefined
+}
+
+/**
+ * Body of the dialog (Body Medium, `on-surface-variant`): text, a list, a form. If it does not fit
+ * on screen, only this part scrolls: the headline and the actions stay fixed. It is **not** the
+ * dialog's description: for that, put the message in `DialogSupporting` inside it.
+ */
+export function DialogContent({ className, ...props }: DialogContentProps) {
+  return <div {...props} className={className ? `mk-dialog-content ${className}` : 'mk-dialog-content'} />
+}
+
 export interface DialogActionsProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined
 }

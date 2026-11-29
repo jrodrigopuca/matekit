@@ -42,12 +42,15 @@ way around.
 | [`MK_NAVIGATION_TOO_MANY_DESTINATIONS`](#mk_navigation_too_many_destinations) | warning | NavigationBar, NavigationRail (collapsed), NavigationSuite |
 | [`MK_PANE_NOT_IN_VARIANT`](#mk_pane_not_in_variant) | warning | PaneScaffold |
 | [`MK_BUTTON_GROUP_FOREIGN_CHILD`](#mk_button_group_foreign_child) | warning | ButtonGroup (connected) |
+| [`MK_SURFACE_UNNAMED`](#mk_surface_unnamed) | warning | Dialog, BottomSheet (modal), SideSheet (modal), ModalNavigationRail |
+| [`MK_FIELD_UNNAMED`](#mk_field_unnamed) | warning | TextFieldInput, TextFieldTextarea |
+| [`MK_TAB_LABEL_TRUNCATED`](#mk_tab_label_truncated) | warning | TabList, TabNav (`layout="fixed"`) |
 
 ## MK_PART_OUTSIDE_PARENT
 
 - **Kind:** error.
 - **Components:** the parts that read their component state from context: `DialogHeadline` and
-  `DialogContent` (Dialog); `MenuTrigger`, `MenuContent` and `MenuItem` (Menu); `TabList`, `Tab` and
+  `DialogSupporting` (Dialog); `MenuTrigger`, `MenuContent` and `MenuItem` (Menu); `TabList`, `Tab` and
   `TabPanel` (Tabs); `TextFieldInput`, `TextFieldLabel` and `TextFieldSupporting` (TextField);
   `SearchBar`, `SearchView` and `SearchSuggestion` (Search); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`;
   `BottomSheetTitle` and `BottomSheetHandle`; `RichTooltipTrigger`, `RichTooltipContent`,
@@ -362,3 +365,96 @@ queue.show({ message: 'Saved', duration: 'short' })
   <Button>Week</Button>
 </ButtonGroup>
 ```
+
+## MK_SURFACE_UNNAMED
+
+- **Kind:** warning (development only, once per mounted component).
+- **Components:** `Dialog`, modal `BottomSheet`, modal `SideSheet`, `ModalNavigationRail`. The
+  standard sheets (`modal={false}`) never warn: they are `<aside>` regions, which may go unnamed.
+- **Cause:** the surface opened without an accessible name: no title part (`DialogHeadline`,
+  `BottomSheetTitle`, `SideSheetTitle`), no `aria-label`, and no `aria-labelledby` pointing at an
+  element with text (`ModalNavigationRail` has a default name, so it only warns with `label=""` or a
+  dangling `aria-labelledby`). A screen reader announces just "dialog" when focus moves in, and the
+  user has to explore it to learn what it is for.
+- **Fix:** add the title part, or pass `aria-label` or `aria-labelledby`.
+- **Limit:** measured on the DOM one frame after the surface opens (so a title part that registers its
+  id, or one rendered only while open, counts), and only while open: a closed surface is not exposed.
+  It checks that some name exists, not that it is a good one.
+
+```tsx
+// Warns: [matekit] Dialog: opened without an accessible name, so a screen reader announces only "dialog". … (MK_SURFACE_UNNAMED)
+<Dialog open={open} onClose={close}>
+  <DialogContent>…</DialogContent>
+</Dialog>
+
+// Fixed: a visible headline…
+<Dialog open={open} onClose={close}>
+  <DialogHeadline>Delete file?</DialogHeadline>
+  <DialogContent>…</DialogContent>
+</Dialog>
+
+// …or a name without one
+<Dialog open={open} onClose={close} aria-label="Delete file">…</Dialog>
+```
+
+- **Related:** [ADR-0035](adr/0035-dialog-descripcion-solo-a-pedido-y-avisos-de-nombre-accesible.md)
+  (the name and description model of the modal surfaces) and
+  [ADR-0025](adr/0025-sheets-sobre-dialog-base-modal-comun-arrastre-con-puntero-y-desplazamiento-anidado.md)
+  (the shared modal base, where the check lives).
+
+## MK_FIELD_UNNAMED
+
+- **Kind:** warning (development only, once per mounted field).
+- **Components:** `TextFieldInput`, `TextFieldTextarea`.
+- **Cause:** the `<input>` or `<textarea>` has no accessible name: no `TextFieldLabel` in its
+  `TextField`, no `<label>` of your own associated with it, no `aria-label`, and no `aria-labelledby`
+  pointing at an element with text. A screen reader announces only the role ("edit text"). A
+  `placeholder` does not count: it disappears as soon as the user types and is not a label
+  ([WCAG 3.3.2](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions)).
+- **Fix:** add a `TextFieldLabel`; for a field without a visible label (a search box in a toolbar),
+  pass `aria-label` or `aria-labelledby` to the input.
+- **Limit:** measured on the DOM one frame after the field mounts; a name removed later is not
+  detected.
+
+```tsx
+// Warns: [matekit] TextFieldInput: the field has no accessible name, … (MK_FIELD_UNNAMED)
+<TextField>
+  <TextFieldInput placeholder="Email" />
+</TextField>
+
+// Fixed
+<TextField>
+  <TextFieldLabel>Email</TextFieldLabel>
+  <TextFieldInput />
+</TextField>
+```
+
+- **Related:** [ADR-0035](adr/0035-dialog-descripcion-solo-a-pedido-y-avisos-de-nombre-accesible.md)
+  (why fields have their own code) and the JSDoc of `TextFieldInput`.
+
+## MK_TAB_LABEL_TRUNCATED
+
+- **Kind:** warning (development only, once per tab bar).
+- **Components:** `TabList` and `TabNav` with `layout="fixed"` (the default).
+- **Details:** `labels`, the text of the clipped labels; `width`, the bar width in px when measured.
+- **Cause:** fixed tabs share the bar width equally, and a label that does not fit is cut off with an
+  ellipsis. The accessible name stays complete, but sighted users cannot read the tab (six tabs in
+  320 px read "I…", "F…", "B…").
+- **Fix:** `layout="scrollable"` (each tab as wide as its label, the bar scrolls), or shorter labels or
+  fewer tabs. Material suggests scrollable tabs for more than four tabs or long labels.
+- **Limit:** measured in the browser one frame after the bar's size changes (the first layout, a window
+  resize) and after web fonts load: a label counts as clipped when its content is more than 1 px wider
+  than its box (`scrollWidth` against `clientWidth`). A hidden bar is not measured.
+
+```tsx
+// Warns: [matekit] TabList: with layout="fixed", some tab labels do not fit and are cut off … (MK_TAB_LABEL_TRUNCATED)
+<TabList aria-label="Sections">
+  {sections.map((s) => <Tab key={s.id} value={s.id}>{s.label}</Tab>)} {/* six long labels */}
+</TabList>
+
+// Fixed
+<TabList layout="scrollable" aria-label="Sections">…</TabList>
+```
+
+- **Related:** [ADR-0023](adr/0023-tabs-pestanas-apg-enlaces-indicador-flip-y-foco-itinerante-compartido.md)
+  (update of 2026-11-28) and the JSDoc of `layout`.

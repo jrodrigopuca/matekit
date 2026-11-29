@@ -162,7 +162,10 @@ export interface BottomSheetModalProps extends Omit<DialogHTMLAttributes<HTMLDia
  *   el contenido ni desde campos: ahí selecciona texto), siguiendo al puntero. Al soltar, decide
  *   por velocidad (125 px/s) y distancia (56 px) como Compose: siguiente estado, volver o cerrar.
  *   En el contenido desplazable, deslizar hacia abajo estando arriba de todo mueve el sheet.
- * - **Nombre:** sale de `BottomSheetTitle` (`aria-labelledby`); sin título, pasar `aria-label`.
+ * - **Name:** from `BottomSheetTitle` (`aria-labelledby`); without a title, pass `aria-label` or
+ *   `aria-labelledby`. A modal sheet with none of them warns in development (`MK_SURFACE_UNNAMED`)
+ *   once it opens. There is no description by default: point `aria-describedby` at a paragraph of
+ *   your own if the sheet needs one.
  * - Ancho máximo 640 px, centrado (`BottomSheetDefaults.SheetMaxWidth`). Mientras está abierto,
  *   la página no se desplaza.
  *
@@ -303,6 +306,10 @@ function ModalBottomSheet({
     closeOnScrimClick,
     ref,
     contentSelector: '.mk-bottom-sheet-content',
+    unnamed: {
+      component: 'BottomSheet',
+      fix: 'add a <BottomSheetTitle>, or pass aria-label (<BottomSheet aria-label="Share">) or aria-labelledby',
+    },
     onCancel,
     onClick,
     onKeyDown,
