@@ -87,6 +87,11 @@ body {
   font-weight: 500;
   text-decoration: none;
 }
+.site-brand-mark {
+  --mk-icon-size: 24px;
+  align-self: center;
+  color: var(--md-sys-color-primary);
+}
 .site-brand-version {
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-medium-size);
@@ -718,6 +723,32 @@ h3.site-heading {
   }
 }
 
+/* Tablas altas de la guía Tokens (escala tipográfica, resortes): en pantalla compacta, una fila por
+   token con el nombre arriba y los valores seguidos, cada uno con su rótulo en línea, en lugar de un
+   valor por renglón. */
+@container site-main (max-width: 37.4375rem) {
+  .site-props-inline tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-sys-space-50) var(--md-sys-space-200);
+  }
+  .site-props-inline tbody th {
+    flex-basis: 100%;
+  }
+  .site-props-inline td {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-sys-space-75);
+  }
+  .site-props-inline td[data-label]::before {
+    display: inline;
+  }
+  .site-props-inline .site-motion-track {
+    width: 8rem;
+  }
+}
+
 /* Accesibilidad, decisiones */
 .site-notes {
   display: grid;
@@ -776,6 +807,23 @@ h3.site-heading {
 }
 
 /* Guía Tokens: muestras pintadas con las variables (siguen el tema y la paleta). */
+/* Los grupos son paneles de unas Tabs con `findable`: un panel oculto con `hidden="until-found"` es una
+   caja de 0 de alto, así que la separación va en la barra y no en un `gap` (contaría cada panel oculto). */
+.site-token-tabs {
+  min-width: 0;
+}
+.site-token-tabs > .mk-tab-list {
+  margin-block-end: var(--md-sys-space-400);
+}
+.site-token-panel:focus-visible {
+  outline-offset: var(--md-sys-space-100);
+}
+/* Un enlace profundo (`#tokens/motion`) deja la barra de pestañas a la vista arriba del encabezado: su
+   alto (48) y su margen, además de la cabecera. */
+.site-token-panel .site-heading {
+  scroll-margin-top: calc(var(--site-header) + 3rem + var(--md-sys-space-400) + var(--md-sys-space-300));
+}
+
 .site-token-group {
   display: grid;
   gap: var(--md-sys-space-100);

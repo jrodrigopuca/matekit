@@ -317,6 +317,19 @@ export const tabsDoc: ComponentDoc = {
       ),
       file: ex.ManualActivation!,
     },
+    {
+      id: 'findable-panels',
+      title: 'Findable panels',
+      description: (
+        <p>
+          With <code>findable</code>, a hidden panel uses <code>hidden="until-found"</code>: the browser's find in page searches
+          it, and revealing a match selects its tab through <code>onValueChange</code> with the <code>beforematch</code> event.
+          The content has to stay mounted, so it cannot be combined with <code>unmount</code>. Before hydration, it is a plain{' '}
+          <code>hidden</code>.
+        </p>
+      ),
+      file: ex.FindablePanels!,
+    },
     { id: 'navigation', title: 'Navigation tabs', description: <p>Links instead of tabs: Tab goes through each link and there are no panels.</p>, file: ex.Navigation! },
   ],
   tryIt: TryIt,
@@ -336,7 +349,7 @@ export const tabsDoc: ComponentDoc = {
         body: 'WAI-ARIA APG tabs: role="tablist" with role="tab" buttons (aria-selected, aria-controls) and role="tabpanel" panels named by their tab. A single Tab stop on the list (the selected tab).',
       },
       { title: 'Name', body: <>Name the list with <code>aria-label</code> or <code>aria-labelledby</code>. An icon-only tab needs <code>aria-label</code>; without a name, development builds warn (<code>MK_TAB_UNNAMED</code>). A Badge's <code>label</code> is part of the tab's name.</> },
-      { title: 'Panels', body: <>A panel is in the Tab order (<code>tabIndex=0</code>, as APG recommends when it does not start with a focusable element). A <code>required</code> field in a hidden, mounted panel blocks form submission without showing itself: validate per tab or unmount it.</> },
+      { title: 'Panels', body: <>A panel is in the Tab order (<code>tabIndex=0</code>, as APG recommends when it does not start with a focusable element). A <code>required</code> field in a hidden, mounted panel blocks form submission without showing itself: validate per tab or unmount it. A hidden <code>findable</code> panel leaves the Tab order and is <code>aria-hidden</code>, like a hidden one.</> },
       { title: 'Truncated labels', body: <>Fixed tabs cut off a label that does not fit with an ellipsis; the accessible name keeps the full text, and development builds warn with <code>MK_TAB_LABEL_TRUNCATED</code> (the Test bench shows it on purpose).</> },
       { title: 'Links', body: <><code>TabNav</code> is a <code>&lt;nav&gt;</code>: name it with <code>aria-label</code> if the page has more than one. <code>current</code> sets <code>aria-current="page"</code>.</> },
     ],
@@ -345,6 +358,7 @@ export const tabsDoc: ComponentDoc = {
   decisions: [
     { text: 'Content tabs follow the APG pattern with state shared by context; links between pages are a separate TabNav, not tabs.', adrs: [23] },
     { text: 'Panels stay mounted and hidden by default (unmount is opt-in); the indicator animates per tab.', adrs: [23] },
+    { text: <><code>findable</code> panels use <code>hidden="until-found"</code> so find in page reaches them, and select their tab on <code>beforematch</code>.</>, adrs: [23] },
     { text: 'The roving focus (one Tab stop, arrows inside) is shared with ChipGroup and Toolbar.', adrs: [23, 27] },
     { text: <><code>variant</code> is the placement (primary, secondary); <code>current</code> marks the current link; <code>onValueChange</code> receives the event.</>, adrs: [34] },
     { text: <><code>TabLink</code> renders your router's link with <code>render</code>.</>, adrs: [10, 20] },

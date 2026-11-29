@@ -323,7 +323,12 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     Web Animations API con `translate` y `width`, un keyframe con `offset: 0` (final implícito) y un
     `linear()` de los tokens como `easing` da lo mismo en los tres; para probarla, `getAnimations()`,
     `pause()` y `currentTime`. El global `transition: none` de `render.tsx` no la afecta.
-    `hidden="until-found"` (`onbeforematch`) existe en los tres. La ventana de las pruebas mide unos
+    `hidden="until-found"` (`onbeforematch`) existe en los tres (comprobado otra vez el 2026-11-29 con una sonda:
+    un fragmento de texto `#:~:text=` al cargar revela el elemento en los tres, con `beforematch` que burbujea y
+    llega con el atributo puesto, y el navegador lo saca después; `window.find()` no revela en ninguno; React 19.3
+    escribe `hidden` como booleano, `hidden=""` también en el servidor: el `until-found` del `TabPanel` `findable`
+    se pone en un efecto). Para simularlo en una prueba: despachar `beforematch` y después sacar el atributo. La
+    ventana de las pruebas mide unos
     414 px: un componente más ancho hace que el clic desplace la página y corre las medidas.
   - Animaciones por desplazamiento (TopAppBar, comprobado el 2026-11-26): `animation-timeline:
     scroll()` y `view()`, `scroll-timeline` con nombre, `timeline-scope` y `animation-range` en px
@@ -459,6 +464,8 @@ ejemplos en inglés; los comentarios de implementación del armazón (`playgroun
   para una guía; `pageOfComponent(nombre)` da la página de un componente (las guías enlazan con eso).
 - **Rutas:** `#pagina`, `#pagina/seccion` (el `id` de un `<h2>`/`<h3>` de la página) y `#pagina?parametros` (de
   prueba, como `#dialog?open=basic`); la raíz sin hash es Introduction; un id desconocido muestra "Page not found".
+  En la guía Tokens la sección es una pestaña (`#tokens/motion` la elige; cambiar de pestaña reemplaza la URL con
+  `replaceState`, sin entrada nueva en el historial ni foco al encabezado).
   Lógica pura en `playground/site/router.ts` (probada en `tests/site.test.ts`).
 - **Página de componente:** el módulo exporta un `ComponentDoc` (datos) y la página es
   `<ComponentPage doc={…} />`, que fija el orden de las secciones (Overview, When to use, Anatomy, Examples, Try it,

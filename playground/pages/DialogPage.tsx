@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent } from 'react'
 import {
   Button,
   Dialog,
@@ -8,6 +8,10 @@ import {
   DialogIcon,
   DialogSupporting,
   DeleteIcon,
+  List,
+  ListItem,
+  ListItemHeadline,
+  RefreshIcon,
   TextField,
   TextFieldInput,
   TextFieldLabel,
@@ -16,6 +20,7 @@ import {
 } from '@matekit/react'
 import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
 import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, RangeKnob, TryItStage } from '../site/Knobs.tsx'
 
 const ex = exampleFiles(
   import.meta.glob('../examples/dialog/*.tsx', { eager: true, import: 'default' }),
@@ -42,6 +47,122 @@ const COUNTRIES = [
   'Argentina', 'Bolivia', 'Brazil', 'Chile', 'Colombia', 'Costa Rica', 'Cuba', 'Ecuador', 'El Salvador', 'Guatemala',
   'Honduras', 'Mexico', 'Nicaragua', 'Panama', 'Paraguay', 'Peru', 'Dominican Republic', 'Uruguay', 'Venezuela',
 ]
+
+// Try it: solo lo que el Dialog admite según su JSDoc y el ADR-0035 (icono, título o `aria-label`,
+// descripción a pedido, contenido que se desplaza, acciones, `alert`, `closeOnScrimClick` y el ancho
+// por `--mk-dialog-width`, entre 280 y 560).
+const ACTION_COUNTS = ['0', '1', '2', '3'] as const
+const ACTION_LABELS = ['OK', 'Cancel', 'Learn more'] as const
+const LONG_ITEMS = Array.from({ length: 24 }, (_, i) => `Backup ${i + 1}`)
+
+function TryIt() {
+  const [icon, setIcon] = useState(true)
+  const [headline, setHeadline] = useState(true)
+  const [supporting, setSupporting] = useState(true)
+  const [scrolling, setScrolling] = useState(false)
+  const [actions, setActions] = useState<(typeof ACTION_COUNTS)[number]>('2')
+  const [alert, setAlert] = useState(false)
+  const [scrim, setScrim] = useState(true)
+  const [width, setWidth] = useState(312)
+  const [open, setOpen] = useState(false)
+  const [log, setLog] = useState<string[]>([])
+  const note = (line: string) => setLog((l) => [line, ...l].slice(0, 4))
+  const close = (line: string) => {
+    note(line)
+    setOpen(false)
+  }
+
+  // Las acciones, de la menos a la más importante (la principal al final): "Learn more", "Cancel", "OK".
+  const labels = ACTION_LABELS.slice(0, Number(actions)).reverse()
+  const attrs = [
+    'open={open}',
+    'onClose={(reason) => setOpen(false)}',
+    alert && 'alert',
+    !scrim && 'closeOnScrimClick={false}',
+    !headline && 'aria-label="Restore backup"',
+    width !== 312 && `style={{ '--mk-dialog-width': '${width}px' }}`,
+  ].filter(Boolean)
+  const content = [
+    supporting && '    <DialogSupporting>Your settings and files will be replaced.</DialogSupporting>',
+    scrolling && '    <List>{/* 24 backups */}</List>',
+  ].filter(Boolean)
+  const code = [
+    `<Dialog ${attrs.join(' ')}>`,
+    icon && '  <DialogIcon><RefreshIcon /></DialogIcon>',
+    headline && '  <DialogHeadline>Restore backup?</DialogHeadline>',
+    content.length > 0 && ['  <DialogContent>', ...content, '  </DialogContent>'].join('\n'),
+    labels.length > 0 &&
+      ['  <DialogActions>', ...labels.map((l) => `    <Button variant="text">${l}</Button>`), '  </DialogActions>'].join('\n'),
+    '</Dialog>',
+  ]
+    .filter(Boolean)
+    .join('\n')
+
+  return (
+    <>
+      <Knobs>
+        <BoolKnob label="Icon" value={icon} onChange={setIcon} />
+        <BoolKnob label="Headline" value={headline} onChange={setHeadline} />
+        <BoolKnob label="Supporting text" value={supporting} onChange={setSupporting} />
+        <BoolKnob label="Scrolling content" value={scrolling} onChange={setScrolling} />
+        <EnumKnob label="Actions" value={actions} options={ACTION_COUNTS} onChange={setActions} />
+        <BoolKnob label="Alert (alertdialog)" value={alert} onChange={setAlert} />
+        <BoolKnob label="Close on scrim click" value={scrim} onChange={setScrim} />
+        <RangeKnob label="Width" value={width} min={280} max={560} step={8} unit=" px" onChange={setWidth} />
+      </Knobs>
+      <TryItStage
+        code={code}
+        log={
+          <pre className="site-code site-log" aria-live="polite">
+            {log.join('\n') || 'Events show up here.'}
+          </pre>
+        }
+      >
+        <Button variant="tonal" onClick={() => setOpen(true)}>
+          Open the dialog
+        </Button>
+        <Dialog
+          open={open}
+          alert={alert}
+          closeOnScrimClick={scrim}
+          aria-label={headline ? undefined : 'Restore backup'}
+          style={{ '--mk-dialog-width': `${width}px` } as CSSProperties}
+          onClose={(reason) => close(`onClose("${reason}")`)}
+        >
+          {icon && (
+            <DialogIcon>
+              <RefreshIcon />
+            </DialogIcon>
+          )}
+          {headline && <DialogHeadline>Restore backup?</DialogHeadline>}
+          {(supporting || scrolling) && (
+            <DialogContent>
+              {supporting && <DialogSupporting>Your settings and files will be replaced.</DialogSupporting>}
+              {scrolling && (
+                <List>
+                  {LONG_ITEMS.map((item) => (
+                    <ListItem key={item}>
+                      <ListItemHeadline>{item}</ListItemHeadline>
+                    </ListItem>
+                  ))}
+                </List>
+              )}
+            </DialogContent>
+          )}
+          {labels.length > 0 && (
+            <DialogActions>
+              {labels.map((label) => (
+                <Button key={label} variant="text" onClick={() => close(`${label} (app)`)}>
+                  {label}
+                </Button>
+              ))}
+            </DialogActions>
+          )}
+        </Dialog>
+      </TryItStage>
+    </>
+  )
+}
 
 // Banco de pruebas: los cinco casos de antes (en inglés) y el registro de los motivos de cierre.
 function TestBench() {
@@ -227,6 +348,7 @@ export const dialogDoc: ComponentDoc = {
       file: ex.AskBeforeClosing!,
     },
   ],
+  tryIt: TryIt,
   accessibility: {
     keyboard: {
       rows: [

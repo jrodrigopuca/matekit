@@ -192,7 +192,9 @@ const isReal = (m: RMember | undefined): m is RMember =>
 function propOf(resolver: Resolver, variants: RMember[], requiredEverywhere: boolean): ApiProp {
   const m = { ...variants[0]!, doc: variants.find((v) => v.doc)?.doc ?? '' }
   // En ramas distintas, el mismo nombre puede tener otro tipo (`modal?: true` y `modal: false`).
-  const texts = [...new Set(variants.filter(isReal).flatMap((v) => withoutUndefined(v.type).map((t) => clean(t.text))))]
+  let texts = [...new Set(variants.filter(isReal).flatMap((v) => withoutUndefined(v.type).map((t) => clean(t.text))))]
+  // `boolean` ya incluye `true` y `false` (`findable?: boolean` y `findable?: false` en otra rama).
+  if (texts.includes('boolean')) texts = texts.filter((t) => t !== 'true' && t !== 'false')
   const parts = withoutUndefined(m.type)
   let type = clean(parts.map((t) => t.text).join(' | '))
   if (texts.length > 1) type = texts.length === 2 && texts.includes('true') && texts.includes('false') ? 'boolean' : texts.join(' | ')

@@ -1,8 +1,10 @@
 import { createRef, useState, type AnchorHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { commands, page, server, userEvent } from 'vitest/browser'
 import { HomeIcon, SearchIcon, StarIcon } from '../../icons/icons.tsx'
 import { Badge } from '../../molecules/Badge/Badge.tsx'
+import { hydrate } from '../../test/hydrate.tsx'
 import { render, roleColor, style } from '../../test/render.tsx'
 import { TabLabel } from './tab-content.tsx'
 import { TabLink } from './TabLink.tsx'
@@ -343,6 +345,158 @@ describe('Tabs: paneles', () => {
     await userEvent.click(q(c, '.ta'))
     expect(q<HTMLInputElement>(c, '.nota').value).toBe('hola')
     expect(c.querySelector('.otra')).toBeNull()
+  })
+})
+
+// Lo que hace el navegador cuando la búsqueda en la página (o un fragmento `#:~:text=`) encuentra texto
+// en un `hidden="until-found"`: dispara `beforematch` (burbujea) con el atributo puesto y después lo saca,
+// en la misma tarea. Comprobado con un fragmento de texto real en los tres motores (2026-11-29).
+function reveal(panel: HTMLElement) {
+  expect(panel.getAttribute('hidden')).toBe('until-found')
+  panel.dispatchEvent(new Event('beforematch', { bubbles: true }))
+  panel.removeAttribute('hidden')
+}
+const tick = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+function FindableTabs(props: { value?: string; onValueChange?: (value: string, event: Event | object) => void; extra?: ReactNode }) {
+  const panels = (
+    <>
+      <TabList aria-label="Tokens">
+        <Tab value="a" className="ta">A</Tab>
+        <Tab value="b" className="tb">B</Tab>
+        <Tab value="c" className="tc">C</Tab>
+      </TabList>
+      <TabPanel value="a" className="pa" findable>Alfa</TabPanel>
+      <TabPanel value="b" className="pb" findable style={{ padding: 24, border: '2px solid' }}>Beta</TabPanel>
+      <TabPanel value="c" className="pc">Gamma</TabPanel>
+      {props.extra}
+    </>
+  )
+  return props.value === undefined ? (
+    <Tabs defaultValue="a" onValueChange={props.onValueChange}>{panels}</Tabs>
+  ) : (
+    <Tabs value={props.value} onValueChange={props.onValueChange}>{panels}</Tabs>
+  )
+}
+
+describe('Tabs: paneles findable (hidden="until-found")', () => {
+  test('el panel oculto lleva until-found, sale del orden de Tab y del árbol, y no ocupa lugar; sin findable sigue hidden', async () => {
+    const c = await render(<FindableTabs />)
+    expect(q(c, '.pa').hasAttribute('hidden')).toBe(false)
+    expect(q(c, '.pa').tabIndex).toBe(0)
+    expect(q(c, '.pa').getAttribute('aria-hidden')).toBeNull()
+    const pb = q(c, '.pb')
+    expect(pb.getAttribute('hidden')).toBe('until-found')
+    expect(pb.tabIndex).toBe(-1)
+    expect(pb.getAttribute('aria-hidden')).toBe('true')
+    expect(style(pb).contentVisibility).toBe('hidden')
+    // Con relleno y borde propios (sin capa), el panel oculto mide 0.
+    expect(rect(pb).height).toBe(0)
+    expect(q(c, '.pc').getAttribute('hidden')).toBe('')
+    expect(style(q(c, '.pc')).display).toBe('none')
+  })
+
+  test('revelar el panel elige su pestaña con el evento beforematch; React no vuelve a ocultarlo', async () => {
+    const onValueChange = vi.fn()
+    const c = await render(<FindableTabs onValueChange={onValueChange} />)
+    reveal(q(c, '.pb'))
+    await expect.poll(() => q(c, '.tb').getAttribute('aria-selected')).toBe('true')
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    const [value, event] = onValueChange.mock.calls[0]!
+    expect(value).toBe('b')
+    expect(event).toBeInstanceOf(Event)
+    expect((event as Event).type).toBe('beforematch')
+    expect((event as Event).target).toBe(q(c, '.pb'))
+    await tick()
+    expect(q(c, '.pb').hasAttribute('hidden')).toBe(false)
+    expect(q(c, '.pb').tabIndex).toBe(0)
+    expect(q(c, '.pb').getAttribute('aria-hidden')).toBeNull()
+    expect(q(c, '.pa').getAttribute('hidden')).toBe('until-found')
+    // Y se puede volver a revelar el que quedó oculto.
+    reveal(q(c, '.pa'))
+    await expect.poll(() => q(c, '.ta').getAttribute('aria-selected')).toBe('true')
+    expect(q(c, '.pb').getAttribute('hidden')).toBe('until-found')
+  })
+
+  test('elegir con clic deja la anterior en until-found y la elegida sin hidden', async () => {
+    const c = await render(<FindableTabs />)
+    await userEvent.click(q(c, '.tb'))
+    expect(q(c, '.pb').hasAttribute('hidden')).toBe(false)
+    expect(q(c, '.pa').getAttribute('hidden')).toBe('until-found')
+    await userEvent.click(q(c, '.tc'))
+    expect(q(c, '.pb').getAttribute('hidden')).toBe('until-found')
+    expect(q(c, '.pc').hasAttribute('hidden')).toBe(false)
+  })
+
+  test('controladas: onValueChange recibe beforematch; si la app no cambia value, el panel vuelve a ocultarse', async () => {
+    const vetoed = vi.fn()
+    const c = await render(<FindableTabs value="a" onValueChange={vetoed} />)
+    reveal(q(c, '.pb'))
+    expect(vetoed).toHaveBeenCalledWith('b', expect.objectContaining({ type: 'beforematch' }))
+    await expect.poll(() => q(c, '.pb').getAttribute('hidden')).toBe('until-found')
+    expect(q(c, '.ta').getAttribute('aria-selected')).toBe('true')
+
+    function Controlled() {
+      const [value, setValue] = useState('a')
+      return <FindableTabs value={value} onValueChange={(v) => setValue(v)} />
+    }
+    const d = await render(<Controlled />)
+    reveal(q(d, '.pb'))
+    await expect.poll(() => q(d, '.tb').getAttribute('aria-selected')).toBe('true')
+    await tick()
+    expect(q(d, '.pb').hasAttribute('hidden')).toBe(false)
+  })
+
+  test('el beforematch de un panel anidado no elige la pestaña de afuera', async () => {
+    const onValueChange = vi.fn()
+    const nested = (
+      <TabPanel value="d" findable className="pd">
+        <span className="inner">Interior</span>
+      </TabPanel>
+    )
+    const c = await render(<FindableTabs onValueChange={onValueChange} extra={nested} />)
+    q(c, '.inner').dispatchEvent(new Event('beforematch', { bubbles: true }))
+    await tick()
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  test('con unmount (desde JavaScript, los tipos lo impiden) gana unmount: hidden común', async () => {
+    const props = { unmount: true, findable: true } as unknown as { unmount: true }
+    const c = await render(
+      <Tabs defaultValue="a">
+        <TabList aria-label="X"><Tab value="a">A</Tab><Tab value="b">B</Tab></TabList>
+        <TabPanel value="a">A</TabPanel>
+        <TabPanel value="b" className="pb" {...props}><input aria-label="Y" /></TabPanel>
+      </Tabs>,
+    )
+    expect(q(c, '.pb').getAttribute('hidden')).toBe('')
+    expect(q(c, '.pb').childElementCount).toBe(0)
+    // @ts-expect-error findable necesita el contenido montado
+    void (<TabPanel value="z" unmount findable />)
+  })
+
+  test('HTML del servidor: hidden común; al hidratar pasa a until-found sin errores', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const ui = <FindableTabs />
+    const host = document.createElement('div')
+    // hydrate() monta `<>{ui}<Hydrated /></>`: la misma forma de árbol para que coincidan los useId.
+    const Sibling = () => null
+    const html = renderToString(<>{ui}<Sibling /></>)
+    expect(html).not.toContain('until-found')
+    host.innerHTML = html
+    document.body.append(host)
+    try {
+      expect(q(host, '.pb').getAttribute('hidden')).toBe('')
+      const { root, recoverable } = await hydrate(host, ui)
+      expect(recoverable).toEqual([])
+      expect(q(host, '.pb').getAttribute('hidden')).toBe('until-found')
+      expect(q(host, '.pc').getAttribute('hidden')).toBe('')
+      expect(errors).not.toHaveBeenCalled()
+      root.unmount()
+    } finally {
+      host.remove()
+      errors.mockRestore()
+    }
   })
 })
 

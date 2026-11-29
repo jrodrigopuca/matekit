@@ -260,7 +260,19 @@
     cursor: default;
   }
 
-  /* --- Panel --- */
+  /* --- Panel ---
+     `hidden="until-found"` (TabPanel `findable`) no es `display: none`: el navegador oculta solo el
+     contenido (`content-visibility: hidden`) y la caja queda. Sin relleno, margen, borde ni alto, el
+     panel oculto no ocupa lugar aunque la app le dé relleno con una clase propia (sin capa): por eso
+     `!important`, que en una capa gana a lo que no la tiene, como el `display: none` de `hidden`. */
+  .mk-tab-panel[hidden='until-found' i] {
+    padding: 0 !important;
+    margin: 0 !important;
+    border-width: 0 !important;
+    block-size: 0 !important;
+    min-block-size: 0 !important;
+    outline: none !important;
+  }
   .mk-tab-panel:focus-visible {
     outline: var(--md-sys-state-focus-indicator-thickness) solid var(--md-sys-color-secondary);
     outline-offset: calc(-1 * var(--md-sys-state-focus-indicator-thickness));

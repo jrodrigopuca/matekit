@@ -17,6 +17,11 @@
 //   de un formulario, el desplazamiento y lo que cargaron); `unmount` en un TabPanel desmonta su
 //   contenido mientras está oculto (para un panel pesado), pero deja el elemento del panel para que
 //   `aria-controls` siga apuntando a algo.
+// - `findable` en un TabPanel montado lo oculta con `hidden="until-found"` en lugar de `hidden`: la
+//   búsqueda en la página del navegador encuentra su texto, y al revelarlo (`beforematch`) las Tabs
+//   eligen esa pestaña con el evento nativo. React 19 escribe `hidden` como booleano (`hidden=""`,
+//   también en el HTML del servidor), así que el valor `until-found` se pone en un efecto de layout,
+//   después de cada commit en que el panel queda oculto. Actualización de 2026-11-29 del ADR-0023.
 //
 // Estado como el RadioGroup (ADR-0012): `value` (controlado) o `defaultValue` (no controlado), uno
 // de los dos obligatorio (sin JavaScript tiene que haber una elegida y no hay de dónde sacarla), y
@@ -26,6 +31,7 @@ import {
   createContext,
   use,
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -50,7 +56,12 @@ import { useTruncatedLabelWarning } from './tab-fit.ts'
 export type TabsActivation = 'automatic' | 'manual'
 export type TabsVariant = 'primary' | 'secondary'
 export type TabsLayout = 'fixed' | 'scrollable'
-export type TabsChangeEvent = MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLElement>
+/**
+ * The event that selected another tab: a click or a key on a tab (React events), or the browser's
+ * native `beforematch` `Event` when find in page reveals a `findable` panel (`event.type ===
+ * 'beforematch'`, `event.target` is the panel).
+ */
+export type TabsChangeEvent = MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLElement> | Event
 
 interface TabsContextValue {
   value: string
@@ -76,7 +87,11 @@ interface TabsBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultVal
    * focus and Enter or Space select (for panels that are slow to show). Defaults to `automatic`.
    */
   activation?: TabsActivation | undefined
-  /** Called when another tab is selected, with its value and the event (click or key). */
+  /**
+   * Called when another tab is selected, with its value and the event: a click or a key on a tab,
+   * or `beforematch` when find in page reveals a `findable` panel. Controlled, leaving `value` as
+   * it is vetoes the change, and a revealed panel is hidden again.
+   */
   onValueChange?: ((value: string, event: TabsChangeEvent) => void) | undefined
   /** Ref to the `<div>` that contains the list and the panels. */
   ref?: Ref<HTMLDivElement> | undefined
@@ -289,34 +304,113 @@ export function Tab(props: TabProps) {
 }
 
 /** No `id` or `aria-labelledby`: the component generates them from its tab. */
-export interface TabPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'aria-labelledby'> {
+interface TabPanelBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'aria-labelledby'> {
   /** Value of this panel's tab. */
   value: string
+  /** Ref to the `<div role="tabpanel">`. */
+  ref?: Ref<HTMLDivElement> | undefined
+}
+
+interface MountedTabPanel {
   /**
    * Unmounts the content while the tab is not selected (the empty panel stays, hidden). By default
    * the content stays mounted and hidden with `hidden`: it keeps what was typed in a form and the
    * state of its components. For a heavy panel that doesn't need to be kept. Watch out: a
    * `required` field in a hidden, mounted panel blocks form submission without being able to show
-   * itself; validate per tab or unmount what is not part of the form. Defaults to `false`.
+   * itself; validate per tab or unmount what is not part of the form. Cannot be combined with
+   * `findable`. Defaults to `false`.
    */
-  unmount?: boolean | undefined
-  /** Ref to the `<div role="tabpanel">`. */
-  ref?: Ref<HTMLDivElement> | undefined
+  unmount?: false | undefined
+  /**
+   * Lets the browser's find in page (Ctrl+F, ⌘F) and links to text fragments find the content while
+   * the tab is not selected: the panel is hidden with `hidden="until-found"` instead of `hidden`, and
+   * when the browser reveals a match the tab is selected through `onValueChange(value, event)` with
+   * the native `beforematch` event. For reference content split into tabs (a long page of tables).
+   * The hidden panel leaves the Tab order and is `aria-hidden`. In server-rendered HTML, before
+   * hydration, and in browsers without `beforematch`, it falls back to `hidden`. Requires the content
+   * to stay mounted, so it cannot be combined with `unmount`. Defaults to `false`.
+   */
+  findable?: boolean | undefined
 }
+interface UnmountedTabPanel {
+  /** See `unmount` above: the content is unmounted while the tab is not selected. */
+  unmount: true
+  /** An unmounted panel has nothing to find: `findable` requires `unmount` to be `false`. */
+  findable?: false | undefined
+}
+
+export type TabPanelProps = TabPanelBaseProps & (MountedTabPanel | UnmountedTabPanel)
+
+// `hidden="until-found"` sirve solo si el navegador avisa la revelación (`beforematch`): sin el
+// evento, la pestaña no se elegiría y el panel quedaría visible sin estar elegido.
+const supportsUntilFound = () => typeof HTMLElement !== 'undefined' && 'onbeforematch' in HTMLElement.prototype
 
 /**
  * A tab's panel: a `<div role="tabpanel">` named by its tab (`aria-labelledby`), hidden with
- * `hidden` while the tab is not selected. It is in the Tab order (`tabIndex={0}`, as APG recommends
- * when the panel doesn't start with a focusable element; `tabIndex` changes it).
+ * `hidden` (or `hidden="until-found"` with `findable`) while the tab is not selected. It is in the
+ * Tab order (`tabIndex={0}`, as APG recommends when the panel doesn't start with a focusable element;
+ * `tabIndex` changes it).
  */
 export function TabPanel(props: TabPanelProps) {
-  const { value, unmount = false, children, className, ...rest } = props
+  const { value, unmount = false, findable = false, children, className, tabIndex = 0, ref, ...rest } = props
   const ctx = useTabsContext('TabPanel')
   const selected = ctx.value === value
+  // Un panel desmontado no tiene nada que encontrar (los tipos ya lo impiden; desde JavaScript,
+  // `unmount` gana).
+  const untilFound = findable && !unmount
+  const panelRef = useRef<HTMLDivElement>(null)
+  const mergedRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, panelRef), [ref])
+
+  // React escribe `hidden=""` cuando la prop pasa a verdadera; acá se cambia por `until-found` en
+  // el mismo commit, antes de pintar. Si el panel sigue oculto y React no lo toca, el atributo queda.
+  // La limpieza vuelve a `hidden=""` solo si el atributo sigue en `until-found` (dejar `findable`
+  // con el panel oculto); si React o el navegador ya lo sacaron (elegido o revelado), no hace nada.
+  useLayoutEffect(() => {
+    const el = panelRef.current
+    if (!el || !untilFound || selected || !supportsUntilFound()) return
+    el.setAttribute('hidden', 'until-found')
+    return () => {
+      if (el.getAttribute('hidden') === 'until-found') el.setAttribute('hidden', '')
+    }
+  }, [untilFound, selected])
+
+  // El último estado para el oyente nativo, que se registra una vez por panel.
+  const latest = useRef({ select: ctx.select, selected })
+  useLayoutEffect(() => {
+    latest.current = { select: ctx.select, selected }
+  })
+
+  // El navegador avisa con `beforematch` (que burbujea) antes de sacar el atributo: se elige la
+  // pestaña por el camino normal. Si después de la tarea la pestaña no quedó elegida (controlada y
+  // vetada), el panel vuelve a ocultarse: React no lo haría, su prop `hidden` no cambió.
+  useEffect(() => {
+    const el = panelRef.current
+    if (!el || !untilFound) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onBeforeMatch = (event: Event) => {
+      if (event.target !== el) return // el de un panel anidado
+      latest.current.select(value, event)
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        if (!latest.current.selected && el.isConnected && !el.hasAttribute('hidden')) el.setAttribute('hidden', 'until-found')
+      })
+    }
+    el.addEventListener('beforematch', onBeforeMatch)
+    return () => {
+      el.removeEventListener('beforematch', onBeforeMatch)
+      clearTimeout(timer)
+    }
+  }, [untilFound, value])
+
+  const hiddenFindable = untilFound && !selected
   return (
     <div
-      tabIndex={0}
       {...rest}
+      ref={mergedRef}
+      // Con `until-found` el panel conserva su caja (`content-visibility: hidden` oculta solo el
+      // contenido): sin esto quedaría en el orden de Tab y en el árbol de accesibilidad, vacío.
+      tabIndex={hiddenFindable ? -1 : tabIndex}
+      aria-hidden={hiddenFindable ? true : rest['aria-hidden']}
       id={ctx.panelId(value)}
       aria-labelledby={ctx.tabId(value)}
       role="tabpanel"
