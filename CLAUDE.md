@@ -94,7 +94,10 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  y foco devuelto, con el motivo de cada pedido de cierre, y el aviso de capa sin
                  nombre) de Dialog, BottomSheet, SideSheet modal y ModalNavigationRail, ADR-0025,
                  ADR-0029, ADR-0034 y ADR-0035); typeahead.ts: la búsqueda por letra de
-                 MenuContent y Select (ADR-0036)
+                 MenuContent y Select (ADR-0036); group-label.tsx y group-label.css: la base de la
+                 etiqueta de grupo de MenuGroupLabel, SelectGroupLabel y SearchSuggestionGroupLabel
+                 (registro del id que nombra el grupo, clase `mk-group-label`, `as="li"`); el
+                 aspecto de sección del menú solo dentro de `.mk-menu` (ADR-0039, ADR-0036, ADR-0026)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja que importa la app: la fuente (src/fonts.css, generada) y styles-no-fonts.css
