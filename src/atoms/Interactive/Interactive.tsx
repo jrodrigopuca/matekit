@@ -30,6 +30,7 @@ export type RenderedProps = {
 
 /** With `href`, the element is an `<a>`. */
 export type LinkElementProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> & {
+  /** The link's destination: with it, the element is an `<a>`. */
   href: string
   render?: undefined
   /** Ref to the `<a>`. */

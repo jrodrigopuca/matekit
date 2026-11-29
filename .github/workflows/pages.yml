@@ -1,0 +1,73 @@
+# Publicación del sitio de documentación (el playground) en GitHub Pages:
+# https://jrodrigopuca.github.io/matekit/ (plan § "Playground como documentación", P4).
+# Construye con la base /matekit/ (pnpm docs:build) y despliega con las acciones oficiales de Pages.
+# Corre en cada push a main y a mano (workflow_dispatch). Pages se activa en la configuración del
+# repositorio (fuente: GitHub Actions); este flujo no la cambia.
+#
+# Las acciones están fijadas por commit, como en ci.yml; el comentario indica la versión.
+
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Lo mínimo para desplegar en Pages: leer el código, escribir en Pages y el token OIDC que pide
+# deploy-pages para verificar de dónde viene el artefacto.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un despliegue a la vez; uno en curso no se cancela (quedaría el sitio a medio publicar), el
+# siguiente espera.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Construir el sitio
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Node 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      # La versión de pnpm sale del campo packageManager de package.json.
+      - name: pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      # Los datos de API (playground/generated/api.json) se versionan y tests/api.test.ts los
+      # comprueba en ci.yml: acá se usan tal cual.
+      - name: Construir con la base /matekit/
+        run: pnpm docs:build
+
+      - name: Subir el sitio
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist/docs
+
+  deploy:
+    name: Desplegar en Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Desplegar
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -21,6 +21,7 @@ El paquete se publicará como `@matekit/react` (ver
 | [11-disposicion-adaptable-compose.md](11-disposicion-adaptable-compose.md) | Disposición adaptable en Compose: clases de tamaño de ventana, scaffolds de paneles, navegación adaptable, escala de espaciado y qué traer al ítem 13 |
 | [12-revision-ux-ui.md](12-revision-ux-ui.md) | Revisión de UX/UI antes de cerrar el conjunto: coherencia para el usuario final y para quien programa, fidelidad a Expressive, hallazgos por severidad |
 | [13-playground-documentacion.md](13-playground-documentacion.md) | Playground como sitio de documentación (P1 del plan): plantilla de página de componente, navegación por tarea, búsqueda de páginas y props, cabecera y apariencia, pantallas chicas, qué pasa con `strings-es.ts` y el reparto entre P2 y P3; maquetas en [data/playground-mockups/](data/playground-mockups/) |
+| [14-tipografia.md](14-tipografia.md) | Tipografía (F1 del plan): qué familia usan Material 3 y Expressive según el kit, Compose y `@material/web`; Roboto, Roboto Flex, Google Sans Flex, Google Sans y la pila del sistema comparadas (licencia, ejes, tamaños, escrituras, métricas); quién carga la fuente, privacidad, respaldo ajustado y pruebas |
 | [data/color-schemes.csv](data/color-schemes.csv) | Los 49 roles de color, claro y oscuro |
 | [tools/extraccion-pendiente.md](tools/extraccion-pendiente.md) | Ids de nodos consultados y cómo repetir la extracción |
 

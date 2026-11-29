@@ -53,6 +53,7 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
 | Formas decorativas (entrega 1): portación de `androidx.graphics.shapes`, 35 formas y átomo Shape | átomo | ADR-0011; universal, recorta con `mask-image` (se estira al tamaño del elemento); `pnpm shapes` genera `shapes/material-shapes.json`, el tipo `ShapeName`, `SHAPES` y las máscaras; resuelto por agente el 2026-11-25 |
 | LoadingIndicator (formas decorativas, entrega 2): portación de `Morph` | molécula | ADR-0011; universal, SVG con SMIL (`<animate>` y `<animateTransform>`) sin JavaScript; indeterminado (7 formas, giro y resorte de Compose, a menos de 0,2 dp de Compose) y determinado (`value`); `contained`; con movimiento reducido, quieto en la primera forma y latiendo en opacidad con el mismo latido que los indicadores de progreso (`src/internal/activity-pulse.css`, ajuste del 2026-11-25), el determinado sin latir; `pnpm shapes` genera `loading-indicator-data.ts`; resuelto por agente y revisado el 2026-11-25 |
 | LinearProgressIndicator y CircularProgressIndicator | molécula | ADR-0013; universales, SVG y CSS sin JavaScript: el lineal calcula los tramos con `100cqw` (se adapta a cualquier ancho, onda de 40 y 20 px sin estirarse, RTL girando 180° como Compose) y el circular usa guiones con `pathLength`; determinado (`value`, con transición de 500 ms) e indeterminado (tiempos de `ProgressIndicator.kt`), plano y `wavy` (onda entre 10 % y 95 %, desplazamiento de una onda por segundo, contornos del circular con `pnpm shapes`), `thickness` 4 u 8, separación de 4 y punto final que se achica; con movimiento reducido, sin desplazamientos y el indeterminado quieto latiendo en opacidad; en WebKit la onda del circular cambia sin transición (sin propiedad CSS `d`); conflictos con el kit en `07-jetpack-compose.md`; resuelto por agente el 2026-11-25 |
+| Playground como documentación, P2: infraestructura y pilotos | playground | ADR-0037; `pnpm docs:api` genera `playground/generated/api.json` desde los `.d.ts` que emite tsc (analizador propio, formas solo cuando cambia el elemento, defaults de la frase del JSDoc, variables CSS del JSDoc validadas contra el CSS) y `tests/api.test.ts` lo frena si quedó viejo; armazón en `playground/App.tsx` y `playground/site/` con TopAppBar (búsqueda `Search` sobre páginas, props y secciones con `/` y Ctrl/Cmd+K; tema; Appearance como SideSheet standard o BottomSheet con tema, contraste, paleta, movimiento y dirección sobre `<html>`, guardado en localStorage), rutas `#pagina/seccion?parametros` con los `#id` de siempre, raíz en Introduction, "Page not found", foco al `<h1>` (después de cerrarse una capa modal), grupos por tarea en `playground/registry.tsx`, índice "On this page" (al costado o plegado según el ancho del contenido) y anterior/siguiente; `ComponentPage` y `GuidePage` con ejemplos en `playground/examples/<id>/` (`?raw`, copiar, límite de error) importando de `@matekit/react` por alias; pilotos Button, Select, Dialog, Introduction y Localization (con `strings-es.ts` movido a `examples/localization/es.ts`); las otras 32 páginas montadas con "Not migrated yet"; `pnpm docs:build` con base `/matekit/` y `.github/workflows/pages.yml` (acciones oficiales de Pages fijadas por commit), comprobado sirviendo `dist/docs` bajo `/matekit/`; sin desborde a 320, claro y oscuro; resuelto por agente el 2026-11-29 |
 
 ## Orden y motivo
 
@@ -82,7 +83,7 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
       contraste mínimo verificado (`src/test/contrast.test.tsx`).
 - [ ] Pruebas en navegador que cubren lo anterior; `pnpm typecheck` y `pnpm test` en verde;
       una prueba de falsación hecha.
-- [ ] Página en el playground; exportado en `src/index.ts`; CSS importado en `src/styles.css`.
+- [ ] Página en el playground con la plantilla (`ComponentDoc` y `ComponentPage`, ejemplos en `playground/examples/<id>/`, entrada en `playground/registry.tsx`; ver `CLAUDE.md` § Playground) y `pnpm docs:api` corrido; exportado en `src/index.ts`; CSS importado en `src/styles.css`.
 - [ ] Datos nuevos o conflictos anotados en `docs/research/`; decisiones que cuesten
       revertir, como ADR.
 - [ ] Sin commits. Entrega: resumen, archivos cambiados, mensaje de commit propuesto,
@@ -624,12 +625,49 @@ página (qué es y cuándo usarlo, ejemplos vivos con su código, API generada, 
 accesibilidad, decisiones con enlace al ADR, y dónde quedan las matrices de estados), navegación (grupos,
 búsqueda entre páginas y props, orden), pantallas chicas, tema y controles de la cabecera. Entrega: una
 especificación y maquetas como archivos locales.
-**P2. Infraestructura y páginas piloto** (agente senior-dev). Script que genera los datos de API desde las
+**P2. Infraestructura y páginas piloto** (agente senior-dev; hecho el 2026-11-29, ver "Hecho" y ADR-0037). Script que genera los datos de API desde las
 declaraciones (ADR nuevo), ejemplos en archivos propios mostrados con su código fuente (`?raw`, así el
 código que se ve es el que corre), la plantilla y la navegación de P1, y tres páginas piloto (Button,
 Select, Dialog) con prueba de que la API generada coincide con los tipos.
 **P3. El resto de las páginas** con la plantilla, en inglés (incluye `playground/strings-es.ts`: decidir en
 P1 si queda como ejemplo de traducción).
+**P4. Publicación en GitHub Pages** en `https://jrodrigopuca.github.io/matekit/` (decidido con el autor el
+2026-11-29). El flujo de despliegue (build del playground con la base `/matekit/` y la acción oficial de Pages)
+se prepara en P2; activar Pages en la configuración del repositorio lo hace el autor. Los avisos de la
+librería siguen enlazando al catálogo del repositorio (`CATALOG_URL`), donde viven el código y la
+documentación (confirmado con el autor el 2026-11-29).
+
+Respuestas del autor a la especificación de P1 (`docs/research/13-playground-documentacion.md`, 2026-11-29):
+grupos por tarea con la capa como insignia; la raíz sin `#` muestra Introduction; los enlaces de los avisos
+van al catálogo del repositorio.
+
+### Tipografía: qué fuentes y quién las carga (anotado con el autor el 2026-11-29; prioridad alta)
+
+El autor lo marcó como muy importante y no debe quedar de lado: decidir antes de publicar el paquete (y antes
+de que el sitio de P4 sea la cara pública). Hoy no hay una decisión, solo un estado heredado:
+
+- Los tokens dicen `--md-ref-typeface-brand` y `--md-ref-typeface-plain` = `Roboto, system-ui, sans-serif`
+  (`src/tokens/typescale.css`, del kit: Roboto en todos los estilos, `docs/research/03-tokens.md`), con pesos
+  400, 500 y 600 (el 600 es de los estilos "emphasized" de Expressive).
+- **La librería no carga ninguna fuente**: si la app no trae Roboto, se ve `system-ui`. Solo el playground la
+  pide a Google Fonts (`playground/index.html`, Roboto 400/500/600 por CDN).
+- Las pruebas evitan depender de la fuente porque la del CI (Linux) es más ancha (CLAUDE.md, Pruebas).
+- Los iconos no son fuente (SVG generados, ADR-0006), así que no entran acá.
+
+**F1. Decidir y aplicar** (con un ADR; investigación con fuentes verificadas, no de memoria):
+- **Qué familia o familias:** Roboto (la del kit), Roboto Flex (variable: peso, ancho, tamaño óptico y grado
+  en un solo archivo; útil para los "emphasized" y el grado de tema oscuro), la tipografía de marca que use
+  Material 3 Expressive hoy (verificar cuál es y su licencia), o una pila del sistema; una o dos familias
+  (marca y texto, como separan los tokens).
+- **Quién la carga:** nosotros (la librería trae `@font-face` y archivos propios, o un paquete aparte como
+  `@matekit/fonts`), la app (documentado, con la variable para cambiarla y un respaldo bien elegido), o un
+  término medio (CSS opcional `@matekit/react/fonts.css`, como `shapes.css`). Pesa: tamaño del paquete,
+  licencia (OFL), privacidad (un CDN de terceros hace pedidos desde el navegador del usuario: RGPD),
+  rendimiento (`font-display`, subconjuntos por idioma, `preload`, ejes variables), SSR (salto al cargar,
+  `size-adjust` en el respaldo para que no se mueva el diseño) y temas (cambiar la fuente con la variable).
+- **Pruebas:** si la fuente se fija, cargarla también en las pruebas para que el CI y el local midan igual, y
+  revisar si alguna prueba puede volver a medir texto.
+- **Sitio (P4):** que use la decisión final (no un CDN de terceros si se decide no depender de uno).
 
 ### Adaptabilidad: lo que falta para decir "responsive" sin asteriscos (anotado con el autor el 2026-11-28)
 

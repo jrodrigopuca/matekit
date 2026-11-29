@@ -4,6 +4,7 @@ import '../src/styles.css'
 import '../src/tokens/palettes/index.css'
 import '../src/shapes.css'
 import './playground.css'
+import './site/site.css'
 import { App } from './App.tsx'
 
 const root = document.getElementById('root')

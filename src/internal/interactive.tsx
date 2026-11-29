@@ -48,6 +48,12 @@ export interface LinkModeExclusions {
  * three forms of ADR-0010. Only the `<button>` form accepts `selected` and `disabled`.
  */
 export type ToggleButtonOrLinkProps<Own> =
-  | (Own & { selected?: boolean | undefined } & Omit<ButtonElementProps, keyof Own | 'selected'>)
+  | (Own & {
+      /**
+       * Makes it a toggle button (`aria-pressed`), selected or not; when undefined, a plain button.
+       * Only in the `<button>` form.
+       */
+      selected?: boolean | undefined
+    } & Omit<ButtonElementProps, keyof Own | 'selected'>)
   | (Own & LinkModeExclusions & Omit<LinkElementProps, keyof Own | keyof LinkModeExclusions>)
   | (Own & LinkModeExclusions & Omit<RenderElementProps, keyof Own | keyof LinkModeExclusions>)

@@ -1,20 +1,27 @@
 import { useState } from 'react'
-import { Button, type ButtonShape, type ButtonSize, type ButtonVariant } from '../../src/index.ts'
-import { AddIcon, StarIcon } from '../../src/index.ts'
+import { AddIcon, Button, StarIcon, type ButtonShape, type ButtonSize, type ButtonVariant } from '@matekit/react'
+import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
+import { exampleFiles } from '../site/Example.tsx'
+import { BoolKnob, EnumKnob, Knobs, TextKnob, TryItStage } from '../site/Knobs.tsx'
+
+const ex = exampleFiles(
+  import.meta.glob('../examples/button/*.tsx', { eager: true, import: 'default' }),
+  import.meta.glob('../examples/button/*.tsx', { eager: true, import: 'default', query: '?raw' }),
+)
 
 const VARIANTS: ButtonVariant[] = ['filled', 'tonal', 'outlined', 'elevated', 'text']
 const SIZES: ButtonSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
 const SHAPES: ButtonShape[] = ['round', 'square']
 type Toggle = 'none' | 'off' | 'on'
 
-export function ButtonPage() {
+function TryIt() {
   const [variant, setVariant] = useState<ButtonVariant>('filled')
   const [size, setSize] = useState<ButtonSize>('sm')
   const [shape, setShape] = useState<ButtonShape>('round')
   const [toggle, setToggle] = useState<Toggle>('none')
   const [withIcon, setWithIcon] = useState(true)
   const [disabled, setDisabled] = useState(false)
-  const [label, setLabel] = useState('Etiqueta')
+  const [label, setLabel] = useState('Label')
   const [clicks, setClicks] = useState(0)
 
   const selected = toggle === 'none' ? undefined : toggle === 'on'
@@ -32,100 +39,82 @@ export function ButtonPage() {
 
   return (
     <>
-      <section className="pg-section">
-        <h2>Interactivo</h2>
-        <div className="pg-controls">
-          <Select label="Estilo" value={variant} options={VARIANTS} onChange={setVariant} />
-          <Select label="Tamaño" value={size} options={SIZES} onChange={setSize} />
-          <Select label="Forma" value={shape} options={SHAPES} onChange={setShape} />
-          <Select
-            label="Toggle"
-            value={toggle}
-            options={['none', 'off', 'on'] as Toggle[]}
-            names={{ none: 'No es toggle', off: 'Sin seleccionar', on: 'Seleccionado' }}
-            onChange={setToggle}
-          />
-          <label className="pg-field">
-            Texto
-            <input value={label} onChange={(e) => setLabel(e.target.value)} />
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={withIcon} onChange={(e) => setWithIcon(e.target.checked)} />
-            Icono
-          </label>
-          <label className="pg-check">
-            <input type="checkbox" checked={disabled} onChange={(e) => setDisabled(e.target.checked)} />
-            Deshabilitado
-          </label>
-        </div>
-        <div className="pg-stage">
-          <Button
-            variant={variant}
-            size={size}
-            shape={shape}
-            selected={selected}
-            disabled={disabled}
-            onClick={() => {
-              setClicks((n) => n + 1)
-              if (toggle !== 'none') setToggle(toggle === 'on' ? 'off' : 'on')
-            }}
-          >
-            {withIcon && <AddIcon />}
-            {label}
-          </Button>
-        </div>
-        <p className="pg-hint">
-          Clics: {clicks}. Probá el teclado (Tab, Espacio) para ver el anillo de foco; mantené
-          apretado para ver el cambio de forma y la onda.
-        </p>
-        <pre className="pg-code">{code}</pre>
-      </section>
+      <Knobs>
+        <EnumKnob label="Variant" value={variant} options={VARIANTS} onChange={setVariant} />
+        <EnumKnob label="Size" value={size} options={SIZES} onChange={setSize} />
+        <EnumKnob label="Shape" value={shape} options={SHAPES} onChange={setShape} />
+        <EnumKnob<Toggle>
+          label="Toggle"
+          value={toggle}
+          options={['none', 'off', 'on']}
+          names={{ none: 'Not a toggle', off: 'Unselected', on: 'Selected' }}
+          onChange={setToggle}
+        />
+        <TextKnob label="Label" value={label} onChange={setLabel} />
+        <BoolKnob label="Icon" value={withIcon} onChange={setWithIcon} />
+        <BoolKnob label="Disabled" value={disabled} onChange={setDisabled} />
+      </Knobs>
+      <TryItStage code={code} log={<p className="site-caption" aria-live="polite">Clicks: {clicks}</p>}>
+        <Button
+          variant={variant}
+          size={size}
+          shape={shape}
+          selected={selected}
+          disabled={disabled}
+          onClick={() => {
+            setClicks((n) => n + 1)
+            if (toggle !== 'none') setToggle(toggle === 'on' ? 'off' : 'on')
+          }}
+        >
+          {withIcon && <AddIcon />}
+          {label}
+        </Button>
+      </TryItStage>
+    </>
+  )
+}
 
-      <section className="pg-section">
-        <h2>Estilos y estados</h2>
-        <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(6, max-content)' }}>
-          <span />
-          {['Común', 'Cuadrado', 'Seleccionado', 'Sin seleccionar', 'Deshabilitado'].map((h) => (
-            <span key={h} className="pg-col-head">{h}</span>
-          ))}
-          {VARIANTS.map((v) => (
-            <Row key={v} variant={v} />
-          ))}
-        </div>
-      </section>
-
-      <section className="pg-section" id="como-enlace">
-        <h2>Como enlace</h2>
-        <p className="pg-hint">
-          Con <code>href</code> (o <code>render=&#123;&lt;Link href="…" /&gt;&#125;</code>) es un{' '}
-          <code>&lt;a&gt;</code> que se ve igual que el <code>&lt;button&gt;</code>: abre en otra pestaña
-          con el menú contextual y Enter lo sigue. No admite <code>selected</code> ni{' '}
-          <code>disabled</code> (ADR-0010).
-        </p>
-        <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(3, max-content)' }}>
-          <span />
-          {['<button>', '<a href>'].map((h) => (
-            <span key={h} className="pg-col-head">{h}</span>
-          ))}
-          {VARIANTS.map((v) => (
-            <LinkRow key={v} variant={v} />
-          ))}
-        </div>
-      </section>
-
-      <section className="pg-section">
-        <h2>Tamaños</h2>
-        {SHAPES.map((s) => (
-          <div key={s} className="pg-row">
-            {SIZES.map((z) => (
-              <Button key={z} size={z} shape={s}>
-                <StarIcon />
-                {z}
-              </Button>
-            ))}
-          </div>
+// Banco de pruebas: las matrices de antes, en inglés, con sus ids del DOM (`como-enlace`).
+function TestBench() {
+  return (
+    <>
+      <h3>Styles and states</h3>
+      <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(6, max-content)' }}>
+        <span />
+        {['Default', 'Square', 'Selected', 'Unselected', 'Disabled'].map((h) => (
+          <span key={h} className="pg-col-head">
+            {h}
+          </span>
         ))}
-      </section>
+        {VARIANTS.map((v) => (
+          <Row key={v} variant={v} />
+        ))}
+      </div>
+
+      <h3 id="como-enlace">As a link</h3>
+      <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(3, max-content)' }}>
+        <span />
+        {['<button>', '<a href>'].map((h) => (
+          <span key={h} className="pg-col-head">
+            {h}
+          </span>
+        ))}
+        {VARIANTS.map((v) => (
+          <LinkRow key={v} variant={v} />
+        ))}
+      </div>
+
+      <h3>Sizes</h3>
+      {SHAPES.map((s) => (
+        <div key={s} className="pg-row">
+          {SIZES.map((z) => (
+            <Button key={z} size={z} shape={s}>
+              <StarIcon />
+              {z}
+            </Button>
+          ))}
+        </div>
+      ))}
     </>
   )
 }
@@ -137,13 +126,22 @@ function Row({ variant }: { variant: ButtonVariant }) {
   return (
     <>
       <span className="pg-row-head">{variant}</span>
-      <span><Button variant={variant}><AddIcon />Etiqueta</Button></span>
-      <span><Button variant={variant} shape="square">Cuadrado</Button></span>
+      <span>
+        <Button variant={variant}>
+          <AddIcon />
+          Label
+        </Button>
+      </span>
+      <span>
+        <Button variant={variant} shape="square">
+          Square
+        </Button>
+      </span>
       <span>
         {togglable && (
           <Button variant={variant} selected={on} onClick={() => setOn(!on)}>
             <StarIcon filled={on} />
-            Favorito
+            Favorite
           </Button>
         )}
       </span>
@@ -151,11 +149,15 @@ function Row({ variant }: { variant: ButtonVariant }) {
         {togglable && (
           <Button variant={variant} selected={off} onClick={() => setOff(!off)}>
             <StarIcon filled={off} />
-            Favorito
+            Favorite
           </Button>
         )}
       </span>
-      <span><Button variant={variant} disabled>Deshabilitado</Button></span>
+      <span>
+        <Button variant={variant} disabled>
+          Disabled
+        </Button>
+      </span>
     </>
   )
 }
@@ -164,35 +166,118 @@ function LinkRow({ variant }: { variant: ButtonVariant }) {
   return (
     <>
       <span className="pg-row-head">{variant}</span>
-      <span><Button variant={variant}><AddIcon />Ver detalle</Button></span>
-      <span><Button variant={variant} href="#button"><AddIcon />Ver detalle</Button></span>
+      <span>
+        <Button variant={variant}>
+          <AddIcon />
+          View details
+        </Button>
+      </span>
+      <span>
+        <Button variant={variant} href="#button">
+          <AddIcon />
+          View details
+        </Button>
+      </span>
     </>
   )
 }
 
-function Select<T extends string>({
-  label,
-  value,
-  options,
-  names,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: readonly T[]
-  names?: Partial<Record<T, string>>
-  onChange: (value: T) => void
-}) {
-  return (
-    <label className="pg-field">
-      {label}
-      <select value={value} onChange={(e) => onChange(e.target.value as T)}>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {names?.[o] ?? o}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
+export const buttonDoc: ComponentDoc = {
+  components: ['Button'],
+  summary: (
+    <p>
+      Buttons let people take an action with one tap: save, send, create. With <code>href</code> it becomes a link that
+      looks the same.
+    </p>
+  ),
+  specUrl: 'https://m3.material.io/components/buttons/overview',
+  overview: ex.Overview!,
+  whenToUse: {
+    use: [
+      'The main action of a screen or a dialog (one filled button per screen).',
+      'Secondary actions next to it, with less emphasis: tonal, outlined or text.',
+      'A toggle that stays on, like Star or Follow (with selected).',
+      <>Navigation that should look like an action, with <code>href</code> or a router link.</>,
+    ],
+    instead: [
+      <><a href="#icon-button">IconButton</a> when an icon says it all (in a toolbar or an app bar).</>,
+      <><a href="#fab">FAB</a> for the single most important action of a screen, floating above the content.</>,
+      <><a href="#button-group">ButtonGroup</a> for a set of related options, like a segmented control.</>,
+      <><a href="#chips">Chips</a> for filters, choices or suggestions.</>,
+    ],
+  },
+  examples: [
+    { id: 'variants', title: 'Variants', description: <p>Five styles, from most to least emphasis.</p>, file: ex.Variants! },
+    {
+      id: 'sizes-and-shape',
+      title: 'Sizes and shape',
+      description: <p>Material 3 Expressive sizes from 32 to 136 px tall, round or square. Pressed, any button turns square.</p>,
+      file: ex.SizesAndShape!,
+    },
+    {
+      id: 'toggle',
+      title: 'Toggle',
+      description: (
+        <p>
+          With <code>selected</code> it is a toggle button: announced as pressed or not, square and filled when selected.
+          The <code>text</code> style has no toggle version.
+        </p>
+      ),
+      file: ex.Toggle!,
+    },
+    {
+      id: 'as-a-link',
+      title: 'As a link',
+      description: (
+        <p>
+          With <code>href</code> it renders an <code>&lt;a&gt;</code>: it opens in a new tab from the context menu and Enter
+          follows it. Links have no <code>selected</code> or <code>disabled</code>.
+        </p>
+      ),
+      file: ex.AsALink!,
+    },
+  ],
+  tryIt: TryIt,
+  accessibility: {
+    keyboard: {
+      rows: [
+        { keys: ['Tab'], actions: ['Moves focus to the button (and shows the focus ring).'] },
+        { keys: ['Enter', 'Space'], actions: ['Activates the button. On a link, only Enter follows it, as with any link.'] },
+      ],
+    },
+    notes: [
+      {
+        title: 'Name',
+        body: 'The text inside is the accessible name. A button with only an icon needs a name: use IconButton, whose label is required.',
+      },
+      {
+        title: 'Toggle',
+        body: (
+          <>
+            <code>selected</code> sets <code>aria-pressed</code>; leave it undefined for a plain button.
+          </>
+        ),
+      },
+      {
+        title: 'Disabled',
+        body: (
+          <>
+            A disabled button is native <code>disabled</code>: out of the Tab order and not announced as actionable. Links
+            can't be disabled; remove <code>href</code> instead (ARIA in HTML).
+          </>
+        ),
+      },
+      { title: 'Motion and contrast', body: 'The shape change and the ripple follow the motion scheme and reduced motion; in forced colors the button keeps a visible border.' },
+    ],
+  },
+  decisions: [
+    { text: <>A button, a link and a router link share one component with three forms: <code>href</code> or <code>render</code> choose the element.</>, adrs: [10, 20] },
+    { text: 'Universal: no state or effects, so it renders in a Server Component; states are CSS.', adrs: [3] },
+    { text: <><code>variant</code> names the style, as Material does; a toggle is <code>selected</code>, not a separate component.</>, adrs: [34] },
+  ],
+  testBench: TestBench,
+}
+
+export function ButtonPage() {
+  return <ComponentPage doc={buttonDoc} />
 }

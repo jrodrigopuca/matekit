@@ -19,7 +19,10 @@
     // Node ejecuta los .ts quitando los tipos, sin compilar: solo admite sintaxis que se
     // pueda borrar (nada de enum ni namespace) y los imports llevan la extensión .ts.
     "erasableSyntaxOnly": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+
+    // Los ejemplos del sitio importan de `@matekit/react` (el mismo alias que playground/vite.config.ts).
+    "paths": { "@matekit/react": ["./src/index.ts"] }
   },
   "include": ["scripts", "tests", "tokens", "src", "playground", "vitest.config.ts"]
 }

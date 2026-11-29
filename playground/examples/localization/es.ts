@@ -1,0 +1,26 @@
+// Spanish strings for every matekit component, the way an app would write them. Typed as
+// MatekitStrings, so the compiler flags a new default string that is still untranslated. Pass each
+// group to the component's props; plurals use Intl.PluralRules.
+
+import type { MatekitStrings } from '@matekit/react'
+
+const plural = new Intl.PluralRules('es')
+
+export const es: MatekitStrings = {
+  bottomSheet: { expandLabel: 'Expandir', collapseLabel: 'Contraer', closeLabel: 'Cerrar' },
+  fabMenu: { label: 'Más acciones' },
+  inputChip: { removeLabel: 'Quitar' },
+  modalNavigationRail: { label: 'Navegación', closeLabel: 'Cerrar la navegación' },
+  search: {
+    clearLabel: 'Borrar búsqueda',
+    closeLabel: 'Cerrar búsqueda',
+    loadingLabel: 'Buscando…',
+    emptyLabel: 'Sin resultados',
+    removeHint: 'Supr para quitar',
+    formatCount: (count) => (plural.select(count) === 'one' ? `${count} sugerencia` : `${count} sugerencias`),
+    formatRemoved: (text) => `Se quitó ${text}`,
+  },
+  sideSheet: { closeLabel: 'Cerrar', backLabel: 'Volver' },
+  snackbar: { closeLabel: 'Cerrar' },
+  splitButton: { label: 'Más opciones' },
+}

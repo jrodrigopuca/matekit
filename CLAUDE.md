@@ -28,7 +28,9 @@ Antes de decidir algo que cueste revertir, leer `docs/adr/README.md` y aplicar l
 
 | Comando | Qué hace |
 |---|---|
-| `pnpm dev` | Playground en `http://localhost:5175` (usa `src/` directamente) |
+| `pnpm dev` | Playground (el borrador del sitio de documentación) en `http://localhost:5175` (usa `src/` directamente) |
+| `pnpm docs:api` | Regenera `playground/generated/api.json`, los datos de API del sitio, desde los `.d.ts` que emite tsc (ADR-0037); `tests/api.test.ts` falla si quedó viejo |
+| `pnpm docs:build` | Construye el sitio en `dist/docs` con la base `/matekit/` (GitHub Pages, `.github/workflows/pages.yml`) |
 | `pnpm typecheck` | Verificación de tipos |
 | `pnpm lint:css` | Revisa que el CSS de componentes use tokens para color, movimiento, tipografía y espaciado (este último salvo en los archivos de `SPACING_PENDING`, ADR-0016) |
 | `pnpm test` | Pruebas de tokens, diagnósticos, textos por defecto e idioma del JSDoc público (Node) y de componentes (Vitest en Chrome) |
@@ -90,7 +92,7 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja única: importa tokens, átomos y componentes
-playground/      páginas de prueba manual, una por componente
+playground/      sitio de documentación en borrador y banco de pruebas manual (ver § Playground)
 docs/research/   datos extraídos del kit de Figma y de Jetpack Compose
 docs/diagnostics.md  catálogo de avisos y errores por código (en inglés: es salida de la librería)
 docs/adr/        decisiones de arquitectura
@@ -159,8 +161,8 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   `removeLabel` seguido de la etiqueta por `aria-labelledby`). Sin llamadas al cargar el módulo. `tests/strings.test.ts` (Node)
   falla si queda un texto escrito a mano en `src/` fuera de los `strings.ts` (letras del español, un
   literal en una clave o prop de texto, texto JSX, o una frase) o si un `strings.ts` no está en el
-  índice; los comentarios no cuentan. El playground pasa los textos en español desde
-  `playground/strings-es.ts`, como haría una app.
+  índice; los comentarios no cuentan. La traducción completa al español es el ejemplo de la página
+  Localization (`playground/examples/localization/es.ts`); las demás páginas usan los textos por defecto.
 - **Límites de destinos de la navegación (ADR-0029):** `NavigationBar` 5; `NavigationRail` contraído 7;
   expandido y `ModalNavigationRail`, sin límite (se desplazan); `NavigationSuite` 5 (en una ventana
   compacta es una barra) y 7 con `layout="rail"`. Iguales en toda ventana; por arriba, aviso
@@ -424,18 +426,44 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
 
 ## Playground
 
-**Documentación en inglés (decidido con el autor el 2026-11-29):** el playground es el borrador del sitio de
-documentación de `@matekit/react`. Los textos nuevos de las páginas van en inglés; las páginas existentes se
-pasan en los ítems P2 y P3 del plan, junto con la plantilla de documentación (hasta entonces conviven).
+**Sitio de documentación en inglés (decidido con el autor el 2026-11-29):** el playground es el borrador del sitio
+de `@matekit/react` (diseño en `docs/research/13-playground-documentacion.md`, maqueta en
+`docs/research/data/playground-mockups/`) y sigue siendo el banco de pruebas manual. Textos de las páginas y de los
+ejemplos en inglés; los comentarios de implementación del armazón (`playground/site/`), en español. Se publica en
+`https://jrodrigopuca.github.io/matekit/` con `.github/workflows/pages.yml` (P4; Pages lo activa el autor).
 
-Cada componente suma `playground/pages/NombrePage.tsx` (controles interactivos, matriz de
-estados) y una entrada en `PAGES` de `playground/App.tsx` con su id de URL (`#id`, no cambiarlo
-después: lo usan capturas y notas), `label` y `group`, la capa del componente en `src/` (`atoms`,
-`molecules`, `organisms`; `foundations` para disposición y tokens, `examples`). La navegación
-(`playground/PageNav.tsx`) se arma sola desde ahí, en el orden de `PAGES` dentro de cada grupo
-(alfabético). Revisarlo en tema claro y oscuro (la cabecera también elige paleta y nivel de
-contraste) y a 320 px sin desborde horizontal: una matriz ancha a propósito va en `.pg-grid` (o
-con `overflow-x: auto` propio), que se desplaza dentro de su contenedor y no la página.
+- **Registro:** cada página es una entrada de `PAGES` en `playground/registry.tsx`, en el orden de lectura: `id` de
+  URL (`#id`; **no cambiarlo**, lo usan capturas y notas), `label` (el nombre exportado si documenta un componente,
+  un nombre común si junta varios), `group` **por tarea** (`start`, `foundations`, `actions`, `inputs`,
+  `navigation`, `containment`, `feedback`, `examples`; la capa de `src/` va como insignia en la página, D4) y
+  `keywords` para la búsqueda. Dentro del grupo, orden conceptual (el principal primero), no alfabético: arma
+  "anterior y siguiente". La navegación, la búsqueda y el pager salen de ahí.
+- **Rutas:** `#pagina`, `#pagina/seccion` (el `id` de un `<h2>`/`<h3>` de la página) y `#pagina?parametros` (de
+  prueba, como `#dialog?open=basic`); la raíz sin hash es Introduction; un id desconocido muestra "Page not found".
+  Lógica pura en `playground/site/router.ts` (probada en `tests/site.test.ts`).
+- **Página de componente:** el módulo exporta un `ComponentDoc` (datos) y la página es
+  `<ComponentPage doc={…} />`, que fija el orden de las secciones (Overview, When to use, Anatomy, Examples, Try it,
+  API, Default strings, Accessibility, Diagnostics, Design decisions, Test bench) y no dibuja las vacías; el índice
+  "On this page" y la búsqueda salen de los mismos datos (`sectionsOf`). La API se dibuja de
+  `playground/generated/api.json`: tras cambiar props o su JSDoc, o sumar o retitular un ADR (los enlaces de
+  "Design decisions" salen de ahí), `pnpm docs:api` (si no, `pnpm test` falla). Los
+  avisos se leen de `docs/diagnostics.md` (solo se listan los códigos) y los textos por defecto, de
+  `defaultStrings`. Las guías usan `GuidePage` con su índice exportado (`introductionToc`).
+- **Ejemplos:** `playground/examples/<id-de-página>/<Nombre>.tsx` con `export default function`, cargados con los dos
+  `import.meta.glob` de `exampleFiles` (el módulo y su texto `?raw`): el código que se ve es el que corre. Importan de
+  `@matekit/react` (alias a `src/index.ts` en `playground/vite.config.ts` y en `paths` de `tsconfig.json`), así se
+  copian tal cual a una app. Reglas: en inglés, sin clases `pg-*` ni estado de la página, sin `strings-es`, hasta
+  unas 40 líneas, disposición con `Stack`. Cada bloque tiene su límite de error.
+- **Try it:** controles con `Knobs` (`EnumKnob`: ButtonGroup connected hasta 5 valores, Select si hay más;
+  `BoolKnob`: Switch; `TextKnob`: TextField) y `TryItStage`, cuyo código dice "Generated from the controls".
+- **Banco de pruebas:** las matrices de estados van en `testBench` (sección "Test bench" al final de la página),
+  **con los ids del DOM de siempre** (`como-enlace`, `pg-loading-matrix`, …) aunque el texto pase al inglés; los
+  parámetros de URL de prueba se nombran en `testBenchNote`. Una matriz ancha va en `.pg-grid` (o con
+  `overflow-x: auto` propio), que se desplaza dentro de su contenedor y no la página.
+- **Páginas sin pasar (P3):** se montan dentro de `NotMigratedPage` con su título y el aviso "Not migrated yet"; sus
+  textos siguen en español (`lang="es"`) y `playground/strings-es.ts` las sigue sirviendo hasta que se pasen.
+- **Revisar** en tema claro y oscuro (Appearance, en la cabecera, también elige paleta, contraste, movimiento y
+  dirección sobre `<html>`) y a 320 px sin desborde horizontal; a 390 y 1440 px contra la maqueta.
 
 Para revisar visualmente, usar el playground que el autor suele tener abierto en
 `http://localhost:5175` (recarga en caliente): comprobar con

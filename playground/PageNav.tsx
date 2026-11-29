@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type MouseEvent } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import {
   List,
   ListItem,
@@ -8,17 +8,13 @@ import {
   NavigationRailHeader,
   NavigationRailItem,
   NavigationRailItemLabel,
-  SearchIcon,
   Stack,
-  TextField,
-  TextFieldInput,
-  TextFieldLabel,
-  TextFieldLeading,
-} from '../src/index.ts'
+} from '@matekit/react'
 
 export interface NavEntry {
   id: string
   label: string
+  href: string
 }
 
 export interface NavGroup {
@@ -27,49 +23,26 @@ export interface NavGroup {
   entries: readonly NavEntry[]
 }
 
-/** Minúsculas y sin tildes, para que "disposicion" encuentre "Disposición". */
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-
-/** Grupos con las páginas cuyo nombre o id contiene el filtro; sin filtro, todos. */
-export function filterGroups(groups: readonly NavGroup[], filter: string): NavGroup[] {
-  const q = fold(filter.trim())
-  if (!q) return [...groups]
-  return groups
-    .map((g) => ({ ...g, entries: g.entries.filter((e) => fold(e.label).includes(q) || e.id.includes(q)) }))
-    .filter((g) => g.entries.length > 0)
-}
-
 interface PageNavProps {
   /**
    * `list` (por defecto): el panel lateral, un `<nav>` con una List por grupo. `rail`: el contenido
    * del `ModalNavigationRail` del menú de páginas en pantallas chicas (el rail ya pone el `<nav>`):
-   * el botón de cerrar y el filtro en el bloque superior, y por grupo un encabezado y sus
-   * `NavigationRailItem` sin icono.
+   * el botón de cerrar arriba y, por grupo, un encabezado y sus `NavigationRailItem` sin icono.
+   * La búsqueda de la cabecera reemplaza al filtro que tenía (D5): el panel queda como índice.
    */
   variant?: 'list' | 'rail'
   groups: readonly NavGroup[]
   current: string
-  filter: string
-  onFilterChange: (filter: string) => void
-  onNavigate: (id: string) => void
 }
 
-/** Un clic con modificador o con el botón del medio lo maneja el navegador (otra pestaña). */
-const opensElsewhere = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0
-
 /**
- * Navegación del playground: un filtro y los grupos de páginas, con enlaces y la página actual con
- * `aria-current="page"`. La usan el panel lateral (`list`) y el rail modal (`rail`).
+ * Navegación del sitio: los grupos por tarea (D4) con enlaces de hash y la página actual con
+ * `aria-current="page"`. Los enlaces navegan solos (cambian el hash); un clic con modificador abre
+ * otra pestaña como cualquier enlace.
  */
-export function PageNav({ variant = 'list', groups, current, filter, onFilterChange, onNavigate }: PageNavProps) {
+export function PageNav({ variant = 'list', groups, current }: PageNavProps) {
   const baseId = useId()
   const navRef = useRef<HTMLElement>(null)
-  const shown = filterGroups(groups, filter)
-  const count = shown.reduce((n, g) => n + g.entries.length, 0)
 
   // La página actual queda a la vista al montar (por ejemplo, al entrar por URL a una del final).
   // En el rail lo hace el foco inicial, que va al destino actual.
@@ -77,56 +50,21 @@ export function PageNav({ variant = 'list', groups, current, filter, onFilterCha
     navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
   }, [])
 
-  const navigate = (id: string) => (e: MouseEvent) => {
-    if (opensElsewhere(e)) return
-    e.preventDefault()
-    onNavigate(id)
-  }
-
-  const filterField = (
-    <search className="pg-nav-filter">
-      <TextField variant="outlined">
-        <TextFieldLeading>
-          <SearchIcon />
-        </TextFieldLeading>
-        <TextFieldLabel>Filtrar páginas</TextFieldLabel>
-        <TextFieldInput
-          type="search"
-          value={filter}
-          onChange={(e) => onFilterChange(e.target.value)}
-          onKeyDown={(e) => {
-            // Enter abre la primera página que coincide.
-            const first = shown[0]?.entries[0]
-            if (e.key === 'Enter' && filter.trim() && first) onNavigate(first.id)
-          }}
-        />
-      </TextField>
-    </search>
-  )
-  // Cantidad de resultados para lectores de pantalla, solo mientras se filtra.
-  const status = (
-    <p className="pg-nav-status" role="status">
-      {filter.trim() ? (count === 0 ? 'Ninguna página coincide.' : count === 1 ? '1 página' : `${count} páginas`) : ''}
-    </p>
-  )
-
   if (variant === 'rail') {
     return (
       <>
-        <NavigationRailHeader className="pg-nav-rail-header">
-          <ModalNavigationRailClose label="Cerrar páginas" />
-          {filterField}
+        <NavigationRailHeader>
+          <ModalNavigationRailClose label="Close navigation" />
         </NavigationRailHeader>
-        {status}
-        {shown.map((group) => {
+        {groups.map((group) => {
           const labelId = `${baseId}${group.id}`
           return (
             <div key={group.id} role="group" aria-labelledby={labelId} className="pg-nav-rail-group">
               <span id={labelId} className="pg-nav-group">
                 {group.label}
               </span>
-              {group.entries.map(({ id, label }) => (
-                <NavigationRailItem key={id} href={`#${id}`} current={id === current} onClick={navigate(id)}>
+              {group.entries.map(({ id, label, href }) => (
+                <NavigationRailItem key={id} href={href} current={id === current}>
                   <NavigationRailItemLabel>{label}</NavigationRailItemLabel>
                 </NavigationRailItem>
               ))}
@@ -138,11 +76,9 @@ export function PageNav({ variant = 'list', groups, current, filter, onFilterCha
   }
 
   return (
-    <nav ref={navRef} className="pg-nav" aria-label="Páginas del playground">
+    <nav ref={navRef} className="pg-nav" aria-label="Documentation">
       <Stack gap={200}>
-        {filterField}
-        {status}
-        {shown.map((group) => {
+        {groups.map((group) => {
           const labelId = `${baseId}${group.id}`
           return (
             <Stack key={group.id} gap={50}>
@@ -150,10 +86,10 @@ export function PageNav({ variant = 'list', groups, current, filter, onFilterCha
                 {group.label}
               </span>
               <List aria-labelledby={labelId}>
-                {group.entries.map(({ id, label }) => (
+                {group.entries.map(({ id, label, href }) => (
                   <ListItem key={id}>
                     <ListItemHeadline>
-                      <ListItemAction href={`#${id}`} current={id === current} onClick={navigate(id)}>
+                      <ListItemAction href={href} current={id === current}>
                         {label}
                       </ListItemAction>
                     </ListItemHeadline>
