@@ -1,7 +1,7 @@
 import { createRef, useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
-import { SideSheet, SideSheetClose, SideSheetTitle, type SideSheetModalProps } from './SideSheet.tsx'
+import { SideSheet, SideSheetClose, SideSheetTitle, type SideSheetCloseReason, type SideSheetModalProps } from './SideSheet.tsx'
 import { SideSheetActions, SideSheetBack, SideSheetContent, SideSheetHeader } from './SideSheetSlots.tsx'
 import { Button } from '../../molecules/Button/Button.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
@@ -35,11 +35,13 @@ function mixColor(role: string, percent: number): string {
 type HarnessProps = Omit<SideSheetModalProps, 'open' | 'onClose'> & {
   initialOpen?: boolean
   back?: boolean
-  onRequest?: () => void
+  onRequest?: (reason: SideSheetCloseReason) => void
   onBack?: () => void
+  /** Si el padre acepta los pedidos de cierre. */
+  accept?: boolean
 }
 
-function Harness({ initialOpen = false, back = false, onRequest, onBack, ...props }: HarnessProps) {
+function Harness({ initialOpen = false, back = false, onRequest, onBack, accept = true, ...props }: HarnessProps) {
   const [open, setOpen] = useState(initialOpen)
   return (
     <>
@@ -47,9 +49,9 @@ function Harness({ initialOpen = false, back = false, onRequest, onBack, ...prop
       <SideSheet
         {...props}
         open={open}
-        onClose={() => {
-          onRequest?.()
-          setOpen(false)
+        onClose={(reason) => {
+          onRequest?.(reason)
+          if (accept) setOpen(false)
         }}
       >
         <SideSheetHeader>
@@ -93,6 +95,7 @@ describe('SideSheet modal: apertura, cierre y accesibilidad', () => {
     expect(document.activeElement).toBe(q(c, '.mk-side-sheet-back'))
     await userEvent.keyboard('{Escape}')
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenCalledWith('escape')
     await expect.poll(() => (sheet(c) as HTMLDialogElement).open).toBe(false)
     expect(document.activeElement).toBe(q(c, '.opener'))
   })
@@ -107,10 +110,27 @@ describe('SideSheet modal: apertura, cierre y accesibilidad', () => {
     expect(onRequest).not.toHaveBeenCalled()
     await page.getByRole('button', { name: 'Close' }).click()
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenLastCalledWith('close-button')
     await userEvent.click(q(c, '.opener'))
     await expect.poll(() => (sheet(c) as HTMLDialogElement).open).toBe(true)
     await userEvent.click(sheet(c), { position: { x: -40, y: 20 } })
     expect(onRequest).toHaveBeenCalledTimes(2)
+    expect(onRequest).toHaveBeenLastCalledWith('scrim')
+  })
+
+  test("controlado, la app puede negarse a cerrar: recibe 'escape' y 'scrim', no cambia open y sigue abierto y modal", async () => {
+    const spy = vi.fn()
+    const c = await render(<Harness initialOpen accept={false} onRequest={spy} />)
+    const el = sheet(c) as HTMLDialogElement
+    expect(el.open).toBe(true)
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(el, { position: { x: -40, y: 20 } })
+    expect(spy.mock.calls).toEqual([['escape'], ['scrim']])
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    expect(el.open).toBe(true)
+    expect(el.matches(':modal')).toBe(true)
+    expect(el.hasAttribute('data-closing')).toBe(false)
+    expect(el.contains(document.activeElement)).toBe(true)
   })
 
   test('closeOnScrimClick={false}: el scrim no cierra', async () => {
@@ -321,7 +341,7 @@ describe('SideSheet modal: movimiento', () => {
 })
 
 describe('SideSheet standard', () => {
-  function Standard({ open = true, onClose }: { open?: boolean; onClose?: () => void }) {
+  function Standard({ open = true, onClose }: { open?: boolean; onClose?: (reason: SideSheetCloseReason) => void }) {
     return (
       <div style={{ display: 'flex', height: 400 }}>
         <main style={{ flex: 1 }}>Contenido</main>
@@ -363,15 +383,18 @@ describe('SideSheet standard', () => {
     expect(style(sheet(c)).borderLeftWidth).toBe('0px')
   })
 
-  test('el botón de cerrar llama a onClose; open={false} lo oculta', async () => {
+  test("el botón de cerrar pide cerrar (onClose('close-button')); open={false} lo oculta", async () => {
     const onClose = vi.fn()
-    await render(<Standard onClose={onClose} />)
+    const c = await render(<Standard onClose={onClose} />)
     await page.getByRole('button', { name: 'Close' }).click()
-    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(onClose.mock.calls).toEqual([['close-button']])
+    // Controlado: sigue visible hasta que el padre cambie `open`.
+    expect(sheet(c).hidden).toBe(false)
     const hidden = await render(<Standard open={false} />)
     expect(sheet(hidden).hidden).toBe(true)
     expect(style(sheet(hidden)).display).toBe('none')
   })
+
 })
 
 describe('SideSheet: props nativas y ref', () => {

@@ -18,11 +18,11 @@ import { assertRenderElement, cx } from './interactive.tsx'
 
 export interface NavigationItemOwnProps {
   /**
-   * Destino actual: pone `aria-current="page"` y muestra el indicador. Lo decide la
-   * aplicación (por ejemplo, comparando con la ruta actual). Si el elemento que se pasa en
-   * `render` ya pone `aria-current` (el `NavLink` de React Router), no hace falta.
+   * The current destination: sets `aria-current="page"` and shows the indicator. The app decides it
+   * (for example, comparing with the current route). Not needed if the `render` element already sets
+   * `aria-current` (React Router's `NavLink`). The same name as `ListItemAction` and `TabLink`.
    */
-  active?: boolean | undefined
+  current?: boolean | undefined
   /** Icono, etiqueta y, si hace falta, `Badge`. */
   children?: ReactNode
 }
@@ -38,11 +38,11 @@ export type NavigationItemProps = NavigationItemOwnProps &
  *   lleva `${base}-indicator`.
  */
 export function navigationItem(name: string, base: string, props: NavigationItemProps) {
-  const { active, className, children, ...rest } = props
-  const current = active ? { 'aria-current': 'page' as const } : {}
+  const { current, className, children, ...rest } = props
+  const ariaCurrent = current ? { 'aria-current': 'page' as const } : {}
   assertRenderElement(name, rest.render)
   return (
-    <Interactive {...current} {...rest} className={cx(base, className)}>
+    <Interactive {...ariaCurrent} {...rest} className={cx(base, className)}>
       <span className={`${base}-indicator`} aria-hidden="true" />
       <StateLayer />
       <Ripple />

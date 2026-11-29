@@ -162,3 +162,4 @@
 - Revisit if: hace falta abrir la vista docked al enfocar o controlar `open` desde afuera; los
   localizadores de las pruebas reconocen `<search>`; Safari en iOS no muestra el teclado al abrir la
   vista; o un proyecto necesita autocompletado en línea (`aria-autocomplete="both"`).
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `onValueChange` del `Search` recibe el evento como segundo argumento (`SearchChangeEvent`: el `change` del input, el `keydown` de Escape o Enter, el `click` del botón de borrar o de una sugerencia), como RadioGroup, Slider, ChipGroup, ButtonGroup y Tabs.

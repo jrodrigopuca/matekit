@@ -10,6 +10,7 @@ import {
   RichTooltipSupporting,
   RichTooltipTrigger,
   type RichTooltipContentProps,
+  type RichTooltipProps,
 } from './RichTooltip.tsx'
 import { HIDE_DELAY_MS, LONG_PRESS_MS, SHOW_DELAY_MS, TOUCH_DURATION_MS } from './tooltip-behavior.ts'
 import { Button } from '../../molecules/Button/Button.tsx'
@@ -335,6 +336,28 @@ describe('Tooltip: teclado', () => {
     expect(document.activeElement).toBe(button(c, 'Editar'))
   })
 
+  test("onOpenChange dice el motivo: 'focus', 'focus-out' y 'escape'", async () => {
+    const onOpenChange = vi.fn()
+    const c = await render(
+      <div style={{ padding: 80 }}>
+        <button id="before">Antes</button>
+        <Tooltip onOpenChange={onOpenChange}><IconButton label="Editar"><EditIcon /></IconButton></Tooltip>
+        <button id="after">Después</button>
+      </div>,
+    )
+    q(c, '#before').focus()
+    await userEvent.tab()
+    await advance(0)
+    expect(onOpenChange.mock.calls).toEqual([[true, 'focus']])
+    await userEvent.tab()
+    await advance(0)
+    expect(onOpenChange.mock.calls.at(-1)).toEqual([false, 'focus-out'])
+    await userEvent.tab({ shift: true })
+    await advance(0)
+    await userEvent.keyboard('{Escape}')
+    expect(onOpenChange.mock.calls.slice(2)).toEqual([[true, 'focus'], [false, 'escape']])
+  })
+
   test('el clic (que en Chrome y Firefox también enfoca) no lo muestra', async () => {
     const c = await render(<Toolbar />)
     await userEvent.click(button(c, 'Editar'))
@@ -613,7 +636,7 @@ describe('Tooltip: props, ref y otros disparadores', () => {
     const c = await render(<div style={{ padding: 80 }}><Tooltip open={false} onOpenChange={onOpenChange}><IconButton label="Editar"><EditIcon /></IconButton></Tooltip></div>)
     await userEvent.hover(button(c, 'Editar'))
     await advance(SHOW_DELAY_MS)
-    expect(onOpenChange).toHaveBeenCalledWith(true)
+    expect(onOpenChange).toHaveBeenCalledWith(true, 'hover')
     expect(shown(plain(c))).toBe(false)
     await render(<div style={{ padding: 80 }}><Tooltip open><IconButton label="Editar"><EditIcon /></IconButton></Tooltip></div>)
     expect(shown(plain(document))).toBe(true)
@@ -687,11 +710,11 @@ describe('RichTooltip sin acciones (tooltip)', () => {
 })
 
 describe('RichTooltip con acciones (diálogo no modal)', () => {
-  function WithActions({ content }: { content?: Omit<RichTooltipContentProps, 'children'> }) {
+  function WithActions({ content, onOpenChange }: { content?: Omit<RichTooltipContentProps, 'children'>; onOpenChange?: RichTooltipProps['onOpenChange'] }) {
     return (
       <div style={{ padding: 200 }}>
         <button id="before">Antes</button>
-        <RichTooltip>
+        <RichTooltip onOpenChange={onOpenChange}>
           <RichTooltipTrigger><IconButton label="Ajustes de copias"><InfoIcon /></IconButton></RichTooltipTrigger>
           <RichTooltipContent {...content}>
             <RichTooltipSubhead>Copias automáticas</RichTooltipSubhead>
@@ -736,6 +759,19 @@ describe('RichTooltip con acciones (diálogo no modal)', () => {
     expect(trigger(c).getAttribute('aria-expanded')).toBe('true')
     await userEvent.click(trigger(c))
     await until(() => shown(rich(c)), false)
+  })
+
+  test("onOpenChange dice el motivo: 'trigger' al abrir y cerrar con el clic, 'outside' con un clic afuera", async () => {
+    const onOpenChange = vi.fn()
+    const c = await render(<WithActions onOpenChange={onOpenChange} />)
+    await userEvent.click(trigger(c))
+    await userEvent.click(trigger(c))
+    await until(() => shown(rich(c)), false)
+    await userEvent.click(trigger(c))
+    expect(shown(rich(c))).toBe(true)
+    await userEvent.click(q(c, '#after'))
+    await until(() => shown(rich(c)), false)
+    expect(onOpenChange.mock.calls).toEqual([[true, 'trigger'], [false, 'trigger'], [true, 'trigger'], [false, 'outside']])
   })
 
   test('Tab desde el disparador recorre las acciones y sigue después; Mayús+Tab vuelve al disparador', async () => {

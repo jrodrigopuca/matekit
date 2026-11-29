@@ -23,15 +23,17 @@ import {
 } from 'react'
 import { mkError, triggerNotElement } from '../../internal/diagnostics.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts'
+import { useOpenState } from '../../internal/open-state.ts'
 import {
   anchorNameFor,
   joinList,
   useCoordinator,
-  useOpenState,
   usePopover,
   useTransientTriggers,
   type OpenStateProps,
 } from './tooltip-behavior.ts'
+
+export type { TooltipOpenChangeReason } from './tooltip-behavior.ts'
 
 /** Props del disparador que el tooltip lee o combina. */
 interface TriggerProps {

@@ -83,7 +83,7 @@ function Rail({
             </IconButton>
           )}
           {/* El mismo booleano que el rail: contraído, queda un FAB de 56. */}
-          {o.fab && <ExtendedFab expanded={o.expanded} variant="tertiary-container"><EditIcon />Redactar</ExtendedFab>}
+          {o.fab && <ExtendedFab expanded={o.expanded} color="tertiary-container"><EditIcon />Redactar</ExtendedFab>}
         </NavigationRailHeader>
       )}
       {DESTINATIONS.slice(0, o.count).map((d, i) => {
@@ -91,7 +91,7 @@ function Rail({
         const small = (o.badges === 'small' || o.badges === 'both') && i === 0
         const large = (o.badges === 'large' || o.badges === 'both') && i === 2
         return (
-          <NavigationRailItem key={d.id} active={on} onClick={onSelect && (() => onSelect(d.id))}>
+          <NavigationRailItem key={d.id} current={on} onClick={onSelect && (() => onSelect(d.id))}>
             <NavigationRailItemIcon>{d.icon(on)}</NavigationRailItemIcon>
             <NavigationRailItemLabel>{d.label}</NavigationRailItemLabel>
             {small && <Badge label="Novedades" />}

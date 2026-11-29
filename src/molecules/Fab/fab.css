@@ -22,7 +22,7 @@
     --_font-weight: var(--md-sys-typescale-title-medium-weight);
     --_tracking: var(--md-sys-typescale-title-medium-tracking);
 
-    /* Colores (primary-container por defecto); cada data-variant los cambia. */
+    /* Colores (primary-container por defecto); cada data-color los cambia. */
     --_container: var(--md-sys-color-primary-container);
     --_content: var(--md-sys-color-on-primary-container);
 
@@ -104,23 +104,23 @@
   }
 
   /* --- Colores: siempre on-X sobre X (ADR-0008) --- */
-  :is(.mk-fab, .mk-extended-fab)[data-variant='secondary-container'] {
+  :is(.mk-fab, .mk-extended-fab)[data-color='secondary-container'] {
     --_container: var(--md-sys-color-secondary-container);
     --_content: var(--md-sys-color-on-secondary-container);
   }
-  :is(.mk-fab, .mk-extended-fab)[data-variant='tertiary-container'] {
+  :is(.mk-fab, .mk-extended-fab)[data-color='tertiary-container'] {
     --_container: var(--md-sys-color-tertiary-container);
     --_content: var(--md-sys-color-on-tertiary-container);
   }
-  :is(.mk-fab, .mk-extended-fab)[data-variant='primary'] {
+  :is(.mk-fab, .mk-extended-fab)[data-color='primary'] {
     --_container: var(--md-sys-color-primary);
     --_content: var(--md-sys-color-on-primary);
   }
-  :is(.mk-fab, .mk-extended-fab)[data-variant='secondary'] {
+  :is(.mk-fab, .mk-extended-fab)[data-color='secondary'] {
     --_container: var(--md-sys-color-secondary);
     --_content: var(--md-sys-color-on-secondary);
   }
-  :is(.mk-fab, .mk-extended-fab)[data-variant='tertiary'] {
+  :is(.mk-fab, .mk-extended-fab)[data-color='tertiary'] {
     --_container: var(--md-sys-color-tertiary);
     --_content: var(--md-sys-color-on-tertiary);
   }

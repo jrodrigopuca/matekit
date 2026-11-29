@@ -201,3 +201,4 @@ componente. URLs (`#id`) y foco (a la página actual al abrir, al botón al cerr
   medias en el borde ya muestra que sigue. Se revisa si un uso real lo pide.
 - **Sin "Más"**: un destino "Más" que abra el resto no es un patrón de Material (es de iOS); el resto va
   en un `ModalNavigationRail` o en un `Menu`. Descartado por ahora (plan).
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): Los destinos de `NavigationBar`, `NavigationRail` y `NavigationSuite` pasan de `active` a `current` (`src/internal/navigation-item.tsx`). `onClose` del `ModalNavigationRail` recibe el motivo (`ModalNavigationRailCloseReason`: `select`, `close-button`, `drag`, `escape`, `scrim`, `native`).

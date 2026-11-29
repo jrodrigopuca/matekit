@@ -11,7 +11,7 @@ import {
   NavigationSuiteItemLabel,
 } from '../NavigationSuite/NavigationSuite.tsx'
 import { Pane, PaneScaffold } from '../PaneScaffold/PaneScaffold.tsx'
-import { BottomSheet, BottomSheetHandle, BottomSheetTitle, type BottomSheetState } from './BottomSheet.tsx'
+import { BottomSheet, BottomSheetHandle, BottomSheetTitle, type BottomSheetCloseReason, type BottomSheetState } from './BottomSheet.tsx'
 import { BottomSheetContent } from './BottomSheetSlots.tsx'
 
 // Arrastres con el mouse real de Playwright (commands.dragThrough), como los del modal.
@@ -52,7 +52,7 @@ interface HarnessProps {
   nav?: boolean
   state?: BottomSheetState
   onStateChange?: (s: BottomSheetState, r: string) => void
-  onClose?: () => void
+  onClose?: (reason: BottomSheetCloseReason) => void
   title?: boolean
   peek?: string
 }
@@ -82,10 +82,10 @@ function Harness({ nav = false, peek, ...props }: HarnessProps) {
   // La app cambia el asomo en el scaffold (o más arriba): lo heredan el sheet y el relleno de los paneles.
   const peekStyle = peek ? ({ '--mk-bottom-sheet-peek-height': peek } as CSSProperties) : {}
   return (
-    <PaneScaffold current="list" style={{ height: 600, ...peekStyle }}>
+    <PaneScaffold pane="list" style={{ height: 600, ...peekStyle }}>
       {nav && (
         <NavigationSuite aria-label="Principal">
-          <NavigationSuiteItem href="#a" active>
+          <NavigationSuiteItem href="#a" current>
             <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
             <NavigationSuiteItemLabel>Inicio</NavigationSuiteItemLabel>
           </NavigationSuiteItem>
@@ -273,13 +273,14 @@ describe('BottomSheet standard: arrastre', () => {
     expect(sheet(c).dataset['state']).toBe('partial')
   })
 
-  test('con onClose, arrastrar hacia abajo desde el asomo pide ocultar; open={false} lo oculta e inerte', async () => {
+  test("con onClose, arrastrar hacia abajo desde el asomo pide ocultar (onClose('drag')); open={false} lo oculta e inerte", async () => {
+    const spy = vi.fn()
     function Closable() {
       const [open, setOpen] = useState(true)
       return (
         <PaneScaffold style={{ height: 600 }}>
           <Pane name="list" />
-          <Sheet open={open} closable onClose={() => setOpen(false)} />
+          <Sheet open={open} closable onClose={(reason) => { spy(reason); setOpen(false) }} />
         </PaneScaffold>
       )
     }
@@ -293,6 +294,7 @@ describe('BottomSheet standard: arrastre', () => {
     expect(style(sheet(c)).visibility).toBe('hidden')
     expect(page.getByRole('complementary').query()).toBeNull()
     expect(style(q(c, '.mk-pane')).paddingBottom).toBe('0px')
+    expect(spy.mock.calls).toEqual([['drag']])
   })
 
   test('después de arrastrar con el mouse, el clic que sigue no usa el asa', async () => {

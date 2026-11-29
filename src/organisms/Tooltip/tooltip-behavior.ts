@@ -16,7 +16,7 @@
 // - Foco de teclado: aparece enseguida (Compose, onFocusChanged) y queda mientras dure el foco
 //   (Compose lo cierra a los 1500 ms; WCAG 1.4.13 pide que persista).
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { followAnchor, placeNextTo, type PlacementOptions } from '../../internal/anchor-position.ts'
 import { settleAnimations } from '../../internal/settle-animations.ts'
 
@@ -66,41 +66,58 @@ function release(owner: Owner) {
 
 // --- Estado abierto ---
 
+/**
+ * Why a tooltip asked to show or hide (`onOpenChange(open, reason)`).
+ *
+ * Transient (`Tooltip`, and `RichTooltip` without actions):
+ * - `hover`: the pointer rested on the trigger (after the show delay) or left the trigger and the
+ *   tooltip (after the hide delay);
+ * - `focus`: keyboard focus reached the trigger; `focus-out`: focus left it;
+ * - `press`: pressing the trigger hides it;
+ * - `long-press`: a touch long press shows it; `timeout`: it hides a while after the finger lifts;
+ * - `escape`: Escape hides it (also in the persistent one);
+ * - `replaced`: another tooltip opened and took its place (also in the persistent one).
+ *
+ * Persistent (`RichTooltip` with actions):
+ * - `trigger`: a click on the trigger toggles it;
+ * - `outside`: a click outside the trigger and the tooltip;
+ * - `tab`: Tab from the last action left it; `focus-out`: focus went elsewhere.
+ */
+export type TooltipOpenChangeReason =
+  | 'hover'
+  | 'focus'
+  | 'focus-out'
+  | 'press'
+  | 'long-press'
+  | 'timeout'
+  | 'escape'
+  | 'replaced'
+  | 'trigger'
+  | 'outside'
+  | 'tab'
+
 export interface OpenStateProps {
-  /** Visible o no (modo controlado). Sin definir, el tooltip maneja su propio estado. */
+  /** Shown or not, controlled. Without it, the tooltip keeps its own state from `defaultOpen`. */
   open?: boolean | undefined
-  /** Estado inicial en modo no controlado. Por defecto `false`. */
+  /** Initial state when uncontrolled. Defaults to `false`. */
   defaultOpen?: boolean | undefined
-  /** Se pide mostrar u ocultar (puntero, foco, Escape, clic, otro tooltip que se abre). */
-  onOpenChange?: ((open: boolean) => void) | undefined
+  /**
+   * The tooltip asked to show or hide, with the reason (`TooltipOpenChangeReason`): pointer, focus,
+   * Escape, a click, another tooltip opening. Controlled, it only changes when `open` does.
+   */
+  onOpenChange?: ((open: boolean, reason: TooltipOpenChangeReason) => void) | undefined
 }
 
-/** Estado abierto controlado o no, con un `setOpen` estable que no avisa si no cambia. */
-export function useOpenState({ open, defaultOpen = false, onOpenChange }: OpenStateProps) {
-  const [uncontrolled, setUncontrolled] = useState(defaultOpen)
-  const controlled = open !== undefined
-  const isOpen = controlled ? open : uncontrolled
-  const latest = useRef({ isOpen, controlled, onOpenChange })
-  latest.current = { isOpen, controlled, onOpenChange }
-  const setOpen = useCallback((next: boolean) => {
-    const { isOpen: current, controlled: isControlled, onOpenChange: notify } = latest.current
-    if (next === current) return
-    if (!isControlled) setUncontrolled(next)
-    // Se anota enseguida: dos pedidos seguidos en el mismo evento no avisan dos veces.
-    latest.current = { ...latest.current, isOpen: next }
-    notify?.(next)
-  }, [])
-  const isOpenNow = useCallback(() => latest.current.isOpen, [])
-  return { isOpen, setOpen, isOpenNow }
-}
+/** `setOpen` de los tooltips: el estado nuevo y el motivo. */
+export type SetTooltipOpen = (open: boolean, reason: TooltipOpenChangeReason) => void
 
 /**
  * Registra el tooltip en el coordinador mientras está abierto: al abrirse cierra el anterior
  * (pasajero, o cualquiera si `persistent`), y al cerrarse libera el lugar.
  */
-export function useCoordinator(open: boolean, persistentMode: boolean, setOpen: (open: boolean) => void) {
-  const owner = useRef<Owner>({ close: () => setOpen(false) })
-  owner.current.close = () => setOpen(false)
+export function useCoordinator(open: boolean, persistentMode: boolean, setOpen: SetTooltipOpen) {
+  const owner = useRef<Owner>({ close: () => setOpen(false, 'replaced') })
+  owner.current.close = () => setOpen(false, 'replaced')
   useLayoutEffect(() => {
     if (!open) return
     const o = owner.current
@@ -192,7 +209,7 @@ export function useTransientTriggers(
   enabled: boolean,
   triggerRef: RefObject<HTMLElement | null>,
   contentRef: RefObject<HTMLElement | null>,
-  setOpen: (open: boolean) => void,
+  setOpen: SetTooltipOpen,
   isOpenNow: () => boolean,
 ) {
   useEffect(() => {
@@ -214,19 +231,19 @@ export function useTransientTriggers(
       clearTimeout(showTimer)
       clearTimeout(hideTimer)
     }
-    const show = () => {
+    const show = (reason: TooltipOpenChangeReason) => {
       clearTimers()
-      setOpen(true)
+      setOpen(true, reason)
     }
-    const hide = () => {
+    const hide = (reason: TooltipOpenChangeReason) => {
       clearTimers()
-      setOpen(false)
+      setOpen(false, reason)
     }
     const scheduleHide = () => {
       clearTimers()
       if (!isOpenNow()) return
       hideTimer = setTimeout(() => {
-        if (!hovered && !focused) setOpen(false)
+        if (!hovered && !focused) setOpen(false, 'hover')
       }, HIDE_DELAY_MS)
     }
     const stopEatingClick = () => {
@@ -241,8 +258,8 @@ export function useTransientTriggers(
       clearTimeout(hideTimer)
       if (isOpenNow()) return
       clearTimeout(showTimer)
-      if (isWarm()) show()
-      else showTimer = setTimeout(show, SHOW_DELAY_MS)
+      if (isWarm()) show('hover')
+      else showTimer = setTimeout(() => show('hover'), SHOW_DELAY_MS)
     }
     const onLeave = (e: PointerEvent) => {
       if (isTouch(e)) return
@@ -261,24 +278,24 @@ export function useTransientTriggers(
       if (!target.matches(':focus-visible')) return
       focused = true
       suppressed = false
-      show()
+      show('focus')
     }
     const onFocusOut = (e: FocusEvent) => {
       if (content.contains(e.relatedTarget as Node | null)) return
       focused = false
       suppressed = false
-      if (!hovered) hide()
+      if (!hovered) hide('focus-out')
     }
     const onPointerDown = (e: PointerEvent) => {
       stopEatingClick()
-      hide()
+      hide('press')
       suppressed = true
       if (!isTouch(e)) return
       longPressed = false
       clearTimeout(pressTimer)
       pressTimer = setTimeout(() => {
         longPressed = true
-        setOpen(true)
+        setOpen(true, 'long-press')
       }, LONG_PRESS_MS)
     }
     const onPointerEnd = (e: PointerEvent) => {
@@ -287,7 +304,7 @@ export function useTransientTriggers(
       if (!longPressed) return
       longPressed = false
       suppressed = false
-      hideTimer = setTimeout(() => setOpen(false), TOUCH_DURATION_MS)
+      hideTimer = setTimeout(() => setOpen(false, 'timeout'), TOUCH_DURATION_MS)
       // Como Compose (consume el "up" de la pulsación larga): soltar no activa el disparador.
       if (e.type === 'pointerup') {
         eatClick = (click: MouseEvent) => {
@@ -308,7 +325,7 @@ export function useTransientTriggers(
       e.preventDefault()
       e.stopPropagation()
       suppressed = true
-      hide()
+      hide('escape')
     }
 
     trigger.addEventListener('pointerenter', onTriggerEnter)

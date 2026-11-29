@@ -186,7 +186,7 @@ export function TabsPage() {
         </p>
         <TabNav variant={variant} layout={layout} aria-label="Cuenta">
           {['perfil', 'seguridad', 'pagos', 'notificaciones'].map((s) => (
-            <TabLink key={s} href={`#tabs?seccion=${s}`} active={section === s}>
+            <TabLink key={s} href={`#tabs?seccion=${s}`} current={section === s}>
               {s[0]?.toUpperCase() + s.slice(1)}
             </TabLink>
           ))}

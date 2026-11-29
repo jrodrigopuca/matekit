@@ -66,13 +66,13 @@ export function DialogPage() {
           ))}
         </div>
         <p className="pg-hint">
-          Escape o un clic en el fondo llaman a <code>onClose</code>; el diálogo se cierra porque la página cambia
-          <code> open</code>. La confirmación es una alerta (<code>role="alertdialog"</code>) que no se cierra con el
+          Escape o un clic en el fondo llaman a <code>onClose(reason)</code> con el motivo; el diálogo se
+          cierra porque la página cambia <code>open</code>. La confirmación es una alerta (<code>role="alertdialog"</code>) que no se cierra con el
           fondo. Al cerrar, el foco vuelve al botón que la abrió. Últimos eventos: {log.length ? log.join(' · ') : '—'}
         </p>
       </section>
 
-      <Dialog open={isOpen('basic')} onClose={() => close('Básico: pedido de cierre')}>
+      <Dialog open={isOpen('basic')} onClose={(reason) => close(`Básico: ${reason}`)}>
         <DialogHeadline>¿Descartar el borrador?</DialogHeadline>
         <DialogContent>El mensaje se va a borrar de este dispositivo y no se puede recuperar.</DialogContent>
         <DialogActions>
@@ -81,7 +81,7 @@ export function DialogPage() {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={isOpen('icon')} onClose={() => close('Con icono: pedido de cierre')}>
+      <Dialog open={isOpen('icon')} onClose={(reason) => close(`Con icono: ${reason}`)}>
         <DialogIcon>
           <DeleteIcon />
         </DialogIcon>
@@ -99,7 +99,7 @@ export function DialogPage() {
         open={isOpen('confirm')}
         alert
         closeOnScrimClick={false}
-        onClose={() => close('Confirmación: Escape')}
+        onClose={(reason) => close(`Confirmación: ${reason}`)}
       >
         <DialogIcon>
           <WarningIcon />
@@ -113,7 +113,7 @@ export function DialogPage() {
       </Dialog>
 
       {/* Contenido largo: no se usa como descripción accesible (se leería entero). */}
-      <Dialog open={isOpen('long')} aria-describedby="" onClose={() => close('Lista: pedido de cierre')}>
+      <Dialog open={isOpen('long')} aria-describedby="" onClose={(reason) => close(`Lista: ${reason}`)}>
         <DialogHeadline>Elegí un país</DialogHeadline>
         <DialogContent>
           <div role="radiogroup" aria-label="País" className="pg-dialog-list">
@@ -137,7 +137,7 @@ export function DialogPage() {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={isOpen('form')} aria-describedby="" onClose={() => close('Formulario: pedido de cierre')}>
+      <Dialog open={isOpen('form')} aria-describedby="" onClose={(reason) => close(`Formulario: ${reason}`)}>
         <DialogHeadline>Renombrar lista</DialogHeadline>
         <DialogContent>
           <form id="pg-rename" onSubmit={onSubmit}>

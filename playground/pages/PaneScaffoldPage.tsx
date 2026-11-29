@@ -52,7 +52,7 @@ const PARAGRAPHS = Array.from({ length: 12 }, (_, i) => `Párrafo ${i + 1} del m
 function AppNav() {
   return (
     <NavigationSuite aria-label="Principal">
-      <NavigationSuiteItem href="#pane-scaffold" active onClick={(e) => e.preventDefault()}>
+      <NavigationSuiteItem href="#pane-scaffold" current onClick={(e) => e.preventDefault()}>
         <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
         <NavigationSuiteItemLabel>Entrada</NavigationSuiteItemLabel>
       </NavigationSuiteItem>
@@ -90,7 +90,7 @@ function ListDetailDemo() {
           Panel actual: <code>{current}</code>
         </span>
       </div>
-      <PaneScaffold current={current} className="pg-panes-frame">
+      <PaneScaffold pane={current} className="pg-panes-frame">
         {nav && <AppNav />}
         <Pane name="list" render={<section aria-label="Mensajes" />}>
           <TopAppBar>
@@ -162,7 +162,7 @@ function ListDetailDemo() {
 function SupportingDemo() {
   const [current, setCurrent] = useState<SupportingPaneName>('main')
   return (
-    <PaneScaffold variant="supporting" current={current} className="pg-panes-frame pg-panes-short">
+    <PaneScaffold variant="supporting" pane={current} className="pg-panes-frame pg-panes-short">
       <Pane name="main" render={<section aria-label="Artículo" />}>
         <TopAppBar>
           <TopAppBarTitle level={2}>Cómo cebar un buen mate</TopAppBarTitle>

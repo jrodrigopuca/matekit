@@ -68,7 +68,7 @@ function Bar({ title }: { title: string }) {
 function Nav({ layout }: { layout?: NavigationSuiteLayout }) {
   return (
     <NavigationSuite aria-label="Principal" layout={layout}>
-      <NavigationSuiteItem href="#inbox" active>
+      <NavigationSuiteItem href="#inbox" current>
         <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
         <NavigationSuiteItemLabel>Inicio</NavigationSuiteItemLabel>
       </NavigationSuiteItem>
@@ -90,7 +90,7 @@ interface ListDetailOptions {
 
 function ListDetail({ current, extra = false, nav = false, height = 600 }: ListDetailOptions) {
   return (
-    <PaneScaffold current={current} style={{ height }}>
+    <PaneScaffold pane={current} style={{ height }}>
       {nav !== false && <Nav layout={nav} />}
       <Pane name="list" render={<section aria-label="Mensajes" />}>
         <Bar title="Mensajes" />
@@ -111,7 +111,7 @@ function ListDetail({ current, extra = false, nav = false, height = 600 }: ListD
 
 function Supporting({ current, extra = false }: { current?: SupportingPaneName; extra?: boolean }) {
   return (
-    <PaneScaffold variant="supporting" current={current} style={{ height: 600 }}>
+    <PaneScaffold variant="supporting" pane={current} style={{ height: 600 }}>
       <Pane name="main"><Bar title="Principal" /></Pane>
       <Pane name="supporting"><Bar title="Apoyo" /></Pane>
       {extra && <Pane name="extra"><Bar title="Extra" /></Pane>}
@@ -182,7 +182,7 @@ describe('PaneScaffold: estructura', () => {
   test('aviso en desarrollo, una vez, por un panel de otro caso', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     await render(
-      <PaneScaffold current="list">
+      <PaneScaffold pane="list">
         <Pane name="list" />
         <>
           <Pane name="supporting" />
@@ -291,7 +291,7 @@ describe('PaneScaffold: cuántos paneles y cuáles, según la ventana y el actua
 function Toggle() {
   const [current, setCurrent] = useState<ListDetailPaneName>('list')
   return (
-    <PaneScaffold current={current} style={{ height: 600 }}>
+    <PaneScaffold pane={current} style={{ height: 600 }}>
       <Pane name="list">
         <button type="button" className="to-detail" onClick={() => setCurrent('detail')}>detalle</button>
         <Long label="Mensaje" />
@@ -568,7 +568,7 @@ describe('PaneScaffold: zonas seguras', () => {
 
   function WithInsets({ nav, current = 'list' }: { nav?: NavigationSuiteLayout; current?: ListDetailPaneName }) {
     return (
-      <PaneScaffold current={current} style={{ height: 600, ...insets }}>
+      <PaneScaffold pane={current} style={{ height: 600, ...insets }}>
         {nav && <Nav layout={nav} />}
         <Pane name="list"><Long label="Mensaje" /></Pane>
         <Pane name="detail" />

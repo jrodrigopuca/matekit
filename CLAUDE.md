@@ -8,8 +8,12 @@ Antes de decidir algo que cueste revertir, leer `docs/adr/README.md` y aplicar l
 - **No commitear ni pushear.** El autor hace los commits. Al terminar, listar los archivos
   cambiados y proponer un mensaje en Conventional Commits.
 - **Idioma:** documentación, comentarios y textos internos en español; nombres de código en inglés;
-  las salidas para quien usa la librería (mensajes de diagnóstico y su catálogo, y los textos por
-  defecto de los componentes) en inglés (ADR-0028).
+  las salidas para quien usa la librería (mensajes de diagnóstico y su catálogo, los textos por
+  defecto de los componentes y el **JSDoc de todo lo exportado**: componentes, props, tipos y
+  funciones públicas, que es lo que se ve en el editor) en inglés (ADR-0028). Los comentarios de
+  implementación (dentro de funciones, CSS, pruebas, `src/internal/`) siguen en español. Decidido con
+  el autor el 2026-11-28: el código nuevo ya escribe el JSDoc público en inglés; el existente se pasa
+  en el ítem 33 del plan.
 - **Herramientas:** pnpm (no npm), Node 24 o superior, TypeScript 7 en modo estricto.
 - **Dependencias:** no agregar ninguna sin pedirlo. Si hace falta una, versión exacta con al
   menos dos semanas de publicada.
@@ -66,12 +70,14 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  partes cliente de TopAppBar y Toolbar; dev.ts: isDevelopment, los avisos solo en
                  desarrollo con `process.env.NODE_ENV` como React; diagnostics.ts: mkWarn y mkError,
                  los avisos y errores con formato único y código, y MatekitError con los tipos de
-                 código, que sí se reexportan desde src/index.ts (ADR-0028); settle-animations.ts:
-                 settleAnimations, la espera de la salida animada de Snackbar, Tooltip, Menu, Dialog y los sheets, que no se traba si una
+                 código, que sí se reexportan desde src/index.ts (ADR-0028);
+                 open-state.ts: useOpenState, `open`/`defaultOpen`/`onOpenChange(open, reason)` de
+                 los componentes con disparador (Menu, Tooltip, RichTooltip), ADR-0034;
+                 settle-animations.ts: settleAnimations, la espera de la salida animada de Snackbar, Tooltip, Menu, Dialog y los sheets, que no se traba si una
                  transición se cancela (con `subtree`, también la de los descendientes: el FabMenu, ADR-0033); modal-dialog.ts: useModalDialog, el ciclo de vida modal
                  sobre `<dialog>` (showModal, foco inicial, Escape y scrim, vuelta de Tab, salida
-                 y foco devuelto) de Dialog, BottomSheet, SideSheet modal y ModalNavigationRail,
-                 ADR-0025 y ADR-0029)
+                 y foco devuelto, con el motivo de cada pedido de cierre) de Dialog, BottomSheet,
+                 SideSheet modal y ModalNavigationRail, ADR-0025, ADR-0029 y ADR-0034)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja única: importa tokens, átomos y componentes
@@ -96,6 +102,25 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   comportamiento de teclado sigue la guía WAI-ARIA APG.
 - **Props:** se extienden los atributos del elemento nativo principal; `ref` como prop
   (React 19). Props opcionales tipadas como `T | undefined` (por `exactOptionalPropertyTypes`).
+- **Nombres de la API (ADR-0034):**
+  - `variant` es estilo o ubicación, como lo nombra Material (`filled`, `outlined`, `docked`,
+    `floating`, `primary`/`secondary` de Tabs); `color` es un rol o esquema de color (`Fab color`,
+    `FabMenu color` con los mismos valores que el Fab, `MenuContent color`, `Toolbar color`). En el
+    DOM, `data-variant` y `data-color` igual. Como `HTMLAttributes` trae `color`, omitirlo.
+  - Abrir y cerrar: un componente que se abre solo (tiene una parte disparadora: Menu, Tooltip,
+    RichTooltip, SplitButton, FabMenu) usa `open`/`defaultOpen`/`onOpenChange(open, reason)`; una
+    superficie que abre la app (Dialog, BottomSheet, SideSheet, ModalNavigationRail) es controlada con
+    `open` y pide cerrar con `onClose(reason)`, sin `defaultOpen` (nada adentro la abre). `onClose` es
+    un pedido: la app decide cambiando `open`, o lo veta no cambiándolo. El motivo es un tipo exportado
+    por familia (`MenuOpenChangeReason`, `DialogCloseReason`, …) con un vocabulario común donde se
+    pisan (`escape`, `scrim`, `native`, `drag`, `handle`, `close-button`, `select`, `trigger`,
+    `outside`, `tab`, `focus`, `focus-out`); lo mismo para otros ejes (`onStateChange(state, reason)`,
+    `onExpandedChange(expanded, reason)`, tipos `<Componente><Prop>ChangeReason`). El estado
+    controlado o no va con `useOpenState` de `src/internal/open-state.ts`.
+  - El destino actual de una navegación (barra, rail, suite, `TabLink`, `ListItemAction`) es
+    `current` (pone `aria-current="page"`); no `active`, que choca con `:active`. Otro "actual" usa
+    otra palabra (`PaneScaffold pane`).
+  - `onValueChange(value, event)` siempre con el evento como segundo argumento.
 - **Átomos:** usar `StateLayer`, `FocusRing` y `Ripple` como hijos directos del elemento
   interactivo. Un control que es enlace, botón o `render` dibuja `<Interactive>` (ADR-0010,
   ADR-0020) y llama antes `assertRenderElement('Nombre', rest.render)`, como Button. Si el foco

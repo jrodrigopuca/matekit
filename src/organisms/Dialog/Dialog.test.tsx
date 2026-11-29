@@ -1,7 +1,7 @@
 import { createRef, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
-import { Dialog, DialogContent, DialogHeadline, type DialogProps } from './Dialog.tsx'
+import { Dialog, DialogContent, DialogHeadline, type DialogCloseReason, type DialogProps } from './Dialog.tsx'
 import { DialogActions, DialogIcon } from './DialogSlots.tsx'
 import { Button } from '../../molecules/Button/Button.tsx'
 import { TextField, TextFieldInput, TextFieldLabel } from '../../molecules/TextField/TextField.tsx'
@@ -61,7 +61,7 @@ type HarnessProps = Omit<DialogProps, 'open' | 'onClose'> & {
   initialOpen?: boolean
   /** Si es true, el padre no cambia `open` al recibir onClose. */
   ignoreClose?: boolean
-  onCloseSpy?: () => void
+  onCloseSpy?: (reason: DialogCloseReason) => void
   withIcon?: boolean
   long?: boolean
 }
@@ -75,8 +75,8 @@ function Harness({ initialOpen = false, ignoreClose = false, onCloseSpy, withIco
       <Dialog
         {...props}
         open={open}
-        onClose={() => {
-          onCloseSpy?.()
+        onClose={(reason) => {
+          onCloseSpy?.(reason)
           if (!ignoreClose) setOpen(false)
         }}
       >
@@ -125,12 +125,13 @@ describe('Dialog: apertura y cierre', () => {
     await expect.poll(() => dialog(c).open).toBe(false)
   })
 
-  test('Escape llama a onClose y el padre lo cierra', async () => {
+  test("Escape llama a onClose('escape') y el padre lo cierra", async () => {
     const spy = vi.fn()
     const c = await render(<Harness onCloseSpy={spy} />)
     await open(c)
     await userEvent.keyboard('{Escape}')
     expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy).toHaveBeenCalledWith('escape')
     await expect.poll(() => dialog(c).open).toBe(false)
   })
 
@@ -143,7 +144,7 @@ describe('Dialog: apertura y cierre', () => {
     expect(dialog(c).open).toBe(true)
   })
 
-  test('si el navegador fuerza el cierre (segundo Escape seguido), avisa con onClose una vez más', async () => {
+  test("si el navegador fuerza el cierre (segundo Escape seguido), avisa una vez más, con 'escape'", async () => {
     const spy = vi.fn()
     const c = await render(<Harness onCloseSpy={spy} ignoreClose />)
     await open(c)
@@ -151,9 +152,26 @@ describe('Dialog: apertura y cierre', () => {
     await userEvent.keyboard('{Escape}')
     // Chrome no deja cancelar el segundo: el diálogo se cierra y se pide cerrar otra vez.
     await expect.poll(() => spy.mock.calls.length).toBe(2)
+    expect(spy.mock.calls).toEqual([['escape'], ['escape']])
   })
 
-  test('clic en el fondo llama a onClose; clic dentro, no', async () => {
+  test("un <form method=\"dialog\"> lo cierra y avisa con 'native'", async () => {
+    const spy = vi.fn()
+    const c = await render(
+      <Dialog open onClose={spy}>
+        <DialogHeadline>Formulario</DialogHeadline>
+        <form method="dialog">
+          <button id="done">Listo</button>
+        </form>
+      </Dialog>,
+    )
+    expect(dialog(c).open).toBe(true)
+    await userEvent.click(q(c, '#done'))
+    await expect.poll(() => dialog(c).open).toBe(false)
+    expect(spy.mock.calls).toEqual([['native']])
+  })
+
+  test("clic en el fondo llama a onClose('scrim'); clic dentro, no", async () => {
     const spy = vi.fn()
     const c = await render(<Harness onCloseSpy={spy} ignoreClose />)
     await open(c)
@@ -162,7 +180,23 @@ describe('Dialog: apertura y cierre', () => {
     expect(spy).not.toHaveBeenCalled()
     await clickScrim(c)
     expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy).toHaveBeenCalledWith('scrim')
     expect(dialog(c).open).toBe(true)
+  })
+
+  test("controlado, la app puede negarse a cerrar: recibe 'escape' y 'scrim', no cambia open y sigue abierto y modal", async () => {
+    const spy = vi.fn()
+    const c = await render(<Harness onCloseSpy={spy} ignoreClose />)
+    const el = dialog(c)
+    await open(c)
+    await userEvent.keyboard('{Escape}')
+    await clickScrim(c)
+    expect(spy.mock.calls).toEqual([['escape'], ['scrim']])
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    expect(el.open).toBe(true)
+    expect(el.matches(':modal')).toBe(true)
+    expect(el.hasAttribute('data-closing')).toBe(false)
+    expect(el.contains(document.activeElement)).toBe(true)
   })
 
   test('closeOnScrimClick={false}: el fondo no cierra y Escape sí', async () => {

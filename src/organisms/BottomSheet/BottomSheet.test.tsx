@@ -6,6 +6,7 @@ import {
   BottomSheetHandle,
   BottomSheetTitle,
   type BottomSheetModalProps,
+  type BottomSheetCloseReason,
   type BottomSheetState,
   type BottomSheetStateChangeReason,
 } from './BottomSheet.tsx'
@@ -52,7 +53,7 @@ type HarnessProps = Omit<BottomSheetModalProps, 'open' | 'onClose'> & {
   initialOpen?: boolean
   /** Si el padre acepta los pedidos de cierre. */
   accept?: boolean
-  onRequest?: () => void
+  onRequest?: (reason: BottomSheetCloseReason) => void
   tall?: boolean
   body?: ReactNode
 }
@@ -65,8 +66,8 @@ function Harness({ initialOpen = false, accept = true, onRequest, tall = false, 
       <BottomSheet
         {...props}
         open={open}
-        onClose={() => {
-          onRequest?.()
+        onClose={(reason) => {
+          onRequest?.(reason)
           if (accept) setOpen(false)
         }}
       >
@@ -186,6 +187,7 @@ describe('BottomSheet: apertura, cierre y accesibilidad', () => {
     expect(document.activeElement).toBe(handle(c))
     await userEvent.keyboard('{Escape}')
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenCalledWith('escape')
     await expect.poll(() => sheet(c).open).toBe(false)
     expect(document.activeElement).toBe(q(c, '.opener'))
   })
@@ -196,8 +198,23 @@ describe('BottomSheet: apertura, cierre y accesibilidad', () => {
       const c = await render(<Harness initialOpen closeOnScrimClick={closeOnScrimClick} onRequest={onRequest} />)
       const r = sheet(c).getBoundingClientRect()
       await userEvent.click(sheet(c), { position: { x: 8, y: -r.top + 8 } })
-      expect(onRequest).toHaveBeenCalledTimes(closeOnScrimClick ? 1 : 0)
+      expect(onRequest.mock.calls).toEqual(closeOnScrimClick ? [['scrim']] : [])
     }
+  })
+
+  test("controlado, la app puede negarse a cerrar: recibe 'escape' y 'scrim', no cambia open y sigue abierto y modal", async () => {
+    const spy = vi.fn()
+    const c = await render(<Harness initialOpen accept={false} onRequest={spy} />)
+    const el = sheet(c)
+    expect(el.open).toBe(true)
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(el, { position: { x: 8, y: -el.getBoundingClientRect().top + 8 } })
+    expect(spy.mock.calls).toEqual([['escape'], ['scrim']])
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    expect(el.open).toBe(true)
+    expect(el.matches(':modal')).toBe(true)
+    expect(el.hasAttribute('data-closing')).toBe(false)
+    expect(el.contains(document.activeElement)).toBe(true)
   })
 
   test('Tab da la vuelta dentro del sheet', async () => {
@@ -237,6 +254,7 @@ describe('BottomSheet: estados', () => {
     await expect.element(page.getByRole('button', { name: 'Close' })).toBeVisible()
     await userEvent.click(handle(c))
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenCalledWith('handle')
   })
 
   test('alto: abre en el parcial (media ventana a la vista); el asa expande y contrae con teclado', async () => {
@@ -378,6 +396,7 @@ describe('BottomSheet: arrastre', () => {
     g.move(60, 100, 10)
     g.up()
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenCalledWith('drag')
     vi.useRealTimers()
     await expect.poll(() => sheet(c).open).toBe(false)
   })
@@ -425,6 +444,7 @@ describe('BottomSheet: arrastre', () => {
     g.move(20, 10, 10)
     g.up()
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenCalledWith('drag')
     vi.useRealTimers()
     await expect.poll(() => sheet(c).style.getPropertyValue('--_drag')).toBe('')
     expect(sheet(c).open).toBe(true)

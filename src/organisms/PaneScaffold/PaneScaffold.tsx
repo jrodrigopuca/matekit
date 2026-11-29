@@ -7,7 +7,7 @@
 // ancho, su superficie y los márgenes salen del ancho del propio scaffold (container queries sobre la
 // raíz, con los cortes de ventana de Compose); la ubicación del NavigationSuite (rail o barra) sigue
 // a la ventana, como la suite. Las zonas seguras también son CSS. El componente solo escribe el caso y el
-// panel actual en atributos (`data-variant`, `data-current`) y el nombre de cada panel
+// panel de `pane` en atributos (`data-variant`, `data-current`) y el nombre de cada panel
 // (`data-pane`); así el HTML del servidor ya es el correcto y no hay salto al hidratar.
 //
 // Los paneles ocultos quedan montados (`display: none`): su estado de React y lo desplazado
@@ -41,28 +41,30 @@ export interface PaneScaffoldListDetailProps extends PaneScaffoldCommonProps {
   /** Lista y detalle (por defecto). Paneles `list`, `detail` y, opcional, `extra`. */
   variant?: 'list-detail' | undefined
   /**
-   * El panel que el usuario está mirando: el único visible en una ventana de un panel, y uno de
-   * los visibles en las de varios. Por defecto `list` (Compose arranca en la lista).
+   * The pane the user is looking at: the only one shown when the scaffold fits one pane, and one of
+   * those shown when it fits more (Compose's current destination). Defaults to `list` (Compose
+   * starts on the list). Not `current`, which in matekit names the current navigation destination.
    */
-  current?: ListDetailPaneName | undefined
+  pane?: ListDetailPaneName | undefined
 }
 
 export interface PaneScaffoldSupportingProps extends PaneScaffoldCommonProps {
   /** Contenido con panel de apoyo. Paneles `main`, `supporting` y, opcional, `extra`. */
   variant: 'supporting'
-  /** El panel que el usuario está mirando. Por defecto `main`. */
-  current?: SupportingPaneName | undefined
+  /** The pane the user is looking at (see the list-detail `pane`). Defaults to `main`. */
+  pane?: SupportingPaneName | undefined
 }
 
 export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSupportingProps
 
 /**
- * Disposición en paneles de Material 3: lista y detalle, o contenido con panel de apoyo, que muestra
- * uno, dos o tres paneles según la ventana, como `ListDetailPaneScaffold` y `SupportingPaneScaffold`
- * de Compose.
+ * Counts panes by **its own width, not the window's** (unlike `NavigationSuite`, which follows the
+ * window): inside a layout with its own sidebar, a 900 px window can show the rail and a single pane.
+ * Material 3 pane layout, list-detail or content with a supporting pane, showing one, two or three
+ * panes like Compose's `ListDetailPaneScaffold` and `SupportingPaneScaffold`.
  *
  * ```tsx
- * <PaneScaffold current={selected ? 'detail' : 'list'}>
+ * <PaneScaffold pane={selected ? 'detail' : 'list'}>
  *   <NavigationSuite aria-label="Main">…</NavigationSuite>
  *   <Pane name="list" render={<nav aria-label="Messages" />}>
  *     <TopAppBar><TopAppBarTitle>Inbox</TopAppBarTitle></TopAppBar>
@@ -75,40 +77,38 @@ export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSuppor
  * </PaneScaffold>
  * ```
  *
- * - **Cuántos paneles:** según el ancho **del scaffold** (con el rail incluido), con los cortes de las
- *   clases de ventana: 1 por debajo de 840 px (`WINDOW_WIDTH.expanded`), 2 desde 840 y 3 desde 1200
- *   (`WINDOW_WIDTH.large`). A pantalla completa es la regla de Compose; dentro de una disposición más
- *   angosta (una barra lateral de la app), cuenta el lugar que de verdad tiene. Son container queries:
- *   sin JavaScript, también desde un Server Component. La raíz tiene `container-type: inline-size`:
- *   en un contexto que se ajusta al contenido (un ítem flex sin ancho), darle un ancho. Lo que la app
- *   muestre según la cantidad de paneles (un botón de volver que solo hace falta con uno) va con el
- *   mismo contenedor: `@container mk-pane-scaffold (width >= 52.5rem) { … }`.
- * - **Cuáles:** con uno, el `current`. Con varios, el `current` y los de más prioridad (Compose: el
- *   detalle o el principal, después la lista o el de apoyo, después el extra), en el orden de inicio
- *   a fin: lista, detalle, extra; o principal, apoyo, extra. Los demás quedan montados y ocultos
- *   (también para la accesibilidad): su estado y lo desplazado se conservan.
- * - **Anchos:** el panel secundario mide 360 (412 desde 1200), el detalle o el principal se queda
- *   con el resto, 24 entre paneles; si no entran, todos se achican por igual (el reparto de Compose).
- * - **Apariencia (kit):** fondo `surface`. Desde 600 de ancho del scaffold los paneles con superficie (todos menos
- *   la lista, o lo que diga `surface`) son `surface-container-lowest` con radio 28 arriba, 24 por
- *   debajo del borde superior y hasta el de abajo, con 24 al inicio (0 junto al rail) y 16 al final.
- *   Más angosto (un teléfono, o un scaffold metido en poco lugar) los paneles van pegados a los
- *   bordes, sin superficie.
- * - **Desplazamiento:** cada panel se desplaza por su cuenta; un `TopAppBar` como primer hijo se pega
- *   y colapsa dentro de su panel (ADR-0024).
- * - **Navegación:** un `NavigationSuite` hijo se ubica solo: el rail al inicio (los paneles se pegan
- *   a él) y la barra abajo, a todo el ancho. Rail o barra lo sigue decidiendo la ventana (ADR-0029).
- * - **Alto:** el de la ventana (`100dvh`); dentro de otra disposición, darle el alto con `style` o una
- *   clase.
- * - **Zonas seguras** (`env(safe-area-inset-*)`, con `viewport-fit=cover`): arriba de los paneles, a
- *   los costados y abajo (dentro del panel, para que se pueda desplazar hasta el final), salvo donde
- *   ya las toma el `NavigationSuite`.
+ * - **How many panes:** by the width **of the scaffold** (rail included), with the window size class
+ *   breakpoints: 1 below 840 px (`WINDOW_WIDTH.expanded`), 2 from 840 and 3 from 1200
+ *   (`WINDOW_WIDTH.large`). Full screen, that is Compose's rule; inside a narrower layout (an app
+ *   sidebar), it counts the room it really has. They are container queries: no JavaScript, also from
+ *   a Server Component. The root has `container-type: inline-size`: in a context that sizes to its
+ *   content (a flex item without a width), give it a width. Whatever the app shows depending on the
+ *   number of panes (a back button only needed with one) uses the same container:
+ *   `@container mk-pane-scaffold (width >= 52.5rem) { … }`.
+ * - **Which:** with one, the `pane`. With more, the `pane` and the higher-priority ones (Compose: the
+ *   detail or the main pane, then the list or the supporting one, then the extra), from start to end:
+ *   list, detail, extra; or main, supporting, extra. The rest stay mounted and hidden (also from
+ *   accessibility): their state and scroll position are kept.
+ * - **Widths:** the secondary pane is 360 (412 from 1200), the detail or main pane takes the rest, 24
+ *   between panes; if they do not fit, all shrink equally (Compose's split).
+ * - **Look (kit):** `surface` background. From a scaffold width of 600, panes with a surface (all but
+ *   the list, or what `surface` says) are `surface-container-lowest` with a 28 top radius, 24 below
+ *   the top edge and down to the bottom one, 24 at the start (0 next to the rail) and 16 at the end.
+ *   Narrower (a phone, or a scaffold in little room), panes touch the edges, with no surface.
+ * - **Scrolling:** each pane scrolls on its own; a `TopAppBar` as first child sticks and collapses
+ *   inside its pane (ADR-0024).
+ * - **Navigation:** a `NavigationSuite` child places itself: the rail at the start (panes stick to it)
+ *   and the bar at the bottom, full width. Rail or bar is still decided by the window (ADR-0029).
+ * - **Height:** the window's (`100dvh`); inside another layout, set it with `style` or a class.
+ * - **Safe areas** (`env(safe-area-inset-*)`, with `viewport-fit=cover`): above the panes, on the sides
+ *   and at the bottom (inside the pane, so it scrolls to the end), except where the `NavigationSuite`
+ *   already takes them.
  *
- * Las props nativas, `ref` y `render` (por ejemplo `render={<div role="presentation" />}`) llegan al
- * `<div>` de la raíz.
+ * Native props, `ref` and `render` (for example `render={<div role="presentation" />}`) reach the root
+ * `<div>`.
  */
-export function PaneScaffold({ variant = 'list-detail', current, className, style, children, ...props }: PaneScaffoldProps) {
-  const shown = current ?? (variant === 'supporting' ? 'main' : 'list')
+export function PaneScaffold({ variant = 'list-detail', pane, className, style, children, ...props }: PaneScaffoldProps) {
+  const shown = pane ?? (variant === 'supporting' ? 'main' : 'list')
   if (isDevelopment()) warnPanesNotInVariant(variant, children)
   return layoutElement(
     'PaneScaffold',

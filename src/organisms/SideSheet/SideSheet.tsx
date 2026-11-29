@@ -2,7 +2,7 @@
 // Organismo interactivo (ADR-0003, ADR-0025): el side sheet modal es un <dialog> abierto con
 // showModal() (efecto) con la misma base que el Dialog y el BottomSheet
 // (src/internal/modal-dialog.ts). El standard no lo necesita, pero comparte las partes: el título
-// registra su id para aria-labelledby y el botón de cerrar llama a onClose, los dos por contexto,
+// registra su id para aria-labelledby y el botón de cerrar pide cerrar, los dos por contexto,
 // así que SideSheetTitle y SideSheetClose son cliente. El resto de las partes son universales
 // (SideSheetSlots.tsx).
 
@@ -26,7 +26,7 @@ import { sideSheetStrings } from './strings.ts'
 interface SideSheetContextValue {
   titleId: string
   setTitleId: (id: string | undefined) => void
-  requestClose: () => void
+  requestClose: (reason: SideSheetCloseReason) => void
 }
 
 const SideSheetContext = createContext<SideSheetContextValue | null>(null)
@@ -39,21 +39,31 @@ function useSideSheet(part: string): SideSheetContextValue {
 
 const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extra}` : base)
 
+/**
+ * Why a side sheet asks to close (`onClose(reason)`):
+ * - `close-button`: `SideSheetClose`;
+ * - `escape`, `scrim`, `native` (modal only): Escape or the platform's close request, a click on
+ *   the scrim, or the `<dialog>` closing itself (`<form method="dialog">`, `close()`), as in `Dialog`.
+ */
+export type SideSheetCloseReason = 'close-button' | 'escape' | 'scrim' | 'native'
+
 interface SideSheetCommonProps {
   /**
-   * El usuario pidió cerrar: `SideSheetClose` y, en el modal, Escape, el clic en el scrim o un
-   * cierre del navegador. El sheet es controlado: el padre tiene que pasar `open={false}`.
+   * A **close request**, with the reason (`SideSheetCloseReason`): `SideSheetClose` and, in the
+   * modal, Escape, the scrim or a native close. The sheet does not close by itself: the app decides
+   * by passing `open={false}`, or refuses by keeping `open` (the sheet stays open and, if modal,
+   * modal), for example to confirm before discarding a form only when the reason is `'scrim'`.
    */
-  onClose?: (() => void) | undefined
+  onClose?: ((reason: SideSheetCloseReason) => void) | undefined
 }
 
 export interface SideSheetModalProps
   extends SideSheetCommonProps, Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'onClose'> {
   /** Modal (por defecto): sobre el contenido, desde el borde final, con scrim y foco atrapado. */
   modal?: true | undefined
-  /** Abierto (modal) o cerrado. Por defecto cerrado. */
+  /** Open (modal) or closed, controlled by the app (the sheet has no trigger of its own). Defaults to closed. */
   open?: boolean | undefined
-  /** Si el clic en el scrim pide cerrar. Por defecto `true`. */
+  /** Whether a click on the scrim asks to close. Defaults to `true`. */
   closeOnScrimClick?: boolean | undefined
   /** Referencia al `<dialog>` nativo. */
   ref?: Ref<HTMLDialogElement> | undefined
@@ -62,7 +72,7 @@ export interface SideSheetModalProps
 export interface SideSheetStandardProps extends SideSheetCommonProps, HTMLAttributes<HTMLElement> {
   /** Standard: en el flujo de la página, al lado del contenido, sin scrim ni foco atrapado. */
   modal: false
-  /** Visible u oculto (`hidden`). Por defecto visible. */
+  /** Shown or hidden (`hidden`), controlled by the app. Defaults to shown. */
   open?: boolean | undefined
   closeOnScrimClick?: never
   /** Referencia al `<aside>`. */
@@ -89,13 +99,13 @@ export type SideSheetProps = SideSheetModalProps | SideSheetStandardProps
  * ```
  *
  * - **Modal** (por defecto): un `<dialog>` con `showModal()`, como el `Dialog` (foco atrapado,
- *   página inerte, scrim, Escape y clic en el scrim llaman a `onClose`, salida animada, foco
+ *   página inerte, scrim, Escape y clic en el scrim piden cerrar con `onClose(reason)`, salida animada, foco
  *   devuelto). Entra desde el borde final (en RTL, el izquierdo), de alto completo, con radio 16
  *   del lado del contenido. 320 px de ancho (`--mk-side-sheet-width`), y en una ventana angosta
  *   deja al menos 48 px de scrim para tocar y cerrar.
  * - **Standard** (`modal={false}`): un `<aside>` (región complementaria) en el flujo de la
  *   página, sin radio y con un divisor del lado del contenido (el inicio: va al final de la fila).
- *   Con `open={false}` queda oculto.
+ *   Con `open={false}` queda oculto, y `SideSheetClose` lo pide como en el modal.
  * - **Nombre:** sale de `SideSheetTitle` (`aria-labelledby`); sin título, pasar `aria-label`.
  *
  * Las props nativas y `ref` llegan al `<dialog>` o al `<aside>`; `className` y `style` también.
@@ -124,9 +134,9 @@ function ModalSideSheet({
   onPointerDown,
   ...props
 }: SideSheetModalProps) {
-  const { setRef, requestClose, dialogProps } = useModalDialog({
+  const { setRef, requestClose, dialogProps } = useModalDialog<'close-button'>({
     open,
-    onClose,
+    onRequestClose: onClose,
     closeOnScrimClick,
     ref,
     contentSelector: '.mk-side-sheet-content',
@@ -160,7 +170,7 @@ function ModalSideSheet({
 function StandardSideSheet({ modal: _modal, open = true, onClose, className, children, ...props }: SideSheetStandardProps) {
   const title = useTitle()
   const ctx = useMemo<SideSheetContextValue>(
-    () => ({ titleId: title.fallback, setTitleId: title.setTitleId, requestClose: () => onClose?.() }),
+    () => ({ titleId: title.fallback, setTitleId: title.setTitleId, requestClose: (reason) => onClose?.(reason) }),
     [title.fallback, title.setTitleId, onClose],
   )
   const labelledBy = props['aria-labelledby'] ?? title.titleId
@@ -198,8 +208,8 @@ export interface SideSheetCloseProps extends Omit<ButtonHTMLAttributes<HTMLButto
 }
 
 /**
- * Botón de cerrar de la cabecera (icon button standard con `close`): llama a `onClose` del
- * `SideSheet`, salvo que el `onClick` propio llame a `preventDefault()`.
+ * Close button of the header (standard icon button with `close`): asks the `SideSheet` to close
+ * (`onClose('close-button')`), unless its own `onClick` calls `preventDefault()`.
  */
 export function SideSheetClose({ label = sideSheetStrings.closeLabel, className, onClick, ...props }: SideSheetCloseProps) {
   const ctx = useSideSheet('SideSheetClose')
@@ -210,7 +220,7 @@ export function SideSheetClose({ label = sideSheetStrings.closeLabel, className,
       className={cx('mk-side-sheet-close', className)}
       onClick={(e) => {
         onClick?.(e)
-        if (!e.defaultPrevented) ctx.requestClose()
+        if (!e.defaultPrevented) ctx.requestClose('close-button')
       }}
     >
       <CloseIcon />

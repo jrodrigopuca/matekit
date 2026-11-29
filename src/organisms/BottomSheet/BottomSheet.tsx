@@ -37,12 +37,13 @@ import {
   BottomSheetContext,
   useBottomSheet,
   type BottomSheetContextValue,
+  type BottomSheetCloseReason,
   type BottomSheetState,
   type BottomSheetStateChangeReason,
 } from './bottom-sheet-context.ts'
 import { StandardBottomSheet, type BottomSheetStandardProps } from './StandardBottomSheet.tsx'
 
-export type { BottomSheetState, BottomSheetStateChangeReason } from './bottom-sheet-context.ts'
+export type { BottomSheetCloseReason, BottomSheetState, BottomSheetStateChangeReason } from './bottom-sheet-context.ts'
 export type { BottomSheetStandardProps } from './StandardBottomSheet.tsx'
 
 /** Variable CSS con el avance del sheet: lo visible de su alto, de 0 (cerrado) a 1 (expandido). */
@@ -84,16 +85,20 @@ interface Drag {
 export interface BottomSheetModalProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'onClose'> {
   /** Modal (por defecto): un `<dialog>` sobre el contenido, con scrim y foco atrapado. */
   modal?: true | undefined
-  /** Abierto (modal) o cerrado. Es controlado: solo cambia cuando cambia `open`. */
+  /**
+   * Open (modal) or closed. Controlled: the app opens the sheet (it has no trigger of its own) and
+   * the sheet only changes when `open` changes.
+   */
   open?: boolean | undefined
   /**
-   * El usuario pidió cerrar: Escape, clic en el scrim, arrastrar hacia abajo (o soltar rápido
-   * hacia abajo) desde el estado más bajo, el asa sin estado parcial, o un cierre del navegador.
-   * El sheet no se cierra solo: el padre tiene que pasar `open={false}`; si no lo hace, vuelve
-   * a su estado.
+   * A **close request**, with the reason (`BottomSheetCloseReason`): Escape, the scrim, a drag (or
+   * fling) down from the lowest state, the handle without a partial state, or a native close. The
+   * sheet does not close by itself: the app decides by passing `open={false}`, or refuses by keeping
+   * `open` (the sheet goes back to its state and stays modal), for example to confirm before
+   * discarding a form only when the reason is `'scrim'`.
    */
-  onClose?: (() => void) | undefined
-  /** Si el clic en el scrim pide cerrar. Por defecto `true`, como en Compose. */
+  onClose?: ((reason: BottomSheetCloseReason) => void) | undefined
+  /** Whether a click on the scrim asks to close. Defaults to `true`, as in Compose. */
   closeOnScrimClick?: boolean | undefined
   /**
    * Sin estado parcial: abre expandido y, al bajar, se cierra (`skipPartiallyExpanded` de
@@ -165,8 +170,8 @@ export interface BottomSheetModalProps extends Omit<DialogHTMLAttributes<HTMLDia
  * scrim que convive con el contenido, asomado (el asa y la primera línea del título, o 56 px sin
  * título; `--mk-bottom-sheet-peek-height`) o expandido;
  * va como hijo de un `PaneScaffold`, que le da relleno abajo a los paneles. Mismas partes, mismo
- * arrastre y `state`/`defaultState`/`onStateChange`; `open` (por defecto `true`) y, con `onClose`,
- * se puede ocultar arrastrando. Ver `BottomSheetStandardProps`.
+ * arrastre y `state`/`defaultState`/`onStateChange`; `open` (por defecto `true`) y, con `onClose`, se
+ * puede ocultar arrastrando (`onClose('drag')`). Ver `BottomSheetStandardProps`.
  *
  * Las props nativas y `ref` llegan al `<dialog>` (o al `<aside>`); `className` y `style` también.
  */
@@ -292,9 +297,9 @@ function ModalBottomSheet({
     dialog.style.removeProperty('--_drag')
   }
 
-  const { dialogRef, setRef, requestClose, dialogProps } = useModalDialog({
+  const { dialogRef, setRef, requestClose, dialogProps } = useModalDialog<'drag' | 'handle'>({
     open,
-    onClose,
+    onRequestClose: onClose,
     closeOnScrimClick,
     ref,
     contentSelector: '.mk-bottom-sheet-content',
@@ -454,7 +459,7 @@ function ModalBottomSheet({
     // Cerrar: se pide al padre. Si cierra, la salida parte del punto donde se soltó (data-closing
     // le gana a data-dragging). Si no, el sheet vuelve a su estado en el cuadro siguiente.
     dialog.removeAttribute('data-dragging')
-    requestClose()
+    requestClose('drag')
     requestAnimationFrame(() => {
       if (!dialog.hasAttribute('data-closing')) dialog.style.removeProperty('--_drag')
       trackProgress(dialog)
@@ -571,7 +576,7 @@ export function BottomSheetHandle({
       onClick={(e) => {
         onClick?.(e)
         if (e.defaultPrevented) return
-        if (action === 'close') ctx.requestClose()
+        if (action === 'close') ctx.requestClose('handle')
         else ctx.requestState(action === 'expand' ? 'expanded' : 'partial', 'handle')
       }}
     >

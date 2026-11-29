@@ -10,17 +10,17 @@ import {
   FabMenuTrigger,
   ShareIcon,
   StarIcon,
-  type FabMenuVariant,
+  type FabMenuColor,
   type FabSize,
 } from '../../src/index.ts'
 import { es } from '../strings-es.ts'
 
-const VARIANTS: FabMenuVariant[] = ['primary', 'secondary', 'tertiary']
+const COLORS: FabMenuColor[] = ['primary-container', 'secondary-container', 'tertiary-container']
 const SIZES: FabSize[] = ['sm', 'md', 'lg']
 const MAILS = ['Ana: Reunión del lunes', 'Bruno: Fotos del viaje', 'Carla: Factura de octubre', 'Diego: ¿Almorzamos?', 'Eva: Borrador del informe', 'Facu: Entradas', 'Gabi: Cumpleaños']
 
 export function FabMenuPage() {
-  const [variant, setVariant] = useState<FabMenuVariant>('primary')
+  const [color, setColor] = useState<FabMenuColor>('primary-container')
   const [size, setSize] = useState<FabSize>('sm')
   const [rtl, setRtl] = useState(false)
   const [disabled, setDisabled] = useState(false)
@@ -33,8 +33,8 @@ export function FabMenuPage() {
         <div className="pg-controls">
           <label className="pg-field">
             Color
-            <select value={variant} onChange={(e) => setVariant(e.target.value as FabMenuVariant)}>
-              {VARIANTS.map((v) => <option key={v} value={v}>{v}</option>)}
+            <select value={color} onChange={(e) => setColor(e.target.value as FabMenuColor)}>
+              {COLORS.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </label>
           <label className="pg-field">
@@ -56,7 +56,7 @@ export function FabMenuPage() {
             <ul className="pg-fab-list">
               {MAILS.map((m) => <li key={m}>{m}</li>)}
             </ul>
-            <FabMenu variant={variant}>
+            <FabMenu color={color}>
               <FabMenuTrigger label="Crear" size={size} className="pg-fab-menu-corner"><AddIcon /></FabMenuTrigger>
               <FabMenuContent>
                 <FabMenuItem onSelect={() => setLast('Nota')}><EditIcon />Nota</FabMenuItem>
@@ -76,8 +76,8 @@ export function FabMenuPage() {
           <code>strings-es.ts</code>: «{es.fabMenu.label}».
         </p>
         <div className="pg-grid" style={{ justifyItems: 'end' }}>
-          {VARIANTS.map((v) => (
-            <FabMenu key={v} variant={v}>
+          {COLORS.map((v) => (
+            <FabMenu key={v} color={v}>
               <FabMenuTrigger label={es.fabMenu.label}><AddIcon /></FabMenuTrigger>
               <FabMenuContent>
                 <FabMenuItem><EditIcon />Editar</FabMenuItem>

@@ -19,13 +19,23 @@ export type BottomSheetState = 'partial' | 'expanded'
  */
 export type BottomSheetStateChangeReason = 'drag' | 'handle' | 'focus' | 'resize'
 
+/**
+ * Why a bottom sheet asks to close (`onClose(reason)`). Shares `drag` and `handle` with
+ * `BottomSheetStateChangeReason`:
+ * - `drag`: a drag (or a fast fling) down from the lowest state was released;
+ * - `handle`: the drag handle, when there is no partial state (modal only);
+ * - `escape`, `scrim`, `native` (modal only): Escape or the platform's close request, a click on
+ *   the scrim, or the `<dialog>` closing itself (`<form method="dialog">`, `close()`), as in `Dialog`.
+ */
+export type BottomSheetCloseReason = 'drag' | 'handle' | 'escape' | 'scrim' | 'native'
+
 export interface BottomSheetContextValue {
   titleId: string
   setTitleId: (id: string | undefined) => void
   state: BottomSheetState
   hasPartial: boolean
   requestState: (state: BottomSheetState, reason: BottomSheetStateChangeReason) => void
-  requestClose: () => void
+  requestClose: (reason: BottomSheetCloseReason) => void
 }
 
 export const BottomSheetContext = createContext<BottomSheetContextValue | null>(null)

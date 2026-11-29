@@ -39,17 +39,26 @@ import { mergeRefs } from '../../internal/merge-refs.ts'
 import { partOutsideParent, triggerNotElement } from '../../internal/diagnostics.ts'
 import { settleAnimations } from '../../internal/settle-animations.ts'
 import { followAnchor, placeNextTo } from '../../internal/anchor-position.ts'
+import { useOpenState } from '../../internal/open-state.ts'
 
 /** Elemento que recibe el foco al abrir. */
 type FocusTarget = 'first' | 'last'
-/** Motivo del cierre: decide si el foco vuelve al disparador. */
-type CloseReason = 'escape' | 'select' | 'tab' | 'outside' | 'trigger'
+/**
+ * Why a menu asked to open or close (`onOpenChange(open, reason)`):
+ * - `trigger`: the trigger opened it (click, Enter, Space, Arrow Down or Arrow Up) or closed it
+ *   (a click on it while open);
+ * - `escape`: Escape inside the menu (focus goes back to the trigger);
+ * - `select`: an item was chosen (unless its `onSelect` called `preventDefault()`);
+ * - `tab`: Tab left the menu (focus moves on from the trigger);
+ * - `outside`: a click outside the menu and the trigger (focus stays where the click put it).
+ */
+export type MenuOpenChangeReason = 'trigger' | 'escape' | 'select' | 'tab' | 'outside'
 
 interface MenuContextValue {
   open: boolean
   /** Abre (o, si ya está abierto, enfoca) y lleva el foco al primer o al último elemento. */
   requestOpen: (focus: FocusTarget) => void
-  requestClose: (reason: CloseReason) => void
+  requestClose: (reason: MenuOpenChangeReason) => void
   /** Cambia en cada pedido de apertura, para volver a enfocar aunque `open` no cambie. */
   focusRequest: number
   focusTarget: RefObject<FocusTarget>
@@ -89,15 +98,15 @@ function menuItems(menu: HTMLElement): HTMLElement[] {
 const matchesOpen = (el: HTMLElement) => el.matches(':popover-open')
 
 export interface MenuProps {
-  /** Abierto o cerrado (modo controlado). Sin definir, el menú maneja su propio estado. */
+  /** Open or closed, controlled. Without it, the menu keeps its own state from `defaultOpen`. */
   open?: boolean | undefined
-  /** Estado inicial en modo no controlado. Por defecto `false`. */
+  /** Initial state when uncontrolled. Defaults to `false`. */
   defaultOpen?: boolean | undefined
   /**
-   * Se pide abrir o cerrar: clic o teclado en el disparador, Escape, Tab, clic afuera o la
-   * elección de un elemento. En modo controlado, el menú cambia recién cuando cambia `open`.
+   * The user asked to open or close, with the reason (`MenuOpenChangeReason`): the trigger, Escape,
+   * Tab, a click outside or choosing an item. Controlled, the menu only changes when `open` does.
    */
-  onOpenChange?: ((open: boolean) => void) | undefined
+  onOpenChange?: ((open: boolean, reason: MenuOpenChangeReason) => void) | undefined
   children?: ReactNode
 }
 
@@ -124,10 +133,9 @@ export interface MenuProps {
  *   `onSelect` lo deja abierto (por ejemplo, en un `menuitemcheckbox`).
  * - Un clic fuera del menú y del disparador lo cierra, sin mover el foco.
  */
-export function Menu({ open, defaultOpen = false, onOpenChange, children }: MenuProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
-  const controlled = open !== undefined
-  const isOpen = controlled ? open : uncontrolledOpen
+export function Menu({ open, defaultOpen, onOpenChange, children }: MenuProps) {
+  // Abierto controlado o no, con el motivo (src/internal/open-state.ts, ADR-0034).
+  const { isOpen, setOpen } = useOpenState({ open, defaultOpen, onOpenChange })
   const [focusRequest, setFocusRequest] = useState(0)
   const [triggerId, setTriggerId] = useState<string | undefined>(undefined)
   const focusTarget = useRef<FocusTarget>('first')
@@ -136,30 +144,19 @@ export function Menu({ open, defaultOpen = false, onOpenChange, children }: Menu
   const contentRef = useRef<HTMLDivElement | null>(null)
   const id = useId()
 
-  // Último valor de onOpenChange y de `open`, para no recrear el contexto en cada render.
-  const latest = useRef({ isOpen, controlled, onOpenChange })
-  latest.current = { isOpen, controlled, onOpenChange }
-
-  const setOpen = useCallback((next: boolean) => {
-    const { isOpen: current, controlled: isControlled, onOpenChange: notify } = latest.current
-    if (next === current) return
-    if (!isControlled) setUncontrolledOpen(next)
-    notify?.(next)
-  }, [])
-
   const requestOpen = useCallback(
     (focus: FocusTarget) => {
       focusTarget.current = focus
       setFocusRequest((n) => n + 1)
-      setOpen(true)
+      setOpen(true, 'trigger')
     },
     [setOpen],
   )
 
   const requestClose = useCallback(
-    (reason: CloseReason) => {
+    (reason: MenuOpenChangeReason) => {
       returnFocus.current = reason !== 'outside'
-      setOpen(false)
+      setOpen(false, reason)
     },
     [setOpen],
   )
@@ -260,15 +257,16 @@ export function MenuTrigger({ children }: MenuTriggerProps) {
   } as Partial<TriggerChildProps> & Record<`aria-${string}`, unknown>)
 }
 
-export type MenuVariant = 'standard' | 'vibrant'
+/** The kit's colour scheme of a menu, the same names as `ToolbarColor`. */
+export type MenuColor = 'standard' | 'vibrant'
 
-export interface MenuContentProps extends HTMLAttributes<HTMLDivElement> {
+export interface MenuContentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
   /**
-   * Tema de color del kit: `standard` (fondo `surface-container-low`, seleccionado en
-   * `tertiary-container`) o `vibrant` (fondo `tertiary-container`, seleccionado en `tertiary`).
-   * Por defecto `standard`.
+   * The kit's colour scheme: `standard` (`surface-container-low` container, selected items in
+   * `tertiary-container`) or `vibrant` (`tertiary-container` container, selected in `tertiary`).
+   * Defaults to `standard`.
    */
-  variant?: MenuVariant | undefined
+  color?: MenuColor | undefined
   /** Referencia al contenedor (`role="menu"`, un popover). */
   ref?: Ref<HTMLDivElement> | undefined
 }
@@ -285,7 +283,7 @@ const TYPEAHEAD_RESET_MS = 500
  * contenedor. Ancho entre 112 y 280 px según el contenido.
  */
 export function MenuContent({
-  variant = 'standard',
+  color = 'standard',
   className,
   style,
   children,
@@ -436,7 +434,7 @@ export function MenuContent({
       id={ctx.contentId}
       popover="manual"
       className={cx('mk-menu', className)}
-      data-variant={variant}
+      data-color={color}
       style={{ ...style, '--_anchor': ctx.anchorName } as CSSProperties}
       onKeyDown={handleKeyDown}
     >

@@ -142,11 +142,11 @@ interface SearchContextValue {
   setExpanded: (expanded: boolean) => void
   setBar: (settings: BarSettings) => void
   setActiveId: (id: string | null) => void
-  changeValue: (value: string) => void
-  clear: (where: InputLocation) => void
+  changeValue: (value: string, event: SearchChangeEvent) => void
+  clear: (where: InputLocation, event: SearchChangeEvent) => void
   requestOpen: () => void
   requestClose: () => void
-  select: (id: string) => void
+  select: (id: string, event: SearchChangeEvent) => void
   handleKeyDown: (e: KeyboardEvent<HTMLInputElement>, where: InputLocation) => void
 }
 
@@ -221,13 +221,22 @@ function defaultSubmitter(form: HTMLFormElement): HTMLButtonElement | HTMLInputE
   return null
 }
 
+/**
+ * The event behind a text change (`onValueChange`): typing (`change`), Escape that clears the text or
+ * Enter on a suggestion (`keydown`), the clear button or a click on a suggestion (`click`).
+ */
+export type SearchChangeEvent = ChangeEvent<HTMLInputElement> | KeyboardEvent<HTMLInputElement> | MouseEvent<HTMLElement>
+
 export interface SearchProps extends Omit<HTMLAttributes<HTMLElement>, 'onSubmit' | 'onSelect' | 'defaultValue'> {
   /** Texto buscado (controlado). Con `onValueChange`. */
   value?: string | undefined
   /** Texto inicial si no se controla. */
   defaultValue?: string | undefined
-  /** Cambió el texto: al escribir, al borrar o al elegir una sugerencia (su texto). */
-  onValueChange?: ((value: string) => void) | undefined
+  /**
+   * The text changed, with the event as second argument like `RadioGroup`, `Slider` or `Tabs`
+   * (`SearchChangeEvent`): typing, clearing (the button or Escape) or choosing a suggestion (its text).
+   */
+  onValueChange?: ((value: string, event: SearchChangeEvent) => void) | undefined
   /**
    * Enter sin sugerencia activa: buscar el texto. Si la barra está dentro de un `<form>`, después
    * se envía el formulario (como el Enter de un campo nativo).
@@ -317,9 +326,9 @@ export function Search({
   }, [mode])
 
   const setValue = useCallback(
-    (next: string) => {
+    (next: string, event: SearchChangeEvent) => {
       if (valueProp === undefined) setInnerValue(next)
-      latest.current.onValueChange?.(next)
+      latest.current.onValueChange?.(next, event)
     },
     [valueProp],
   )
@@ -335,8 +344,8 @@ export function Search({
   }, [])
 
   const changeValue = useCallback(
-    (next: string) => {
-      setValue(next)
+    (next: string, event: SearchChangeEvent) => {
+      setValue(next, event)
       setActiveId(null)
       requestOpen()
     },
@@ -344,8 +353,8 @@ export function Search({
   )
 
   const clear = useCallback(
-    (where: InputLocation) => {
-      setValue('')
+    (where: InputLocation, event: SearchChangeEvent) => {
+      setValue('', event)
       setActiveId(null)
       ;(where === 'view' ? viewInputRef : barInputRef).current?.focus()
     },
@@ -353,10 +362,10 @@ export function Search({
   )
 
   const select = useCallback(
-    (optionId: string) => {
+    (optionId: string, event: SearchChangeEvent) => {
       const data = options.current.get(optionId)
       if (!data || data.disabled) return
-      setValue(data.textValue)
+      setValue(data.textValue, event)
       latest.current.onSelect?.(data.value)
       requestClose()
     },
@@ -415,7 +424,7 @@ export function Search({
         case 'Enter': {
           if (e.altKey || e.shiftKey) return
           e.preventDefault()
-          if (shown && s.activeId) select(s.activeId)
+          if (shown && s.activeId) select(s.activeId, e)
           else submit()
           return
         }
@@ -435,7 +444,7 @@ export function Search({
           }
           if (s.value !== '') {
             e.preventDefault()
-            setValue('')
+            setValue('', e)
             setActiveId(null)
           }
           return
@@ -614,7 +623,7 @@ export function SearchBar({
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange?.(e)
-    ctx.changeValue(e.target.value)
+    ctx.changeValue(e.target.value, e)
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -675,13 +684,13 @@ export function SearchBar({
         onBlur={handleBlur}
       />
       {ctx.value !== '' && !inputProps.disabled && !inputProps.readOnly && (
-        <ClearButton label={clearLabel} onClear={() => ctx.clear('bar')} />
+        <ClearButton label={clearLabel} onClear={(e) => ctx.clear('bar', e)} />
       )}
     </div>
   )
 }
 
-function ClearButton({ label, onClear }: { label: string; onClear: () => void }) {
+function ClearButton({ label, onClear }: { label: string; onClear: (e: MouseEvent<HTMLElement>) => void }) {
   return (
     <span className="mk-search-bar-clear">
       <IconButton label={label} onClick={onClear}>
@@ -882,7 +891,8 @@ export function SearchView({
   const viewBarRef = useRef<HTMLDivElement | null>(null)
   const { setRef: setDialogRef, dialogProps } = useModalDialog({
     open: !docked && ctx.open,
-    onClose: requestClose,
+    // Cualquier pedido (Escape, el cierre del navegador) cierra la vista: el motivo no hace falta.
+    onRequestClose: requestClose,
     closeOnScrimClick: false,
     contentSelector: '.mk-search-view-results',
     onOpen: () => expandFromBar(barRef.current, viewBarRef.current),
@@ -963,7 +973,7 @@ export function SearchView({
             </IconButton>
           </span>
           <ViewInput />
-          {ctx.value !== '' && <ClearButton label={ctx.bar.clearLabel} onClear={() => ctx.clear('view')} />}
+          {ctx.value !== '' && <ClearButton label={ctx.bar.clearLabel} onClear={(e) => ctx.clear('view', e)} />}
         </div>
       </div>
       <div className="mk-search-view-results" onMouseDown={keepFocus}>
@@ -994,7 +1004,7 @@ function ViewInput() {
       aria-activedescendant={ctx.open && ctx.activeId ? ctx.activeId : undefined}
       value={ctx.value}
       placeholder={ctx.bar.placeholder}
-      onChange={(e) => ctx.changeValue(e.target.value)}
+      onChange={(e) => ctx.changeValue(e.target.value, e)}
       onKeyDown={(e) => ctx.handleKeyDown(e, 'view')}
     />
   )
@@ -1112,7 +1122,7 @@ export function SearchSuggestion({
       className={cx('mk-search-suggestion', className)}
       onClick={(e) => {
         onClick?.(e)
-        if (!e.defaultPrevented) select(ownId)
+        if (!e.defaultPrevented) select(ownId, e)
       }}
     >
       {children === undefined || typeof children === 'string' ? (

@@ -456,7 +456,7 @@ describe('FAB acompañante (ToolbarLayout)', () => {
     const { c, scroller } = await renderScrolling(
       <ToolbarLayout className="lay">
         <Bar />
-        <Fab className="fab" label="Nuevo" variant="secondary-container"><AddIcon /></Fab>
+        <Fab className="fab" label="Nuevo" color="secondary-container"><AddIcon /></Fab>
       </ToolbarLayout>,
       { width: 400 },
     )

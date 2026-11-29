@@ -41,6 +41,7 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
 | Button groups (standard y connected) | organismo | ADR-0031: cliente (excepción al ADR-0003, como ChipGroup y Toolbar) `ButtonGroup` (`role="toolbar"`, nombre obligatorio con `AccessibleNameProps`, `variant` standard o connected, `orientation`) con `useRovingFocus` sin cambios (una parada de Tab, flechas, vuelta, Inicio y Fin, RTL); selección opcional por contexto (`selectionMode` single o multiple, `value`/`defaultValue`/`onValueChange`, `required` en single, `useButtonGroup()`) con toggles `aria-pressed` en los dos modos, en las partes cliente `ButtonGroupItem` y `ButtonGroupIconItem` (tonal por defecto en el connected); connected sobre `Group` (2 de separación) con radios del kit por tamaño (interiores 4/8/8/16/20, exteriores la mitad del alto o el interior en square, elegido redondo entero animado con FastSpatial); **Button e IconButton leen ahora `--mk-group-corner-*`** (propuesta del ADR-0017; Card no, por sus radios por esquina en tres disposiciones); conflicto con el kit en las interiores con la interacción (el kit crece; Compose, los tokens y labs de `@material/web` achican al presionar a 4/4/4/12/16 y no cambian con hover ni foco): ganan las tres, anotado en `07-jetpack-compose.md`; standard con separación por el tamaño de los hijos (18/12/8/8/8, `:has()`), envuelve, y ensanche al presionar de Compose (15 %, vecinos ceden hasta su relleno) medido en JavaScript y animado en CSS con relleno y margen compensado; aviso `MK_BUTTON_GROUP_FOREIGN_CHILD`; sin desborde a un menú (Compose `overflowIndicator`) ni textos propios; página `#button-group`; resuelto por agente el 2026-11-28 |
 | Split button | organismo | ADR-0032: cliente solo por el contexto (excepción acotada al ADR-0003) `SplitButton` (`variant` filled, tonal, elevated u outlined; `size` xs a xl; `disabled` de las dos partes; un `Group` sin rol), `SplitButtonAction` (un Button `<button>`) y `SplitButtonTrigger` (un `MenuTrigger` con un Button y `ExpandMoreIcon`) dentro de un `Menu` que escribe el uso con su `MenuContent`, sin código nuevo de popover ni de foco; nombre del disparador `label`, por defecto "More options" (`strings.ts`), que también nombra al menú; dos paradas de Tab (acción y menu button de APG: Enter, Espacio y flecha abajo abren en el primero, flecha arriba en el último, foco devuelto); forma sobre Group con exteriores redondas e interiores 4 / 4 / 4 / 8 / 12 que crecen a 8 / 12 / 12 / 20 / 20 con hover y presionado solo en el tocado (kit, tokens de Compose y labs de `@material/web` coinciden: sin el conflicto del ButtonGroup), foco sin cambio, disparador abierto (`aria-expanded`) redondo entero con la capa al 10 % y la flecha girada 180° (resorte espacial, 0 con movimiento reducido), presionado gana sobre abierto; rellenos de Compose (acción 10 y 12 del lado interior en XS y S; disparador 48 / 48 / 56 / 96 / 136 con icono 22 / 22 / 26 / 38 / 50 y centrado óptico 0,11 × diferencia de radios calculado en CSS, que sigue a la forma); RTL por propiedades lógicas; alto contraste con el contorno del Button y el abierto en Highlight; `useMenu` exportado desde `Menu.tsx` (no público) para el error con nombre propio; galerías de axe, contraste y alto contraste; resuelto por agente el 2026-11-28 |
 | FAB menu | organismo | ADR-0033: cliente `FabMenu` (un `Menu` con `variant` primary, secondary o tertiary por contexto), `FabMenuTrigger` (un `MenuTrigger` con un `Fab` `<button>`, `size` sm/md/lg, `lowered`), `FabMenuContent` (un `MenuContent` sin superficie) y `FabMenuItem` (un `MenuItem` de acción), sin código nuevo de popover ni de foco: patrón menu button de APG (Enter, Espacio y flecha abajo abren en el de arriba, flecha arriba en el más cercano al FAB, Escape, elegir y volver a tocar devuelven el foco, Tab y clic afuera cierran) en vez del disclosure de Compose (botones en el recorrido), anotado en `07-jetpack-compose.md`; nombre único `label`, por defecto "More actions" (`strings.ts`), que no cambia al abrir; columna en la capa superior anclada encima del FAB y alineada a su borde final con `anchor()` físicos por `:dir()` (`position-area` en RTL quedaba corrido en Firefox), 4 entre elementos y 8 hasta el FAB; elementos del kit (56, redondos, 24 de relleno, icono 24, Title Medium, `X-container`, sin sombra: los tokens de Compose traen sombra con estado y el kit y el código no, se sigue al kit y queda para confirmar); FAB que se transforma en el botón de cerrar (56 redondo en `X`, icono de cerrar de 20, elevación 3) con FastSpatial y color con FastEffects, arriba y al final de su lugar sin moverlo (TopEnd de Compose, márgenes en md y lg); escalonado de Compose (entero animado con SlowEffects, truncado y con umbral 1) calculado en el render (`fabMenuStagger`) y aplicado por variables a cada elemento, que crece desde el borde final con `clip-path` y aparece con opacidad; `settleAnimations` con `subtree` (el Menu lo usa con `data-settle-subtree`) para esperar la salida de los elementos; movimiento reducido sin recorte (fundido escalonado); elemento deshabilitado propio (on-surface sobre surface); RTL; alto contraste con contorno ButtonText, abierto en Highlight y deshabilitado en GrayText; galerías de axe, contraste y alto contraste; página `#fab-menu`; resuelto por agente el 2026-11-28 |
+| Nombres y patrones de la API (ítem 30) | transversal | ADR-0034: `variant` = estilo o ubicación, `color` = rol o esquema de color (`Fab`/`ExtendedFab` `color`, `FabMenu color` con los valores del Fab: `primary-container` … `tertiary-container`, `MenuContent color="vibrant"` como la `Toolbar`; `data-color` en el DOM; Tabs, NavigationRail y Toolbar conservan `variant` por ser tipo o ubicación); abrir y cerrar con motivo: con disparador (Menu, Tooltip, RichTooltip, SplitButton, FabMenu) `open`/`defaultOpen`/`onOpenChange(open, reason)`, sin él (Dialog, BottomSheet, SideSheet, ModalNavigationRail) `open` controlado y `onClose(reason)` como pedido que la app puede vetar, tipos de motivo exportados con vocabulario común (`escape`, `scrim`, `native`, `drag`, `handle`, `close-button`, `select`, `trigger`, `outside`, `tab`, `focus`…), `useOpenState` en `src/internal/open-state.ts` y `onRequestClose(reason)` en `useModalDialog`; `current` en los destinos de navegación y `TabLink` (antes `active`), `PaneScaffold pane` (antes `current`); `Search onValueChange(value, event)`; `ToolbarLayoutExpandedChangeReason`; JSDoc tocado en inglés (PaneScaffold cuenta por su ancho; tamaños del FAB en `FabMenuTrigger`); reglas en `CLAUDE.md` |
 | Diagnósticos (avisos y errores) | interno | ADR-0028: `src/internal/diagnostics.ts` universal con `mkError` (`throw mkError(…)`, siempre) y `mkWarn` (solo en desarrollo, una vez por objeto `once` o por texto); formato `[matekit] <Component>: <what happened>. Fix: <how to fix it>. (<CODE>)` en inglés con `{ component, code, docs, ...detalles }`; 9 códigos por causa (`MK_PART_OUTSIDE_PARENT`, `MK_RENDER_NOT_ELEMENT`, `MK_TRIGGER_NOT_ELEMENT`, `MK_TOOLTIP_NO_TEXT`, `MK_SNACKBAR_HOST_MISSING`, `MK_SNACKBAR_DURATION_INVALID`, `MK_INTERNAL_INVARIANT`, `MK_TAB_UNNAMED`, `MK_TOOLBAR_EXPAND_IGNORED`); `MatekitError` y los tipos de código públicos; catálogo en inglés `docs/diagnostics.md` sincronizado por `tests/diagnostics.test.ts`; los 18 errores y 2 avisos migrados (el de Tabs pasa a aviso solo en desarrollo; los disparadores dejan `Children.only` para que salga el error de matekit); sin `setLogger`; resuelto por agente el 2026-11-27 |
 | Textos por defecto en inglés | interno | Actualización del ADR-0028: un `strings.ts` por componente con textos (Search, BottomSheet, SideSheet, Snackbar, InputChip), con su interfaz y cada clave llamada como la prop que lo cambia; los textos con datos son funciones (`formatRemoved`, `formatCount`, que cada idioma arma con sus plurales); índice `src/strings/index.ts` con `defaultStrings` y el tipo `MatekitStrings`, exportados desde `src/index.ts` como base de una traducción (sin efectos al cargar); sin props nuevas (todas existían); `tests/strings.test.ts` (Node) busca textos escritos a mano en `src/` (letras del español, claves de texto, texto JSX, frases) fuera de los `strings.ts` y comprueba que cada uno esté en el índice; el playground los pasa en español desde `playground/strings-es.ts`; fuera por ahora: fijarlos una vez para toda la app; resuelto por agente el 2026-11-27 |
 | Escala de espaciado, cortes de ventana, Stack y Group | tokens y átomos | ADR-0016 y ADR-0017; `--md-sys-space-*` (el nombre de `@material/web` labs, con los 18 pasos y la numeración de Compose `MeasurementTokens.kt`: `200` = 16) generado por `pnpm tokens`, con `SPACE`/`SpaceStep` en TypeScript; cortes de `WindowSizeClass.kt` como `WINDOW_WIDTH`/`WINDOW_HEIGHT` (JSON y TypeScript, sin variables CSS); `pnpm lint:css` revisa `gap`, `padding` y `margin` en todo archivo menos los 12 de `SPACING_PENDING`; `Stack` universal (`direction`, `gap` tipado en la escala, `wrap`, `align`, `justify`, `switchAt` con el patrón "switcher" elegido por una sonda en los tres motores, `render`); `Group` universal (`orientation`, `render`; esquinas por posición en `--mk-group-corner-*` registradas sin herencia, a partir de `--mk-group-gap`, `--mk-group-outer-radius` y `--mk-group-inner-radius`, que el uso define también por estado; sin roles propios; contorno en alto contraste); ejemplos de List segmentada y botones conectados en el playground; Button y Card todavía no leen las variables (propuesta en ADR-0017); resuelto por agente el 2026-11-25 |
@@ -544,9 +545,72 @@ Pendiente del ítem 27 (2026-11-28): confirmar con el autor la sombra de los ele
 presionado (los tokens de Compose la traen y el kit no; hoy sin sombra); comprobar a mano con VoiceOver y NVDA
 el anuncio del FAB y del menú; desplazamiento de la columna si una app pide más acciones de las que entran.
 
+### Coherencia antes de cerrar: lo que pidió la revisión de UX/UI (anotado con el autor el 2026-11-28)
+
+Sale de `docs/research/12-revision-ux-ui.md` (agente ux-ui, 2026-11-28; los cinco hallazgos principales
+comprobados en el código). El autor decidió arreglar todos los casos nombrados. Va antes de la
+adaptabilidad (24a arma una app de ejemplo con la API ya unificada) y en este orden: primero los
+nombres, después los avisos, el Select y por último el JSDoc (para traducir una sola vez). La librería
+no está publicada: los cambios de nombres no rompen a nadie, y no se dejan alias de compatibilidad.
+
+**30. Nombres y patrones de la API** (§ D1, D2, D4, D6 y detalles menores; hecho el 2026-11-28, ver "Hecho" y ADR-0034; con el autor, las modales quedaron con `onClose(reason)` en lugar de `onOpenChange`). Escribir cada regla en
+`CLAUDE.md` ("Cómo se escribe un componente") y aplicarla en todos los componentes, pruebas y playground:
+- `variant` = estilo o ubicación (como lo nombra Material); `color` = rol o esquema de color. `Fab`
+  pasa a `color` (`primary-container` … `tertiary`), `FabMenu` a `color` con los **mismos valores que el
+  Fab** (hoy `variant="primary"` dibuja `primary-container`: que el valor diga el color que se ve),
+  `Menu` a `color="vibrant"` como la `Toolbar`. Revisar el resto de la tabla de D1 (Tabs, NavigationRail).
+- Abrir y cerrar: una regla escrita y el motivo en todos (el autor, 2026-11-28: unificar, pero
+  `onClose` es más expresivo para lo que solo pide cerrar). Un componente que se abre solo (tiene parte
+  disparadora: Menu, Tooltip/RichTooltip, SplitButton, FabMenu) avisa con `open`/`defaultOpen`/
+  `onOpenChange(open, reason)`; una superficie que abre la app (Dialog, BottomSheet, SideSheet,
+  ModalNavigationRail) pide cerrar con `open` controlado y `onClose(reason)`, sin `defaultOpen`; la app
+  decide (puede negarse, por ejemplo confirmar antes de perder un formulario si el motivo es `'scrim'`).
+  Vocabulario de motivos compartido donde coinciden (`'escape' | 'scrim' | 'drag' | 'close-button' |
+  'outside' | 'select' | 'trigger' | …`), como ya hacen `onStateChange` y `onExpandedChange`.
+- Destino actual: un solo nombre, `current` (dice lo que hace, `aria-current`, y no choca con `:active`),
+  en NavigationBar, NavigationRail, NavigationSuite, TabLink y ListItemAction; `PaneScaffold` libera la
+  palabra (`pane` o `visiblePane`).
+- `Search` pasa el evento como segundo argumento de `onValueChange`, como RadioGroup, Slider, ChipGroup,
+  ButtonGroup y Tabs.
+- JSDoc: `PaneScaffold` dice en la primera línea que cuenta paneles por su propio ancho (no la ventana,
+  a diferencia de NavigationSuite); `FabMenuTrigger` repite que los tamaños del FAB (`sm`/`md`/`lg`,
+  56/80/96) no son los de Button.
+- Un ADR nuevo con las reglas (o la actualización de los ADR afectados), la entrada en
+  `docs/diagnostics.md` si cambia algún texto, y la revisión de `playground/strings-es.ts`.
+Riesgo medio: toca casi todos los organismos; el CI en los tres motores es la red.
+
+**31. Avisos y accesibilidad** (§ U1, U2, U3 y D5).
+- Dialog: dejar de usar todo `DialogContent` como descripción por defecto (con un formulario o una lista
+  el lector lee todo al abrir); describir solo si la app lo pide (un párrafo propio o una parte de texto).
+  Aviso en desarrollo cuando un Dialog, un BottomSheet o un SideSheet modal queda sin nombre accesible
+  (código por causa, por ejemplo `MK_SURFACE_UNNAMED`, como pide el ADR-0028).
+- `TextField` sin `TextFieldLabel` ni `aria-label`/`aria-labelledby`: aviso (el `<input>` queda sin
+  nombre).
+- `TabList layout="fixed"` que recorta etiquetas: aviso que sugiere `scrollable` (medido en el cliente,
+  una vez).
+- Playground: el ejemplo de formulario usa un solo estilo de campo (§ U3).
+- Cada aviso con su entrada en `docs/diagnostics.md` y su prueba.
+
+**32. Select** (§ T1; molécula u organismo, cliente). Faltaba en el plan. La caja del TextField (filled y
+outlined, etiqueta flotante, ayuda, error, `required`, deshabilitado) con el patrón APG de combobox de
+solo lectura ("select-only combobox": flechas, Inicio y Fin, búsqueda por letra, Enter y Espacio,
+Escape), la lista con `MenuContent`/`MenuItem` y el anclaje del Menu (ADR-0007), y el valor dentro de un
+`<form>` (`name`, un `<input type="hidden">` o un `<select>` nativo oculto; decidir con una sonda en los
+tres motores, incluida la validación nativa con `required`). Kit: página Text fields o Menu (buscar
+"dropdown" / "exposed dropdown menu"); Compose: `ExposedDropdownMenuBox`. Antes de la Tanda E.
+Riesgo medio a alto.
+
+**33. JSDoc público en inglés** (§ D3; decidido con el autor el 2026-11-28, ADR-0028 actualizado y regla
+de idioma de `CLAUDE.md`). Pasar al inglés el JSDoc de todo lo exportado (componentes, props, tipos y
+funciones de `src/index.ts`), sin tocar los comentarios de implementación. Mecánico pero amplio: por
+capas (átomos, moléculas, organismos), con una prueba en `tests/` que detecte JSDoc público en español si
+se puede hacer sin falsos positivos (las letras del español, como hace `tests/strings.test.ts`). Después
+del 30, para traducir una sola vez.
+
 ### Adaptabilidad: lo que falta para decir "responsive" sin asteriscos (anotado con el autor el 2026-11-28)
 
-Después de la Tanda D (decidido con el autor: primero la Tanda D). Con NavigationSuite, PaneScaffold,
+Después de la coherencia (ítems 30 a 33; decidido con el autor el 2026-11-28: primero la Tanda D y la
+coherencia). Con NavigationSuite, PaneScaffold,
 Search `auto`, el bottom sheet standard y las container queries de Card, List y Stack, la estructura
 adaptativa existe, pero se probó componente por componente y solo en los navegadores de Playwright.
 

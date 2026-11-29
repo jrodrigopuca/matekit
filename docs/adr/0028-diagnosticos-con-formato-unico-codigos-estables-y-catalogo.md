@@ -115,3 +115,12 @@
   ahora: fijar los textos una vez para toda la app (contexto o configuración), que se decide al
   preparar la publicación. Revisit if: se agrega ese mecanismo (puede leer `MatekitStrings` como
   forma), o un texto necesita más datos que un argumento (pasar un objeto en lugar de varios).
+- Actualización (2026-11-28, revisión de UX/UI `docs/research/12-revision-ux-ui.md` § D3, decidido con el
+  autor): el **JSDoc de todo lo exportado** (componentes, sus props, tipos y funciones públicas) también es
+  salida de la librería y va en inglés. Sin sitio de documentación, el JSDoc es la documentación que ve
+  quien usa matekit en su editor, y tenerlo en español junto a diagnósticos y textos en inglés mezclaba
+  dos idiomas para el mismo público. Los comentarios de implementación (dentro de funciones, CSS,
+  pruebas y `src/internal/`) siguen en español, como la documentación del repositorio. El código nuevo lo
+  aplica desde ahora; el existente se pasa de una vez en el ítem 33 del plan, después de los cambios de
+  nombres de la API (ítem 30), para traducir una sola vez. Revisit if: matekit publica un sitio de
+  documentación propio en otro idioma, o el público resulta ser hispanohablante.

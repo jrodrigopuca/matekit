@@ -41,11 +41,11 @@
         var(--md-sys-motion-spring-fast-effects-easing),
       color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
   }
-  .mk-fab.mk-fab-menu-trigger[data-variant='secondary-container'] {
+  .mk-fab.mk-fab-menu-trigger[data-color='secondary-container'] {
     --_open-container: var(--md-sys-color-secondary);
     --_open-content: var(--md-sys-color-on-secondary);
   }
-  .mk-fab.mk-fab-menu-trigger[data-variant='tertiary-container'] {
+  .mk-fab.mk-fab-menu-trigger[data-color='tertiary-container'] {
     --_open-container: var(--md-sys-color-tertiary);
     --_open-content: var(--md-sys-color-on-tertiary);
   }
@@ -174,11 +174,11 @@
     width: 24px;
     height: 24px;
   }
-  .mk-menu-item.mk-fab-menu-item[data-variant='secondary'] {
+  .mk-menu-item.mk-fab-menu-item[data-color='secondary-container'] {
     --_item-bg: var(--md-sys-color-secondary-container);
     --_item-fg: var(--md-sys-color-on-secondary-container);
   }
-  .mk-menu-item.mk-fab-menu-item[data-variant='tertiary'] {
+  .mk-menu-item.mk-fab-menu-item[data-color='tertiary-container'] {
     --_item-bg: var(--md-sys-color-tertiary-container);
     --_item-fg: var(--md-sys-color-on-tertiary-container);
   }

@@ -11,7 +11,7 @@ export {
   type ExtendedFabProps,
   type FabProps,
   type FabSize,
-  type FabVariant,
+  type FabColor,
 } from './Fab/Fab.tsx'
 export { Checkbox, type CheckboxProps } from './Checkbox/Checkbox.tsx'
 export {

@@ -72,7 +72,7 @@ function Suite({ layout, header = false }: { layout?: NavigationSuiteLayout; hea
         </NavigationSuiteHeader>
       )}
       {DESTINATIONS.map((d) => (
-        <NavigationSuiteItem key={d.id} href={`#${d.id}`} active={'active' in d} className={d.id}>
+        <NavigationSuiteItem key={d.id} href={`#${d.id}`} current={'active' in d} className={d.id}>
           <NavigationSuiteItemIcon><d.Icon filled={'active' in d} /></NavigationSuiteItemIcon>
           <NavigationSuiteItemLabel>{d.label}</NavigationSuiteItemLabel>
           {'badge' in d && <Badge label="3 resultados nuevos">3</Badge>}
@@ -86,7 +86,7 @@ function Bar({ layout }: { layout: NavigationBarLayout }) {
   return (
     <NavigationBar aria-label="Barra" layout={layout} className="real">
       {DESTINATIONS.map((d) => (
-        <NavigationBarItem key={d.id} href={`#${d.id}`} active={'active' in d} className={d.id}>
+        <NavigationBarItem key={d.id} href={`#${d.id}`} current={'active' in d} className={d.id}>
           <NavigationBarItemIcon><d.Icon filled={'active' in d} /></NavigationBarItemIcon>
           <NavigationBarItemLabel>{d.label}</NavigationBarItemLabel>
           {'badge' in d && <Badge label="3 resultados nuevos">3</Badge>}
@@ -104,7 +104,7 @@ function Rail() {
         <Fab label="Redactar" className="fab"><EditIcon /></Fab>
       </NavigationRailHeader>
       {DESTINATIONS.map((d) => (
-        <NavigationRailItem key={d.id} href={`#${d.id}`} active={'active' in d} className={d.id}>
+        <NavigationRailItem key={d.id} href={`#${d.id}`} current={'active' in d} className={d.id}>
           <NavigationRailItemIcon><d.Icon filled={'active' in d} /></NavigationRailItemIcon>
           <NavigationRailItemLabel>{d.label}</NavigationRailItemLabel>
           {'badge' in d && <Badge label="3 resultados nuevos">3</Badge>}
@@ -338,7 +338,7 @@ describe('NavigationSuite: destinos', () => {
         <NavigationSuiteItem className="b">
           <NavigationSuiteItemLabel>Botón</NavigationSuiteItemLabel>
         </NavigationSuiteItem>
-        <NavigationSuiteItem active render={<RouterLink to="/r" ref={ref} />} className="r">
+        <NavigationSuiteItem current render={<RouterLink to="/r" ref={ref} />} className="r">
           <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
           <NavigationSuiteItemLabel>Ruta</NavigationSuiteItemLabel>
         </NavigationSuiteItem>

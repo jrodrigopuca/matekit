@@ -7,7 +7,7 @@ import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
 import { CANCEL_WAYS, cancelExit, entered, withTransitions } from '../../test/exit.ts'
 import { NavigationRailHeader, NavigationRailItem, NavigationRailItemIcon, NavigationRailItemLabel } from './NavigationRail.tsx'
-import { ModalNavigationRail, ModalNavigationRailClose, type ModalNavigationRailProps } from './ModalNavigationRail.tsx'
+import { ModalNavigationRail, ModalNavigationRailClose, type ModalNavigationRailCloseReason, type ModalNavigationRailProps } from './ModalNavigationRail.tsx'
 
 const q = <T extends Element = HTMLElement>(c: ParentNode, sel: string) => {
   const el = c.querySelector(sel)
@@ -31,7 +31,7 @@ function mixColor(role: string, percent: number): string {
 
 type HarnessProps = Omit<ModalNavigationRailProps, 'open' | 'onClose'> & {
   initialOpen?: boolean
-  onRequest?: () => void
+  onRequest?: (reason: ModalNavigationRailCloseReason) => void
   onNavigate?: (id: string) => void
   /** Si el padre cierra al recibir onClose (si no, el rail queda abierto: es controlado). */
   obey?: boolean
@@ -54,8 +54,8 @@ function Harness({ initialOpen = false, onRequest, onNavigate, obey = true, ...p
       <ModalNavigationRail
         {...props}
         open={open}
-        onClose={() => {
-          onRequest?.()
+        onClose={(reason) => {
+          onRequest?.(reason)
           if (obey) setOpen(false)
         }}
       >
@@ -66,7 +66,7 @@ function Harness({ initialOpen = false, onRequest, onNavigate, obey = true, ...p
           <NavigationRailItem
             key={d.id}
             href={`#${d.id}`}
-            active={d.id === current}
+            current={d.id === current}
             className={d.id}
             onClick={(e) => {
               e.preventDefault()
@@ -128,6 +128,7 @@ describe('ModalNavigationRail: apertura, cierre y accesibilidad', () => {
     expect(document.activeElement).toBe(q(c, '.favs'))
     await userEvent.keyboard('{Escape}')
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenCalledWith('escape')
     await expect.poll(() => rail(c).open).toBe(false)
     expect(document.activeElement).toBe(q(c, '.opener'))
   })
@@ -142,7 +143,7 @@ describe('ModalNavigationRail: apertura, cierre y accesibilidad', () => {
     expect(document.activeElement).toBe(q(c, '.a'))
     c = await render(
       <ModalNavigationRail open>
-        <NavigationRailItem href="#a" active><NavigationRailItemLabel>A</NavigationRailItemLabel></NavigationRailItem>
+        <NavigationRailItem href="#a" current><NavigationRailItemLabel>A</NavigationRailItemLabel></NavigationRailItem>
         <NavigationRailItem href="#b" className="b" data-autofocus=""><NavigationRailItemLabel>B</NavigationRailItemLabel></NavigationRailItem>
       </ModalNavigationRail>,
     )
@@ -154,10 +155,27 @@ describe('ModalNavigationRail: apertura, cierre y accesibilidad', () => {
     const c = await render(<Harness initialOpen onRequest={onRequest} obey={false} />)
     await page.getByRole('button', { name: 'Close rail' }).click()
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenLastCalledWith('close-button')
     // Controlado: sin open={false} del padre, sigue abierto.
     expect(rail(c).open).toBe(true)
     await userEvent.click(rail(c), { position: { x: rail(c).getBoundingClientRect().width + 40, y: 20 } })
     expect(onRequest).toHaveBeenCalledTimes(2)
+    expect(onRequest).toHaveBeenLastCalledWith('scrim')
+  })
+
+  test("controlado, la app puede negarse a cerrar: recibe 'escape' y 'scrim', no cambia open y sigue abierto y modal", async () => {
+    const spy = vi.fn()
+    const c = await render(<Harness initialOpen obey={false} onRequest={spy} />)
+    const el = rail(c)
+    expect(el.open).toBe(true)
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(el, { position: { x: el.getBoundingClientRect().width + 40, y: 20 } })
+    expect(spy.mock.calls).toEqual([['escape'], ['scrim']])
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    expect(el.open).toBe(true)
+    expect(el.matches(':modal')).toBe(true)
+    expect(el.hasAttribute('data-closing')).toBe(false)
+    expect(el.contains(document.activeElement)).toBe(true)
   })
 
   test('closeOnScrimClick={false}: el scrim no cierra', async () => {
@@ -217,6 +235,7 @@ describe('ModalNavigationRail: cierre al elegir un destino', () => {
     await page.getByRole('link', { name: 'Inicio' }).click()
     expect(onNavigate).toHaveBeenCalledWith('home')
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenCalledWith('select')
     await expect.poll(() => rail(c).open).toBe(false)
   })
 
@@ -516,6 +535,7 @@ describe('ModalNavigationRail: arrastrar para cerrar (Compose: la mitad del anch
     expect(shift(c)).toBeCloseTo(120, 0)
     g.up()
     expect(onRequest).toHaveBeenCalledTimes(1)
+    expect(onRequest).toHaveBeenCalledWith('drag')
     vi.useRealTimers()
     await expect.poll(() => rail(c).open).toBe(false)
   })

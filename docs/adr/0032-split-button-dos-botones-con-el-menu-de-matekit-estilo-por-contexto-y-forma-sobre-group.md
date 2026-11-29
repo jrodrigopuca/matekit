@@ -98,3 +98,4 @@
     `forced-colors.test.tsx` en los tres motores.
   - Prueba de falsación: con el disparador abierto leyendo el radio interior en reposo, falla la prueba
     del abierto.
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `onOpenChange` del `Menu` que envuelve al disparador recibe el motivo (`MenuOpenChangeReason`).

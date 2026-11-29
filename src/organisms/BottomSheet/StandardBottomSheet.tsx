@@ -30,6 +30,7 @@ import { computeTarget, DRAG_SLOP, VelocityTracker, type Anchor } from '../../in
 import {
   BottomSheetContext,
   type BottomSheetContextValue,
+  type BottomSheetCloseReason,
   type BottomSheetState,
   type BottomSheetStateChangeReason,
 } from './bottom-sheet-context.ts'
@@ -72,16 +73,16 @@ export interface BottomSheetStandardProps extends Omit<HTMLAttributes<HTMLElemen
    */
   modal: false
   /**
-   * Visible (por defecto) u oculto. Oculto se desliza hacia abajo y queda fuera del foco y de la
-   * accesibilidad (`inert`).
+   * Shown (default) or hidden. Hidden, it slides down and is out of focus and accessibility (`inert`).
    */
   open?: boolean | undefined
   /**
-   * El usuario pidió ocultarlo arrastrando (o soltando rápido) hacia abajo desde el asomo. Sin
-   * `onClose` el sheet no se oculta (Compose: `skipHiddenState = true`, el valor por defecto); con
-   * él, el padre decide pasando `open={false}`; si no lo hace, vuelve al asomo.
+   * A request to hide it, with the reason (`BottomSheetCloseReason`; here always `'drag'`: dragging
+   * or flinging down from the peek). Without `onClose` the sheet cannot be hidden (Compose:
+   * `skipHiddenState = true`, the default); with it, the app decides by passing `open={false}`, or
+   * refuses by keeping `open` (the sheet goes back to the peek).
    */
-  onClose?: (() => void) | undefined
+  onClose?: ((reason: BottomSheetCloseReason) => void) | undefined
   /** Estado controlado: `partial` (asomado) o `expanded`. Ver `onStateChange`. */
   state?: BottomSheetState | undefined
   /** Estado inicial sin controlarlo. Por defecto `partial` (asomado), como Compose. */
@@ -228,7 +229,7 @@ export function StandardBottomSheet({
     clearDrag(sheet)
     if (target === 'hidden') {
       // Ocultar se pide al padre; si no pasa `open={false}`, el sheet vuelve a su estado.
-      live.current.onClose?.()
+      live.current.onClose?.('drag')
       return
     }
     requestState(target, 'drag')
@@ -280,7 +281,7 @@ export function StandardBottomSheet({
       hasPartial: true,
       requestState,
       // El asa nunca cierra el standard (siempre hay asomo): ocultar es del arrastre o de la app.
-      requestClose: () => live.current.onClose?.(),
+      requestClose: (reason) => live.current.onClose?.(reason),
     }),
     // requestState y requestClose leen de refs.
     [generatedId, state],

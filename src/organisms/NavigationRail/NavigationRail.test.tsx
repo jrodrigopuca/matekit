@@ -58,7 +58,7 @@ function Rail({ height = 800, header = true, count = 4, expanded, ...props }: Ra
           </NavigationRailHeader>
         )}
         {items.map(({ id, label: text, Icon, active, badge }) => (
-          <NavigationRailItem key={id} href={`#${id}`} active={active} className={id}>
+          <NavigationRailItem key={id} href={`#${id}`} current={active} className={id}>
             <NavigationRailItemIcon><Icon filled={!!active} /></NavigationRailItemIcon>
             <NavigationRailItemLabel>{text}</NavigationRailItemLabel>
             {badge}
@@ -134,7 +134,7 @@ describe('NavigationRail: href, <button> y render', () => {
     const c = await render(
       <NavigationRail>
         <NavigationRailItem href="/a" className="a"><NavigationRailItemLabel>A</NavigationRailItemLabel></NavigationRailItem>
-        <NavigationRailItem className="b" active onClick={() => clicks++}>
+        <NavigationRailItem className="b" current onClick={() => clicks++}>
           <NavigationRailItemLabel>B</NavigationRailItemLabel>
         </NavigationRailItem>
       </NavigationRail>,
@@ -155,7 +155,7 @@ describe('NavigationRail: href, <button> y render', () => {
     const c = await render(
       <NavigationRail>
         <NavigationRailItem
-          active
+          current
           ref={ref}
           id="r1"
           className="mio"
@@ -375,7 +375,7 @@ describe('NavigationRail: medidas expandido (kit y Compose)', () => {
   test('sin icono, la etiqueta empieza a 16 del borde del indicador', async () => {
     const c = await render(
       <NavigationRail expanded style={{ height: 300 }}>
-        <NavigationRailItem href="#" active>
+        <NavigationRailItem href="#" current>
           <NavigationRailItemLabel>Solo texto</NavigationRailItemLabel>
         </NavigationRailItem>
       </NavigationRail>,
@@ -395,7 +395,7 @@ describe('NavigationRail: medidas expandido (kit y Compose)', () => {
   test('una etiqueta larga se recorta dentro del indicador, que no pasa de 20 del borde derecho', async () => {
     const c = await render(
       <NavigationRail expanded style={{ height: 300 }}>
-        <NavigationRailItem href="#" active>
+        <NavigationRailItem href="#" current>
           <NavigationRailItemIcon><HomeIcon /></NavigationRailItemIcon>
           <NavigationRailItemLabel>Una etiqueta bastante más larga que el rail</NavigationRailItemLabel>
         </NavigationRailItem>
@@ -561,7 +561,7 @@ describe('NavigationRail: transición entre contraído y expandido', () => {
               <MenuIcon />
             </IconButton>
           </NavigationRailHeader>
-          <NavigationRailItem href="#" active className="favs">
+          <NavigationRailItem href="#" current className="favs">
             <NavigationRailItemIcon><StarIcon filled /></NavigationRailItemIcon>
             <NavigationRailItemLabel>Favoritos</NavigationRailItemLabel>
           </NavigationRailItem>
@@ -696,7 +696,7 @@ describe('NavigationRail: derecha a izquierda', () => {
     const c = await render(
       <div dir="rtl" style={{ height: 300, display: 'flex' }}>
         <NavigationRail>
-          <NavigationRailItem href="#" active>
+          <NavigationRailItem href="#" current>
             <NavigationRailItemIcon><HomeIcon /></NavigationRailItemIcon>
             <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
           </NavigationRailItem>

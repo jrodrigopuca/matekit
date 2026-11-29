@@ -10,7 +10,7 @@ import {
   FabMenuItem,
   FabMenuTrigger,
   fabMenuStagger,
-  type FabMenuVariant,
+  type FabMenuColor,
 } from './FabMenu.tsx'
 
 const q = <T extends Element = HTMLElement>(c: ParentNode, sel: string) => {
@@ -28,7 +28,7 @@ const icon = (c: ParentNode, which: 'open' | 'closed') => q(trigger(c), `.mk-fab
 
 /** Un FAB menu en la esquina inferior final de un marco, como lo ubica una app. */
 function Corner({
-  variant,
+  color,
   size,
   dir,
   onNote,
@@ -36,7 +36,7 @@ function Corner({
   disabledShare,
   label,
 }: {
-  variant?: FabMenuVariant
+  color?: FabMenuColor
   size?: FabSize
   dir?: 'rtl'
   onNote?: () => void
@@ -47,7 +47,7 @@ function Corner({
   return (
     <div dir={dir} style={{ position: 'relative', width: 360, height: 400 }}>
       <button id="before">Antes</button>
-      <FabMenu variant={variant}>
+      <FabMenu color={color}>
         <FabMenuTrigger label={label} size={size} style={{ position: 'absolute', insetInlineEnd: 16, bottom: 16 }}>
           <AddIcon />
         </FabMenuTrigger>
@@ -78,14 +78,14 @@ describe('estructura y accesibilidad', () => {
     expect(t.getAttribute('aria-haspopup')).toBe('menu')
     expect(t.getAttribute('aria-expanded')).toBe('false')
     expect(t.getAttribute('aria-controls')).toBe(menu(c).id)
-    expect(t.dataset.variant).toBe('primary-container')
+    expect(t.dataset.color).toBe('primary-container')
     expect(menu(c).getAttribute('aria-labelledby')).toBe(t.id)
     expect(menu(c).getAttribute('popover')).toBe('manual')
     expect(items(c)).toHaveLength(3)
     for (const item of items(c)) {
       expect(item.getAttribute('role')).toBe('menuitem')
       expect(item.tabIndex).toBe(-1)
-      expect(item.dataset.variant).toBe('primary')
+      expect(item.dataset.color).toBe('primary-container')
     }
     expect(items(c)[0]?.textContent).toBe('Nota')
     // Los dos iconos del FAB son decorativos (el nombre es aria-label).
@@ -185,7 +185,7 @@ describe('abrir y cerrar', () => {
     )
     await expect.poll(() => isOpen(c)).toBe(true)
     await userEvent.keyboard('{Escape}')
-    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(onOpenChange).toHaveBeenCalledWith(false, 'escape')
     expect(isOpen(c)).toBe(true)
   })
 })
@@ -362,19 +362,19 @@ describe('FAB: de FAB a botón de cerrar', () => {
   })
 })
 
-describe('colores por variante', () => {
+describe('colores (`color`, con los valores del Fab)', () => {
   for (const variant of ['primary', 'secondary', 'tertiary'] as const) {
     test(`${variant}: FAB en ${variant}-container y abierto en ${variant}; elementos en ${variant}-container`, async () => {
-      const c = await render(<Corner variant={variant} />)
+      const c = await render(<Corner color={`${variant}-container`} />)
       const t = trigger(c)
-      expect(t.dataset.variant).toBe(`${variant}-container`)
+      expect(t.dataset.color).toBe(`${variant}-container`)
       expect(style(t).backgroundColor).toBe(roleColor(`${variant}-container`))
       expect(style(t).color).toBe(roleColor(`on-${variant}-container`))
       await openWithClick(c)
       expect(style(t).backgroundColor).toBe(roleColor(variant))
       expect(style(t).color).toBe(roleColor(`on-${variant}`))
       for (const item of items(c)) {
-        expect(item.dataset.variant).toBe(variant)
+        expect(item.dataset.color).toBe(`${variant}-container`)
         expect(style(item).backgroundColor).toBe(roleColor(`${variant}-container`))
         expect(style(item).color).toBe(roleColor(`on-${variant}-container`))
       }

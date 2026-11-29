@@ -31,7 +31,7 @@ function Bar({ layout, width = 400 }: { layout?: NavigationBarLayout; width?: nu
           <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
           <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
         </NavigationBarItem>
-        <NavigationBarItem href="#favoritos" active className="favs">
+        <NavigationBarItem href="#favoritos" current className="favs">
           <NavigationBarItemIcon><StarIcon filled /></NavigationBarItemIcon>
           <NavigationBarItemLabel>Favoritos</NavigationBarItemLabel>
         </NavigationBarItem>
@@ -83,7 +83,7 @@ describe('NavigationBar: estructura y accesibilidad', () => {
     const c = await render(
       <NavigationBar>
         <NavigationBarItem href="/a" className="a"><NavigationBarItemLabel>A</NavigationBarItemLabel></NavigationBarItem>
-        <NavigationBarItem className="b" active><NavigationBarItemLabel>B</NavigationBarItemLabel></NavigationBarItem>
+        <NavigationBarItem className="b" current><NavigationBarItemLabel>B</NavigationBarItemLabel></NavigationBarItem>
       </NavigationBar>,
     )
     const a = q(c, '.a')
@@ -145,7 +145,7 @@ describe('NavigationBar: enrutadores (render)', () => {
     const c = await render(
       <NavigationBar>
         <NavigationBarItem
-          active
+          current
           ref={ref}
           id="n1"
           data-foo="bar"

@@ -32,7 +32,7 @@ const currentLink = (nav: HTMLElement) =>
  *
  * ```tsx
  * <TabNav aria-label="Cuenta">
- *   <TabLink href="/cuenta/perfil" active>Perfil</TabLink>
+ *   <TabLink href="/cuenta/perfil" current>Perfil</TabLink>
  *   <TabLink href="/cuenta/seguridad">Seguridad</TabLink>
  * </TabNav>
  * ```
@@ -46,7 +46,7 @@ export function TabNav({ variant = 'primary', layout = 'fixed', className, ref, 
     if (!nav) return
     let previous = currentLink(nav)
     if (previous) scrollTabIntoView(nav, previous, false)
-    // El aria-current lo puede poner la app (`active`) o el enrutador (NavLink): se observa el DOM.
+    // El aria-current lo puede poner la app (`current`) o el enrutador (NavLink): se observa el DOM.
     const observer = new MutationObserver(() => {
       const link = currentLink(nav)
       if (!link || link === previous) return

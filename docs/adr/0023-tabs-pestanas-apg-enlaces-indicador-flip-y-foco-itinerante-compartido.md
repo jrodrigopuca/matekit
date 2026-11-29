@@ -132,3 +132,4 @@
   - `Chip.test.tsx`: 39 pruebas antes y 39 después, sin cambios, en los tres motores (en el WebKit
     local falla la de Tab, igual que antes del cambio: comprobado con el `ChipGroup.tsx` original).
   - Revisión visual en el playground (`#tabs`) a 320 y 1200 px, claro y oscuro, también en RTL.
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `TabLink` pasa de `active` a `current`, como los destinos de navegación y `ListItemAction`. `TabList`/`TabNav` conservan `variant` (`primary`/`secondary` son tipos de pestañas de Material, no roles de color).

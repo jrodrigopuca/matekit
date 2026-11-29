@@ -129,3 +129,4 @@
   - Corregido de paso: un arrastre táctil dejaba puesta la marca que descarta el clic siguiente y se
     comía la próxima activación del asa con el teclado; ahora solo la deja un arrastre con mouse,
     que siempre termina en un clic.
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `onClose` del Dialog, el BottomSheet y el SideSheet recibe el motivo (`DialogCloseReason`, `BottomSheetCloseReason`, `SideSheetCloseReason`: `escape`, `scrim`, `native`, y según el componente `drag`, `handle`, `close-button`) y queda escrita la regla de por qué estas superficies no usan `onOpenChange` ni `defaultOpen`: no tienen disparador propio, las abre la app y solo piden cerrarse; la app veta un pedido no cambiando `open`. `useModalDialog` cambia `onClose()` por `onRequestClose(reason)`.

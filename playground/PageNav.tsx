@@ -126,7 +126,7 @@ export function PageNav({ variant = 'list', groups, current, filter, onFilterCha
                 {group.label}
               </span>
               {group.entries.map(({ id, label }) => (
-                <NavigationRailItem key={id} href={`#${id}`} active={id === current} onClick={navigate(id)}>
+                <NavigationRailItem key={id} href={`#${id}`} current={id === current} onClick={navigate(id)}>
                   <NavigationRailItemLabel>{label}</NavigationRailItemLabel>
                 </NavigationRailItem>
               ))}

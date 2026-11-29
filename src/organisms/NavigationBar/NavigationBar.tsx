@@ -1,5 +1,5 @@
 // Organismo universal (ADR-0003): sin estado, efectos, contexto ni eventos; no lleva 'use client'.
-// El elemento activo lo indica la aplicación (`active`); el componente no lee la URL. Los estados
+// El elemento activo lo indica la aplicación (`current`); el componente no lee la URL. Los estados
 // (hover, foco, presionado, activo) y la animación del indicador son CSS. Contiene la onda
 // (Ripple), que es un átomo cliente: un componente universal puede renderizar uno cliente, así
 // que la barra sigue sirviendo desde un Server Component (como IconButton).
@@ -11,7 +11,7 @@
 //   del orden en que se escriban ni de qué librería de iconos se use. La etiqueta, además,
 //   recorta con puntos suspensivos, y eso solo funciona sobre un elemento propio.
 // - El icono activo (relleno en el kit) lo elige la aplicación con el mismo booleano que pasa a
-//   `active`: `<StarIcon filled={active} />`. No hay dos iconos montados ni una función hija:
+//   `current`: `<StarIcon filled={current} />`. No hay dos iconos montados ni una función hija:
 //   funciona con cualquier icono (otro componente, una fuente con eje FILL) y desde un Server
 //   Component sin pasar funciones.
 // - La insignia (Badge) es hija directa del elemento: el CSS la ubica sobre la esquina del icono,
@@ -66,7 +66,7 @@ export interface NavigationBarProps extends HTMLAttributes<HTMLElement> {
  *
  * ```tsx
  * <NavigationBar aria-label="Principal">
- *   <NavigationBarItem href="/" active>
+ *   <NavigationBarItem href="/" current>
  *     <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
  *     <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
  *   </NavigationBarItem>
@@ -83,7 +83,7 @@ export function NavigationBar({ layout = 'vertical', className, ...props }: Navi
   return <nav {...props} className={cx('mk-navigation-bar', className)} data-layout={layout} />
 }
 
-/** `active` y los hijos: icono (`NavigationBarItemIcon`), etiqueta (`NavigationBarItemLabel`) y `Badge`. */
+/** `current` y los hijos: icono (`NavigationBarItemIcon`), etiqueta (`NavigationBarItemLabel`) y `Badge`. */
 type NavigationBarItemOwnProps = NavigationItemOwnProps
 
 /** Con `href`, el elemento es un `<a>`. */
@@ -115,7 +115,7 @@ export type NavigationBarItemProps =
  *
  * ```tsx
  * // Next.js (App Router): la barra puede seguir siendo de servidor.
- * <NavigationBarItem active={pathname === '/'} render={<Link href="/" />}>
+ * <NavigationBarItem current={pathname === '/'} render={<Link href="/" />}>
  *   <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
  *   <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
  * </NavigationBarItem>
@@ -132,7 +132,7 @@ export interface NavigationBarItemIconProps extends HTMLAttributes<HTMLSpanEleme
 /**
  * Icono del elemento (24 px), dentro del indicador. `on-surface-variant` sin activar y
  * `on-secondary-container` activo. Para el icono relleno del activo, pasarle el mismo booleano
- * que a `active`: `<StarIcon filled={active} />`. Es decorativo (oculto para lectores de
+ * que a `current`: `<StarIcon filled={current} />`. Es decorativo (oculto para lectores de
  * pantalla).
  */
 export function NavigationBarItemIcon({ className, ...props }: NavigationBarItemIconProps) {

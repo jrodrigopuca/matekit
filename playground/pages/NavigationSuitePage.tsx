@@ -86,11 +86,11 @@ export function NavigationSuitePage() {
                 <IconButton label="Abrir navegación" aria-haspopup="dialog" size="md" shape="square" onClick={() => setOpen(true)}>
                   <MenuIcon />
                 </IconButton>
-                <Fab label="Redactar" variant="tertiary-container"><EditIcon /></Fab>
+                <Fab label="Redactar" color="tertiary-container"><EditIcon /></Fab>
               </NavigationSuiteHeader>
             )}
             {shown.map((d) => (
-              <NavigationSuiteItem key={d.id} active={d.id === current} onClick={() => setActive(d.id)}>
+              <NavigationSuiteItem key={d.id} current={d.id === current} onClick={() => setActive(d.id)}>
                 <NavigationSuiteItemIcon>{d.icon(d.id === current)}</NavigationSuiteItemIcon>
                 <NavigationSuiteItemLabel>{d.label}</NavigationSuiteItemLabel>
                 {d.badge}
@@ -109,7 +109,7 @@ export function NavigationSuitePage() {
             <ModalNavigationRailClose label={es.modalNavigationRail.closeLabel} />
           </NavigationRailHeader>
           {shown.map((d) => (
-            <NavigationRailItem key={d.id} active={d.id === current} onClick={() => setActive(d.id)}>
+            <NavigationRailItem key={d.id} current={d.id === current} onClick={() => setActive(d.id)}>
               <NavigationRailItemIcon>{d.icon(d.id === current)}</NavigationRailItemIcon>
               <NavigationRailItemLabel>{d.label}</NavigationRailItemLabel>
               {d.badge}
@@ -133,7 +133,7 @@ export function NavigationSuitePage() {
             <figcaption><code>layout="bar"</code></figcaption>
             <NavigationSuite aria-label="Barra fija" layout="bar">
               {DESTINATIONS.slice(0, 3).map((d, i) => (
-                <NavigationSuiteItem key={d.id} active={i === 0}>
+                <NavigationSuiteItem key={d.id} current={i === 0}>
                   <NavigationSuiteItemIcon>{d.icon(i === 0)}</NavigationSuiteItemIcon>
                   <NavigationSuiteItemLabel>{d.label}</NavigationSuiteItemLabel>
                 </NavigationSuiteItem>
@@ -145,7 +145,7 @@ export function NavigationSuitePage() {
             <div className="pg-suite-rail-box">
               <NavigationSuite aria-label="Rail fijo" layout="rail">
                 {DESTINATIONS.slice(0, 3).map((d, i) => (
-                  <NavigationSuiteItem key={d.id} active={i === 0}>
+                  <NavigationSuiteItem key={d.id} current={i === 0}>
                     <NavigationSuiteItemIcon>{d.icon(i === 0)}</NavigationSuiteItemIcon>
                     <NavigationSuiteItemLabel>{d.label}</NavigationSuiteItemLabel>
                     {d.badge}

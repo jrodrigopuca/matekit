@@ -97,7 +97,8 @@ export function SheetsPage() {
         <p className="pg-hint">
           Arrastrá el asa (o cualquier parte fuera de la lista, o la lista con el dedo desde arriba de todo) hacia
           arriba o abajo; al soltar decide por velocidad y distancia. El asa es un botón: expande, contrae o cierra.
-          Escape o un clic en el fondo llaman a <code>onClose</code>. Últimos eventos:{' '}
+          Escape, el fondo, el asa y el arrastre llaman a <code>onClose(reason)</code> con el motivo. Últimos
+          eventos:{' '}
           {log.length ? log.join(' · ') : '—'}
         </p>
       </section>
@@ -141,7 +142,7 @@ export function SheetsPage() {
         </SideSheet>
       </div>
 
-      <BottomSheet open={isOpen('short')} onClose={() => close('Corto: pedido de cierre')}>
+      <BottomSheet open={isOpen('short')} onClose={(reason) => close(`Corto: ${reason}`)}>
         <BottomSheetHandle {...es.bottomSheet} />
         <BottomSheetTitle>Acciones</BottomSheetTitle>
         <BottomSheetContent>
@@ -165,7 +166,7 @@ export function SheetsPage() {
           key={c}
           open={isOpen(c)}
           skipPartiallyExpanded={c === 'skip'}
-          onClose={() => close(`${CASES[c]}: pedido de cierre`)}
+          onClose={(reason) => close(`${CASES[c]}: ${reason}`)}
         >
           <BottomSheetHandle {...es.bottomSheet} />
           <BottomSheetTitle>Recorrido</BottomSheetTitle>
@@ -187,7 +188,7 @@ export function SheetsPage() {
           botones; el arrastre, el asa y el foco solo lo piden. */}
       <BottomSheet
         open={isOpen('controlled')}
-        onClose={() => close('Controlado: pedido de cierre')}
+        onClose={(reason) => close(`Controlado: ${reason}`)}
         state={sheetState}
         onStateChange={(next, reason) => {
           note(`Controlado: ${next} (${reason})`)
@@ -228,7 +229,7 @@ export function SheetsPage() {
           translate: 0 calc((1 - var(--mk-bottom-sheet-progress, 0)) * 24px);
         }
       `}</style>
-      <BottomSheet className="pg-sheet-progress" open={isOpen('progress')} onClose={() => close('Progreso: pedido de cierre')}>
+      <BottomSheet className="pg-sheet-progress" open={isOpen('progress')} onClose={(reason) => close(`Progreso: ${reason}`)}>
         <BottomSheetHandle {...es.bottomSheet} />
         <BottomSheetTitle>Recorrido</BottomSheetTitle>
         <BottomSheetContent>
@@ -246,7 +247,7 @@ export function SheetsPage() {
       </BottomSheet>
 
       {(['side', 'side-back'] as const).map((c) => (
-        <SideSheet key={c} open={isOpen(c)} onClose={() => close(`${CASES[c]}: pedido de cierre`)}>
+        <SideSheet key={c} open={isOpen(c)} onClose={(reason) => close(`${CASES[c]}: ${reason}`)}>
           <SideSheetHeader>
             {c === 'side-back' && <SideSheetBack label={es.sideSheet.backLabel} onClick={() => close(`${CASES[c]}: volver`)} />}
             <SideSheetTitle>Filtros</SideSheetTitle>

@@ -108,7 +108,7 @@ export interface NavigationRailProps extends HTMLAttributes<HTMLElement> {
  *     </IconButton>
  *     <ExtendedFab expanded={expanded}><EditIcon />Redactar</ExtendedFab>
  *   </NavigationRailHeader>
- *   <NavigationRailItem href="/" active>
+ *   <NavigationRailItem href="/" current>
  *     <NavigationRailItemIcon><HomeIcon filled /></NavigationRailItemIcon>
  *     <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
  *   </NavigationRailItem>
@@ -199,7 +199,7 @@ export interface NavigationRailItemIconProps extends HTMLAttributes<HTMLSpanElem
 /**
  * Icono del destino (24 px), dentro del indicador. `on-surface-variant` sin activar y
  * `on-secondary-container` activo. Para el icono relleno del activo, pasarle el mismo booleano
- * que a `active`: `<StarIcon filled={active} />`. Es decorativo (oculto para lectores de
+ * que a `current`: `<StarIcon filled={current} />`. Es decorativo (oculto para lectores de
  * pantalla). Expandido, puede omitirse (destino solo con etiqueta, "Show icon" del kit).
  */
 export function NavigationRailItemIcon({ className, ...props }: NavigationRailItemIconProps) {

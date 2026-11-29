@@ -262,14 +262,14 @@ for (const scheme of SCHEMES) {
         <Themed scheme={scheme}>
           {variants.map((v) => (
             <span key={v}>
-              <Fab variant={v} label={v}><EditIcon /></Fab>
-              <ExtendedFab variant={v}><EditIcon />{v}</ExtendedFab>
+              <Fab color={v} label={v}><EditIcon /></Fab>
+              <ExtendedFab color={v}><EditIcon />{v}</ExtendedFab>
             </span>
           ))}
         </Themed>,
       )
       for (const b of c.querySelectorAll<HTMLElement>('.mk-fab, .mk-extended-fab')) {
-        const name = `${b.className} ${b.dataset['variant']}`
+        const name = `${b.className} ${b.dataset['color']}`
         expect(contrastRatio(cs(q(b, 'svg')).fill, effectiveBackground(b)), `icono ${name}`).toBeGreaterThanOrEqual(NON_TEXT)
       }
       for (const label of c.querySelectorAll('.mk-extended-fab-label')) {
@@ -491,7 +491,7 @@ for (const scheme of SCHEMES) {
       try {
         const c = await render(
           <Themed scheme={scheme}>
-            <PaneScaffold current="list" style={{ height: 500 }}>
+            <PaneScaffold pane="list" style={{ height: 500 }}>
               <Pane name="list">
                 <TopAppBar><TopAppBarTitle level={2}>Lista</TopAppBarTitle></TopAppBar>
                 <p className="lt">Texto de la lista</p>
@@ -581,7 +581,7 @@ for (const scheme of SCHEMES) {
                 <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
                 <Badge label="Novedades" />
               </NavigationBarItem>
-              <NavigationBarItem href="#" active className="on">
+              <NavigationBarItem href="#" current className="on">
                 <NavigationBarItemIcon><StarIcon filled /></NavigationBarItemIcon>
                 <NavigationBarItemLabel>Favoritos</NavigationBarItemLabel>
                 <Badge label="3 nuevos">3</Badge>
@@ -803,11 +803,11 @@ for (const scheme of SCHEMES) {
         <Themed scheme={scheme}>
           {(['primary', 'secondary', 'tertiary'] as const).map((variant) => (
             <div key={variant} className={variant} style={{ display: 'flex', gap: 8, paddingBlockStart: 140 }}>
-              <FabMenu variant={variant}>
+              <FabMenu color={`${variant}-container`}>
                 <FabMenuTrigger className="closed"><StarIcon /></FabMenuTrigger>
                 <FabMenuContent><FabMenuItem>Nada</FabMenuItem></FabMenuContent>
               </FabMenu>
-              <FabMenu variant={variant} open>
+              <FabMenu color={`${variant}-container`} open>
                 <FabMenuTrigger className="open"><StarIcon /></FabMenuTrigger>
                 <FabMenuContent><FabMenuItem className="item"><StarIcon />Nota</FabMenuItem></FabMenuContent>
               </FabMenu>
@@ -864,7 +864,7 @@ for (const scheme of SCHEMES) {
                   <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
                   <Badge label="Novedades" />
                 </NavigationRailItem>
-                <NavigationRailItem href="#" active className="on">
+                <NavigationRailItem href="#" current className="on">
                   <NavigationRailItemIcon><StarIcon filled /></NavigationRailItemIcon>
                   <NavigationRailItemLabel>Favoritos</NavigationRailItemLabel>
                   <Badge label="3 nuevos">3</Badge>
@@ -901,7 +901,7 @@ for (const scheme of SCHEMES) {
               <NavigationRailItemIcon><HomeIcon /></NavigationRailItemIcon>
               <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
             </NavigationRailItem>
-            <NavigationRailItem href="#" active className="on">
+            <NavigationRailItem href="#" current className="on">
               <NavigationRailItemIcon><StarIcon filled /></NavigationRailItemIcon>
               <NavigationRailItemLabel>Favoritos</NavigationRailItemLabel>
               <Badge label="3 nuevos">3</Badge>
@@ -932,7 +932,7 @@ for (const scheme of SCHEMES) {
                   <NavigationSuiteItemLabel>Inicio</NavigationSuiteItemLabel>
                   <Badge label="Novedades" />
                 </NavigationSuiteItem>
-                <NavigationSuiteItem href="#" active className="on">
+                <NavigationSuiteItem href="#" current className="on">
                   <NavigationSuiteItemIcon><StarIcon filled /></NavigationSuiteItemIcon>
                   <NavigationSuiteItemLabel>Favoritos</NavigationSuiteItemLabel>
                 </NavigationSuiteItem>
@@ -1040,7 +1040,7 @@ for (const scheme of SCHEMES) {
           <Themed scheme={scheme}>
             <Menu defaultOpen>
               <MenuTrigger><Button>Abrir</Button></MenuTrigger>
-              <MenuContent variant={variant}>
+              <MenuContent color={variant}>
                 <MenuItem className="plain"><MenuItemLeading><EditIcon /></MenuItemLeading>Editar<MenuItemTrailing>Ctrl+E</MenuItemTrailing></MenuItem>
                 <MenuItem className="on" type="radio" selected><MenuItemLeading><CheckIcon /></MenuItemLeading>Elegido<MenuItemTrailing>Ctrl+N</MenuItemTrailing></MenuItem>
               </MenuContent>

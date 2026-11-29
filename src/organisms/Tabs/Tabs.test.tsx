@@ -649,7 +649,7 @@ describe('TabNav: enlaces para navegar entre páginas', () => {
         <button type="button" className="antes">Antes</button>
         <TabNav aria-label="Cuenta" className="nav">
           {['perfil', 'seguridad', 'pagos'].map((s) => (
-            <TabLink key={s} href={`#${s}`} active={current === s} className={`l-${s}`}>{s}</TabLink>
+            <TabLink key={s} href={`#${s}`} current={current === s} className={`l-${s}`}>{s}</TabLink>
           ))}
           {children}
         </TabNav>
@@ -699,7 +699,7 @@ describe('TabNav: enlaces para navegar entre páginas', () => {
     const ref = createRef<HTMLElement>()
     const c = await render(
       <TabNav>
-        <TabLink active ref={ref} data-x="1" className="mio" render={<FakeLink to="/perfil" className="propia" />}>
+        <TabLink current ref={ref} data-x="1" className="mio" render={<FakeLink to="/perfil" className="propia" />}>
           <HomeIcon />Perfil
         </TabLink>
       </TabNav>,
@@ -738,7 +738,7 @@ describe('TabNav: enlaces para navegar entre páginas', () => {
       <div style={{ inlineSize: 320 }}>
         <TabNav layout="scrollable" variant="secondary">
           {Array.from({ length: 10 }, (_, i) => (
-            <TabLink key={i} href={`#s${i}`} active={i === 8} className={`l${i}`}>{`Sección ${i}`}</TabLink>
+            <TabLink key={i} href={`#s${i}`} current={i === 8} className={`l${i}`}>{`Sección ${i}`}</TabLink>
           ))}
         </TabNav>
       </div>,

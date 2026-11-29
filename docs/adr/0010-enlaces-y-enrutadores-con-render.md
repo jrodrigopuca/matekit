@@ -96,3 +96,4 @@
       documento; el estado de `window` sobrevive), el activo cambia y no hay errores de
       hidratación en la consola.
   - React Router no se reprodujo en una aplicación real (solo con el enlace que lo imita).
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): La prop del destino actual pasa de `active` a `current` (`<NavigationBarItem current render={<Link href="/" />}>`), como `ListItemAction`; el `NavLink` que pone `aria-current` por su cuenta sigue sin necesitarla.

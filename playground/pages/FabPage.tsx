@@ -5,10 +5,10 @@ import {
   ExtendedFab,
   Fab,
   type FabSize,
-  type FabVariant,
+  type FabColor,
 } from '../../src/index.ts'
 
-const VARIANTS: FabVariant[] = [
+const COLORS: FabColor[] = [
   'primary-container',
   'secondary-container',
   'tertiary-container',
@@ -21,7 +21,7 @@ const SIZE_NAMES: Record<FabSize, string> = { sm: 'sm (56)', md: 'md (80)', lg: 
 const MAILS = Array.from({ length: 14 }, (_, i) => `Mensaje ${i + 1}`)
 
 export function FabPage() {
-  const [variant, setVariant] = useState<FabVariant>('primary-container')
+  const [color, setColor] = useState<FabColor>('primary-container')
   const [size, setSize] = useState<FabSize>('sm')
   const [extended, setExtended] = useState(true)
   const [expanded, setExpanded] = useState(true)
@@ -29,7 +29,7 @@ export function FabPage() {
   const [clicks, setClicks] = useState(0)
 
   const props = [
-    variant !== 'primary-container' && `variant="${variant}"`,
+    color !== 'primary-container' && `color="${color}"`,
     size !== 'sm' && `size="${size}"`,
     lowered && 'lowered',
   ]
@@ -45,7 +45,7 @@ export function FabPage() {
       <section className="pg-section">
         <h2>Interactivo</h2>
         <div className="pg-controls">
-          <Select label="Color" value={variant} options={VARIANTS} onChange={setVariant} />
+          <Select label="Color" value={color} options={COLORS} onChange={setColor} />
           <Select label="Tamaño" value={size} options={SIZES} names={SIZE_NAMES} onChange={setSize} />
           <label className="pg-check">
             <input type="checkbox" checked={extended} onChange={(e) => setExtended(e.target.checked)} />
@@ -68,7 +68,7 @@ export function FabPage() {
         <div className="pg-stage">
           {extended ? (
             <ExtendedFab
-              variant={variant}
+              color={color}
               size={size}
               expanded={expanded}
               lowered={lowered}
@@ -78,7 +78,7 @@ export function FabPage() {
               Redactar
             </ExtendedFab>
           ) : (
-            <Fab label="Redactar" variant={variant} size={size} lowered={lowered} onClick={() => setClicks((n) => n + 1)}>
+            <Fab label="Redactar" color={color} size={size} lowered={lowered} onClick={() => setClicks((n) => n + 1)}>
               <EditIcon />
             </Fab>
           )}
@@ -106,8 +106,8 @@ export function FabPage() {
           {['FAB', 'Extendido', 'Contraído'].map((h) => (
             <span key={h} className="pg-col-head">{h}</span>
           ))}
-          {VARIANTS.map((v) => (
-            <ColorRow key={v} variant={v} />
+          {COLORS.map((v) => (
+            <ColorRow key={v} color={v} />
           ))}
         </div>
       </section>
@@ -169,13 +169,13 @@ function CornerExample() {
   )
 }
 
-function ColorRow({ variant }: { variant: FabVariant }) {
+function ColorRow({ color }: { color: FabColor }) {
   return (
     <>
-      <span className="pg-row-head">{variant}</span>
-      <span><Fab label={`Redactar ${variant}`} variant={variant}><EditIcon /></Fab></span>
-      <span><ExtendedFab variant={variant}><EditIcon />Redactar</ExtendedFab></span>
-      <span><ExtendedFab variant={variant} expanded={false}><EditIcon />Redactar</ExtendedFab></span>
+      <span className="pg-row-head">{color}</span>
+      <span><Fab label={`Redactar ${color}`} color={color}><EditIcon /></Fab></span>
+      <span><ExtendedFab color={color}><EditIcon />Redactar</ExtendedFab></span>
+      <span><ExtendedFab color={color} expanded={false}><EditIcon />Redactar</ExtendedFab></span>
     </>
   )
 }

@@ -30,7 +30,7 @@
     color y el `Menu` lo exigen (como ADR-0032); la transformación y la aparición son CSS.
 
     ```tsx
-    <FabMenu variant="tertiary">
+    <FabMenu color="tertiary-container">
       <FabMenuTrigger label="Crear"><AddIcon /></FabMenuTrigger>
       <FabMenuContent>
         <FabMenuItem onSelect={newNote}><EditIcon />Nota</FabMenuItem>
@@ -108,3 +108,4 @@
     `forced-colors.test.tsx` en los tres motores; `settle-animations.test.tsx` con `subtree`.
   - Prueba de falsación: con 8 entre elementos falla la medida de la columna; sin el margen `inline-start` del
     FAB abierto falla la del FAB en el flujo.
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `FabMenu` pasa de `variant` (`primary`, `secondary`, `tertiary`) a `color` con los valores del `Fab` (`FabMenuColor`: `primary-container`, `secondary-container`, `tertiary-container`), el color del FAB cerrado: `<FabMenu variant="primary">` dibujaba `primary-container` y el mismo valor en un `Fab` dibujaba `primary`. `data-color` en el FAB y los elementos. `onOpenChange` recibe el `MenuOpenChangeReason`. El JSDoc de `FabMenuTrigger` repite que sus tamaños son los del FAB, no los del Button.

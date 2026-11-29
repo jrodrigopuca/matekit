@@ -4,6 +4,7 @@ export {
   DialogHeadline,
   type DialogContentProps,
   type DialogHeadlineProps,
+  type DialogCloseReason,
   type DialogProps,
 } from './Dialog/Dialog.tsx'
 export { DialogActions, DialogIcon, type DialogActionsProps, type DialogIconProps } from './Dialog/DialogSlots.tsx'
@@ -12,6 +13,7 @@ export {
   BottomSheetHandle,
   BottomSheetTitle,
   type BottomSheetHandleProps,
+  type BottomSheetCloseReason,
   type BottomSheetModalProps,
   type BottomSheetProps,
   type BottomSheetStandardProps,
@@ -25,6 +27,7 @@ export {
   SideSheetClose,
   SideSheetTitle,
   type SideSheetCloseProps,
+  type SideSheetCloseReason,
   type SideSheetModalProps,
   type SideSheetProps,
   type SideSheetStandardProps,
@@ -47,7 +50,8 @@ export {
   type MenuItemProps,
   type MenuProps,
   type MenuTriggerProps,
-  type MenuVariant,
+  type MenuColor,
+  type MenuOpenChangeReason,
 } from './Menu/Menu.tsx'
 export {
   MenuDivider,
@@ -93,6 +97,7 @@ export {
   ModalNavigationRail,
   ModalNavigationRailClose,
   type ModalNavigationRailCloseProps,
+  type ModalNavigationRailCloseReason,
   type ModalNavigationRailProps,
 } from './NavigationRail/ModalNavigationRail.tsx'
 export {
@@ -133,7 +138,7 @@ export {
   type ListProps,
   type ListVariant,
 } from './List/List.tsx'
-export { Tooltip, type TooltipProps } from './Tooltip/Tooltip.tsx'
+export { Tooltip, type TooltipOpenChangeReason, type TooltipProps } from './Tooltip/Tooltip.tsx'
 export {
   RichTooltip,
   RichTooltipActions,
@@ -208,7 +213,7 @@ export {
 } from './Toolbar/Toolbar.tsx'
 export {
   ToolbarLayout,
-  type ToolbarLayoutExpandReason,
+  type ToolbarLayoutExpandedChangeReason,
   type ToolbarLayoutProps,
 } from './Toolbar/ToolbarLayout.tsx'
 export {
@@ -218,6 +223,7 @@ export {
   SearchSuggestionGroup,
   SearchView,
   type SearchBarProps,
+  type SearchChangeEvent,
   type SearchProps,
   type SearchSuggestionGroupProps,
   type SearchSuggestionProps,
@@ -272,5 +278,5 @@ export {
   type FabMenuItemProps,
   type FabMenuProps,
   type FabMenuTriggerProps,
-  type FabMenuVariant,
+  type FabMenuColor,
 } from './FabMenu/FabMenu.tsx'

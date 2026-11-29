@@ -39,20 +39,33 @@ function useDialog(part: string): DialogContextValue {
 
 const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extra}` : base)
 
+/**
+ * Why a dialog asks to close (`onClose(reason)`):
+ * - `escape`: Escape, or the platform's close request (Android back), including the second
+ *   Escape in a row that Chrome does not let the page cancel;
+ * - `scrim`: a click on the scrim (with `closeOnScrimClick`);
+ * - `native`: the `<dialog>` closed itself without matekit: a `<form method="dialog">`, a
+ *   `command="close"` button or a call to `close()`.
+ */
+export type DialogCloseReason = 'escape' | 'scrim' | 'native'
+
 export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'onClose'> {
-  /** Abierto (modal) o cerrado. El diálogo es controlado: solo cambia cuando cambia `open`. */
+  /**
+   * Open (modal) or closed. Controlled: the app opens the dialog (it has no trigger of its own) and
+   * the dialog only changes when `open` changes.
+   */
   open?: boolean | undefined
   /**
-   * El usuario pidió cerrar: Escape, clic en el fondo (scrim) o un cierre que hizo el
-   * navegador por su cuenta (un `<form method="dialog">`, o el segundo Escape seguido que
-   * Chrome no deja cancelar). El diálogo no se cierra solo: el padre tiene que pasar
-   * `open={false}`.
+   * A **close request**, with the reason (`DialogCloseReason`): Escape, the scrim or a native close.
+   * The dialog does not close by itself: the app decides by passing `open={false}`, or refuses by
+   * keeping `open` (the dialog stays open and modal), for example to confirm before discarding a
+   * form only when the reason is `'scrim'`.
    */
-  onClose?: (() => void) | undefined
+  onClose?: ((reason: DialogCloseReason) => void) | undefined
   /**
-   * Si el clic en el fondo pide cerrar (llama a `onClose`). Por defecto `true`, como en
-   * Compose (`DialogProperties.dismissOnClickOutside`) y en `@material/web`. Con `false`,
-   * solo Escape o las acciones cierran; útil en alertas que exigen una respuesta.
+   * Whether a click on the scrim asks to close (`onClose('scrim')`). Defaults to `true`, as in
+   * Compose (`DialogProperties.dismissOnClickOutside`) and `@material/web`. With `false`, only
+   * Escape or the actions close it; useful for alerts that demand an answer.
    */
   closeOnScrimClick?: boolean | undefined
   /**
@@ -65,36 +78,52 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
 }
 
 /**
- * Diálogo modal de Material 3, sobre el `<dialog>` nativo abierto con `showModal()`: el foco
- * queda atrapado, el resto de la página es inerte y el fondo es el `::backdrop`.
+ * Material 3 modal dialog, on the native `<dialog>` opened with `showModal()`: focus is trapped,
+ * the rest of the page is inert and the scrim is the `::backdrop`.
  *
  * ```tsx
+ * const [open, setOpen] = useState(false)
+ *
  * <Dialog open={open} onClose={() => setOpen(false)}>
  *   <DialogIcon><DeleteIcon /></DialogIcon>
- *   <DialogHeadline>¿Eliminar archivo?</DialogHeadline>
- *   <DialogContent>No se puede deshacer.</DialogContent>
+ *   <DialogHeadline>Delete file?</DialogHeadline>
+ *   <DialogContent>This cannot be undone.</DialogContent>
  *   <DialogActions>
- *     <Button variant="text" onClick={() => setOpen(false)}>Cancelar</Button>
- *     <Button variant="text" onClick={remove}>Eliminar</Button>
+ *     <Button variant="text" onClick={() => setOpen(false)}>Cancel</Button>
+ *     <Button variant="text" onClick={remove}>Delete</Button>
  *   </DialogActions>
  * </Dialog>
  * ```
  *
- * - **Nombre y descripción:** salen de `DialogHeadline` (`aria-labelledby`) y de
- *   `DialogContent` (`aria-describedby`) sin pasar ids. Sin título, pasar `aria-label`. Si el
- *   contenido es largo o complejo (una lista, un formulario), conviene no leerlo entero como
- *   descripción: `aria-describedby=""` la quita, o se puede apuntar a un párrafo propio.
- * - **Foco:** al abrir, el navegador enfoca el primer elemento enfocable (o el diálogo, si no
- *   hay ninguno); para elegir otro, marcarlo con `data-autofocus`. El `autoFocus` de React no
- *   sirve acá: React no escribe el atributo, llama a `focus()` al montar, con el diálogo
- *   todavía cerrado. Al cerrar, el foco vuelve al elemento que lo tenía antes de abrir.
- * - **Salida animada:** con `open={false}` el diálogo anima la salida y recién después llama
- *   a `close()`. Para que se vea, mantener el `Dialog` montado y cambiar `open`; si se
- *   desmonta, desaparece sin animación.
- * - Mientras está abierto, la página no se desplaza (`overflow: hidden` en `<html>`, por CSS).
+ * - **Open and close:** the app opens it with `open`; the dialog asks to close with `onClose(reason)`
+ *   (Escape, scrim, a native close; see `DialogCloseReason`) and the app decides. It has no trigger
+ *   of its own, so it reports a close request, not an open state (`onOpenChange` is for components
+ *   with a trigger part, like `Menu`). To refuse, do not change `open`:
  *
- * Las props nativas y `ref` llegan al `<dialog>`; `className` y `style` también (es el
- * contenedor visible). El ancho por defecto es 312 px (`--mk-dialog-width`), entre 280 y 560.
+ *   ```tsx
+ *   <Dialog
+ *     open={open}
+ *     onClose={(reason) => {
+ *       // A stray click on the scrim must not lose the form: ask first.
+ *       if (reason === 'scrim' && dirty) setConfirming(true)
+ *       else setOpen(false)
+ *     }}
+ *   >
+ *   ```
+ * - **Name and description:** from `DialogHeadline` (`aria-labelledby`) and `DialogContent`
+ *   (`aria-describedby`), without passing ids. Without a headline, pass `aria-label`. If the
+ *   content is long or complex (a list, a form), avoid reading it all as the description:
+ *   `aria-describedby=""` removes it, or point it at a paragraph of your own.
+ * - **Focus:** on open, the browser focuses the first focusable element (or the dialog, if there
+ *   is none); mark another one with `data-autofocus`. React's `autoFocus` does not work here: React
+ *   does not write the attribute, it calls `focus()` on mount, while the dialog is still closed. On
+ *   close, focus returns to the element that had it before opening.
+ * - **Animated exit:** with `open={false}` the dialog animates out and only then calls `close()`.
+ *   Keep the `Dialog` mounted and change `open` to see it; unmounted, it disappears at once.
+ * - While open, the page does not scroll (`overflow: hidden` on `<html>`, in CSS).
+ *
+ * Native props and `ref` reach the `<dialog>`; so do `className` and `style` (it is the visible
+ * container). Default width 312 px (`--mk-dialog-width`), between 280 and 560.
  */
 export function Dialog({
   open = false,
@@ -112,9 +141,10 @@ export function Dialog({
 }: DialogProps) {
   // El ciclo de vida modal (showModal, Escape, scrim, Tab, salida animada, devolución del foco)
   // es la base común de src/internal/modal-dialog.ts (ADR-0025).
+  // Controlado: Escape, el scrim y el cierre nativo piden cerrar con su motivo (ADR-0034).
   const { setRef, dialogProps } = useModalDialog({
     open,
-    onClose,
+    onRequestClose: onClose,
     closeOnScrimClick,
     ref,
     contentSelector: '.mk-dialog-content',

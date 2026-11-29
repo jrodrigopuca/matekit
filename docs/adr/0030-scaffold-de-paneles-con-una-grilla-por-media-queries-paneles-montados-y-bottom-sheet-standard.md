@@ -34,7 +34,7 @@
 ### API
 
 ```tsx
-<PaneScaffold current={selected ? 'detail' : 'list'}>          {/* variant="list-detail" por defecto */}
+<PaneScaffold pane={selected ? 'detail' : 'list'}>          {/* variant="list-detail" por defecto */}
   <NavigationSuite aria-label="Main">…</NavigationSuite>        {/* opcional */}
   <Pane name="list" render={<nav aria-label="Messages" />}>
     <TopAppBar>…</TopAppBar>
@@ -254,3 +254,4 @@ variante densa de dos paneles en medium.
 - container style queries llegan a Firefox (quitarían la duplicación de media queries con la suite);
 - o un uso real pide la superficie de la lista, o paneles sin superficie, con otra regla que el corte de
   600.
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): El panel mirado del `PaneScaffold` pasa de `current` a `pane` (`<PaneScaffold pane="detail">`), para dejar `current` al destino actual de la navegación; el JSDoc dice en la primera línea que cuenta paneles por su propio ancho y no por la ventana. `onClose` del bottom sheet standard recibe el motivo (`'drag'`).

@@ -16,11 +16,11 @@ import type { ReactNode } from 'react'
 
 interface TabLinkOwnProps {
   /**
-   * Página actual: pone `aria-current="page"` y muestra el indicador. Lo decide la aplicación
-   * (comparando con la ruta). Si el elemento de `render` ya pone `aria-current` (el `NavLink` de
-   * React Router), no hace falta.
+   * The current page: sets `aria-current="page"` and shows the indicator. The app decides it
+   * (comparing with the route). Not needed if the `render` element already sets `aria-current`
+   * (React Router's `NavLink`). The same name as the navigation destinations and `ListItemAction`.
    */
-  active?: boolean | undefined
+  current?: boolean | undefined
   /** Icono, etiqueta (texto o `TabLabel`) y, si hace falta, `Badge`. Solo icono: `aria-label`. */
   children?: ReactNode
 }
@@ -36,17 +36,17 @@ export type TabLinkProps = TabLinkAnchorProps | TabLinkRenderProps
  *
  * ```tsx
  * // Next.js (App Router): el enlace puede ser de servidor.
- * <TabLink active={pathname === '/cuenta/perfil'} render={<Link href="/cuenta/perfil" />}>Perfil</TabLink>
+ * <TabLink current={pathname === '/cuenta/perfil'} render={<Link href="/cuenta/perfil" />}>Perfil</TabLink>
  * ```
  */
 export function TabLink(props: TabLinkProps) {
-  const { active, className, children, ...rest } = props
+  const { current, className, children, ...rest } = props
   assertRenderElement('TabLink', rest.render)
   const content = tabContent(children)
   warnIfUnnamed('TabLink', content.hasLabel, rest)
   return (
     <Interactive
-      {...(active ? { 'aria-current': 'page' as const } : {})}
+      {...(current ? { 'aria-current': 'page' as const } : {})}
       {...rest}
       {...content.data}
       className={cx('mk-tab', className)}

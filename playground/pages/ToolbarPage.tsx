@@ -123,7 +123,7 @@ export function ToolbarPage() {
       }}
     >
       {bar}
-      <Fab label="Nueva nota" variant={color === 'vibrant' ? 'tertiary-container' : 'secondary-container'}>
+      <Fab label="Nueva nota" color={color === 'vibrant' ? 'tertiary-container' : 'secondary-container'}>
         <AddIcon />
       </Fab>
     </ToolbarLayout>

@@ -7,6 +7,7 @@ import {
   SearchSuggestion,
   SearchSuggestionGroup,
   SearchView,
+  type SearchChangeEvent,
   type SearchViewChoice,
 } from './Search.tsx'
 import { SearchBarLeading, SearchBarTrailing } from './SearchSlots.tsx'
@@ -70,7 +71,7 @@ interface HarnessProps {
   disabledIndex?: number
   onSubmit?: (v: string) => void
   onSelect?: (v: string) => void
-  onValueChange?: (v: string) => void
+  onValueChange?: (v: string, e: SearchChangeEvent) => void
   leading?: boolean
 }
 
@@ -80,9 +81,9 @@ function Harness({ view = 'docked', initial = '', loading, disabledIndex, onSubm
     <Search
       view={view}
       value={text}
-      onValueChange={(v) => {
+      onValueChange={(v, e) => {
         setText(v)
-        onValueChange?.(v)
+        onValueChange?.(v, e)
       }}
       onSubmit={onSubmit}
       onSelect={onSelect}
@@ -191,10 +192,12 @@ describe('Search docked: combobox APG', () => {
   test('Enter elige la activa: onSelect con su value, su texto en la barra y la lista se cierra', async () => {
     const onSelect = vi.fn()
     const onSubmit = vi.fn()
-    const c = await render(<Harness onSelect={onSelect} onSubmit={onSubmit} />)
+    const onValueChange = vi.fn()
+    const c = await render(<Harness onSelect={onSelect} onSubmit={onSubmit} onValueChange={onValueChange} />)
     await typeInto(input(c), 'man')
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}')
     expect(onSelect).toHaveBeenCalledWith('manzana')
+    expect(onValueChange).toHaveBeenLastCalledWith('Manzana', expect.objectContaining({ type: 'keydown', key: 'Enter' }))
     expect(onSubmit).not.toHaveBeenCalled()
     expect(input(c).value).toBe('Manzana')
     expect(input(c).getAttribute('aria-expanded')).toBe('false')
@@ -220,7 +223,7 @@ describe('Search docked: combobox APG', () => {
     expect(input(c).value).toBe('ma')
     await userEvent.keyboard('{Escape}')
     expect(input(c).value).toBe('')
-    expect(onValueChange).toHaveBeenLastCalledWith('')
+    expect(onValueChange).toHaveBeenLastCalledWith('', expect.objectContaining({ type: 'keydown', key: 'Escape' }))
   })
 
   test('Escape con la lista abierta no llega a un diálogo que la contiene (no lo cierra)', async () => {
@@ -282,10 +285,12 @@ describe('Search docked: combobox APG', () => {
 
   test('un clic en una sugerencia la elige sin sacarle el foco al input', async () => {
     const onSelect = vi.fn()
-    const c = await render(<Harness onSelect={onSelect} />)
+    const onValueChange = vi.fn()
+    const c = await render(<Harness onSelect={onSelect} onValueChange={onValueChange} />)
     await typeInto(input(c), 'ma')
     await userEvent.click(options(c)[2] as HTMLElement)
     expect(onSelect).toHaveBeenCalledWith('mango')
+    expect(onValueChange).toHaveBeenLastCalledWith('Mango', expect.objectContaining({ type: 'click' }))
     expect(input(c).value).toBe('Mango')
     expect(document.activeElement).toBe(input(c))
     expect(input(c).getAttribute('aria-expanded')).toBe('false')
@@ -364,7 +369,8 @@ describe('Search: datos, envío, carga y vacío', () => {
       </Search>,
     )
     await typeInto(input(c), 'x')
-    expect(onValueChange).toHaveBeenCalledWith('fijox')
+    // El segundo argumento es el evento, como en RadioGroup, Slider o Tabs: acá, el `change` del input.
+    expect(onValueChange).toHaveBeenCalledWith('fijox', expect.objectContaining({ type: 'change', target: input(c) }))
     expect(input(c).value).toBe('fijo')
   })
 
@@ -379,7 +385,7 @@ describe('Search: datos, envío, carga y vacío', () => {
     const clear = page.getByRole('button', { name: 'Clear search' })
     await userEvent.click(clear)
     expect(input(c).value).toBe('')
-    expect(onValueChange).toHaveBeenCalledWith('')
+    expect(onValueChange).toHaveBeenCalledWith('', expect.objectContaining({ type: 'click' }))
     expect(document.activeElement).toBe(input(c))
     expect(c.querySelector('.mk-search-bar-clear')).toBeNull()
   })

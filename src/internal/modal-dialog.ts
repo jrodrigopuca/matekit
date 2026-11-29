@@ -6,7 +6,9 @@
 // se sacó tal cual al agregar los Sheets para no copiarlo tres veces:
 // - showModal() al abrir (foco atrapado, fondo inerte, ::backdrop como scrim) y el foco inicial
 //   (data-autofocus, o el contenido largo sin enfocables);
-// - Escape (cancel) y el clic en el scrim avisan con onClose: la capa es controlada;
+// - Escape (cancel), el clic en el scrim y el cierre del propio <dialog> piden cerrar con
+//   onRequestClose y su motivo (el `onClose(reason)` del componente, ADR-0034): la capa es
+//   controlada, no se cierra hasta que el padre cambie `open`;
 // - Tab da la vuelta dentro de la capa (APG), sin salir a la barra del navegador;
 // - la salida: data-closing dispara las transiciones de salida y close() espera su fin con
 //   settleAnimations (una transición cancelada no deja la capa modal e invisible);
@@ -96,9 +98,17 @@ export interface ModalDialogHandlers {
   onPointerDown?: ((e: PointerEvent<HTMLDialogElement>) => void) | undefined
 }
 
-export interface ModalDialogOptions extends ModalDialogHandlers {
+/**
+ * Motivos de cierre que la base reconoce sola (ADR-0034): Escape (o el pedido de cerrar de la
+ * plataforma, que llega como `cancel`), el clic en el scrim y `native`, el `<dialog>` cerrado sin
+ * pasar por matekit (`<form method="dialog">`, un botón `command="close"` o `close()`).
+ */
+export type ModalDialogCloseReason = 'escape' | 'scrim' | 'native'
+
+export interface ModalDialogOptions<R extends string = never> extends ModalDialogHandlers {
   open: boolean
-  onClose?: (() => void) | undefined
+  /** Se pidió cerrar, con el motivo: los de la base y los del componente (`R`, por `requestClose`). */
+  onRequestClose?: ((reason: ModalDialogCloseReason | R) => void) | undefined
   closeOnScrimClick: boolean
   /** La `ref` de quien usa el componente. */
   ref?: Ref<HTMLDialogElement> | undefined
@@ -110,13 +120,13 @@ export interface ModalDialogOptions extends ModalDialogHandlers {
   onClosed?: ((dialog: HTMLDialogElement) => void) | undefined
 }
 
-export interface ModalDialog {
+export interface ModalDialog<R extends string = never> {
   /** La referencia propia al `<dialog>`. */
   dialogRef: RefObject<HTMLDialogElement | null>
   /** Para el `ref` del `<dialog>`: la propia combinada con la del usuario. */
   setRef: (el: HTMLDialogElement | null) => void | (() => void)
-  /** Pide cerrar (llama a `onClose`), salvo que la salida ya esté en curso. */
-  requestClose: () => void
+  /** Pide cerrar (llama a `onRequestClose`), salvo que la salida ya esté en curso. */
+  requestClose: (reason: ModalDialogCloseReason | R) => void
   /** Props del `<dialog>`: los manejadores, ya combinados con los propios. */
   dialogProps: {
     onCancel: (e: SyntheticEvent<HTMLDialogElement>) => void
@@ -128,9 +138,9 @@ export interface ModalDialog {
 }
 
 /** El ciclo de vida de una capa modal sobre `<dialog>` (ver el comentario del módulo). */
-export function useModalDialog({
+export function useModalDialog<R extends string = never>({
   open,
-  onClose,
+  onRequestClose,
   closeOnScrimClick,
   ref,
   contentSelector,
@@ -140,7 +150,7 @@ export function useModalDialog({
   onClick,
   onKeyDown,
   onPointerDown,
-}: ModalDialogOptions): ModalDialog {
+}: ModalDialogOptions<R>): ModalDialog<R> {
   // La referencia propia al <dialog> se asigna primero y se limpia primero.
   const dialogRef = useRef<HTMLDialogElement | null>(null)
   const setRef = useMemo(() => mergeRefs(dialogRef, ref), [ref])
@@ -153,6 +163,8 @@ export function useModalDialog({
   // Elemento con foco antes de abrir, para devolvérselo al cerrar.
   const opener = useRef<HTMLElement | null>(null)
   const pointerDownOnScrim = useRef(false)
+  // Escape que el navegador no dejó cancelar: el `close` que sigue es por Escape, no `native`.
+  const uncancelableEscape = useRef(false)
   // Las funciones de apertura y cierre del componente, sin volver a correr el efecto si cambian.
   const hooks = useRef({ onOpen, onClosed })
   hooks.current = { onOpen, onClosed }
@@ -207,9 +219,9 @@ export function useModalDialog({
     [],
   )
 
-  const requestClose = () => {
+  const requestClose = (reason: ModalDialogCloseReason | R) => {
     if (closing.current) return
-    onClose?.()
+    onRequestClose?.(reason)
   }
 
   const handleCancel = (e: SyntheticEvent<HTMLDialogElement>) => {
@@ -219,7 +231,8 @@ export function useModalDialog({
     e.preventDefault()
     // Si el navegador no deja cancelar (Chrome, sin interacción desde el Escape anterior), la
     // capa se cierra igual y el pedido se avisa en handleNativeClose.
-    if (e.nativeEvent.defaultPrevented) requestClose()
+    if (e.nativeEvent.defaultPrevented) requestClose('escape')
+    else uncancelableEscape.current = true
   }
 
   const handleNativeClose = () => {
@@ -231,13 +244,15 @@ export function useModalDialog({
     if (target?.isConnected && (!active || active === document.body || dialog?.contains(active))) {
       target.focus()
     }
+    const escape = uncancelableEscape.current
+    uncancelableEscape.current = false
     if (selfClose.current) {
       selfClose.current = false
       return
     }
     // Cerrado por el navegador, no por `open`: es un pedido de cierre del usuario.
     if (dialog) hooks.current.onClosed?.(dialog)
-    if (open) onClose?.()
+    if (open) onRequestClose?.(escape ? 'escape' : 'native')
   }
 
   // El <dialog> modal hace inerte el resto de la página, pero Tab desde el último elemento
@@ -275,7 +290,7 @@ export function useModalDialog({
     // (por ejemplo, seleccionando texto) y soltar afuera no cierra.
     const started = pointerDownOnScrim.current
     pointerDownOnScrim.current = false
-    if (closeOnScrimClick && started && onScrim(e.currentTarget, e)) requestClose()
+    if (closeOnScrimClick && started && onScrim(e.currentTarget, e)) requestClose('scrim')
   }
 
   return {

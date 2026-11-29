@@ -33,14 +33,15 @@ import {
 import { cx } from '../../internal/interactive.tsx'
 import { partOutsideParent, triggerNotElement } from '../../internal/diagnostics.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts'
+import { useOpenState } from '../../internal/open-state.ts'
 import {
   anchorNameFor,
   joinList,
   useCoordinator,
-  useOpenState,
   usePopover,
   useTransientTriggers,
   type OpenStateProps,
+  type SetTooltipOpen,
 } from './tooltip-behavior.ts'
 
 type Part = 'subhead' | 'supporting' | 'actions'
@@ -94,7 +95,7 @@ function usePersistentTriggers(
   enabled: boolean,
   triggerRef: RefObject<HTMLElement | null>,
   contentRef: RefObject<HTMLDivElement | null>,
-  setOpen: (open: boolean) => void,
+  setOpen: SetTooltipOpen,
   isOpenNow: () => boolean,
 ) {
   useEffect(() => {
@@ -104,20 +105,20 @@ function usePersistentTriggers(
 
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented) return
-      setOpen(!isOpenNow())
+      setOpen(!isOpenNow(), 'trigger')
     }
     const onPointerDown = (e: PointerEvent) => {
       if (!isOpenNow()) return
       const target = e.target as Node | null
       if (target && (trigger.contains(target) || content.contains(target))) return
-      setOpen(false)
+      setOpen(false, 'outside')
     }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !isOpenNow()) return
       e.preventDefault()
       e.stopPropagation()
       if (content.contains(document.activeElement)) trigger.focus()
-      setOpen(false)
+      setOpen(false, 'escape')
     }
     const onTriggerKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab' || e.shiftKey || !isOpenNow()) return
@@ -141,13 +142,13 @@ function usePersistentTriggers(
       // disparador en el documento) del recorrido, sin esperar la salida animada.
       content.inert = true
       trigger.focus()
-      setOpen(false)
+      setOpen(false, 'tab')
     }
     const onFocusOut = (e: FocusEvent) => {
       const to = e.relatedTarget as Node | null
       // Sin destino (clic en un lugar no enfocable): lo decide el clic afuera.
       if (!to || trigger.contains(to) || content.contains(to)) return
-      setOpen(false)
+      setOpen(false, 'focus-out')
     }
 
     trigger.addEventListener('click', onClick)

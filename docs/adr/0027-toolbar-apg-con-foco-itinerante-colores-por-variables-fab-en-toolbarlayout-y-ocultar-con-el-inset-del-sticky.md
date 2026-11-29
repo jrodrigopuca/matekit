@@ -164,3 +164,4 @@
   ocultar podría ser CSS); el scaffold de paneles (ítem 24) necesita la barra fuera del contenedor que se
   desplaza o una docked con FAB; o un lector de pantalla anuncia mal los toggles o las paradas
   `aria-disabled` de la barra (VoiceOver y NVDA, pendiente).
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `ToolbarLayoutExpandReason` pasa a `ToolbarLayoutExpandedChangeReason` (el nombre del callback, como `BottomSheetStateChangeReason`); los valores no cambian. La `Toolbar` es el ejemplo de la regla `variant` (ubicación) y `color` (esquema), que ahora siguen el `Fab` (`color`) y el `Menu`.

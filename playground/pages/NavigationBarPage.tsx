@@ -44,7 +44,7 @@ function Bar({
         const small = (badges === 'small' || badges === 'both') && i === 0
         const large = (badges === 'large' || badges === 'both') && i === 1
         return (
-          <NavigationBarItem key={d.id} active={on} onClick={onSelect && (() => onSelect(d.id))}>
+          <NavigationBarItem key={d.id} current={on} onClick={onSelect && (() => onSelect(d.id))}>
             <NavigationBarItemIcon>{d.icon(on)}</NavigationBarItemIcon>
             <NavigationBarItemLabel>{d.label}</NavigationBarItemLabel>
             {small && <Badge label="Novedades" />}

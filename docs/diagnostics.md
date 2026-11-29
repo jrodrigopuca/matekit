@@ -310,19 +310,19 @@ queue.show({ message: 'Saved', duration: 'short' })
 
 ```tsx
 // Warns: [matekit] PaneScaffold: has a <Pane name="supporting">, which is not a pane of variant="list-detail" … (MK_PANE_NOT_IN_VARIANT)
-<PaneScaffold current="list">
+<PaneScaffold pane="list">
   <Pane name="list">…</Pane>
   <Pane name="supporting">…</Pane>
 </PaneScaffold>
 
 // Fixed: a list and its detail…
-<PaneScaffold current="list">
+<PaneScaffold pane="list">
   <Pane name="list">…</Pane>
   <Pane name="detail">…</Pane>
 </PaneScaffold>
 
 // …or content with a supporting pane
-<PaneScaffold variant="supporting" current="main">
+<PaneScaffold variant="supporting" pane="main">
   <Pane name="main">…</Pane>
   <Pane name="supporting">…</Pane>
 </PaneScaffold>

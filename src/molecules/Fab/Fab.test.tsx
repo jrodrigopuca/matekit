@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 import { AddIcon, EditIcon } from '../../icons/icons.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
-import { ExtendedFab, Fab, type FabSize, type FabVariant } from './Fab.tsx'
+import { ExtendedFab, Fab, type FabSize, type FabColor } from './Fab.tsx'
 
 const px = (v: string) => parseFloat(v)
 const rect = (el: Element) => el.getBoundingClientRect()
@@ -21,7 +21,7 @@ const SIZES: Record<FabSize, { h: number; radius: number; icon: number; pad: num
   lg: { h: 96, radius: 28, icon: 36, pad: 28, gap: 16, font: 24 },
 }
 
-const VARIANTS: [FabVariant, string, string][] = [
+const COLORS: [FabColor, string, string][] = [
   ['primary-container', 'primary-container', 'on-primary-container'],
   ['secondary-container', 'secondary-container', 'on-secondary-container'],
   ['tertiary-container', 'tertiary-container', 'on-tertiary-container'],
@@ -40,7 +40,7 @@ describe('Fab: estructura y accesibilidad', () => {
     expect(b.tagName).toBe('BUTTON')
     expect(b.type).toBe('button')
     expect(b.className).toBe('mk-fab')
-    expect(b.dataset['variant']).toBe('primary-container')
+    expect(b.dataset['color']).toBe('primary-container')
     expect(b.dataset['size']).toBe('sm')
     expect(q(c, '.mk-icon').getAttribute('aria-hidden')).toBe('true')
     expect(b.querySelectorAll(':scope > .mk-state-layer, :scope > .mk-ripple, :scope > .mk-focus-ring')).toHaveLength(3)
@@ -103,9 +103,9 @@ describe('Fab: tamaños y forma (kit)', () => {
 })
 
 describe('Fab: colores (on-X sobre X)', () => {
-  for (const [variant, container, content] of VARIANTS) {
-    test(`${variant}: fondo ${container}, icono ${content}`, async () => {
-      const c = await render(<Fab label="Nuevo" variant={variant}><AddIcon /></Fab>)
+  for (const [color, container, content] of COLORS) {
+    test(`${color}: fondo ${container}, icono ${content}`, async () => {
+      const c = await render(<Fab label="Nuevo" color={color}><AddIcon /></Fab>)
       const b = q(c, 'button')
       expect(style(b).backgroundColor).toBe(roleColor(container))
       expect(style(b).color).toBe(roleColor(content))
@@ -256,9 +256,9 @@ describe('ExtendedFab: estructura y medidas', () => {
     expect(box.right - label.right).toBeCloseTo(16, 1)
   })
 
-  for (const [variant, container, content] of VARIANTS) {
-    test(`${variant}: fondo ${container}, icono y texto ${content}`, async () => {
-      const c = await render(<ExtendedFab variant={variant}><AddIcon />Nuevo</ExtendedFab>)
+  for (const [color, container, content] of COLORS) {
+    test(`${color}: fondo ${container}, icono y texto ${content}`, async () => {
+      const c = await render(<ExtendedFab color={color}><AddIcon />Nuevo</ExtendedFab>)
       const b = q(c, 'button')
       expect(style(b).backgroundColor).toBe(roleColor(container))
       expect(style(q(c, '.mk-extended-fab-label')).color).toBe(roleColor(content))

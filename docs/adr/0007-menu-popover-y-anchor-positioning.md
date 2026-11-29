@@ -62,3 +62,4 @@
   disparador, se da vuelta cerca del borde inferior y del derecho, y sigue al disparador al
   desplazarse la página. No se probó en Safari ni en Firefox, y no se verificó qué versión de
   Firefox ESR está vigente.
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): El `variant` de `MenuContent` pasa a `color` (`MenuColor`, `standard` o `vibrant`, como la `Toolbar`; `data-color` en el DOM), y `onOpenChange` del `Menu` recibe el motivo (`MenuOpenChangeReason`: `trigger`, `escape`, `select`, `tab`, `outside`). El estado abierto sale a `src/internal/open-state.ts`.

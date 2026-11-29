@@ -27,12 +27,16 @@ import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn } from '../../internal/diagnostics.ts'
 import { cx } from '../../internal/interactive.tsx'
 
-/** Por qué se pide expandir o contraer: el desplazamiento (`scrollBehavior="collapse"`) o el foco de teclado. */
-export type ToolbarLayoutExpandReason = 'scroll' | 'focus'
+/**
+ * Why the layout asked to expand or collapse (`onExpandedChange(expanded, reason)`): `scroll`
+ * (`scrollBehavior="collapse"` on the Toolbar) or `focus` (keyboard focus reaching the FAB while
+ * collapsed; the same `focus` as `BottomSheetStateChangeReason` and `TooltipOpenChangeReason`).
+ */
+export type ToolbarLayoutExpandedChangeReason = 'scroll' | 'focus'
 
 export interface ToolbarLayoutContextValue {
   expanded: boolean
-  requestExpanded: (expanded: boolean, reason: ToolbarLayoutExpandReason) => void
+  requestExpanded: (expanded: boolean, reason: ToolbarLayoutExpandedChangeReason) => void
 }
 
 /** Estado del ToolbarLayout para la Toolbar de adentro (no se exporta desde el índice). */
@@ -49,7 +53,7 @@ export interface ToolbarLayoutProps extends HTMLAttributes<HTMLDivElement> {
    * Se llama cuando el desplazamiento (`scrollBehavior="collapse"` en la Toolbar) o el foco de
    * teclado que llega al FAB con la barra contraída piden otro estado.
    */
-  onExpandedChange?: ((expanded: boolean, reason: ToolbarLayoutExpandReason) => void) | undefined
+  onExpandedChange?: ((expanded: boolean, reason: ToolbarLayoutExpandedChangeReason) => void) | undefined
   ref?: Ref<HTMLDivElement> | undefined
 }
 
@@ -60,7 +64,7 @@ export interface ToolbarLayoutProps extends HTMLAttributes<HTMLDivElement> {
  * ```tsx
  * <ToolbarLayout>
  *   <Toolbar label="Edición" scrollBehavior="collapse">…</Toolbar>
- *   <Fab label="Nuevo" variant="secondary-container"><AddIcon /></Fab>
+ *   <Fab label="Nuevo" color="secondary-container"><AddIcon /></Fab>
  * </ToolbarLayout>
  * ```
  *
@@ -77,7 +81,7 @@ export function ToolbarLayout(props: ToolbarLayoutProps) {
   const expanded = controlled ? expandedProp : uncontrolled
 
   const requestExpanded = useCallback(
-    (next: boolean, reason: ToolbarLayoutExpandReason) => {
+    (next: boolean, reason: ToolbarLayoutExpandedChangeReason) => {
       if (next === expanded) return
       if (!controlled) setUncontrolled(next)
       onExpandedChange?.(next, reason)

@@ -519,7 +519,7 @@ describe('NavigationBar', () => {
           <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
           <Badge label="Novedades" />
         </NavigationBarItem>
-        <NavigationBarItem href="#" active className="on">
+        <NavigationBarItem href="#" current className="on">
           <NavigationBarItemIcon><StarIcon filled /></NavigationBarItemIcon>
           <NavigationBarItemLabel>Favoritos</NavigationBarItemLabel>
           <Badge label="3 nuevos">3</Badge>
@@ -568,7 +568,7 @@ describe('NavigationRail', () => {
           <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
           <Badge label="Novedades" />
         </NavigationRailItem>
-        <NavigationRailItem href="#" active className="on">
+        <NavigationRailItem href="#" current className="on">
           <NavigationRailItemIcon><StarIcon filled /></NavigationRailItemIcon>
           <NavigationRailItemLabel>Favoritos</NavigationRailItemLabel>
           <Badge label="3 nuevos">3</Badge>
@@ -619,7 +619,7 @@ describe('ModalNavigationRail', () => {
   test('el diálogo se marca con un contorno CanvasText (uno solo) y el activo usa Highlight', async () => {
     const c = await render(
       <ModalNavigationRail open>
-        <NavigationRailItem href="#" active className="on">
+        <NavigationRailItem href="#" current className="on">
           <NavigationRailItemIcon><StarIcon filled /></NavigationRailItemIcon>
           <NavigationRailItemLabel>Favoritos</NavigationRailItemLabel>
         </NavigationRailItem>
@@ -643,7 +643,7 @@ describe('NavigationSuite', () => {
           <NavigationSuiteItemIcon><HomeIcon /></NavigationSuiteItemIcon>
           <NavigationSuiteItemLabel>Inicio</NavigationSuiteItemLabel>
         </NavigationSuiteItem>
-        <NavigationSuiteItem href="#" active className="on">
+        <NavigationSuiteItem href="#" current className="on">
           <NavigationSuiteItemIcon><StarIcon filled /></NavigationSuiteItemIcon>
           <NavigationSuiteItemLabel>Favoritos</NavigationSuiteItemLabel>
         </NavigationSuiteItem>
@@ -1276,7 +1276,7 @@ describe('Tabs', () => {
   test('TabNav: el enlace actual con indicador y etiqueta en Highlight', async () => {
     const c = await render(
       <TabNav aria-label="Cuenta">
-        <TabLink href="#a" active className="on">Perfil</TabLink>
+        <TabLink href="#a" current className="on">Perfil</TabLink>
         <TabLink href="#b" className="off">Pagos</TabLink>
       </TabNav>,
     )
@@ -1435,7 +1435,7 @@ describe('PaneScaffold', () => {
     await page.viewport(900, 800)
     await expect.poll(() => window.innerWidth).toBe(900)
     const c = await render(
-      <PaneScaffold current="list" style={{ height: 400 }}>
+      <PaneScaffold pane="list" style={{ height: 400 }}>
         <Pane name="list" />
         <Pane name="detail" />
       </PaneScaffold>,

@@ -60,7 +60,7 @@ const CASES: Case[] = [
     ui: (n) => (
       <NavigationBar aria-label="Nav">
         {range(n).map((i) => (
-          <NavigationBarItem key={i} href={`#${i}`} active={i === 0}>
+          <NavigationBarItem key={i} href={`#${i}`} current={i === 0}>
             <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
             <NavigationBarItemLabel>{label(i)}</NavigationBarItemLabel>
           </NavigationBarItem>
@@ -74,7 +74,7 @@ const CASES: Case[] = [
     ui: (n) => (
       <NavigationBar aria-label="Nav" layout="horizontal">
         {range(n).map((i) => (
-          <NavigationBarItem key={i} href={`#${i}`} active={i === 0}>
+          <NavigationBarItem key={i} href={`#${i}`} current={i === 0}>
             <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
             <NavigationBarItemLabel>{label(i)}</NavigationBarItemLabel>
           </NavigationBarItem>
@@ -89,7 +89,7 @@ const CASES: Case[] = [
       <div style={{ display: 'flex', height: 500 }}>
         <NavigationRail aria-label="Nav" expanded={expanded}>
           {range(n).map((i) => (
-            <NavigationRailItem key={i} href={`#${i}`} active={i === 0}>
+            <NavigationRailItem key={i} href={`#${i}`} current={i === 0}>
               <NavigationRailItemIcon><HomeIcon /></NavigationRailItemIcon>
               <NavigationRailItemLabel>{label(i)}</NavigationRailItemLabel>
             </NavigationRailItem>
@@ -106,7 +106,7 @@ const CASES: Case[] = [
       <div style={{ display: 'flex', height: 500, alignItems: 'flex-end' }}>
         <NavigationSuite aria-label="Nav" layout={layout} style={{ flex: '1 1 auto' }}>
           {range(n).map((i) => (
-            <NavigationSuiteItem key={i} href={`#${i}`} active={i === 0}>
+            <NavigationSuiteItem key={i} href={`#${i}`} current={i === 0}>
               <NavigationSuiteItemIcon><HomeIcon /></NavigationSuiteItemIcon>
               <NavigationSuiteItemLabel>{label(i)}</NavigationSuiteItemLabel>
             </NavigationSuiteItem>
@@ -121,7 +121,7 @@ const CASES: Case[] = [
     ui: (n) => (
       <ModalNavigationRail open label="Nav">
         {range(n).map((i) => (
-          <NavigationRailItem key={i} href={`#${i}`} active={i === 0}>
+          <NavigationRailItem key={i} href={`#${i}`} current={i === 0}>
             <NavigationRailItemIcon><HomeIcon /></NavigationRailItemIcon>
             <NavigationRailItemLabel>{label(i)}</NavigationRailItemLabel>
           </NavigationRailItem>

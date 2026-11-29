@@ -12,7 +12,7 @@
 //
 // Partes (ADR-0002): NavigationSuiteHeader (el bloque superior del rail; en la barra no se
 // muestra), NavigationSuiteItem, NavigationSuiteItemIcon y NavigationSuiteItemLabel, con los mismos
-// contratos que las de NavigationBar (enlace, botón o `render`, ADR-0010 y ADR-0020; `active` con
+// contratos que las de NavigationBar (enlace, botón o `render`, ADR-0010 y ADR-0020; `current` con
 // `aria-current="page"`; `Badge` como hija).
 
 import type { HTMLAttributes, Ref } from 'react'
@@ -55,7 +55,7 @@ export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
  *   <NavigationSuiteHeader>
  *     <Fab label="Redactar"><EditIcon /></Fab>
  *   </NavigationSuiteHeader>
- *   <NavigationSuiteItem href="/" active>
+ *   <NavigationSuiteItem href="/" current>
  *     <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
  *     <NavigationSuiteItemLabel>Inicio</NavigationSuiteItemLabel>
  *   </NavigationSuiteItem>
@@ -143,7 +143,7 @@ export interface NavigationSuiteItemIconProps extends HTMLAttributes<HTMLSpanEle
 
 /**
  * Icono del destino (24 px), dentro del indicador; decorativo. Para el icono relleno del activo,
- * pasarle el mismo booleano que a `active`: `<StarIcon filled={active} />`.
+ * pasarle el mismo booleano que a `current`: `<StarIcon filled={current} />`.
  */
 export function NavigationSuiteItemIcon({ className, ...props }: NavigationSuiteItemIconProps) {
   return (

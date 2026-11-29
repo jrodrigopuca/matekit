@@ -37,7 +37,7 @@
 
 @layer matekit.components {
   .mk-menu {
-    /* Colores del tema (Standard); data-variant='vibrant' los cambia. */
+    /* Colores del tema (Standard); data-color='vibrant' los cambia. */
     --_container: var(--md-sys-color-surface-container-low);
     --_label: var(--md-sys-color-on-surface);
     --_icon: var(--md-sys-color-on-surface-variant);
@@ -123,7 +123,7 @@
     }
   }
 
-  .mk-menu[data-variant='vibrant'] {
+  .mk-menu[data-color='vibrant'] {
     --_container: var(--md-sys-color-tertiary-container);
     --_label: var(--md-sys-color-on-tertiary-container);
     --_icon: var(--md-sys-color-on-tertiary-container);

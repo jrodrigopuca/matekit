@@ -33,10 +33,11 @@ import {
 import { assertRenderElement, cx } from '../../internal/interactive.tsx'
 
 /**
- * Color: contenedor `X` con icono y texto `on-X`. Los tres `*-container` son los de siempre;
- * `primary`, `secondary` y `tertiary` son los tonos más fuertes que suma Expressive.
+ * Colour role: an `X` container with `on-X` icon and text. The three `*-container` are the classic
+ * ones; `primary`, `secondary` and `tertiary` are the stronger tones Expressive adds. A colour, not
+ * a style, so the prop is `color` (ADR-0034).
  */
-export type FabVariant =
+export type FabColor =
   | 'primary-container'
   | 'secondary-container'
   | 'tertiary-container'
@@ -53,8 +54,8 @@ export type FabVariant =
 export type FabSize = 'sm' | 'md' | 'lg'
 
 interface FabOwnProps {
-  /** Color. Por defecto `primary-container`. */
-  variant?: FabVariant | undefined
+  /** Colour role (`FabColor`). Defaults to `primary-container`. */
+  color?: FabColor | undefined
   /** Tamaño: 56, 80 o 96 px. Por defecto `sm` (56). */
   size?: FabSize | undefined
   /**
@@ -94,8 +95,8 @@ interface ExtendedFabContentProps extends FabOwnProps {
 export type ExtendedFabProps = WithElement<ExtendedFabContentProps>
 
 /** Atributos que lee fab.css. */
-const dataAttributes = (variant: FabVariant, size: FabSize, lowered?: boolean, expanded?: boolean) => ({
-  'data-variant': variant,
+const dataAttributes = (color: FabColor, size: FabSize, lowered?: boolean, expanded?: boolean) => ({
+  'data-color': color,
   'data-size': size,
   'data-lowered': lowered ? '' : undefined,
   'data-expanded': expanded === undefined ? undefined : String(expanded),
@@ -120,14 +121,14 @@ const atoms = (
  *
  * ```tsx
  * <Fab label="Redactar"><EditIcon /></Fab>
- * <Fab label="Nuevo" size="lg" variant="tertiary" render={<Link href="/nuevo" />}><AddIcon /></Fab>
+ * <Fab label="Nuevo" size="lg" color="tertiary" render={<Link href="/nuevo" />}><AddIcon /></Fab>
  * ```
  */
 export function Fab(props: FabProps) {
-  const { label, variant = 'primary-container', size = 'sm', lowered, className, children, ...rest } = props
+  const { label, color = 'primary-container', size = 'sm', lowered, className, children, ...rest } = props
   assertRenderElement('Fab', rest.render)
   return (
-    <Interactive {...rest} aria-label={label} {...dataAttributes(variant, size, lowered)} className={cx('mk-fab', className)}>
+    <Interactive {...rest} aria-label={label} {...dataAttributes(color, size, lowered)} className={cx('mk-fab', className)}>
       {atoms}
       {children}
     </Interactive>
@@ -149,10 +150,10 @@ export function Fab(props: FabProps) {
  * ```
  */
 export function ExtendedFab(props: ExtendedFabProps) {
-  const { expanded = true, variant = 'primary-container', size = 'sm', lowered, className, children, ...rest } = props
+  const { expanded = true, color = 'primary-container', size = 'sm', lowered, className, children, ...rest } = props
   assertRenderElement('ExtendedFab', rest.render)
   return (
-    <Interactive {...rest} {...dataAttributes(variant, size, lowered, expanded)} className={cx('mk-extended-fab', className)}>
+    <Interactive {...rest} {...dataAttributes(color, size, lowered, expanded)} className={cx('mk-extended-fab', className)}>
       {atoms}
       {/* La grilla anima el ancho del texto entre 0fr y 1fr; el recorte va en la etiqueta. */}
       <span className="mk-extended-fab-content">

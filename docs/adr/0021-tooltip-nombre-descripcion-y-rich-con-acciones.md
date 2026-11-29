@@ -108,3 +108,4 @@
   de posición para que ignoren `[popover]` (`:nth-child(1 of :not([popover]))`). Si se exporta el
   posicionamiento como API pública (al preparar la publicación), revisar los nombres de
   `anchor-position.ts`.
+- Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `onOpenChange` del `Tooltip` y del `RichTooltip` recibe el motivo (`TooltipOpenChangeReason`: `hover`, `focus`, `focus-out`, `press`, `long-press`, `timeout`, `escape`, `replaced`; con acciones, `trigger`, `outside`, `tab`). `useOpenState` pasa de `tooltip-behavior.ts` a `src/internal/open-state.ts`, compartido con el Menu.

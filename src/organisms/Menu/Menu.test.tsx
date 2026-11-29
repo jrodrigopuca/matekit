@@ -376,18 +376,21 @@ describe('Menu: estado controlado y no controlado', () => {
       return (
         <>
           <button id="external" onClick={() => setOpen(true)}>Abrir desde afuera</button>
-          <Basic open={open} onOpenChange={(next) => { onOpenChange(next); if (accept || next) setOpen(next) }} />
+          <Basic open={open} onOpenChange={(next, reason) => { onOpenChange(next, reason); if (accept || next) setOpen(next) }} />
         </>
       )
     }
     const c = await render(<Controlled accept={false} />)
     await userEvent.click(trigger(c))
-    expect(onOpenChange).toHaveBeenLastCalledWith(true)
+    expect(onOpenChange).toHaveBeenLastCalledWith(true, 'trigger')
     expect(isOpen(c)).toBe(true)
-    // El padre no acepta cerrar: Escape avisa pero el menú sigue abierto.
+    // El padre no acepta cerrar: Escape avisa pero el menú sigue abierto, y un segundo Escape vuelve
+    // a avisar (el pedido vetado se puede repetir).
     await userEvent.keyboard('{Escape}')
-    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, 'escape')
     expect(isOpen(c)).toBe(true)
+    await userEvent.keyboard('{Escape}')
+    expect(onOpenChange).toHaveBeenCalledTimes(3)
 
     const c2 = await render(<Controlled accept />)
     await userEvent.click(q(c2, '#external'))
@@ -403,7 +406,34 @@ describe('Menu: estado controlado y no controlado', () => {
     await expect.poll(() => isOpen(c)).toBe(true)
     await userEvent.keyboard('{Escape}')
     await expect.poll(() => isOpen(c)).toBe(false)
-    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(onOpenChange).toHaveBeenCalledWith(false, 'escape')
+  })
+
+  test('onOpenChange dice el motivo: trigger, select, tab, outside', async () => {
+    const onOpenChange = vi.fn()
+    const c = await render(<Basic onOpenChange={onOpenChange} />)
+    const last = () => onOpenChange.mock.calls.at(-1)
+    await userEvent.click(trigger(c))
+    expect(last()).toEqual([true, 'trigger'])
+    await userEvent.click(trigger(c))
+    expect(last()).toEqual([false, 'trigger'])
+    await expect.poll(() => isOpen(c)).toBe(false)
+
+    await userEvent.click(trigger(c))
+    await userEvent.click(item(c, 'Compartir'))
+    expect(last()).toEqual([false, 'select'])
+    await expect.poll(() => isOpen(c)).toBe(false)
+
+    await userEvent.click(trigger(c))
+    await expect.poll(() => focused()).toBe('Editar')
+    await userEvent.keyboard('{Tab}')
+    expect(last()).toEqual([false, 'tab'])
+    await expect.poll(() => isOpen(c)).toBe(false)
+
+    await userEvent.click(trigger(c))
+    await userEvent.click(q(c, '#outside'))
+    expect(last()).toEqual([false, 'outside'])
+    expect(onOpenChange).toHaveBeenCalledTimes(8)
   })
 })
 
@@ -536,14 +566,14 @@ describe('Menu: colores por estado (Standard)', () => {
 describe('Menu: tema Vibrant', () => {
   test('fondo tertiary-container, contenido on-tertiary-container, seleccionado tertiary/on-tertiary', async () => {
     const c = await render(
-      <Basic content={{ variant: 'vibrant' }}>
+      <Basic content={{ color: 'vibrant' }}>
         <MenuItem><MenuItemLeading><EditIcon /></MenuItemLeading>Editar</MenuItem>
         <MenuItem type="radio" selected>Elegido</MenuItem>
         <MenuItem disabled>No</MenuItem>
       </Basic>,
     )
     await userEvent.click(trigger(c))
-    expect(menu(c).dataset['variant']).toBe('vibrant')
+    expect(menu(c).dataset['color']).toBe('vibrant')
     expect(style(menu(c)).backgroundColor).toBe(roleColor('tertiary-container'))
     const edit = item(c, 'Editar')
     expect(style(edit).color).toBe(roleColor('on-tertiary-container'))

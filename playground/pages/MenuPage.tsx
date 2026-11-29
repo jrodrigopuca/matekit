@@ -130,7 +130,7 @@ export function MenuPage() {
           <Labeled label={CASES.vibrant}>
             <Menu {...control('vibrant')}>
               <MenuTrigger><IconButton variant="tonal" label="Ajustes"><SettingsIcon /></IconButton></MenuTrigger>
-              <MenuContent variant="vibrant">
+              <MenuContent color="vibrant">
                 <MenuItem onSelect={() => note('Actualizar')}>
                   <MenuItemLeading><RefreshIcon /></MenuItemLeading>Actualizar
                 </MenuItem>

@@ -211,8 +211,8 @@ const GALLERIES: Record<string, ReactNode> = {
     <>
       {(['primary-container', 'secondary-container', 'tertiary-container', 'primary', 'secondary', 'tertiary'] as const).map((v) => (
         <span key={v}>
-          <Fab variant={v} label={`Redactar ${v}`}><EditIcon /></Fab>
-          <ExtendedFab variant={v}><EditIcon />Redactar {v}</ExtendedFab>
+          <Fab color={v} label={`Redactar ${v}`}><EditIcon /></Fab>
+          <ExtendedFab color={v}><EditIcon />Redactar {v}</ExtendedFab>
         </span>
       ))}
       {(['sm', 'md', 'lg'] as const).map((s) => (
@@ -305,7 +305,7 @@ const GALLERIES: Record<string, ReactNode> = {
     <>
       {(['vertical', 'horizontal'] as const).map((layout) => (
         <NavigationBar key={layout} layout={layout} aria-label={`Principal ${layout}`}>
-          <NavigationBarItem href="#inicio" active>
+          <NavigationBarItem href="#inicio" current>
             <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
             <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
           </NavigationBarItem>
@@ -349,7 +349,7 @@ const GALLERIES: Record<string, ReactNode> = {
               </IconButton>
               <ExtendedFab expanded={o.expanded}><EditIcon />Redactar {i + 1}</ExtendedFab>
             </NavigationRailHeader>
-            <NavigationRailItem href="#inicio" active>
+            <NavigationRailItem href="#inicio" current>
               <NavigationRailItemIcon><HomeIcon filled /></NavigationRailItemIcon>
               <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
             </NavigationRailItem>
@@ -380,7 +380,7 @@ const GALLERIES: Record<string, ReactNode> = {
             <NavigationSuiteHeader>
               <IconButton label={`Menú ${layout}`} size="md" shape="square"><MenuIcon /></IconButton>
             </NavigationSuiteHeader>
-            <NavigationSuiteItem href="#inicio" active>
+            <NavigationSuiteItem href="#inicio" current>
               <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
               <NavigationSuiteItemLabel>Inicio</NavigationSuiteItemLabel>
             </NavigationSuiteItem>
@@ -611,7 +611,7 @@ const GALLERIES: Record<string, ReactNode> = {
         {['a', 'b', 'c', 'd', 'e', 'f'].map((v) => <TabPanel key={v} value={v}>{v}</TabPanel>)}
       </Tabs>
       <TabNav aria-label="Cuenta">
-        <TabLink href="#perfil" active>Perfil</TabLink>
+        <TabLink href="#perfil" current>Perfil</TabLink>
         <TabLink href="#pagos">Pagos</TabLink>
       </TabNav>
     </>
@@ -704,13 +704,13 @@ const GALLERIES: Record<string, ReactNode> = {
   FabMenu: (
     <>
       {(['primary', 'secondary'] as const).map((variant) => (
-        <FabMenu key={variant} variant={variant}>
+        <FabMenu key={variant} color={`${variant}-container`}>
           <FabMenuTrigger label={`Crear ${variant}`}><StarIcon /></FabMenuTrigger>
           <FabMenuContent><FabMenuItem><EditIcon />Nota</FabMenuItem></FabMenuContent>
         </FabMenu>
       ))}
       <div style={{ paddingBlockStart: 200, display: 'flex', justifyContent: 'flex-end' }}>
-        <FabMenu variant="tertiary" defaultOpen>
+        <FabMenu color="tertiary-container" defaultOpen>
           <FabMenuTrigger size="md"><StarIcon /></FabMenuTrigger>
           <FabMenuContent>
             <FabMenuItem><EditIcon />Nota</FabMenuItem>
@@ -742,7 +742,7 @@ const GALLERIES: Record<string, ReactNode> = {
             <MenuContent><MenuItem>Archivar</MenuItem></MenuContent>
           </Menu>
         </Toolbar>
-        <Fab label="Nuevo" variant="tertiary-container"><StarIcon /></Fab>
+        <Fab label="Nuevo" color="tertiary-container"><StarIcon /></Fab>
       </ToolbarLayout>
       <Toolbar label="Herramientas" orientation="vertical">
         <IconButton label="Lápiz" selected><EditIcon /></IconButton>
@@ -756,7 +756,7 @@ const GALLERIES: Record<string, ReactNode> = {
         <Toolbar label="Edición contraída">
           <IconButton label="Copiar"><EditIcon /></IconButton>
         </Toolbar>
-        <Fab label="Redactar" variant="secondary-container"><EditIcon /></Fab>
+        <Fab label="Redactar" color="secondary-container"><EditIcon /></Fab>
       </ToolbarLayout>
     </>
   ),
@@ -825,7 +825,7 @@ describe('Accesibilidad automática (axe-core)', () => {
         <Themed theme={theme}>
           <ModalNavigationRail open>
             <NavigationRailHeader><ModalNavigationRailClose /></NavigationRailHeader>
-            <NavigationRailItem href="#inicio" active>
+            <NavigationRailItem href="#inicio" current>
               <NavigationRailItemIcon><HomeIcon filled /></NavigationRailItemIcon>
               <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
             </NavigationRailItem>
@@ -899,7 +899,7 @@ describe('Accesibilidad automática (axe-core)', () => {
           <Themed theme={theme}>
             <Menu defaultOpen>
               <MenuTrigger><IconButton label="Más opciones"><MoreVertIcon /></IconButton></MenuTrigger>
-              <MenuContent variant={variant}>
+              <MenuContent color={variant}>
                 <MenuItem><MenuItemLeading><EditIcon /></MenuItemLeading>Editar<MenuItemTrailing>Ctrl+E</MenuItemTrailing></MenuItem>
                 <MenuItem disabled><MenuItemLeading><DeleteIcon /></MenuItemLeading>Eliminar</MenuItem>
                 <MenuDivider />
@@ -1001,9 +1001,9 @@ describe('Accesibilidad automática (axe-core): PaneScaffold', () => {
         await expect.poll(() => window.innerWidth).toBe(width)
         const c = await render(
           <div data-theme={theme}>
-            <PaneScaffold current="list" style={{ height: 600 }}>
+            <PaneScaffold pane="list" style={{ height: 600 }}>
               <NavigationSuite aria-label="Principal">
-                <NavigationSuiteItem href="#a" active>
+                <NavigationSuiteItem href="#a" current>
                   <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
                   <NavigationSuiteItemLabel>Inicio</NavigationSuiteItemLabel>
                 </NavigationSuiteItem>

@@ -1,7 +1,7 @@
 'use client'
 // Organismo interactivo (ADR-0003, ADR-0029): un <dialog> abierto con showModal() (efecto), con la
 // base modal común de Dialog y los sheets (src/internal/modal-dialog.ts, ADR-0025): foco atrapado,
-// página inerte, Escape y scrim que avisan con onClose, Tab que da la vuelta, salida animada con
+// página inerte, Escape y scrim que piden cerrar con su motivo, Tab que da la vuelta, salida animada con
 // settleAnimations y foco devuelto. Lo propio del rail: el <nav> del rail expandido adentro (las
 // mismas partes y el mismo CSS que NavigationRail), el foco inicial en el destino actual y el cierre
 // al elegir un destino. ModalNavigationRailClose lee el cierre por contexto, por eso es cliente.
@@ -11,7 +11,7 @@
 // los 8 px, es horizontal y hacia el borde de inicio (así no le quita al contenido el desplazamiento
 // vertical ni, con mouse, la selección de texto); al soltar decide con computeTarget
 // (src/internal/anchored-drag.ts, compartido con el BottomSheet) y los umbrales de Compose para el
-// rail: la mitad del ancho o 125 px/s. Cerrar se pide a onClose; si el padre no cierra, vuelve. El
+// rail: la mitad del ancho o 125 px/s. Cerrar se pide a onClose('drag'); si el padre no cierra, vuelve. El
 // táctil no necesita un `touchmove` no pasivo: `touch-action: pan-y pinch-zoom` deja el gesto
 // horizontal a los eventos de puntero (modal-navigation-rail.css).
 //
@@ -45,8 +45,18 @@ import type { NavigationRailAlign } from './NavigationRail.tsx'
 import { modalNavigationRailStrings } from './strings.ts'
 
 interface ModalNavigationRailContextValue {
-  requestClose: () => void
+  requestClose: (reason: ModalNavigationRailCloseReason) => void
 }
+
+/**
+ * Why a modal navigation rail asks to close (`onClose(reason)`):
+ * - `select`: a destination was chosen (with `closeOnSelect`);
+ * - `close-button`: `ModalNavigationRailClose`;
+ * - `drag`: a drag towards the edge was released past half its width, or fast;
+ * - `escape`, `scrim`, `native`: Escape or the platform's close request, a click on the scrim, or
+ *   the `<dialog>` closing itself (`close()`), as in `Dialog`.
+ */
+export type ModalNavigationRailCloseReason = 'select' | 'close-button' | 'drag' | 'escape' | 'scrim' | 'native'
 
 const ModalNavigationRailContext = createContext<ModalNavigationRailContextValue | null>(null)
 
@@ -81,17 +91,21 @@ interface Drag {
 const opensElsewhere = (e: MouseEvent) => e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
 
 export interface ModalNavigationRailProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'onClose'> {
-  /** Abierto o cerrado. Lo controla la aplicación (por ejemplo, con el botón de menú). Por defecto cerrado. */
+  /**
+   * Open or closed, controlled by the app (usually with its menu button: the rail has no trigger of
+   * its own). Defaults to closed.
+   */
   open?: boolean | undefined
   /**
-   * El usuario pidió cerrar: Escape, el clic en el scrim, `ModalNavigationRailClose`, arrastrar el
-   * rail hacia el borde (más de la mitad de su ancho, o rápido), un cierre del navegador o, con
-   * `closeOnSelect`, elegir un destino. El rail es controlado: el padre tiene que
-   * pasar `open={false}`.
+   * A **close request**, with the reason (`ModalNavigationRailCloseReason`): Escape, the scrim,
+   * `ModalNavigationRailClose`, a drag towards the edge (past half its width, or fast), a native
+   * close or, with `closeOnSelect`, choosing a destination. The rail does not close by itself: the
+   * app decides by passing `open={false}`, or refuses by keeping `open` (the rail goes back and stays
+   * modal).
    */
-  onClose?: (() => void) | undefined
+  onClose?: ((reason: ModalNavigationRailCloseReason) => void) | undefined
   /**
-   * Si elegir un destino (`NavigationRailItem`) pide cerrar. Por defecto `true`: al navegar, el rail
+   * Si elegir un destino (`NavigationRailItem`) pide cerrar (`'select'`). Por defecto `true`: al navegar, el rail
    * deja ver la página nueva. No cuenta un clic que abre otra pestaña (con Ctrl, Cmd, Mayúsculas o
    * Alt, o con el botón del medio) ni un destino con `aria-disabled`. Con `false`, la aplicación
    * cierra cuando quiera (como en Compose, donde el cierre lo pide el `onClick` del destino).
@@ -128,7 +142,7 @@ export interface ModalNavigationRailProps extends Omit<DialogHTMLAttributes<HTML
  *   <NavigationRailHeader>
  *     <ModalNavigationRailClose />
  *   </NavigationRailHeader>
- *   <NavigationRailItem href="/" active>
+ *   <NavigationRailItem href="/" current>
  *     <NavigationRailItemIcon><HomeIcon filled /></NavigationRailItemIcon>
  *     <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
  *   </NavigationRailItem>
@@ -139,12 +153,13 @@ export interface ModalNavigationRailProps extends Omit<DialogHTMLAttributes<HTML
  * - **Contenido:** las partes del `NavigationRail` expandido (`NavigationRailHeader`,
  *   `NavigationRailItem`, `NavigationRailItemIcon`, `NavigationRailItemLabel`, `Badge`), dentro de
  *   un `<nav>`. También cualquier otro contenido (un título, un filtro, encabezados de grupo).
- * - **Foco:** al abrir, el destino actual (`active`); si no hay, el elemento con `data-autofocus`
+ * - **Foco:** al abrir, el destino actual (`current`); si no hay, el elemento con `data-autofocus`
  *   o el primer enfocable. Tab da la vuelta adentro. Al cerrar, vuelve a quien lo tenía (el botón
  *   de menú).
  * - **Cierre:** Escape, el scrim, `ModalNavigationRailClose`, arrastrar hacia el borde (sigue al
  *   puntero; al soltar cierra si pasó la mitad del ancho o iba rápido, y si el padre no cierra
- *   vuelve) y, con `closeOnSelect` (por defecto), elegir un destino: todos llaman a `onClose`.
+ *   vuelve) y, con `closeOnSelect` (por defecto), elegir un destino: todos piden cerrar con
+ *   `onClose(reason)`, con el motivo de cada uno.
  * - **Destinos:** sin límite: si no entran a lo alto, el rail se desplaza en vertical (no avisa nunca).
  *   Es donde van los destinos que no entran en una `NavigationBar` o un rail contraído.
  * - **Medidas:** el ancho del rail expandido (220, `--mk-navigation-rail-expanded-width` hasta 360),
@@ -185,9 +200,9 @@ export function ModalNavigationRail({
     dialog.style.removeProperty('--_drag')
   }
 
-  const modal = useModalDialog({
+  const modal = useModalDialog<'select' | 'close-button' | 'drag'>({
     open,
-    onClose,
+    onRequestClose: onClose,
     closeOnScrimClick,
     ref,
     contentSelector: '.mk-navigation-rail',
@@ -232,7 +247,7 @@ export function ModalNavigationRail({
       if (!closeOnSelect || opensElsewhere(e) || !(e.target instanceof Element)) return
       const item = e.target.closest(ITEM)
       if (!item || !e.currentTarget.contains(item) || item.matches("[aria-disabled='true'], :disabled")) return
-      modal.requestClose()
+      modal.requestClose('select')
     },
   })
   const handlePointerMove = (e: PointerEvent<HTMLDialogElement>) => {
@@ -298,7 +313,7 @@ export function ModalNavigationRail({
     // vuelve en el cuadro siguiente.
     // data-released: con movimiento reducido, la salida se funde en ese punto en vez de saltar.
     dialog.setAttribute('data-released', '')
-    modal.requestClose()
+    modal.requestClose('drag')
     requestAnimationFrame(() => {
       if (!dialog.hasAttribute('data-closing')) clearDrag(dialog)
     })
@@ -369,8 +384,9 @@ export interface ModalNavigationRailCloseProps
 
 /**
  * Botón de menú del rail abierto, dentro de `NavigationRailHeader`: el icon button cuadrado de 56
- * del kit con `menu_open` (espejado en RTL, como el `AutoMirrored` de Compose). Llama a `onClose`
- * del `ModalNavigationRail`, salvo que el `onClick` propio llame a `preventDefault()`.
+ * del kit con `menu_open` (espejado en RTL, como el `AutoMirrored` de Compose). Pide cerrar al
+ * `ModalNavigationRail` (`onClose('close-button')`), salvo que el `onClick` propio llame a
+ * `preventDefault()`.
  */
 export function ModalNavigationRailClose({
   label = modalNavigationRailStrings.closeLabel,
@@ -389,7 +405,7 @@ export function ModalNavigationRailClose({
       className={cx('mk-navigation-rail-modal-close', className)}
       onClick={(e) => {
         onClick?.(e)
-        if (!e.defaultPrevented) ctx.requestClose()
+        if (!e.defaultPrevented) ctx.requestClose('close-button')
       }}
     >
       <MenuOpenIcon />
