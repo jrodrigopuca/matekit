@@ -45,8 +45,11 @@ import {
   CircularProgressIndicator,
   Menu,
   MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
   MenuItem,
   MenuItemLeading,
+  MenuItemSupporting,
   MenuItemTrailing,
   MenuTrigger,
   Select,
@@ -487,6 +490,47 @@ for (const scheme of SCHEMES) {
         expect(contrastRatio(cs(exp).color, effectiveBackground(exp)), `${acc} icono`).toBeGreaterThanOrEqual(NON_TEXT)
       }
       expect(textContrast(q(c, '.acc-open p'))).toBeGreaterThanOrEqual(TEXT)
+    })
+
+    // Arrastrado ([data-dragged], Compose ReorderListTokens): todo el contenido en On Tertiary
+    // Container sobre Tertiary Container, también la casilla y el radio, marcados o no, y el anillo.
+    test('List arrastrada: texto, iconos, casilla, radio y anillo sobre tertiary-container', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <List>
+            <ListItem className="drag" data-dragged="">
+              <ListItemLeading><StarIcon /></ListItemLeading>
+              <ListItemOverline>Overline</ListItemOverline>
+              <ListItemHeadline><ListItemAction href="#" current>Principal</ListItemAction></ListItemHeadline>
+              <ListItemSupporting>Apoyo</ListItemSupporting>
+              <ListItemTrailing>3<ChevronRightIcon /></ListItemTrailing>
+            </ListItem>
+            <ListItem className="cb-on" data-dragged=""><Checkbox defaultChecked><ListItemHeadline>Sí</ListItemHeadline></Checkbox></ListItem>
+            <ListItem className="cb-off" data-dragged=""><Checkbox><ListItemHeadline>No</ListItemHeadline></Checkbox></ListItem>
+            <ListItem className="rb" data-dragged=""><RadioButton name="contraste-drag" defaultChecked><ListItemHeadline>Radio</ListItemHeadline></RadioButton></ListItem>
+          </List>
+        </Themed>,
+      )
+      for (const part of ['overline', 'headline', 'supporting', 'trailing']) {
+        expect(textContrast(q(c, `.drag .mk-list-item-${part}`)), part).toBeGreaterThanOrEqual(TEXT)
+      }
+      for (const icon of ['.mk-list-item-leading', '.mk-list-item-trailing']) {
+        const el = q(c, `.drag ${icon}`)
+        expect(contrastRatio(cs(el).color, effectiveBackground(el)), icon).toBeGreaterThanOrEqual(NON_TEXT)
+      }
+      const bg = effectiveBackground(q(c, '.drag'))
+      expect(contrastRatio(cs(q(c, '.drag a > .mk-focus-ring')).outlineColor, bg), 'anillo').toBeGreaterThanOrEqual(NON_TEXT)
+      for (const sel of ['.cb-on', '.cb-off', '.rb']) {
+        expect(textContrast(q(c, `${sel} .mk-list-item-headline`)), sel).toBeGreaterThanOrEqual(TEXT)
+      }
+      const on = q(c, '.cb-on .mk-checkbox-box')
+      expect(contrastRatio(cs(on).backgroundColor, effectiveBackground(q(c, '.cb-on'))), 'casilla marcada').toBeGreaterThanOrEqual(NON_TEXT)
+      // Sin marcar, el borde es una sombra interior de 2 px: su color es el del borde.
+      const off = q(c, '.cb-off .mk-checkbox-box')
+      const outline = cs(off).boxShadow.match(/rgba?\([^)]*\)|color\([^)]*\)/)?.[0] ?? ''
+      expect(contrastRatio(outline, effectiveBackground(q(c, '.cb-off'))), 'casilla sin marcar').toBeGreaterThanOrEqual(NON_TEXT)
+      const dot = q(c, '.rb .mk-radio-button-dot')
+      expect(contrastRatio(cs(dot).backgroundColor, effectiveBackground(q(c, '.rb'))), 'radio marcado').toBeGreaterThanOrEqual(NON_TEXT)
     })
 
     // La barra del asa es lo que identifica el control (WCAG 1.4.11): 3:1 sobre el sheet.
@@ -1058,6 +1102,32 @@ for (const scheme of SCHEMES) {
           expect(textContrast(it), `${sel} texto`).toBeGreaterThanOrEqual(TEXT)
           expect(contrastRatio(cs(q(it, '.mk-menu-item-trailing')).color, bg), `${sel} atajo`).toBeGreaterThanOrEqual(TEXT)
           expect(contrastRatio(cs(q(it, '.mk-menu-item-leading svg')).fill, bg), `${sel} icono`).toBeGreaterThanOrEqual(NON_TEXT)
+        }
+      })
+
+      // Con grupos (ADR-0039): la etiqueta de sección sobre su grupo y el texto de apoyo sobre el
+      // elemento, común y seleccionado. El deshabilitado está exento.
+      test(`Menu ${variant} con grupos: etiqueta de sección y texto de apoyo`, async () => {
+        const c = await render(
+          <Themed scheme={scheme}>
+            <Menu defaultOpen>
+              <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+              <MenuContent color={variant}>
+                <MenuGroup>
+                  <MenuGroupLabel>Archivo</MenuGroupLabel>
+                  <MenuItem className="plain">Editar<MenuItemSupporting>Cambia el título</MenuItemSupporting></MenuItem>
+                </MenuGroup>
+                <MenuGroup>
+                  <MenuItem className="on" type="radio" selected>Elegido<MenuItemSupporting>Por fecha</MenuItemSupporting></MenuItem>
+                </MenuGroup>
+              </MenuContent>
+            </Menu>
+          </Themed>,
+        )
+        expect(textContrast(q(c, '.mk-menu-group-label')), 'etiqueta').toBeGreaterThanOrEqual(TEXT)
+        for (const sel of ['.plain', '.on']) {
+          expect(textContrast(q(c, sel)), `${sel} texto`).toBeGreaterThanOrEqual(TEXT)
+          expect(textContrast(q(c, `${sel} .mk-menu-item-supporting`)), `${sel} apoyo`).toBeGreaterThanOrEqual(TEXT)
         }
       })
     }

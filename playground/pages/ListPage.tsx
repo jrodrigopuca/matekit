@@ -226,6 +226,26 @@ function TestBench() {
           </Panel>
         ))}
       </div>
+      <h3>Dragged</h3>
+      {/* Estado arrastrado (data-dragged): lo pone la app; matekit solo lo dibuja (Compose ReorderListTokens). */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'start' }}>
+        <Panel width={360} title="Standard: rest, dragged, dragged and current">
+          <List aria-label="Dragged, standard" dividers>
+            <ListItem><ListItemLeading><StarIcon /></ListItemLeading><ListItemHeadline>At rest</ListItemHeadline></ListItem>
+            <ListItem data-dragged=""><ListItemLeading><StarIcon /></ListItemLeading><ListItemHeadline>Dragged</ListItemHeadline><ListItemSupporting>Tertiary container, level 4</ListItemSupporting><ListItemTrailing>2</ListItemTrailing></ListItem>
+            <ListItem data-dragged=""><ListItemHeadline><ListItemAction href="#list" current>Dragged and current</ListItemAction></ListItemHeadline></ListItem>
+          </List>
+        </Panel>
+        <Panel width={360} title="Segmented, with controls">
+          <List variant="segmented" aria-label="Dragged, segmented">
+            <ListItem><ListItemHeadline>At rest</ListItemHeadline></ListItem>
+            <ListItem data-dragged=""><Checkbox defaultChecked><ListItemHeadline>Dragged, checked</ListItemHeadline></Checkbox></ListItem>
+            <ListItem data-dragged=""><Checkbox><ListItemHeadline>Dragged, unchecked</ListItemHeadline></Checkbox></ListItem>
+            <ListItem><ListItemHeadline>At rest</ListItemHeadline></ListItem>
+          </List>
+        </Panel>
+      </div>
+
       <p className="site-caption">
         Switch the direction in Appearance to check RTL. Tab goes through the links, the switch, Ana's button, the more
         options button and the accordion separately.
@@ -364,6 +384,17 @@ export const listDoc: ComponentDoc = {
         ),
       },
       { title: 'Avatars', body: <>Initials in an avatar repeat the name next to them: mark them <code>aria-hidden</code>.</> },
+      {
+        title: 'Reordering',
+        body: (
+          <>
+            matekit does not drag items, but it draws the state: while your app drags an item, set{' '}
+            <code>data-dragged</code> on its <code>ListItem</code> and it takes Compose's reorder look (tertiary container,
+            16 px corners, elevation level 4), over the selected look. The drag and drop, a keyboard way to move items (for
+            example, move up and move down actions) and announcing each move in a live region are your app's.
+          </>
+        ),
+      },
     ],
   },
   diagnostics: ['MK_RENDER_NOT_ELEMENT'],

@@ -63,3 +63,7 @@
   desplazarse la página. No se probó en Safari ni en Firefox, y no se verificó qué versión de
   Firefox ESR está vigente.
 - Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): El `variant` de `MenuContent` pasa a `color` (`MenuColor`, `standard` o `vibrant`, como la `Toolbar`; `data-color` en el DOM), y `onOpenChange` del `Menu` recibe el motivo (`MenuOpenChangeReason`: `trigger`, `escape`, `select`, `tab`, `outside`). El estado abierto sale a `src/internal/open-state.ts`.
+- Actualización (2026-11-29, ítem 34 del plan): grupos, etiqueta de sección, texto de apoyo y formas por
+  posición en el [ADR-0039](0039-grupos-del-menu-como-superficies-etiqueta-de-seccion-texto-de-apoyo-y-formas-por-posicion.md).
+  La capa y la posición no cambian; con grupos, el contenedor se agranda 16 px con un margen negativo que lo
+  compensa, así los grupos quedan donde quedaría el menú (también en el respaldo).

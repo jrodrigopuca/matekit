@@ -1,7 +1,17 @@
 import { createRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { commands, userEvent } from 'vitest/browser'
-import { Menu, MenuContent, MenuItem, MenuTrigger, type MenuContentProps, type MenuProps } from './Menu.tsx'
+import { commands, page, userEvent } from 'vitest/browser'
+import {
+  Menu,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuItemSupporting,
+  MenuTrigger,
+  type MenuContentProps,
+  type MenuProps,
+} from './Menu.tsx'
 import { MenuDivider, MenuItemLeading, MenuItemTrailing } from './MenuSlots.tsx'
 import { fallbackPosition, observedPlacement } from '../../internal/anchor-position.ts'
 import { Button } from '../../molecules/Button/Button.tsx'
@@ -451,7 +461,7 @@ describe('Menu: medidas (kit, 05-medidas.md § Menu)', () => {
     expect(s.maxWidth).toBe('280px')
   })
 
-  test('elementos: filas de 48 (2 + 44 + 2), relleno 4 al costado y 12 adentro, radio 4, separación 8, iconos de 20', async () => {
+  test('elementos: filas de 48 (2 + 44 + 2), relleno 4 al costado y 12 adentro, radio 4 (12 afuera en el primero y el último), separación 8, iconos de 20', async () => {
     const c = await render(<Basic />)
     await userEvent.click(trigger(c))
     const [a, b] = items(c)
@@ -461,7 +471,12 @@ describe('Menu: medidas (kit, 05-medidas.md § Menu)', () => {
     expect(a.getBoundingClientRect().top - menu(c).getBoundingClientRect().top).toBe(4)
     expect(a.getBoundingClientRect().left - menu(c).getBoundingClientRect().left).toBe(4)
     const s = style(a)
-    expect([s.paddingLeft, s.paddingRight, s.columnGap, s.borderRadius]).toEqual(['12px', '12px', '8px', '4px'])
+    expect([s.paddingLeft, s.paddingRight, s.columnGap]).toEqual(['12px', '12px', '8px'])
+    // Forma por posición (Compose MenuDefaults.itemShape, ADR-0039): el primero Medium arriba, los
+    // del medio Extra Small, el último Medium abajo. El divisor no cuenta.
+    expect(s.borderRadius).toBe('12px 12px 4px 4px')
+    expect(style(b).borderRadius).toBe('4px')
+    expect(style(items(c)[2] ?? null).borderRadius).toBe('4px 4px 12px 12px')
     const icon = q(a, '.mk-menu-item-leading svg').getBoundingClientRect()
     expect([icon.width, icon.height]).toEqual([20, 20])
   })
@@ -542,7 +557,8 @@ describe('Menu: colores por estado (Standard)', () => {
     expect(style(on).borderRadius).toBe('12px')
     expect(style(on).color).toBe(roleColor('on-tertiary-container'))
     expect(style(q(on, '.mk-menu-item-leading')).color).toBe(roleColor('on-tertiary-container'))
-    expect(style(item(c, 'Fecha')).borderRadius).toBe('4px')
+    // El último sin elegir queda con la forma de su posición (12 abajo).
+    expect(style(item(c, 'Fecha')).borderRadius).toBe('4px 4px 12px 12px')
   })
 
   test('deshabilitado: texto e iconos on-surface al 38 %, sin capa con hover', async () => {
@@ -833,4 +849,302 @@ describe('salida cancelada', () => {
       })
     })
   }
+})
+
+// Grupos, etiqueta de sección y texto de apoyo (ADR-0039; Compose Menu.kt 23acf55b06, MenuDefaults.kt
+// 63794cfe9e y SegmentedMenuTokens.kt 160825094a; kit 05-medidas.md § Menu, "Etiqueta de sección").
+describe('Menu: grupos, etiqueta y texto de apoyo', () => {
+  const near = (a: number, b: number) => expect(a).toBeCloseTo(b, 1)
+  const groups = (c: ParentNode) => [...menu(c).querySelectorAll<HTMLElement>('.mk-menu-group')]
+
+  /** Tres grupos (el primero con etiqueta, divisor y texto de apoyo) junto a un disparador fijo. */
+  function Grouped({ content, at = { top: 40, left: 40 }, dir }: { content?: Omit<MenuContentProps, 'children'>; at?: CSSProperties; dir?: 'rtl' }) {
+    return (
+      <div dir={dir} style={{ position: 'fixed', ...at }}>
+        <Menu>
+          <MenuTrigger><Button>Opciones</Button></MenuTrigger>
+          <MenuContent {...content}>
+            <MenuGroup>
+              <MenuGroupLabel>Archivo</MenuGroupLabel>
+              <MenuItem>
+                <MenuItemLeading><EditIcon /></MenuItemLeading>
+                Editar
+                <MenuItemSupporting>Cambia el título</MenuItemSupporting>
+                <MenuItemTrailing>Ctrl+E</MenuItemTrailing>
+              </MenuItem>
+              <MenuItem>Pegar<MenuItemSupporting>Sin formato</MenuItemSupporting></MenuItem>
+              <MenuDivider />
+              <MenuItem>Duplicar</MenuItem>
+            </MenuGroup>
+            <MenuGroup>
+              <MenuItem>Abrir</MenuItem>
+              <MenuItem type="radio" selected>Elegido<MenuItemSupporting>Por fecha</MenuItemSupporting></MenuItem>
+            </MenuGroup>
+            <MenuGroup>
+              <MenuItem disabled>Apagado<MenuItemSupporting>No disponible</MenuItemSupporting></MenuItem>
+            </MenuGroup>
+          </MenuContent>
+        </Menu>
+      </div>
+    )
+  }
+
+  test('role="group" con el nombre de su etiqueta (sin etiqueta, sin nombre); la etiqueta no es un elemento ni se enfoca', async () => {
+    const c = await render(<Grouped />)
+    await userEvent.click(trigger(c))
+    const [first, second] = groups(c)
+    if (!first || !second) throw new Error('faltan grupos')
+    expect(first.getAttribute('role')).toBe('group')
+    const label = q(first, '.mk-menu-group-label')
+    expect(first.getAttribute('aria-labelledby')).toBe(label.id)
+    expect(label.textContent).toBe('Archivo')
+    expect(label.hasAttribute('tabindex')).toBe(false)
+    expect(label.getAttribute('role')).toBeNull()
+    expect(second.hasAttribute('aria-labelledby')).toBe(false)
+    await expect.element(page.getByRole('group', { name: 'Archivo' })).toBeInTheDocument()
+    expect(items(c).map((i) => i.textContent)).toHaveLength(6)
+    expect(q(first, 'hr').getAttribute('role')).toBe('separator')
+  })
+
+  test('el texto de apoyo es la descripción: el nombre sigue siendo la etiqueta', async () => {
+    const c = await render(<Grouped />)
+    await userEvent.click(trigger(c))
+    const edit = item(c, 'Editar')
+    const supporting = q(edit, '.mk-menu-item-supporting')
+    expect(edit.getAttribute('aria-describedby')).toBe(supporting.id)
+    expect(supporting.getAttribute('aria-hidden')).toBe('true')
+    await expect.element(page.getByRole('menuitem', { name: 'Editar Ctrl+E' })).toHaveAccessibleDescription('Cambia el título')
+    await expect.element(page.getByRole('menuitemradio', { name: 'Elegido' })).toHaveAccessibleDescription('Por fecha')
+    // Sin texto de apoyo, sin descripción.
+    expect(item(c, 'Abrir').hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  test('un aria-describedby propio gana; las partes fuera de su padre avisan con MK_PART_OUTSIDE_PARENT', async () => {
+    const c = await render(
+      <Basic>
+        <MenuItem aria-describedby="mine">Editar<MenuItemSupporting>Apoyo</MenuItemSupporting></MenuItem>
+      </Basic>,
+    )
+    expect(item(c, 'Editar').getAttribute('aria-describedby')).toBe('mine')
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(render(<Basic><MenuGroupLabel>Suelta</MenuGroupLabel></Basic>)).rejects.toMatchObject({
+      code: 'MK_PART_OUTSIDE_PARENT',
+      details: { component: 'MenuGroupLabel', parent: 'MenuGroup' },
+    })
+    await expect(render(<Basic><MenuItemSupporting>Suelto</MenuItemSupporting></Basic>)).rejects.toMatchObject({
+      code: 'MK_PART_OUTSIDE_PARENT',
+      details: { component: 'MenuItemSupporting', parent: 'MenuItem' },
+    })
+    await expect(render(<MenuGroup />)).rejects.toMatchObject({ code: 'MK_PART_OUTSIDE_PARENT', details: { component: 'MenuGroup', parent: 'Menu' } })
+    spy.mockRestore()
+  })
+
+  test('las flechas, Inicio y Fin recorren los elementos de todos los grupos como una sola lista', async () => {
+    const c = await render(<Grouped />)
+    trigger(c).focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await expect.poll(() => isOpen(c)).toBe(true)
+    expect(focused()).toMatch(/^Editar/)
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}')
+    expect(focused()).toBe('Abrir')
+    await userEvent.keyboard('{ArrowUp}')
+    expect(focused()).toBe('Duplicar')
+    await userEvent.keyboard('{End}')
+    expect(focused()).toMatch(/^Apagado/)
+    await userEvent.keyboard('{ArrowDown}')
+    expect(focused()).toMatch(/^Editar/)
+    await userEvent.keyboard('{ArrowUp}')
+    expect(focused()).toMatch(/^Apagado/)
+    await userEvent.keyboard('{Home}')
+    expect(focused()).toMatch(/^Editar/)
+  })
+
+  test('la búsqueda por letra salta las etiquetas y no lee el texto de apoyo', async () => {
+    const c = await render(<Grouped />)
+    trigger(c).focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await expect.poll(() => isOpen(c)).toBe(true)
+    // "a": la etiqueta "Archivo" no es un elemento; va a "Abrir" (y después a "Apagado").
+    await userEvent.keyboard('a')
+    expect(focused()).toBe('Abrir')
+    await new Promise((r) => setTimeout(r, 600))
+    // "pegars" coincidiría con "Pegar" + "Sin formato" si el apoyo contara.
+    await userEvent.keyboard('pegar')
+    expect(focused()).toMatch(/^Pegar/)
+    await userEvent.keyboard('s')
+    expect(focused()).toMatch(/^Pegar/)
+    await new Promise((r) => setTimeout(r, 600))
+    await userEvent.keyboard('s')
+    expect(focused()).toMatch(/^Pegar/)
+  })
+
+  test('con grupos el menú no pinta: cada grupo es la superficie (fondo y sombra del menú, 2 arriba y abajo), separados 2', async () => {
+    const c = await render(<Grouped />)
+    await userEvent.click(trigger(c))
+    const m = style(menu(c))
+    expect(m.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    expect(m.boxShadow).toBe('none')
+    const [a, b, last] = groups(c)
+    if (!a || !b || !last) throw new Error('faltan grupos')
+    for (const g of [a, b, last]) {
+      const s = style(g)
+      expect(s.backgroundColor).toBe(roleColor('surface-container-low'))
+      expect(s.boxShadow).toBe(token('boxShadow', 'var(--md-sys-elevation-level3)'))
+      expect([s.paddingTop, s.paddingBottom]).toEqual(['2px', '2px'])
+    }
+    near(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom, 2)
+    near(last.getBoundingClientRect().top - b.getBoundingClientRect().bottom, 2)
+    // Forma por posición (MenuDefaults.groupShape): Large afuera y Small adentro.
+    expect(style(a).borderRadius).toBe('16px 16px 8px 8px')
+    expect(style(b).borderRadius).toBe('8px')
+    expect(style(last).borderRadius).toBe('8px 8px 16px 16px')
+    // Los grupos son del mismo ancho, entre 112 y 280.
+    expect(a.getBoundingClientRect().width).toBe(b.getBoundingClientRect().width)
+    expect(a.getBoundingClientRect().width).toBeGreaterThanOrEqual(112)
+    expect(a.getBoundingClientRect().width).toBeLessThanOrEqual(280)
+  })
+
+  test('un solo grupo tiene la forma del menú; dentro, el elemento por posición en su grupo', async () => {
+    const c = await render(
+      <Basic>
+        <MenuGroup><MenuItem>Uno</MenuItem><MenuItem>Dos</MenuItem><MenuItem>Tres</MenuItem></MenuGroup>
+        <MenuGroup><MenuItem>Solo</MenuItem></MenuGroup>
+      </Basic>,
+    )
+    await userEvent.click(trigger(c))
+    const [a] = groups(c)
+    expect(style(a ?? null).borderRadius).toBe('16px 16px 8px 8px')
+    expect(style(item(c, 'Uno')).borderRadius).toBe('12px 12px 4px 4px')
+    expect(style(item(c, 'Dos')).borderRadius).toBe('4px')
+    expect(style(item(c, 'Tres')).borderRadius).toBe('4px 4px 12px 12px')
+    // Uno solo en su grupo: Extra Small (standaloneItemShape).
+    expect(style(item(c, 'Solo')).borderRadius).toBe('4px')
+    const one = await render(<Basic><MenuGroup><MenuItem>Único</MenuItem></MenuGroup></Basic>)
+    await userEvent.click(trigger(one))
+    expect(style(groups(one)[0] ?? null).borderRadius).toBe('16px')
+  })
+
+  test('los grupos quedan donde quedaría el menú: debajo y al inicio del disparador, y arriba cerca del borde inferior', async () => {
+    const c = await render(<Grouped />)
+    await userEvent.click(trigger(c))
+    const t = trigger(c).getBoundingClientRect()
+    const first = groups(c)[0]?.getBoundingClientRect()
+    if (!first) throw new Error('falta el grupo')
+    near(first.top, t.bottom)
+    near(first.left, t.left)
+    expect(menu(c).dataset['side']).toBe('bottom')
+
+    const low = await render(<Grouped at={{ bottom: 8, left: 40 }} />)
+    await userEvent.click(trigger(low))
+    const lt = trigger(low).getBoundingClientRect()
+    const last = groups(low).at(-1)?.getBoundingClientRect()
+    if (!last) throw new Error('falta el grupo')
+    near(last.bottom, lt.top)
+    near(groups(low)[0]?.getBoundingClientRect().left ?? 0, lt.left)
+    expect(menu(low).dataset['side']).toBe('top')
+  })
+
+  test('el margen de la sombra y el hueco entre grupos no toman el puntero: un clic ahí es afuera', async () => {
+    const onOpenChange = vi.fn()
+    const c = await render(<Basic onOpenChange={onOpenChange}><MenuGroup><MenuItem>Uno</MenuItem></MenuGroup><MenuGroup><MenuItem>Dos</MenuItem></MenuGroup></Basic>)
+    await userEvent.click(trigger(c))
+    const [a, b] = groups(c)
+    if (!a || !b) throw new Error('faltan grupos')
+    const ra = a.getBoundingClientRect()
+    const gapY = (ra.bottom + b.getBoundingClientRect().top) / 2
+    const x = ra.left + ra.width / 2
+    expect(menu(c).contains(document.elementFromPoint(x, gapY))).toBe(false)
+    expect(menu(c).contains(document.elementFromPoint(ra.right + 8, ra.top + 10))).toBe(false)
+    expect(a.contains(document.elementFromPoint(x, ra.top + 10))).toBe(true)
+  })
+
+  test('etiqueta de sección: 32 de alto, relleno 6 arriba y 12 al costado más 4 afuera, Label Large, on-surface-variant', async () => {
+    const c = await render(<Grouped />)
+    await userEvent.click(trigger(c))
+    const label = q(c, '.mk-menu-group-label')
+    const group = groups(c)[0]?.getBoundingClientRect()
+    if (!group) throw new Error('falta el grupo')
+    const r = label.getBoundingClientRect()
+    expect(r.height).toBe(32)
+    near(r.top - group.top, 2)
+    near(r.left - group.left, 4)
+    const s = style(label)
+    expect([s.paddingTop, s.paddingLeft, s.paddingRight, s.paddingBottom]).toEqual(['6px', '12px', '12px', '0px'])
+    expect(s.fontSize).toBe(token('fontSize', 'var(--md-sys-typescale-label-large-size)'))
+    expect(s.lineHeight).toBe(token('lineHeight', 'var(--md-sys-typescale-label-large-line-height)'))
+    expect(s.fontWeight).toBe(token('fontWeight', 'var(--md-sys-typescale-label-large-weight)'))
+    expect(s.color).toBe(roleColor('on-surface-variant'))
+    // El primer elemento, debajo de la etiqueta y su margen de 2.
+    near(item(c, 'Editar').getBoundingClientRect().top - r.bottom, 2)
+  })
+
+  test('texto de apoyo: Body Medium on-surface-variant debajo de la etiqueta, elemento de 64 (12 arriba y abajo), icono y final centrados', async () => {
+    const c = await render(<Grouped />)
+    await userEvent.click(trigger(c))
+    const edit = item(c, 'Editar')
+    const r = edit.getBoundingClientRect()
+    expect(r.height).toBe(64)
+    near(item(c, 'Pegar').getBoundingClientRect().top - r.top, 68)
+    const sup = q(edit, '.mk-menu-item-supporting')
+    const s = style(sup)
+    expect(s.fontSize).toBe(token('fontSize', 'var(--md-sys-typescale-body-medium-size)'))
+    expect(s.lineHeight).toBe(token('lineHeight', 'var(--md-sys-typescale-body-medium-line-height)'))
+    expect(s.color).toBe(roleColor('on-surface-variant'))
+    const sr = sup.getBoundingClientRect()
+    near(sr.bottom, r.bottom - 12)
+    near(sr.top, r.top + 12 + 20)
+    const lead = q(edit, '.mk-menu-item-leading').getBoundingClientRect()
+    near(lead.left, r.left + 12)
+    near(sr.left, lead.right + 8)
+    near(lead.top + lead.height / 2, r.top + r.height / 2)
+    const trail = q(edit, '.mk-menu-item-trailing').getBoundingClientRect()
+    near(trail.right, r.right - 12)
+    near(trail.top + trail.height / 2, r.top + r.height / 2)
+    // Sin icono, el apoyo se alinea con el texto, contra el relleno de 12.
+    const paste = item(c, 'Pegar')
+    near(q(paste, '.mk-menu-item-supporting').getBoundingClientRect().left, paste.getBoundingClientRect().left + 12)
+    // Sin apoyo, el elemento sigue siendo de 44 y flex.
+    expect(item(c, 'Duplicar').getBoundingClientRect().height).toBe(44)
+    expect(style(item(c, 'Duplicar')).display).toBe('flex')
+  })
+
+  test('RTL: icono al inicio (derecha) y el apoyo alineado con el texto', async () => {
+    const c = await render(<Grouped dir="rtl" at={{ top: 40, right: 40 }} />)
+    await userEvent.click(trigger(c))
+    const edit = item(c, 'Editar')
+    const r = edit.getBoundingClientRect()
+    const lead = q(edit, '.mk-menu-item-leading').getBoundingClientRect()
+    near(lead.right, r.right - 12)
+    near(q(edit, '.mk-menu-item-supporting').getBoundingClientRect().right, lead.left - 8)
+    near(q(edit, '.mk-menu-item-trailing').getBoundingClientRect().left, r.left + 12)
+    const label = q(c, '.mk-menu-group-label').getBoundingClientRect()
+    near(label.right, (groups(c)[0]?.getBoundingClientRect().right ?? 0) - 4)
+  })
+
+  test('colores Standard: apoyo del seleccionado en on-tertiary-container y del deshabilitado al 38 %', async () => {
+    const c = await render(<Grouped />)
+    await userEvent.click(trigger(c))
+    expect(style(q(item(c, 'Elegido'), '.mk-menu-item-supporting')).color).toBe(roleColor('on-tertiary-container'))
+    expect(style(q(item(c, 'Apagado'), '.mk-menu-item-supporting')).color).toBe(mixColor('on-surface', 38))
+  })
+
+  test('colores Vibrant: grupos en tertiary-container, etiqueta y apoyo en on-tertiary-container, seleccionado on-tertiary', async () => {
+    const c = await render(<Grouped content={{ color: 'vibrant' }} />)
+    await userEvent.click(trigger(c))
+    for (const g of groups(c)) expect(style(g).backgroundColor).toBe(roleColor('tertiary-container'))
+    expect(style(menu(c)).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    expect(style(q(c, '.mk-menu-group-label')).color).toBe(roleColor('on-tertiary-container'))
+    expect(style(q(item(c, 'Editar'), '.mk-menu-item-supporting')).color).toBe(roleColor('on-tertiary-container'))
+    expect(style(q(item(c, 'Elegido'), '.mk-menu-item-supporting')).color).toBe(roleColor('on-tertiary'))
+    expect(style(q(item(c, 'Apagado'), '.mk-menu-item-supporting')).color).toBe(mixColor('on-tertiary-container', 38))
+  })
+
+  test('elegir dentro de un grupo llama a onSelect y cierra, como siempre', async () => {
+    const onSelect = vi.fn()
+    const c = await render(<Basic><MenuGroup><MenuGroupLabel>G</MenuGroupLabel><MenuItem onSelect={onSelect}>Uno<MenuItemSupporting>x</MenuItemSupporting></MenuItem></MenuGroup></Basic>)
+    await userEvent.click(trigger(c))
+    await userEvent.click(item(c, 'Uno'))
+    expect(onSelect).toHaveBeenCalledOnce()
+    await expect.poll(() => isOpen(c)).toBe(false)
+  })
 })

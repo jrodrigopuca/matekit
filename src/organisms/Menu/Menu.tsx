@@ -4,8 +4,10 @@
 // eventos que lo abren; MenuContent muestra el popover, mueve el foco, escucha el teclado y el
 // clic afuera, y espera el fin de la animación de salida; MenuItem avisa la elección y cierra.
 // Todo eso necesita estado, efectos, contexto o eventos, así que estas cuatro partes son cliente.
-// MenuDivider, MenuItemLeading y MenuItemTrailing no necesitan nada de eso y son universales:
-// están en MenuSlots.tsx.
+// MenuGroup, MenuGroupLabel y MenuItemSupporting también son cliente: comparten por contexto el id
+// de la etiqueta del grupo y el del texto de apoyo del elemento (ADR-0039). MenuDivider,
+// MenuItemLeading y MenuItemTrailing no necesitan nada de eso y son universales: están en
+// MenuSlots.tsx.
 //
 // Posicionamiento: CSS anchor positioning, con un respaldo en JavaScript para navegadores que
 // no lo tienen (ADR-0007), compartido con Tooltip en src/internal/anchor-position.ts.
@@ -41,6 +43,7 @@ import { settleAnimations } from '../../internal/settle-animations.ts'
 import { followAnchor, placeNextTo } from '../../internal/anchor-position.ts'
 import { useOpenState } from '../../internal/open-state.ts'
 import { createTypeahead, typeaheadMatch } from '../../internal/typeahead.ts'
+import { useRegisteredId } from '../../internal/modal-dialog.ts'
 
 // Elemento que recibe el foco al abrir.
 type FocusTarget = 'first' | 'last'
@@ -95,6 +98,18 @@ function menuItems(menu: HTMLElement): HTMLElement[] {
 }
 
 const matchesOpen = (el: HTMLElement) => el.matches(':popover-open')
+
+// Texto de un elemento para la búsqueda por letra: el de la etiqueta, sin el texto de apoyo
+// (MenuItemSupporting), que va debajo y no es parte del nombre.
+const SUPPORTING_CLASS = 'mk-menu-item-supporting'
+function itemText(item: HTMLElement): string {
+  let text = ''
+  for (const node of item.childNodes) {
+    if (node instanceof HTMLElement && node.classList.contains(SUPPORTING_CLASS)) continue
+    text += node.textContent ?? ''
+  }
+  return text
+}
 
 export interface MenuProps {
   /** Open or closed, controlled. Without it, the menu keeps its own state from `defaultOpen`. */
@@ -404,7 +419,7 @@ export function MenuContent({
     }
     // Búsqueda por letra (src/internal/typeahead.ts).
     if (e.key.length !== 1 || e.key === ' ') return
-    const texts = items.map((item) => item.textContent ?? '')
+    const texts = items.map(itemText)
     const match = typeaheadMatch(typeahead.current, e.key, texts, index)
     if (match >= 0) focusAt(match)
   }
@@ -490,6 +505,15 @@ export function MenuItem({
   ...props
 }: MenuItemProps) {
   const { requestClose } = useMenu('MenuItem')
+  // El texto de apoyo (MenuItemSupporting) registra su id: es la descripción del elemento, salvo que
+  // la app pase su propio aria-describedby.
+  const generatedId = useId()
+  const [supportingId, setSupportingId] = useState<string | undefined>(undefined)
+  const itemCtx = useMemo<MenuItemContextValue>(
+    () => ({ supportingId: `${generatedId}supporting`, setSupportingId }),
+    [generatedId],
+  )
+  const describedBy = props['aria-describedby'] ?? supportingId
 
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
     if (disabled) {
@@ -508,6 +532,7 @@ export function MenuItem({
       role={ROLES[type]}
       aria-checked={type === 'item' ? undefined : selected}
       aria-disabled={disabled || undefined}
+      aria-describedby={describedBy}
       tabIndex={-1}
       className={cx('mk-menu-item', className)}
       onClick={handleClick}
@@ -515,7 +540,113 @@ export function MenuItem({
       <StateLayer />
       <Ripple />
       <FocusRing />
-      {children}
+      <MenuItemContext value={itemCtx}>{children}</MenuItemContext>
     </button>
   )
+}
+
+interface MenuItemContextValue {
+  supportingId: string
+  setSupportingId: (id: string | undefined) => void
+}
+
+const MenuItemContext = createContext<MenuItemContextValue | null>(null)
+
+export interface MenuItemSupportingProps extends HTMLAttributes<HTMLSpanElement> {
+  /** Ref to the text element. */
+  ref?: Ref<HTMLSpanElement> | undefined
+}
+
+/**
+ * Supporting text of a `MenuItem`, under its label (Body Medium, `on-surface-variant`; Compose's
+ * `supportingText`). The item's accessible name stays its label: this text is its description
+ * (`aria-describedby`), read after the name. The item grows from 44 to 64 px with 12 px above and
+ * below. It goes under the label even if written before it.
+ *
+ * ```tsx
+ * <MenuItem>
+ *   <MenuItemLeading><EditIcon /></MenuItemLeading>
+ *   Edit
+ *   <MenuItemSupporting>Change the title and the cover</MenuItemSupporting>
+ * </MenuItem>
+ * ```
+ */
+export function MenuItemSupporting({ id, className, ...props }: MenuItemSupportingProps) {
+  const ctx = use(MenuItemContext)
+  if (!ctx) throw partOutsideParent('MenuItemSupporting', 'MenuItem')
+  const ownId = useRegisteredId(id, ctx.supportingId, ctx.setSupportingId)
+  // aria-hidden: fuera del nombre que el botón toma de su contenido; aria-describedby lo lee igual,
+  // porque la descripción sigue la referencia aunque el elemento esté oculto (accname 1.2, paso 2A).
+  return <span aria-hidden="true" {...props} id={ownId} className={cx(SUPPORTING_CLASS, className)} />
+}
+
+interface MenuGroupContextValue {
+  labelId: string
+  setLabelId: (id: string | undefined) => void
+}
+
+const MenuGroupContext = createContext<MenuGroupContextValue | null>(null)
+
+export interface MenuGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role'> {
+  /** Ref to the group element. */
+  ref?: Ref<HTMLDivElement> | undefined
+}
+
+/**
+ * A group of items inside `MenuContent` (`role="group"`, named by its `MenuGroupLabel`), drawn as
+ * its own surface, like Compose's `DropdownMenuGroup`: with groups, `MenuContent` paints no
+ * background or shadow and each group does, 2 px apart, with large outer corners and small inner
+ * ones by position (first, middle, last; one group alone keeps the menu's shape). Inside a group the
+ * items keep the menu's look, and the keyboard moves through the items of all groups as one list.
+ *
+ * Put every item of the menu in a group: an item outside one would sit on no surface.
+ *
+ * ```tsx
+ * <MenuContent>
+ *   <MenuGroup>
+ *     <MenuGroupLabel>Edit</MenuGroupLabel>
+ *     <MenuItem>Cut</MenuItem>
+ *     <MenuItem>Copy</MenuItem>
+ *   </MenuGroup>
+ *   <MenuGroup>
+ *     <MenuItem>Settings</MenuItem>
+ *   </MenuGroup>
+ * </MenuContent>
+ * ```
+ */
+export function MenuGroup({ className, ...props }: MenuGroupProps) {
+  useMenu('MenuGroup')
+  const generatedId = useId()
+  const [labelId, setLabelId] = useState<string | undefined>(undefined)
+  const groupCtx = useMemo<MenuGroupContextValue>(
+    () => ({ labelId: `${generatedId}label`, setLabelId }),
+    [generatedId],
+  )
+  const labelledBy = props['aria-labelledby'] ?? labelId
+  return (
+    <MenuGroupContext value={groupCtx}>
+      <div {...props} role="group" aria-labelledby={labelledBy} className={cx('mk-menu-group', className)} />
+    </MenuGroupContext>
+  )
+}
+
+export interface MenuGroupLabelProps extends HTMLAttributes<HTMLDivElement> {
+  /** Ref to the label element. */
+  ref?: Ref<HTMLDivElement> | undefined
+}
+
+/**
+ * The heading of a `MenuGroup` (the kit's section label: 32 px, Label Large, `on-surface-variant`,
+ * or `on-tertiary-container` in a `vibrant` menu). It names the group (`aria-labelledby`), without
+ * passing ids. It is not focusable, and the arrows and the typeahead skip it.
+ *
+ * ```tsx
+ * <MenuGroup><MenuGroupLabel>Sort by</MenuGroupLabel>…</MenuGroup>
+ * ```
+ */
+export function MenuGroupLabel({ id, className, ...props }: MenuGroupLabelProps) {
+  const ctx = use(MenuGroupContext)
+  if (!ctx) throw partOutsideParent('MenuGroupLabel', 'MenuGroup')
+  const ownId = useRegisteredId(id, ctx.labelId, ctx.setLabelId)
+  return <div {...props} id={ownId} className={cx('mk-menu-group-label', className)} />
 }

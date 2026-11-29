@@ -56,6 +56,8 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
 | Playground como documentación, P2: infraestructura y pilotos | playground | ADR-0037; `pnpm docs:api` genera `playground/generated/api.json` desde los `.d.ts` que emite tsc (analizador propio, formas solo cuando cambia el elemento, defaults de la frase del JSDoc, variables CSS del JSDoc validadas contra el CSS) y `tests/api.test.ts` lo frena si quedó viejo; armazón en `playground/App.tsx` y `playground/site/` con TopAppBar (búsqueda `Search` sobre páginas, props y secciones con `/` y Ctrl/Cmd+K; tema; Appearance como SideSheet standard o BottomSheet con tema, contraste, paleta, movimiento y dirección sobre `<html>`, guardado en localStorage), rutas `#pagina/seccion?parametros` con los `#id` de siempre, raíz en Introduction, "Page not found", foco al `<h1>` (después de cerrarse una capa modal), grupos por tarea en `playground/registry.tsx`, índice "On this page" (al costado o plegado según el ancho del contenido) y anterior/siguiente; `ComponentPage` y `GuidePage` con ejemplos en `playground/examples/<id>/` (`?raw`, copiar, límite de error) importando de `@matekit/react` por alias; pilotos Button, Select, Dialog, Introduction y Localization (con `strings-es.ts` movido a `examples/localization/es.ts`); las otras 32 páginas montadas con "Not migrated yet"; `pnpm docs:build` con base `/matekit/` y `.github/workflows/pages.yml` (acciones oficiales de Pages fijadas por commit), comprobado sirviendo `dist/docs` bajo `/matekit/`; sin desborde a 320, claro y oscuro; resuelto por agente el 2026-11-29 |
 | Playground como documentación, P3: todas las páginas con la plantilla | playground | Tres tandas (2026-11-29, agente): 1) Actions e Inputs (13 páginas); 2) Navigation y Containment (11, con marcos para las demos que dependen de la ventana o del contenedor); 3) Feedback (`snackbar`, `tooltip`, `progress-indicator`, `loading-indicator` y `badge` nueva, que antes solo figuraba en la entrada del indicador de carga), Foundations (`layout`, `shapes`, `icons` e `interactive` como `ComponentPage`; `tokens` como guía con roles de color, escala tipográfica, forma, elevación, estado, resortes, espaciado y cortes de ventana leídos de `tokens/*.json`), `examples` ("Sample screens", el formulario de contacto en inglés y en archivo, semilla del 24a) y dos guías nuevas en Get started: `theming` (atributos, claro y oscuro, paletas, contraste, movimiento, tokens y variables `--mk-*` sacadas de `api.json`, familia y `styles-no-fonts.css`, capas) y `server-components` (Universal o Client con la tabla generada del campo `client`, partes de servidor dentro de padres cliente, `render` con Next.js y React Router, notas de SSR e hidratación). Ejemplos en inglés en `playground/examples/<id>/`, Try it con `Knobs` (nuevo `RangeKnob`), matrices al banco de pruebas con sus ids (`pg-progress-*`, `pg-loading-*`) y `#snackbar?open=…`, `#tooltip?open=…` y `#tooltip?corners` (este último solo dibuja las esquinas si la URL lo pide). Fuera: `playground/strings-es.ts`, `NotMigratedPage`, el ayudante `legacy`, `migrated`, `.site-legacy` y el CSS de las páginas viejas; los grupos de `ICONS` pasan al inglés (`icons/icons.json`) y se completa JSDoc (`Defaults to` de `wavy`, `contained`, `actionOnNewLine`, `wrap`; `ref` de `Snackbar`). Barrido con Playwright de las 42 páginas a 320 y 1440, claro y oscuro, sin desborde ni errores de consola |
 | Tipografía (F1): Roboto Flex alojada en el paquete | tokens y estilos | ADR-0038; `pnpm fonts:fetch` baja de la API CSS2 de Google Fonts seis subconjuntos variables (`wght` 100–1000, `opsz`, `GRAD`; 375,8 KB en total, latin 119,4) con versión (`v31`, Roboto Flex 3.200) y SHA-256 fijadas en `fonts/roboto-flex.json` y `OFL.txt` de google/fonts; genera `src/fonts.css` con `font-display: swap`, `unicode-range` y el respaldo `Roboto Flex Fallback` sobre Arial con `size-adjust` 99,03 % y `*-override` calculados de las tablas del woff2 (`scripts/lib/font-tables.ts`); `styles.css` = fuente + `styles-no-fonts.css`; tokens `"Roboto Flex", "Roboto Flex Fallback", "Roboto", system-ui, sans-serif`; pruebas de navegador con la fuente cargada (`render.tsx`) y `src/test/fonts.test.tsx` en los tres motores; el sitio sin Google Fonts (comprobado: ningún pedido a terceros bajo `/matekit/`) y la Introduction con la sección Typography (2026-11-29) |
+| Menu: grupos, etiqueta de sección, texto de apoyo y formas por posición (ítem 34) | organismo | ADR-0039 (y actualización del ADR-0007): `MenuGroup` (`role="group"` nombrado por su etiqueta), `MenuGroupLabel` (la etiqueta de sección del kit, 32 y Label Large, On Surface Variant u On Tertiary Container en Vibrant; la comparte el `SelectGroup`, que antes la copiaba) y `MenuItemSupporting` (Body Medium en el color del token, elemento de 64; descripción del elemento por `aria-describedby`, fuera del nombre y de la búsqueda por letra), cliente en `Menu.tsx`; con grupos, `MenuContent` no pinta y cada grupo es la superficie (fondo, elevación 3, 2 arriba y abajo), separados 2, con forma por posición por CSS (`groupShape` de Compose); el contenedor se agranda 16 px con margen negativo para no cortar la sombra y no toma el puntero (un clic entre grupos es afuera); teclado y búsqueda por letra sin cambios a través de los grupos; reabierta y aplicada la forma por posición de los elementos (`itemShape`: 12 arriba en el primero y abajo en el último, de su grupo o del menú, también en el `Select`), evaluada en `07-jetpack-compose.md` § Menu; Compose `Menu.kt` `23acf55b06`, `MenuDefaults.kt` `63794cfe9e`, tokens `160825094a`; sin el cambio de forma del grupo con el puntero; ejemplos Groups y Supporting text y casos `#menu?open=groups` y `groups-vibrant`; resuelto por agente el 2026-11-29 |
+| List: estilo del arrastrado (ítem 35) | organismo | Actualización del ADR-0018: `[data-dragged]` en el `ListItem` (lo pone la app; matekit no arrastra) con el estilo de `ReorderListTokens` (`76990c62ac`, 2026-11-24): Tertiary Container y contenido On Tertiary Container, Corner Large, elevación 4 y `z-index` sobre los vecinos, por encima del seleccionado, con la capa del 16 % en toda fila (antes solo se veía en la de selección) y la casilla y el radio en On Tertiary Container; contorno Highlight en alto contraste; medido en contraste, alto contraste y axe; nota "Reordering" y banco de pruebas en `#list`; resuelto por agente el 2026-11-29 |
 
 ## Orden y motivo
 
@@ -716,11 +718,39 @@ drawer que el kit marca como obsoleto (sección "Deprecated" de la página Navig
 Compose sumó algo al rail expandido, y anotar la decisión (y el conflicto, si lo hay) en
 `07-jetpack-compose.md`. Cuando exista, el menú del sitio lo usa. Riesgo bajo.
 
+### Mejoras de Expressive en Compose (anotado con el autor el 2026-11-29)
+
+Sale de `docs/research/15-novedades-expressive-compose.md` (código de androidx al 2026-11-29, Material 3
+1.6.0-alpha02). Van antes de la Tanda E (decidido con el autor).
+
+**34. Grupos en el Menu** (prioridad alta, riesgo bajo a medio; hecho el 2026-11-29, ver "Hecho" y ADR-0039; la forma
+por posición de los elementos se reabrió y se aplicó). Como `DropdownMenuGroup`,
+`DropdownMenuGroupLabel` y `supportingText` de Compose (`Menu.kt`): grupos de opciones, cada uno con su
+superficie y forma por posición, separados 2; título de grupo de 32 (Label Large; el kit lo dibuja: "Etiqueta
+de sección" en `05-medidas.md` § Menu), reutilizando lo que se pueda del `SelectGroup`; texto de apoyo en
+`MenuItem`. Con un ADR. Evaluar en el mismo ítem (el autor, 2026-11-29: "evaluar la complejidad y si vale la
+pena") si se reabre la decisión de no redondear el último elemento del menú, ahora que Compose tiene formas
+por posición públicas (`itemShape`); anotar el resultado en `07-jetpack-compose.md`.
+**35. Estilo de arrastrando en List** (prioridad baja, riesgo bajo; el autor, 2026-11-29: aplicarlo; hecho el 2026-11-29, ver
+"Hecho" y la actualización del ADR-0018). `[data-dragged]`
+ya existe sin estilo: `Tertiary Container`, `CornerLarge` y elevación 4 (`ReorderListTokens`; el `On Surface` de
+`ListTokens` no es lo que dibuja el componente). matekit no implementa el arrastre.
+**36. Submenús en el Menu** (prioridad media, riesgo medio a alto). Popup anidado al costado final del elemento,
+abierto con clic o hover (el kit tiene el estado "Active (submenú abierto)"); teclado APG con flechas laterales y
+popovers anidados. Con su propio ADR.
+
 ### Tanda E: lo más complejo
 
-**28. Date y time pickers** (`DatePickerModalTokens.kt`, `TimePickerTokens.kt`): calendario
-con el patrón APG de grilla, entrada de texto y localización (`Intl`). **29. Carousel**. Riesgo
-alto; se planifican en detalle cuando lleguemos.
+**28a. Date picker** (`DatePickerModalTokens.kt`; kit: página Date & time pickers): calendario con el patrón
+APG de grilla, entrada de texto y localización (`Intl`). Riesgo alto.
+**28b. Time picker** (`TimePickerTokens.kt`, `TimePicker.kt`; decidido con el autor el 2026-11-29). Compose tiene
+tres modos: dial (`Picker`), texto (`Input`) y la rueda nueva (`Scroll`, `TimeScroll` sobre el componente genérico
+`ScrollField`, `4f86826719` del 2026-04-10 y `ab1c0f3800` del 2026-06-30). Orden: **texto primero, después la rueda**
+y el dial solo si alguien lo pide. La rueda se hace como componente propio (`ScrollField`), expuesta como
+`role="spinbutton"` y dibujada con scroll snapping de CSS. **Sin vuelta infinita por ahora** (de 23 a 00): queda
+como mejora futura de prioridad baja (el autor: "lo importante es tener la rueda de selección"). El kit no tiene la
+rueda (solo `Dial picker` e `Input`, revisado el 2026-11-29): la fuente es Compose (ADR-0004). Riesgo medio a alto.
+**29. Carousel**. Riesgo alto; se planifica en detalle cuando lleguemos.
 
 ### Fuera de esta etapa
 

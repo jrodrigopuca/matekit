@@ -111,3 +111,11 @@
     comprobación manual (ver el plan).
   - `List.test.tsx` en los tres motores; `forced-colors.test.tsx`, `a11y.test.tsx` y
     `contrast.test.tsx`.
+- Actualización (2026-11-29, ítem 35 del plan, decidido con el autor): el estado arrastrado tiene estilo.
+  `[data-dragged]` en el `ListItem`, que pone la app (matekit sigue sin arrastrar ni reordenar con teclado),
+  dibuja el de Compose (`ListItemDefaults.colors()` con `tokens/ReorderListTokens.kt`, commit `76990c62ac` del
+  2026-11-24): Tertiary Container con el contenido en On Tertiary Container, Corner Large y elevación Level 4
+  (`ListTokens.ItemDraggedContainerElevation`), por encima del seleccionado; la capa del 16 % ya la ponía el
+  StateLayer. La casilla y el radio pasan a On Tertiary Container (contraste, ADR-0008). Alto contraste: un
+  contorno de 2 en Highlight. Medido en `contrast.test.tsx` y `forced-colors.test.tsx`; el arrastre, el
+  reordenamiento con teclado y el anuncio de cada movimiento son de la app (página `#list`, Accessibility).

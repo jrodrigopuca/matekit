@@ -391,7 +391,33 @@ Fondo `surface-container-low` (Standard) y `tertiary-container` (Vibrant); eleme
 | Tema | Kit | Compose | Decisión |
 |---|---|---|---|
 | Tipografía del texto | Sin dato (la extracción no abrió la instancia del texto) | `Menu.kt` usa `typography.labelLarge` con un `// TODO replace with token`; `SegmentedMenuTokens.ItemLabelTextFont` dice `BodyLarge` | **Label Large**, que es lo que Compose dibuja hoy, lo que usaba el menú anterior y la misma familia que la etiqueta de sección del kit. **Confirmado en el kit el 2026-11-25:** el elemento Expressive (`Menu item/Standard`) usa el estilo `M3/label/large` (14/20, 500). `Body Large` es el del menú anterior (`Building Blocks/Menu list item`, con ayuda en `Body Medium`), que es a lo que corresponde el token de `SegmentedMenuTokens`. |
-| Radio del último elemento | "El último elemento lleva radio 16 abajo" | `ItemLastChildShape = CornerMedium` (12), con esquinas interiores de 4, en el menú segmentado | **Sin aplicar**: todos los elementos llevan radio 4. El dato del kit parece describir el marco del elemento, que en matekit no se dibuja. |
+| Radio del último elemento | "El último elemento lleva radio 16 abajo" | `ItemLastChildShape = CornerMedium` (12), con esquinas interiores de 4, en el menú segmentado | ~~Sin aplicar~~ (2026-11-24). **Reabierto y aplicado el 2026-11-29** (ítem 34, ADR-0039; ver "Grupos, etiqueta y texto de apoyo" abajo). |
+
+### Grupos, etiqueta y texto de apoyo (2026-11-29, ítem 34, ADR-0039)
+
+Leído el 2026-11-29: `Menu.kt` (último cambio `23acf55b06`, 2026-10-19), `MenuDefaults.kt` (`63794cfe9e`,
+2026-08-31), `tokens/SegmentedMenuTokens.kt`, `StandardMenuTokens.kt` y `VibrantMenuTokens.kt`
+(`160825094a`, 2026-08-05) y `samples/…/MenuSamples.kt` (`GroupedMenuSample`).
+
+| Dato | Fuente | matekit |
+|---|---|---|
+| La capa no tiene fondo; cada grupo es un `Surface` con el color, la sombra y la forma del menú y 2 de relleno vertical | `DropdownMenuPopup`, `DropdownMenuGroup`, `DropdownMenuGroupContentPadding` | `MenuGroup`; con grupos, `MenuContent` sin fondo, sombra ni radio. La sombra es la elevación 3 del kit (Compose: `MenuTokens.ContainerElevation`, Level 2, del menú anterior; ya se seguía el kit). |
+| 2 entre grupos | `GroupSpacing` = `SegmentedGap` | `gap` de 2 |
+| Forma del grupo: primero Large arriba y Small abajo, medio Small, último al revés, uno solo Large | `groupShape(index, count)`, `GroupShape`, `ContainerShape` | Por CSS (`:nth-child(1 of .mk-menu-group)`), sin índices |
+| Forma del elemento: primero Medium arriba y Extra Small abajo, medio Extra Small, último al revés, uno solo Extra Small (`standaloneItemShape`); seleccionado Medium | `itemShape(index, count)`, `leadingItemShape`, `trailingItemShape`, `ItemSelectedShape` | Aplicado (ver abajo), por grupo o en todo el menú |
+| Etiqueta: Label Large, 32 de alto mínimo, 12 al inicio y 4 al final, centrada | `DropdownMenuGroupLabel`, `DropdownMenuGroupDefaultMinHeight` | La del kit (6, 12, 0, 12 adentro y 0, 4 afuera: el texto queda a 16 del borde, Compose lo deja a 12), la misma del `SelectGroup` |
+| Texto de apoyo: Body Medium debajo de la etiqueta; el elemento suma 2 arriba y abajo y su contenido tiene 12 arriba y abajo | `LabelWithSupportingText`, `DropdownMenuSelectableItemWithSupportTexPadding`, `DropdownMenuSelectableItemContentPadding` | `MenuItemSupporting`; elemento de 64 y fila de 68 (el 2 ya estaba en todos los elementos, por el kit) |
+| Color del apoyo: On Surface Variant (Vibrant On Tertiary Container), seleccionado On Tertiary Container (Vibrant On Tertiary), deshabilitado al 38 % | `ItemSupportingTextColor` y variantes | Token. **Conflicto:** el componente no lo lee y le pasa al apoyo el color de la etiqueta (`LocalContentColor provides textColor`, con un `TODO replace with token` en la tipografía); se sigue el token (jerarquía como en la List; los dos pasan contraste) |
+| Cambio de forma del grupo al dejar el puntero (`inactiveShape`, Small, FastSpatial) | `MenuGroupShapes`, `shapeByInteraction` | Sin aplicar (detalle de movimiento) |
+| Divisor dentro del grupo con 12 a los lados y 2 arriba y abajo | `HorizontalDividerPadding` | Sin cambio: `MenuDivider` conserva su margen de 6 |
+
+**Radio del último elemento, evaluación (pedida por el autor el 2026-11-29):** la forma por posición pasó a
+ser la API pública del menú Expressive (`shape` es obligatorio en el `DropdownMenuItem` Expressive y el KDoc
+pide `leadingItemShape`, `middleItemShape` y `trailingItemShape` según la posición, o `itemShape`), y el kit
+redondea el último. Las dos fuentes coinciden en que la forma depende de la posición y difieren en el valor
+(16 en el marco de 48 del kit, 12 en el elemento de 44 de Compose); se toma 12, que es el elemento que se ve
+(capa, onda, anillo, seleccionado) y es concéntrico con el 16 del contenedor a 4. Cuesta unas 12 líneas de
+CSS sin JavaScript ni API: se aplica a todos los menús (con o sin grupos) y a las opciones del `Select`.
 
 ## NavigationBar
 
@@ -773,6 +799,7 @@ contenedor `CornerLarge`, separación Space25 (2) y elementos `Surface`; acorde�
 | Dato | Fuente | Uso |
 |---|---|---|
 | Prioridad de la forma: presionado > arrastrado > seleccionado > foco > hover > reposo | `shapeForInteraction` | Orden de las reglas de estado en `list.css` |
+| Arrastrado: fondo Tertiary Container, contenido On Tertiary Container (texto, overline, apoyo, iconos), forma Corner Large; elevación Level 4; gana al seleccionado (`containerColor`: deshabilitado > arrastrado > seleccionado). **Conflicto:** `ListTokens.ItemDragged*Color` dice On Surface y On Surface Variant, pero `ListItemDefaults.colors()` lee `ReorderListTokens`: se sigue al componente | `tokens/ReorderListTokens.kt` (`76990c62ac`, 2026-11-24), `ListItemDefaults.kt` (`d70f2bdb44`), `ListTokens.ItemDraggedContainerElevation` | `.mk-list-item[data-dragged]` (2026-11-29, ítem 35): lo pone la app, matekit no arrastra. La casilla y el radio pasan a On Tertiary Container (sus colores sobre Tertiary Container no son pares garantizados); el switch no cambia. `z-index: 1` para que la sombra no quede bajo el vecino |
 | Segmentada: solo la forma de reposo toma las esquinas exteriores; hover, foco, presionado y seleccionado usan su forma en las cuatro esquinas | `segmentedShapes` (cambia solo `shape`) | `--_state-radius` gana sobre las esquinas de Group |
 | Divisores con 16 de sangría a cada lado | `DividerLeadingSpace`/`DividerTrailingSpace` (Space200) | Borde superior de cada elemento salvo el primero |
 | Avatar con iniciales en `PrimaryContainer`/`OnPrimaryContainer`, Title Medium | `ItemLeadingAvatar*` | `ListItemLeading variant="avatar"` |

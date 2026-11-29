@@ -32,7 +32,14 @@
    segmentada (segmentedShapes solo cambia la forma de reposo). --_state-radius manda sobre la del
    grupo; --_c-* son las cuatro esquinas resueltas en el <li>, para los átomos de adentro.
 
-   Disposición: la lista es contenedor (mk-list), así que se adapta a su propio ancho. */
+   Disposición: la lista es contenedor (mk-list), así que se adapta a su propio ancho.
+
+   Arrastrado ([data-dragged], que pone la app: matekit no hace el arrastre): el de
+   ListItemDefaults.colors(), que lee tokens/ReorderListTokens.kt (commit 76990c62ac del 2026-11-24):
+   fondo Tertiary Container, contenido On Tertiary Container y forma Corner Large (ItemShape), con la
+   elevación de ListTokens.ItemDraggedContainerElevation (Level 4). Los ItemDragged*Color de ListTokens
+   (On Surface) no son lo que dibuja el componente: se sigue al componente. Gana al seleccionado
+   (containerColor: deshabilitado > arrastrado > seleccionado). */
 
 @layer matekit.components {
   .mk-list {
@@ -523,6 +530,44 @@
     opacity: var(--md-sys-state-hover-state-layer-opacity);
   }
 
+  /* Arrastrado (ver la cabecera). Encima de los vecinos, para que su sombra no quede debajo del
+     fondo del siguiente (en la segmentada). La capa del 16 % la pone el átomo StateLayer. */
+  .mk-list-item:where([data-dragged]) {
+    --_container: var(--md-sys-color-tertiary-container);
+    --_headline: var(--md-sys-color-on-tertiary-container);
+    --_supporting: var(--md-sys-color-on-tertiary-container);
+    --_overline: var(--md-sys-color-on-tertiary-container);
+    --_leading: var(--md-sys-color-on-tertiary-container);
+    --_trailing: var(--md-sys-color-on-tertiary-container);
+    --_layer: var(--md-sys-color-on-tertiary-container);
+    --_ring: var(--md-sys-color-on-tertiary-container);
+    --_state-radius: var(--md-sys-shape-corner-large);
+    z-index: 1;
+    box-shadow: var(--md-sys-elevation-level4);
+  }
+  /* La capa del arrastrado es la del <li>, que fuera de la fila de selección está oculta: se muestra en
+     cualquier fila arrastrada, y la del enlace, el botón o el resumen no suma su hover encima (Compose
+     dibuja una sola capa por estado). */
+  .mk-list-item:where([data-dragged]) > .mk-state-layer {
+    display: block;
+  }
+  .mk-list-item:where([data-dragged]) :is(.mk-list-item-action, .mk-list-item-summary) > .mk-state-layer {
+    display: none;
+  }
+  /* La casilla y el radio del arrastrado, en On Tertiary Container como el resto del contenido (su
+     On Surface Variant, Primary u On Secondary Container sobre Tertiary Container no son pares
+     garantizados, ADR-0008). El switch conserva sus colores: su pista tiene fondo propio. */
+  .mk-list-item[data-dragged] > .mk-checkbox .mk-checkbox-control:has(> .mk-checkbox-input:enabled) {
+    --_outline: var(--md-sys-color-on-tertiary-container);
+  }
+  .mk-list-item[data-dragged] > .mk-checkbox .mk-checkbox-control:has(> .mk-checkbox-input:checked:enabled) {
+    --_container: var(--md-sys-color-on-tertiary-container);
+    --_icon: var(--md-sys-color-tertiary-container);
+  }
+  .mk-list-item[data-dragged] > .mk-radio-button .mk-radio-button-control:has(> .mk-radio-button-input:enabled) {
+    --_color: var(--md-sys-color-on-tertiary-container);
+  }
+
   /* Deshabilitado (kit): inicio, contenido y final al 38 %; seleccionado y deshabilitado, fondo On
      Surface al 10 % y contenido On Surface (Compose ItemSelectedDisabled*). En la fila de
      selección, el control ya atenúa su caja y su texto: acá, solo el inicio y el final. */
@@ -661,6 +706,11 @@
         .mk-list-item-trailing
       ) {
       opacity: 1;
+    }
+    /* Arrastrado: sin fondo ni sombra, un contorno de 2 en Highlight, como el hover. */
+    .mk-list-item:where([data-dragged]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
     .mk-list-item-leading[data-variant='avatar'] {
       outline: 1px solid CanvasText;

@@ -3594,6 +3594,54 @@
       },
       "cssVariables": []
     },
+    "MenuGroup": {
+      "name": "MenuGroup",
+      "summary": "A group of items inside `MenuContent` (`role=\"group\"`, named by its `MenuGroupLabel`), drawn as its own surface, like Compose's `DropdownMenuGroup`: with groups, `MenuContent` paints no background or shadow and each group does, 2 px apart, with large outer corners and small inner ones by position (first, middle, last; one group alone keeps the menu's shape).",
+      "description": "A group of items inside `MenuContent` (`role=\"group\"`, named by its `MenuGroupLabel`), drawn as\nits own surface, like Compose's `DropdownMenuGroup`: with groups, `MenuContent` paints no\nbackground or shadow and each group does, 2 px apart, with large outer corners and small inner\nones by position (first, middle, last; one group alone keeps the menu's shape). Inside a group the\nitems keep the menu's look, and the keyboard moves through the items of all groups as one list.\n\nPut every item of the menu in a group: an item outside one would sit on no surface.\n\n```tsx\n<MenuContent>\n  <MenuGroup>\n    <MenuGroupLabel>Edit</MenuGroupLabel>\n    <MenuItem>Cut</MenuItem>\n    <MenuItem>Copy</MenuItem>\n  </MenuGroup>\n  <MenuGroup>\n    <MenuItem>Settings</MenuItem>\n  </MenuGroup>\n</MenuContent>\n```",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Menu/Menu.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the group element."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": [
+          "role"
+        ]
+      },
+      "cssVariables": []
+    },
+    "MenuGroupLabel": {
+      "name": "MenuGroupLabel",
+      "summary": "The heading of a `MenuGroup` (the kit's section label: 32 px, Label Large, `on-surface-variant`, or `on-tertiary-container` in a `vibrant` menu).",
+      "description": "The heading of a `MenuGroup` (the kit's section label: 32 px, Label Large, `on-surface-variant`,\nor `on-tertiary-container` in a `vibrant` menu). It names the group (`aria-labelledby`), without\npassing ids. It is not focusable, and the arrows and the typeahead skip it.\n\n```tsx\n<MenuGroup><MenuGroupLabel>Sort by</MenuGroupLabel>…</MenuGroup>\n```",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Menu/Menu.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the label element."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
     "MenuItem": {
       "name": "MenuItem",
       "summary": "Menu item, on a `<button>` out of the Tab order (`tabindex=\"-1\"`): focus moves with the arrows.",
@@ -3645,6 +3693,29 @@
         "omit": [
           "role"
         ]
+      },
+      "cssVariables": []
+    },
+    "MenuItemSupporting": {
+      "name": "MenuItemSupporting",
+      "summary": "Supporting text of a `MenuItem`, under its label (Body Medium, `on-surface-variant`; Compose's `supportingText`).",
+      "description": "Supporting text of a `MenuItem`, under its label (Body Medium, `on-surface-variant`; Compose's\n`supportingText`). The item's accessible name stays its label: this text is its description\n(`aria-describedby`), read after the name. The item grows from 44 to 64 px with 12 px above and\nbelow. It goes under the label even if written before it.\n\n```tsx\n<MenuItem>\n  <MenuItemLeading><EditIcon /></MenuItemLeading>\n  Edit\n  <MenuItemSupporting>Change the title and the cover</MenuItemSupporting>\n</MenuItem>\n```",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Menu/Menu.tsx",
+      "element": "span",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLSpanElement>",
+          "required": false,
+          "description": "Ref to the text element."
+        }
+      ],
+      "inherits": {
+        "element": "span",
+        "attributes": "HTMLAttributes",
+        "omit": []
       },
       "cssVariables": []
     },
@@ -4458,7 +4529,7 @@
     "ListItem": {
       "name": "ListItem",
       "summary": "List item (`<li>`).",
-      "description": "List item (`<li>`). It takes the parts as children, in this order: `ListItemLeading`,\n`ListItemOverline`, `ListItemHeadline`, `ListItemSupporting` and `ListItemTrailing` (all optional\nexcept the headline). The height comes from the content: at least 52 with one line, 64 with two\nand 80 with three (kit).\n\nInteractive in three ways, one per item:\n- **Link or button**: `ListItemAction` inside the headline; it covers the whole item. With\n  `current`, the open item (for example in the detail pane) looks selected.\n- **Selection**: a `Checkbox`, `RadioButton` or `Switch` as a child, with the text inside it; the\n  whole row activates it and the text is its name. When checked (checkbox or radio), the item\n  looks selected.\n- **Accordion**: `ListItemDetails` with `ListItemSummary`.\n\nThe selected and disabled states come from those controls (`aria-current`, `:checked`,\n`disabled`), not from props of the item: a content item is neither selected nor disabled.",
+      "description": "List item (`<li>`). It takes the parts as children, in this order: `ListItemLeading`,\n`ListItemOverline`, `ListItemHeadline`, `ListItemSupporting` and `ListItemTrailing` (all optional\nexcept the headline). The height comes from the content: at least 52 with one line, 64 with two\nand 80 with three (kit).\n\nInteractive in three ways, one per item:\n- **Link or button**: `ListItemAction` inside the headline; it covers the whole item. With\n  `current`, the open item (for example in the detail pane) looks selected.\n- **Selection**: a `Checkbox`, `RadioButton` or `Switch` as a child, with the text inside it; the\n  whole row activates it and the text is its name. When checked (checkbox or radio), the item\n  looks selected.\n- **Accordion**: `ListItemDetails` with `ListItemSummary`.\n\nThe selected and disabled states come from those controls (`aria-current`, `:checked`,\n`disabled`), not from props of the item: a content item is neither selected nor disabled.\n\n**Dragged:** matekit does not reorder items, but it draws the state. While your app drags an\nitem (with its own drag and drop and keyboard reordering), set `data-dragged` on it: it takes\nCompose's reorder look (`tertiary-container` with `on-tertiary-container` content, 16 px corners,\nelevation level 4, a 16 % state layer), over the selected look. Announce the moves yourself, for\nexample in a live region.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/List/List.tsx",
@@ -7389,6 +7460,10 @@
     "0038": {
       "file": "0038-roboto-flex-alojada-en-el-paquete-con-respaldo-ajustado.md",
       "title": "Roboto Flex como fuente de matekit, alojada en el paquete y cargada por `styles.css`"
+    },
+    "0039": {
+      "file": "0039-grupos-del-menu-como-superficies-etiqueta-de-seccion-texto-de-apoyo-y-formas-por-posicion.md",
+      "title": "Grupos del Menu como superficies propias, etiqueta de sección, texto de apoyo como descripción y formas por posición de los elementos"
     }
   }
 }

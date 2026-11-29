@@ -47,7 +47,10 @@ import {
   Menu,
   MenuContent,
   MenuDivider,
+  MenuGroup,
+  MenuGroupLabel,
   MenuItem,
+  MenuItemSupporting,
   MenuTrigger,
   Select,
   SelectContent,
@@ -511,6 +514,30 @@ describe('Menu', () => {
       expect(style(q(c, sel)).color, sel).toBe(systemColor('GrayText'))
       expect(style(q(c, sel)).backgroundColor, sel).toBe(systemColor('Canvas'))
     }
+  })
+
+  // Con grupos (ADR-0039), cada grupo es una superficie: el contorno va en cada uno y no en el menú.
+  test('con grupos: contorno CanvasText en cada grupo, el menú sin contorno, etiqueta en CanvasText y apoyo del seleccionado en HighlightText', async () => {
+    const c = await render(
+      <Menu defaultOpen>
+        <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+        <MenuContent>
+          <MenuGroup className="g1">
+            <MenuGroupLabel>Archivo</MenuGroupLabel>
+            <MenuItem type="radio" selected className="on">Elegido<MenuItemSupporting>Apoyo</MenuItemSupporting></MenuItem>
+          </MenuGroup>
+          <MenuGroup className="g2"><MenuItem disabled className="off">No<MenuItemSupporting>Apoyo</MenuItemSupporting></MenuItem></MenuGroup>
+        </MenuContent>
+      </Menu>,
+    )
+    expect(style(q(c, '.mk-menu')).outlineStyle).toBe('none')
+    for (const sel of ['.g1', '.g2']) {
+      const g = style(q(c, sel))
+      expect([g.outlineStyle, g.outlineWidth, g.outlineColor], sel).toEqual(['solid', '1px', systemColor('CanvasText')])
+    }
+    expect(style(q(c, '.mk-menu-group-label')).color).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.on .mk-menu-item-supporting')).color).toBe(systemColor('HighlightText'))
+    expect(style(q(c, '.off .mk-menu-item-supporting')).color).toBe(systemColor('GrayText'))
   })
 })
 
@@ -1124,6 +1151,21 @@ describe('List', () => {
     }
     expect(style(q(c, '.cur .mk-list-item-leading')).color).toBe(systemColor('HighlightText'))
     expect(style(q(c, '.cur .mk-list-item-supporting')).color).toBe(systemColor('HighlightText'))
+  })
+
+  test('arrastrado: contorno de 2 px en Highlight por dentro', async () => {
+    const c = await render(
+      <List>
+        <ListItem className="drag" data-dragged=""><ListItemHeadline>Arrastrado</ListItemHeadline></ListItem>
+      </List>,
+    )
+    const s = style(q(c, '.drag'))
+    expect([s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset]).toEqual([
+      'solid',
+      '2px',
+      systemColor('Highlight'),
+      '-2px',
+    ])
   })
 
   test('con el puntero, contorno de 2 px en Highlight por dentro', async () => {

@@ -49,8 +49,11 @@ import {
   Menu,
   MenuContent,
   MenuDivider,
+  MenuGroup,
+  MenuGroupLabel,
   MenuItem,
   MenuItemLeading,
+  MenuItemSupporting,
   MenuItemTrailing,
   MenuTrigger,
   MoreVertIcon,
@@ -545,6 +548,10 @@ const GALLERIES: Record<string, ReactNode> = {
           <ListItemHeadline><ListItemAction disabled>Borrar</ListItemAction></ListItemHeadline>
         </ListItem>
       </List>
+      <List variant="segmented" aria-label="Orden">
+        <ListItem data-dragged=""><ListItemLeading><StarIcon /></ListItemLeading><ListItemHeadline>Arrastrado</ListItemHeadline><ListItemSupporting>Lo mueve la app</ListItemSupporting></ListItem>
+        <ListItem><ListItemHeadline>Quieto</ListItemHeadline></ListItem>
+      </List>
       <List variant="segmented" aria-label="Compras">
         <ListItem><Checkbox defaultChecked><ListItemHeadline>Leche</ListItemHeadline><ListItemSupporting>1 unidad</ListItemSupporting></Checkbox></ListItem>
         <ListItem><Checkbox disabled><ListItemHeadline>Pan</ListItemHeadline></Checkbox></ListItem>
@@ -917,6 +924,32 @@ describe('Accesibilidad automática (axe-core)', () => {
                 <MenuItem type="radio" selected={false}><MenuItemLeading />Por fecha</MenuItem>
                 <MenuDivider />
                 <MenuItem type="checkbox" selected={false}>Mostrar ocultos</MenuItem>
+              </MenuContent>
+            </Menu>
+          </Themed>,
+        )
+        expect(await a11yViolations(c)).toEqual([])
+      })
+
+      // Con grupos (ADR-0039): role="group" con nombre por su etiqueta, un grupo sin etiqueta, un
+      // divisor dentro de un grupo y elementos con texto de apoyo (descripción).
+      test(`Menu ${variant} con grupos abierto, tema ${theme === 'light' ? 'claro' : 'oscuro'}`, async () => {
+        const c = await render(
+          <Themed theme={theme}>
+            <Menu defaultOpen>
+              <MenuTrigger><IconButton label="Más opciones"><MoreVertIcon /></IconButton></MenuTrigger>
+              <MenuContent color={variant}>
+                <MenuGroup>
+                  <MenuGroupLabel>Ordenar por</MenuGroupLabel>
+                  <MenuItem type="radio" selected><MenuItemLeading><CheckIcon /></MenuItemLeading>Nombre<MenuItemSupporting>De la A a la Z</MenuItemSupporting></MenuItem>
+                  <MenuItem type="radio" selected={false}><MenuItemLeading />Fecha</MenuItem>
+                  <MenuDivider />
+                  <MenuItem type="checkbox" selected={false}>Mostrar ocultos</MenuItem>
+                </MenuGroup>
+                <MenuGroup>
+                  <MenuItem><MenuItemLeading><EditIcon /></MenuItemLeading>Editar<MenuItemSupporting>Cambia el título</MenuItemSupporting></MenuItem>
+                  <MenuItem disabled><MenuItemLeading><DeleteIcon /></MenuItemLeading>Eliminar</MenuItem>
+                </MenuGroup>
               </MenuContent>
             </Menu>
           </Themed>,

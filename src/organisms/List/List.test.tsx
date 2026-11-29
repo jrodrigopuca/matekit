@@ -617,6 +617,78 @@ describe('estados: colores y radios', () => {
   })
 })
 
+// Arrastrado: [data-dragged] lo pone la app (matekit no hace el arrastre). Compose ListItemDefaults
+// con tokens/ReorderListTokens.kt (76990c62ac, 2026-11-24): Tertiary Container, On Tertiary Container,
+// Corner Large; elevación de ListTokens.ItemDraggedContainerElevation (Level 4). Gana al seleccionado.
+describe('arrastrado ([data-dragged])', () => {
+  const shadow = (value: string) => {
+    const probe = document.createElement('span')
+    probe.style.boxShadow = value
+    document.body.append(probe)
+    const computed = getComputedStyle(probe).boxShadow
+    probe.remove()
+    return computed
+  }
+
+  test('fondo tertiary-container, contenido on-tertiary-container, radio 16, nivel 4 y capa al 16 %, también seleccionado y en la segmentada', async () => {
+    const c = await render(
+      <Box>
+        <List>
+          <ListItem id="rest"><ListItemHeadline>Reposo</ListItemHeadline></ListItem>
+          <ListItem id="drag" data-dragged="">
+            <ListItemLeading><StarIcon /></ListItemLeading>
+            <ListItemOverline>Arriba</ListItemOverline>
+            <ListItemHeadline>Arrastrado</ListItemHeadline>
+            <ListItemSupporting>Apoyo</ListItemSupporting>
+            <ListItemTrailing>3</ListItemTrailing>
+          </ListItem>
+          <ListItem id="sel" data-dragged="">
+            <ListItemHeadline><ListItemAction href="#" current>Actual</ListItemAction></ListItemHeadline>
+          </ListItem>
+        </List>
+        <List variant="segmented">
+          <ListItem id="s1"><ListItemHeadline>Uno</ListItemHeadline></ListItem>
+          <ListItem id="s2" data-dragged=""><ListItemHeadline>Dos</ListItemHeadline></ListItem>
+          <ListItem id="s3"><ListItemHeadline>Tres</ListItemHeadline></ListItem>
+        </List>
+      </Box>,
+    )
+    expect(style(q(c, '#rest')).boxShadow).toBe('none')
+    for (const id of ['#drag', '#sel', '#s2']) {
+      const s = style(q(c, id))
+      expect(s.backgroundColor, id).toBe(roleColor('tertiary-container'))
+      expect(s.boxShadow, id).toBe(shadow('var(--md-sys-elevation-level4)'))
+      expect(corners(q(c, id)), id).toEqual([16, 16, 16, 16])
+      expect(s.zIndex, id).toBe('1')
+      // La capa del <li> se ve en toda fila arrastrada (fuera de la de selección está oculta).
+      expect(style(q(c, `${id} > .mk-state-layer`)).display, id).toBe('block')
+      expect(style(q(c, `${id} > .mk-state-layer`)).opacity, id).toBe('0.16')
+    }
+    // La del enlace no suma su hover encima.
+    await userEvent.hover(q(c, '#sel .mk-list-item-action'))
+    expect(style(q(c, '#sel .mk-list-item-action > .mk-state-layer')).display).toBe('none')
+    for (const part of ['leading', 'overline', 'headline', 'supporting', 'trailing']) {
+      expect(style(q(c, `#drag .mk-list-item-${part}`)).color, part).toBe(roleColor('on-tertiary-container'))
+    }
+    expect(style(q(c, '#sel .mk-list-item-headline')).color).toBe(roleColor('on-tertiary-container'))
+  })
+
+  test('casilla y radio del arrastrado en on-tertiary-container (marca en tertiary-container)', async () => {
+    const c = await render(
+      <Box>
+        <List>
+          <ListItem id="cb-on" data-dragged=""><Checkbox defaultChecked><ListItemHeadline>Sí</ListItemHeadline></Checkbox></ListItem>
+          <ListItem id="cb-off" data-dragged=""><Checkbox><ListItemHeadline>No</ListItemHeadline></Checkbox></ListItem>
+          <ListItem id="rb" data-dragged=""><RadioButton name="arrastre" defaultChecked><ListItemHeadline>Radio</ListItemHeadline></RadioButton></ListItem>
+        </List>
+      </Box>,
+    )
+    expect(style(q(c, '#cb-on .mk-checkbox-box')).backgroundColor).toBe(roleColor('on-tertiary-container'))
+    expect(style(q(c, '#cb-off .mk-checkbox-box')).boxShadow).toContain(roleColor('on-tertiary-container'))
+    expect(style(q(c, '#rb .mk-radio-button-dot')).backgroundColor).toBe(roleColor('on-tertiary-container'))
+  })
+})
+
 describe('adaptación al ancho de la lista', () => {
   const Wide = ({ width }: { width: number }) => (
     <Box width={width}>

@@ -137,6 +137,12 @@ export interface ListItemProps extends LiHTMLAttributes<HTMLLIElement> {
  *
  * The selected and disabled states come from those controls (`aria-current`, `:checked`,
  * `disabled`), not from props of the item: a content item is neither selected nor disabled.
+ *
+ * **Dragged:** matekit does not reorder items, but it draws the state. While your app drags an
+ * item (with its own drag and drop and keyboard reordering), set `data-dragged` on it: it takes
+ * Compose's reorder look (`tertiary-container` with `on-tertiary-container` content, 16 px corners,
+ * elevation level 4, a 16 % state layer), over the selected look. Announce the moves yourself, for
+ * example in a live region.
  */
 export function ListItem({ align = 'middle', className, children, ...rest }: ListItemProps) {
   return (

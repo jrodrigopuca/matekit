@@ -9,8 +9,11 @@ import {
   Menu,
   MenuContent,
   MenuDivider,
+  MenuGroup,
+  MenuGroupLabel,
   MenuItem,
   MenuItemLeading,
+  MenuItemSupporting,
   MenuItemTrailing,
   MenuTrigger,
   MoreVertIcon,
@@ -102,13 +105,15 @@ function TryIt() {
 }
 
 // Banco de pruebas: los casos de antes, controlados para abrir uno desde la URL (`#menu?open=…`).
-type Case = 'basic' | 'selected' | 'disabled' | 'vibrant' | 'edge'
+type Case = 'basic' | 'selected' | 'disabled' | 'vibrant' | 'groups' | 'groups-vibrant' | 'edge'
 
 const CASES: Record<Case, string> = {
   basic: 'Basic',
   selected: 'With icons and selected',
   disabled: 'With disabled items',
   vibrant: 'Vibrant',
+  groups: 'Groups, labels and supporting text',
+  'groups-vibrant': 'Groups, Vibrant',
   edge: 'Near the edge',
 }
 
@@ -238,6 +243,43 @@ function TestBench() {
             </MenuContent>
           </Menu>
         </Labeled>
+
+        {(['groups', 'groups-vibrant'] as const).map((c) => (
+          <Labeled key={c} label={CASES[c]}>
+            <Menu {...control(c)}>
+              <MenuTrigger><Button variant="outlined">{c === 'groups' ? 'Groups' : 'Vibrant groups'}</Button></MenuTrigger>
+              <MenuContent color={c === 'groups' ? 'standard' : 'vibrant'}>
+                <MenuGroup>
+                  <MenuGroupLabel>Edit</MenuGroupLabel>
+                  <MenuItem aria-keyshortcuts="Control+E" onSelect={() => note('Rename')}>
+                    <MenuItemLeading><EditIcon /></MenuItemLeading>Rename
+                    <MenuItemSupporting>Change the title</MenuItemSupporting>
+                    <MenuItemTrailing>Ctrl+E</MenuItemTrailing>
+                  </MenuItem>
+                  <MenuItem onSelect={() => note('Share')}><MenuItemLeading><ShareIcon /></MenuItemLeading>Share</MenuItem>
+                  <MenuDivider />
+                  <MenuItem disabled>
+                    <MenuItemLeading><DownloadIcon /></MenuItemLeading>Download
+                    <MenuItemSupporting>Not available offline</MenuItemSupporting>
+                  </MenuItem>
+                </MenuGroup>
+                <MenuGroup>
+                  <MenuGroupLabel>Sort by</MenuGroupLabel>
+                  {(Object.keys(SORTS) as Sort[]).map((s) => (
+                    <MenuItem key={s} type="radio" selected={sort === s} onSelect={() => setSort(s)}>
+                      <MenuItemLeading>{sort === s ? <CheckIcon /> : null}</MenuItemLeading>
+                      {SORTS[s]}
+                      {s === 'size' && <MenuItemSupporting>Largest first</MenuItemSupporting>}
+                    </MenuItem>
+                  ))}
+                </MenuGroup>
+                <MenuGroup>
+                  <MenuItem onSelect={() => note('Delete')}><MenuItemLeading><DeleteIcon /></MenuItemLeading>Delete</MenuItem>
+                </MenuGroup>
+              </MenuContent>
+            </Menu>
+          </Labeled>
+        ))}
       </div>
       <p className="site-caption" aria-live="polite">
         Last events: {log.length ? log.join(' · ') : '—'}
@@ -270,7 +312,18 @@ function Labeled({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export const menuDoc: ComponentDoc = {
-  components: ['Menu', 'MenuTrigger', 'MenuContent', 'MenuItem', 'MenuItemLeading', 'MenuItemTrailing', 'MenuDivider'],
+  components: [
+    'Menu',
+    'MenuTrigger',
+    'MenuContent',
+    'MenuGroup',
+    'MenuGroupLabel',
+    'MenuItem',
+    'MenuItemLeading',
+    'MenuItemSupporting',
+    'MenuItemTrailing',
+    'MenuDivider',
+  ],
   summary: (
     <p>
       A list of actions that opens from a button, with the WAI-ARIA menu button pattern. It sits next to its trigger in
@@ -304,8 +357,24 @@ export const menuDoc: ComponentDoc = {
           required: true,
           note: 'the popover',
           children: [
-            { name: 'MenuItem', required: true, children: [{ name: 'MenuItemLeading', note: 'icon' }, { name: 'MenuItemTrailing', note: 'shortcut, icon' }] },
-            { name: 'MenuDivider', note: 'between groups' },
+            {
+              name: 'MenuGroup',
+              note: 'optional; its own surface',
+              children: [
+                { name: 'MenuGroupLabel', note: 'names the group' },
+                { name: 'MenuItem', note: 'as below' },
+              ],
+            },
+            {
+              name: 'MenuItem',
+              required: true,
+              children: [
+                { name: 'MenuItemLeading', note: 'icon' },
+                { name: 'MenuItemSupporting', note: 'text under the label' },
+                { name: 'MenuItemTrailing', note: 'shortcut, icon' },
+              ],
+            },
+            { name: 'MenuDivider', note: 'between sets of items' },
           ],
         },
       ],
@@ -319,8 +388,14 @@ export const menuDoc: ComponentDoc = {
           <code>MK_TRIGGER_NOT_ELEMENT</code>.
         </p>
         <p>
-          A part outside its <code>Menu</code> throws <code>MK_PART_OUTSIDE_PARENT</code>. If an item's text mixes elements,
-          wrap it in a <code>&lt;span&gt;</code>.
+          A part outside its <code>Menu</code> throws <code>MK_PART_OUTSIDE_PARENT</code> (also <code>MenuGroupLabel</code>{' '}
+          outside a <code>MenuGroup</code> and <code>MenuItemSupporting</code> outside a <code>MenuItem</code>). If an item's
+          text mixes elements, wrap it in a <code>&lt;span&gt;</code>.
+        </p>
+        <p>
+          With groups, <code>MenuContent</code> paints nothing and each <code>MenuGroup</code> is a surface: put every item in
+          a group. The first and last items of a menu, or of each group, round their outer corners (12 px), like Compose's
+          item shapes.
         </p>
       </>
     ),
@@ -338,6 +413,29 @@ export const menuDoc: ComponentDoc = {
       ),
       file: ex.SelectableItems!,
     },
+    {
+      id: 'groups',
+      title: 'Groups',
+      description: (
+        <p>
+          Each <code>MenuGroup</code> is its own surface, 2 px from the next, with large outer corners and small inner ones.{' '}
+          <code>MenuGroupLabel</code> is the kit's section label and the group's name. The keyboard moves through all groups
+          as one list.
+        </p>
+      ),
+      file: ex.Groups!,
+    },
+    {
+      id: 'supporting-text',
+      title: 'Supporting text',
+      description: (
+        <p>
+          <code>MenuItemSupporting</code> adds a line under the label (Body Medium). The label stays the item's name and the
+          supporting text is its description.
+        </p>
+      ),
+      file: ex.SupportingText!,
+    },
     { id: 'vibrant', title: 'Vibrant', description: <p>The kit's two color schemes, the same names as the Toolbar's.</p>, file: ex.Vibrant! },
     { id: 'controlled', title: 'Controlled', file: ex.Controlled! },
   ],
@@ -347,10 +445,10 @@ export const menuDoc: ComponentDoc = {
       columns: ['On the trigger', 'In the menu'],
       rows: [
         { keys: ['Enter', 'Space'], actions: ['Opens and focuses the first item', 'Chooses the item and closes'] },
-        { keys: ['↓'], actions: ['Opens and focuses the first item', 'Next item, wrapping around'] },
+        { keys: ['↓'], actions: ['Opens and focuses the first item', 'Next item, wrapping around (across groups)'] },
         { keys: ['↑'], actions: ['Opens and focuses the last item', 'Previous item, wrapping around'] },
         { keys: ['Home', 'End'], actions: ['—', 'First or last item'] },
-        { keys: ['A–Z'], actions: ['—', 'Focuses the next item starting with the letter'] },
+        { keys: ['A–Z'], actions: ['—', 'Focuses the next item whose label starts with the letter (group labels and supporting text do not count)'] },
         { keys: ['Escape'], actions: ['—', 'Closes and returns focus to the trigger'] },
         { keys: ['Tab'], actions: ['Moves on', 'Closes and moves to the next focusable'] },
       ],
@@ -359,7 +457,9 @@ export const menuDoc: ComponentDoc = {
       { title: 'Pattern', body: 'WAI-ARIA APG menu button: the trigger gets aria-haspopup="menu", aria-expanded and aria-controls; the menu is role="menu", named after the trigger (aria-labelledby).' },
       { title: 'Items', body: 'Items are buttons out of the Tab order: focus moves with the arrows. radio and checkbox items are menuitemradio and menuitemcheckbox with aria-checked.' },
       { title: 'Choosing', body: <>Choosing calls <code>onSelect</code>, closes and returns focus to the trigger; <code>event.preventDefault()</code> keeps the menu open.</> },
-      { title: 'Pointer', body: 'A click outside the menu and the trigger closes it, without moving focus.' },
+      { title: 'Groups', body: <>A <code>MenuGroup</code> is <code>role="group"</code>, named by its <code>MenuGroupLabel</code> (<code>aria-labelledby</code>). The label is not focusable, and the arrows and typeahead skip it.</> },
+      { title: 'Supporting text', body: <><code>MenuItemSupporting</code> is the item's description (<code>aria-describedby</code>), read after the name; it is left out of the name.</> },
+      { title: 'Pointer', body: 'A click outside the menu and the trigger closes it, without moving focus. With groups, the gap between two groups counts as outside.' },
     ],
   },
   diagnostics: ['MK_PART_OUTSIDE_PARENT', 'MK_TRIGGER_NOT_ELEMENT'],
@@ -367,13 +467,14 @@ export const menuDoc: ComponentDoc = {
     { text: 'A popover in the top layer, placed with CSS anchor positioning, with a script fallback where anchor positioning is missing.', adrs: [7, 21] },
     { text: <>Opening uses <code>open</code>, <code>defaultOpen</code> and <code>onOpenChange(open, reason)</code> with <code>MenuOpenChangeReason</code>; <code>color</code> is the color scheme.</>, adrs: [34] },
     { text: 'Typeahead (a letter focuses the next item) is shared with Select.', adrs: [36] },
+    { text: 'Groups as separate surfaces with shapes by position, the section label shared with SelectGroup, supporting text as the description, and item shapes by position.', adrs: [39] },
     { text: 'Built from parts with flat names; the trigger is your own button.', adrs: [2] },
   ],
   testBench: TestBench,
   testBenchNote: (
     <>
       Open a case from the URL with <code>#menu?open=basic</code> (also <code>selected</code>, <code>disabled</code>,{' '}
-      <code>vibrant</code> and <code>edge</code>). The edge case, a filled button fixed at the bottom right corner, is
+      <code>vibrant</code>, <code>groups</code>, <code>groups-vibrant</code> and <code>edge</code>). The edge case, a filled button fixed at the bottom right corner, is
       only drawn when the URL asks for it: <a href="#menu?open=edge">open the edge case</a>.
     </>
   ),

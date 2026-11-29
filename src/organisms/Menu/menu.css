@@ -33,7 +33,21 @@
    calcula top y left (src/internal/anchor-position.ts, compartido con Tooltip).
 
    Movimiento: entrada con @starting-style; salida con data-closing, que pone Menu.tsx y quita
-   al terminar las transiciones, recién ahí oculta el popover (mismo patrón que Dialog). */
+   al terminar las transiciones, recién ahí oculta el popover (mismo patrón que Dialog).
+
+   Grupos, etiqueta de sección, texto de apoyo y formas por posición (ADR-0039): Menu.kt (commit
+   23acf55b06, 2026-10-19), MenuDefaults.kt (commit 63794cfe9e, 2026-08-31) y
+   tokens/SegmentedMenuTokens.kt (commit 160825094a, 2026-08-05). Cada DropdownMenuGroup es una
+   superficie (fondo del menú, sombra del menú, 2 arriba y abajo), separadas 2 (GroupSpacing =
+   SegmentedGap), con forma por posición (groupShape: el primero Large arriba y Small abajo, los del
+   medio Small, el último al revés, uno solo Large); la capa (DropdownMenuPopup) no tiene fondo. El
+   elemento, por posición en su grupo o en el menú (itemShape): el primero Medium arriba, el último
+   Medium abajo, los demás y uno solo Extra Small; seleccionado Medium. Etiqueta de sección: la del
+   kit (05-medidas.md § Menu: 32 de alto, relleno exterior 0, 4 e interior 6, 12, 0, 12, Label Large,
+   On Surface Variant o, en Vibrant, On Tertiary Container). Texto de apoyo: Body Medium
+   (ItemSupportingTextFont) en ItemSupportingTextColor (On Surface Variant; Vibrant On Tertiary
+   Container; seleccionado On Tertiary Container u On Tertiary), con el relleno vertical de 12 de
+   DropdownMenuSelectableItemContentPadding. */
 
 @layer matekit.components {
   .mk-menu {
@@ -45,6 +59,7 @@
     --_selected-container: var(--md-sys-color-tertiary-container);
     --_selected-content: var(--md-sys-color-on-tertiary-container);
     --_disabled-base: var(--md-sys-color-on-surface);
+    --_group-label: var(--md-sys-color-on-surface-variant);
     --_scale-from: 0.8;
     --_origin-x: left;
     --_origin-y: top;
@@ -134,6 +149,64 @@
     --_selected-container: var(--md-sys-color-tertiary);
     --_selected-content: var(--md-sys-color-on-tertiary);
     --_disabled-base: var(--md-sys-color-on-tertiary-container);
+    --_group-label: var(--md-sys-color-on-tertiary-container);
+  }
+
+  /* --- Grupos (MenuGroup) ---
+     Con grupos, el contenedor deja de ser la superficie: sin fondo, sombra ni radio, y cada grupo
+     dibuja la suya. El contenedor sigue siendo el que se desplaza, y su recorte cortaría la sombra
+     de los grupos de los bordes (la de nivel 3 baja 15 px: 4 de corrimiento, 8 de desenfoque y 3 de
+     expansión); por eso se agranda 16 px de cada lado con un relleno y lo compensa con un margen
+     negativo: los grupos quedan donde estaría el menú sin grupos, también en la posición de respaldo.
+     El borde transparente no toma el puntero (un clic ahí, o entre dos grupos, es afuera, como en
+     Compose, donde la capa mide lo que miden los grupos). */
+  .mk-menu:has(> .mk-menu-group) {
+    --_shadow-room: var(--md-sys-space-200);
+    gap: var(--md-sys-space-25);
+    min-width: calc(112px + 2 * var(--_shadow-room));
+    max-width: calc(280px + 2 * var(--_shadow-room));
+    margin: calc(-1 * var(--_shadow-room));
+    padding: var(--_shadow-room);
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .mk-menu-group {
+    --_group-radius-top: var(--md-sys-shape-corner-small);
+    --_group-radius-bottom: var(--md-sys-shape-corner-small);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: var(--md-sys-space-25) var(--md-sys-space-0);
+    border-radius: var(--_group-radius-top) var(--_group-radius-top) var(--_group-radius-bottom)
+      var(--_group-radius-bottom);
+    background-color: var(--_container);
+    box-shadow: var(--md-sys-elevation-level3);
+    pointer-events: auto;
+  }
+  /* Esquinas exteriores grandes y las interiores chicas (uno solo: Large en las cuatro). */
+  .mk-menu-group:nth-child(1 of .mk-menu-group) {
+    --_group-radius-top: var(--md-sys-shape-corner-large);
+  }
+  .mk-menu-group:nth-last-child(1 of .mk-menu-group) {
+    --_group-radius-bottom: var(--md-sys-shape-corner-large);
+  }
+
+  /* --- Etiqueta de sección (MenuGroupLabel; también la del SelectGroup, ADR-0036) --- */
+  .mk-menu-group-label {
+    box-sizing: border-box;
+    min-block-size: 32px;
+    margin: var(--md-sys-space-0) var(--md-sys-space-50);
+    padding: var(--md-sys-space-75) var(--md-sys-space-150) var(--md-sys-space-0);
+    color: var(--_group-label);
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    user-select: none;
   }
 
   /* --- Elemento --- */
@@ -148,7 +221,12 @@
     /* Texto final (atajo): no cambia con el puntero ni el foco, a diferencia de los iconos
        (ItemTrailingSupportingTextColor en StandardMenuTokens y VibrantMenuTokens). */
     --_item-supporting: var(--_icon);
+    /* Radio por posición (itemShape de Compose): las reglas de abajo cambian el par de arriba del
+       primero y el de abajo del último; seleccionado cambia --_item-radius, y el par que no fijó la
+       posición lo sigue (así el seleccionado queda Medium en las cuatro). */
     --_item-radius: var(--md-sys-shape-corner-extra-small);
+    --_item-radius-top: var(--_item-radius);
+    --_item-radius-bottom: var(--_item-radius);
     --_disabled: color-mix(
       in srgb,
       var(--_disabled-base) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
@@ -165,7 +243,8 @@
     margin: 2px 4px;
     padding: 0 12px;
     border: none;
-    border-radius: var(--_item-radius);
+    border-radius: var(--_item-radius-top) var(--_item-radius-top) var(--_item-radius-bottom)
+      var(--_item-radius-bottom);
     background-color: var(--_item-container);
     outline: none;
     color: var(--_item-label);
@@ -208,6 +287,57 @@
     height: 20px;
     color: var(--_item-icon);
     fill: currentColor;
+  }
+
+  /* Forma por posición, entre los elementos de su grupo o del menú (los divisores y las etiquetas no
+     cuentan). Uno solo queda Extra Small, como el standaloneItemShape de Compose. */
+  .mk-menu-item:nth-child(1 of .mk-menu-item) {
+    --_item-radius-top: var(--md-sys-shape-corner-medium);
+  }
+  .mk-menu-item:nth-last-child(1 of .mk-menu-item) {
+    --_item-radius-bottom: var(--md-sys-shape-corner-medium);
+  }
+  .mk-menu-item:nth-child(1 of .mk-menu-item):nth-last-child(1 of .mk-menu-item) {
+    --_item-radius-top: var(--_item-radius);
+    --_item-radius-bottom: var(--_item-radius);
+  }
+
+  /* --- Texto de apoyo (MenuItemSupporting) ---
+     La etiqueta es un nodo de texto sin caja propia, así que el elemento pasa a grilla: el icono
+     inicial y el contenido final ocupan las dos filas, y el texto de apoyo la segunda de la columna
+     del medio. El ::before reserva la primera columna aunque no haya icono, para que el texto (un
+     elemento anónimo que se ubica en la primera celda libre) caiga siempre en la del medio. La
+     separación de 8 pasa a márgenes: una columna vacía no deja hueco. Sin texto de apoyo, el
+     elemento sigue siendo flex, como siempre. */
+  .mk-menu-item:has(> .mk-menu-item-supporting) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 0;
+    padding-block: var(--md-sys-space-150);
+  }
+  .mk-menu-item:has(> .mk-menu-item-supporting)::before {
+    content: '';
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .mk-menu-item:has(> .mk-menu-item-supporting) > .mk-menu-item-leading {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+    margin-inline-end: var(--md-sys-space-100);
+  }
+  .mk-menu-item:has(> .mk-menu-item-supporting) > .mk-menu-item-trailing {
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: center;
+    margin-inline-start: var(--md-sys-space-100);
+  }
+  .mk-menu-item-supporting {
+    grid-area: 2 / 2 / 3 / 3;
+    color: var(--_item-supporting);
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    font-weight: var(--md-sys-typescale-body-medium-weight);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
   }
 
   /* --- Estados --- */
@@ -272,6 +402,16 @@
   @media (forced-colors: active) {
     .mk-menu {
       outline: 1px solid CanvasText;
+    }
+    /* Con grupos, el contorno va en cada superficie. */
+    .mk-menu:has(> .mk-menu-group) {
+      outline: none;
+    }
+    .mk-menu-group {
+      outline: 1px solid CanvasText;
+    }
+    .mk-menu-group-label {
+      color: CanvasText;
     }
     .mk-menu-item:is([aria-checked='true'], [data-selected]) {
       forced-color-adjust: none;

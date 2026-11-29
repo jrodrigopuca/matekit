@@ -884,7 +884,7 @@ export function SelectGroup({ label, className, children, ...props }: SelectGrou
   const labelId = `${useId()}label`
   return (
     <div {...props} role="group" aria-labelledby={labelId} className={cx('mk-select-group', className)}>
-      <div id={labelId} role="presentation" className="mk-select-group-label">
+      <div id={labelId} role="presentation" className="mk-menu-group-label mk-select-group-label">
         {label}
       </div>
       {children}

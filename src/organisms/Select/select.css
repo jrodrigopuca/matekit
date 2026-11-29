@@ -102,27 +102,12 @@
     display: flex;
     flex-direction: column;
   }
-  .mk-select-group-label {
-    box-sizing: border-box;
-    min-block-size: 32px;
-    margin: var(--md-sys-space-0) var(--md-sys-space-50);
-    padding: var(--md-sys-space-75) var(--md-sys-space-150) var(--md-sys-space-0);
-    color: var(--md-sys-color-on-surface-variant);
-    font-family: var(--md-sys-typescale-label-large-font);
-    font-size: var(--md-sys-typescale-label-large-size);
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    font-weight: var(--md-sys-typescale-label-large-weight);
-    letter-spacing: var(--md-sys-typescale-label-large-tracking);
-  }
+  /* La etiqueta es la del MenuGroupLabel (.mk-menu-group-label en menu.css, también en alto
+     contraste): la lista no tiene tema Vibrant, así que queda en on-surface-variant. */
 
   /* --- Alto contraste (forced-colors) ---
      La caja sale de text-field.css y la lista de menu.css (contorno, seleccionado en Highlight,
      deshabilitado en GrayText). La activa conserva el anillo del átomo FocusRing; el placeholder y la
      flecha toman los colores del sistema solos. Deshabilitada, la flecha va en GrayText con el resto
-     (text-field.css, .mk-text-field-trailing). */
-  @media (forced-colors: active) {
-    .mk-select-group-label {
-      color: CanvasText;
-    }
-  }
+     (text-field.css, .mk-text-field-trailing). La etiqueta de grupo, en menu.css: sin bloque propio. */
 }
