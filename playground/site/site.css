@@ -91,6 +91,10 @@ body {
   --mk-icon-size: 24px;
   align-self: center;
   color: var(--md-sys-color-primary);
+  /* El peso del mate está abajo (la calabaza ocupa la mitad inferior de la grilla): centrado en la
+     caja quedaba caído respecto del texto. Se sube hasta que la base de la calabaza coincida con la
+     línea base de "matekit". */
+  translate: 0 -3px;
 }
 .site-brand-version {
   color: var(--md-sys-color-on-surface-variant);
@@ -141,12 +145,32 @@ body {
 .pg-nav-rail {
   --mk-navigation-rail-expanded-width: 18rem;
 }
+/* Secciones de la navegación separadas como en el panel de navegación de Material 3: un divisor
+   Outline Variant y aire arriba, para que el título de grupo no se lea como un destino más. */
+.pg-nav > .mk-stack > .mk-stack + .mk-stack {
+  margin-block-start: var(--md-sys-space-100);
+  padding-block-start: var(--md-sys-space-200);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
 .pg-nav-group {
-  padding: var(--md-sys-space-100) var(--md-sys-space-200) 0;
+  padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--md-sys-space-50);
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-title-small-size);
   line-height: var(--md-sys-typescale-title-small-line-height);
   font-weight: var(--md-sys-typescale-title-small-weight);
+}
+/* En el rail modal, lo mismo: cada grupo después del primero empieza con un divisor dibujado aparte
+   (::before, con los márgenes del rail), sin correr los destinos. Los grupos se estiran al ancho del
+   rail para que todos los divisores midan lo mismo. */
+.pg-nav-rail-group {
+  align-self: stretch;
+}
+.pg-nav-rail-group + .pg-nav-rail-group::before {
+  content: '';
+  display: block;
+  block-size: 1px;
+  margin: var(--md-sys-space-100) var(--md-sys-space-250) 0;
+  background: var(--md-sys-color-outline-variant);
 }
 /* Encabezados de grupo alineados con el texto de los destinos (20 del borde + 16 del indicador). */
 .pg-nav-rail-group > .pg-nav-group {
