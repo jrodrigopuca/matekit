@@ -1335,8 +1335,9 @@ así que no hay tercera fuente para lo que difiere.
 - **Elevación de los elementos con estado** (tokens contra kit e implementación): los tokens traen
   `ListItemHoveredContainerElevation = Level4` y focused/pressed `Level3` (con `ItemContainerElevation = Level0`
   en reposo), pero `FloatingActionButtonMenuItem` es una `Surface` sin elevación y el kit no dibuja sombra en
-  ningún estado. Se sigue al kit (y al código de Compose): sin sombra. Sin tercera fuente; queda para
-  confirmar con el autor.
+  ningún estado. Sin tercera fuente. **Decidido con el autor el 2026-11-28: con sombra, la de los tokens**
+  (nivel 4 con hover, 3 con foco y presionado, 0 en reposo). El recorte de la entrada se agrandó a 24 para
+  no cortarla.
 - Semántica: Compose los trata como botones en el orden de recorrido; matekit usa el `Menu` (APG "menu
   button", `role="menu"`), ver ADR-0033.
 - Color durante la transformación: Compose interpola el color con el mismo progreso FastSpatial (que en

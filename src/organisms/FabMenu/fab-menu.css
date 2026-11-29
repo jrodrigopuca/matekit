@@ -132,9 +132,10 @@
     --mk-icon-size: 24px;
     /* El anillo de foco afuera, como un botón (el del Menu va adentro por el recorte del menú). */
     --mk-focus-ring-offset: initial;
-    /* Recorte: visible entero (con lugar para el anillo de foco) o reducido a nada en el borde final,
-       desde donde crece, como el ancho de Compose. */
-    --_shown: inset(-8px round 36px);
+    /* Recorte: visible entero (con lugar para el anillo de foco y la sombra de nivel 4, que baja 20:
+       6 de corrimiento, 10 de desenfoque y 4 de expansión) o reducido a nada en el borde final, desde
+       donde crece, como el ancho de Compose. El radio sigue a la píldora (28 + 24). */
+    --_shown: inset(-24px round 52px);
     --_hidden: inset(0 0 0 100% round var(--md-sys-shape-corner-extra-large));
     --_delay: var(--_enter-delay, 0ms);
 
@@ -161,7 +162,9 @@
       clip-path var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing)
         var(--_delay),
       opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing)
-        var(--_delay);
+        var(--_delay),
+      box-shadow var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects-easing);
   }
   .mk-menu-item.mk-fab-menu-item:dir(rtl) {
     --_hidden: inset(0 100% 0 0 round var(--md-sys-shape-corner-extra-large));
@@ -199,6 +202,23 @@
     .mk-menu-item.mk-fab-menu-item {
       --_hidden: var(--_shown);
     }
+  }
+
+  /* Sombra por estado: los tokens de Compose (FabMenu{Primary,Secondary,Tertiary}ContainerTokens:
+     ListItem{Hovered,Focused,Pressed}ContainerElevation = Level 4, 3 y 3; en reposo Level 0). El kit
+     no dibuja sombra y el código de Compose no la aplica; se suma por decisión del autor el
+     2026-11-28 (07-jetpack-compose.md § FAB menu). Las sombras de los tokens son las mismas en tema
+     claro y oscuro (elevation.css): en oscuro se ven menos, y la jerarquía la da el color. */
+  @media (hover: hover) {
+    .mk-menu-item.mk-fab-menu-item:hover:not([aria-disabled='true']) {
+      box-shadow: var(--md-sys-elevation-level4);
+    }
+  }
+  .mk-menu-item.mk-fab-menu-item:focus-visible:not([aria-disabled='true']) {
+    box-shadow: var(--md-sys-elevation-level3);
+  }
+  .mk-menu-item.mk-fab-menu-item:active:not([aria-disabled='true']) {
+    box-shadow: var(--md-sys-elevation-level3);
   }
 
   /* Deshabilitado (ni el kit ni Compose lo tienen): como un Button deshabilitado, contenedor

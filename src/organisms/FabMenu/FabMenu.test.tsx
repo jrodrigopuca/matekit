@@ -409,9 +409,10 @@ describe('escalonado (Compose: entero animado con SlowEffects)', () => {
       const st = style(last)
       return { props: st.transitionProperty, delays: st.transitionDelay, clip: st.clipPath }
     })
-    expect(s.props).toBe('clip-path, opacity')
-    expect(s.delays).toBe('0.042s, 0.042s')
-    expect(s.clip).toContain('inset(-8px')
+    // La sombra por estado no se escalona (sin demora).
+    expect(s.props).toBe('clip-path, opacity, box-shadow')
+    expect(s.delays).toBe('0.042s, 0.042s, 0s')
+    expect(s.clip).toContain('inset(-24px')
   })
 
   test('entrada con @starting-style en los elementos; la salida espera sus transiciones (data-settle-subtree)', async () => {
@@ -448,6 +449,59 @@ describe('escalonado (Compose: entero animado con SlowEffects)', () => {
     } finally {
       await commands.reduceMotion(false)
     }
+  })
+})
+
+describe('sombra por estado (tokens de Compose, decidido con el autor el 2026-11-28)', () => {
+  /** La sombra calculada de un nivel de elevación, para comparar sin escribir el valor a mano. */
+  function level(n: number) {
+    const probe = document.createElement('div')
+    probe.style.boxShadow = `var(--md-sys-elevation-level${n})`
+    document.body.append(probe)
+    const value = getComputedStyle(probe).boxShadow
+    probe.remove()
+    return value
+  }
+
+  test('en reposo sin sombra; con hover nivel 4; el recorte deja lugar a la sombra', async () => {
+    const c = await render(<Corner />)
+    await openWithClick(c)
+    const [, , last] = items(c)
+    expect(style(last!).boxShadow).toBe('none')
+    await userEvent.hover(last!)
+    await expect.poll(() => style(last!).boxShadow).toBe(level(4))
+    // El recorte visible baja 24 debajo de la píldora: la sombra de nivel 4 baja 20 (6 + 10 + 4).
+    expect(style(last!).clipPath).toBe('inset(-24px round 52px)')
+  })
+
+  test('foco de teclado: nivel 3', async () => {
+    const c = await render(<Corner />)
+    await openWithClick(c)
+    const [, , last] = items(c)
+    last!.focus({ focusVisible: true } as FocusOptions)
+    await expect.poll(() => last!.matches(':focus-visible')).toBe(true)
+    expect(style(last!).boxShadow).toBe(level(3))
+  })
+
+  test('presionado: nivel 3', async () => {
+    const c = await render(<Corner />)
+    await openWithClick(c)
+    const [, , last] = items(c)
+    last!.dataset['probe'] = ''
+    await commands.pressDown('.mk-fab-menu-item[data-probe]')
+    try {
+      await expect.poll(() => style(last!).boxShadow).toBe(level(3))
+    } finally {
+      await commands.pressUp()
+    }
+  })
+
+  test('deshabilitado: sin sombra con hover', async () => {
+    const c = await render(<Corner disabledShare />)
+    await openWithClick(c)
+    const share = items(c)[1]!
+    await userEvent.hover(share)
+    expect(style(share).boxShadow).toBe('none')
   })
 })
 

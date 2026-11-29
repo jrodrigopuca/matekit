@@ -87,8 +87,11 @@
     pero sin los 8 px de separación.
   - El icono abierto es siempre `CloseIcon` (la muestra de Compose); sin parte para cambiarlo.
   - Los márgenes del FAB abierto en md y lg pisan los que ponga la app.
-- Revisit if: el autor confirma que los elementos llevan sombra con hover, foco o presionado (los tokens de
-  Compose la traen; el kit y el código de Compose no); m3.material.io (si se vuelve legible) o un `@material/web`
+  - Sombra de los elementos (decidido con el autor el 2026-11-28): la de los tokens de Compose, nivel 4 con
+    hover y 3 con foco y presionado, aunque el kit y el código de Compose no la dibujan. Las sombras son las
+    mismas en tema claro y oscuro (`elevation.css`, igual que el kit); en oscuro se notan menos.
+- Revisit if: en uso real la sombra de los elementos estorba o se pierde en tema oscuro (quitarla son tres
+  reglas en `fab-menu.css`); m3.material.io (si se vuelve legible) o un `@material/web`
   con FAB menu muestran otra semántica; una app necesita más acciones de las que entran o cambiar el icono de
   cerrar; o Firefox corrige `position-area` en RTL, que permitiría volver a `position-area` lógico.
 - Evidencia (2026-11-28):
