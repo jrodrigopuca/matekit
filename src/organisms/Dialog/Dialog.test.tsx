@@ -1,12 +1,15 @@
 import { createRef, useState } from 'react'
+import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
-import { Dialog, DialogHeadline, DialogSupporting, type DialogCloseReason, type DialogProps } from './Dialog.tsx'
-import { DialogActions, DialogContent, DialogIcon } from './DialogSlots.tsx'
+import { Dialog, DialogClose, DialogHeadline, DialogSupporting, type DialogCloseReason, type DialogProps } from './Dialog.tsx'
+import { DialogActions, DialogContent, DialogHeader, DialogIcon } from './DialogSlots.tsx'
 import { Button } from '../../molecules/Button/Button.tsx'
 import { TextField, TextFieldInput, TextFieldLabel } from '../../molecules/TextField/TextField.tsx'
 import { DeleteIcon } from '../../icons/icons.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
+import { hydrate } from '../../test/hydrate.tsx'
+import { dialogStrings } from './strings.ts'
 import { CANCEL_WAYS, cancelExit, entered, withTransitions } from '../../test/exit.ts'
 
 const q = <T extends Element = HTMLElement>(c: ParentNode, sel: string) => c.querySelector(sel) as T
@@ -738,4 +741,304 @@ describe('salida cancelada', () => {
       })
     })
   }
+})
+
+describe('Dialog a pantalla completa (view)', () => {
+  // La ventana de las pruebas (render.tsx no la cambia); cada prueba que la cambia la deja así.
+  const BASE = { width: 414, height: 896 }
+  afterEach(async () => {
+    document.documentElement.removeAttribute('dir')
+    await commands.reduceMotion(false)
+    if (window.innerWidth !== BASE.width || window.innerHeight !== BASE.height) {
+      await page.viewport(BASE.width, BASE.height)
+      await expect.poll(() => window.innerWidth).toBe(BASE.width)
+    }
+  })
+
+  const frames = (n = 3) =>
+    new Promise<void>((resolve) => {
+      const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve())
+      step(n)
+    })
+  const header = (c: ParentNode) => q(c, '.mk-dialog-header')
+  const close = (c: ParentNode) => q<HTMLButtonElement>(c, '.mk-dialog-close')
+  const save = (c: ParentNode) => q<HTMLButtonElement>(c, '#save')
+
+  type FullProps = Omit<HarnessProps, 'withIcon' | 'long'> & { fields?: number; noClose?: boolean; vetoClose?: boolean }
+
+  function Full({ initialOpen = true, ignoreClose = false, onCloseSpy, fields = 3, noClose = false, vetoClose = false, view = 'full-screen', ...props }: FullProps) {
+    const [open, setOpen] = useState(initialOpen)
+    return (
+      <>
+        <button id="opener" onClick={() => setOpen(true)}>Abrir</button>
+        <Dialog
+          {...props}
+          view={view}
+          open={open}
+          onClose={(reason) => {
+            onCloseSpy?.(reason)
+            if (!ignoreClose) setOpen(false)
+          }}
+        >
+          <DialogHeader>
+            {!noClose && <DialogClose onClick={vetoClose ? (e) => e.preventDefault() : undefined} />}
+            <DialogHeadline>Nuevo evento</DialogHeadline>
+            <Button id="save" variant="text" onClick={() => setOpen(false)}>Guardar</Button>
+          </DialogHeader>
+          <DialogContent>
+            {Array.from({ length: fields }, (_, i) => (
+              <p key={i}>
+                <label>
+                  Campo {i + 1} <input id={`field-${i}`} />
+                </label>
+              </p>
+            ))}
+          </DialogContent>
+        </Dialog>
+      </>
+    )
+  }
+
+  test("view='full-screen': llena la ventana, sin forma, en surface, sin sombra ni scrim", async () => {
+    const c = await render(<Full />)
+    const d = dialog(c)
+    expect(d.dataset.view).toBe('full-screen')
+    const r = d.getBoundingClientRect()
+    expect([r.left, r.top]).toEqual([0, 0])
+    expect(r.width).toBeCloseTo(window.innerWidth, 1)
+    expect(r.height).toBeCloseTo(window.innerHeight, 1)
+    const s = style(d)
+    expect(s.borderTopLeftRadius).toBe('0px')
+    expect(s.backgroundColor).toBe(roleColor('surface'))
+    expect(s.boxShadow).toBe('none')
+    await expect.poll(() => backdrop(c)).toBe('rgba(0, 0, 0, 0)')
+    // Sin áreas seguras (escritorio, o sin viewport-fit=cover) env() vale 0: ningún relleno.
+    expect([s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft]).toEqual(['0px', '0px', '0px', '0px'])
+  })
+
+  test('cabecera: 56 de alto, cerrar a 8 (icono de 24 en on-surface), título a 56 en Title Large, acción a 12 del final', async () => {
+    const c = await render(<Full />)
+    const h = at(c, header(c))
+    expect([h.x, h.y, h.height]).toEqual([0, 0, 56])
+    const b = at(c, close(c))
+    expect([b.x, b.width, b.height]).toEqual([8, 40, 40])
+    expect(b.y).toBeCloseTo(8, 2)
+    expect(style(close(c).querySelector('svg')).color).toBe(roleColor('on-surface'))
+    expect(style(close(c).querySelector('svg')).width).toBe('24px')
+    const t = headline(c)
+    expect(at(c, t).x).toBeCloseTo(56, 2)
+    expect(style(t).fontSize).toBe(token('fontSize', '--md-sys-typescale-title-large-size'))
+    expect(style(t).lineHeight).toBe(token('lineHeight', '--md-sys-typescale-title-large-line-height'))
+    expect(style(t).color).toBe(roleColor('on-surface'))
+    expect(at(c, save(c)).right).toBeCloseTo(12, 2)
+    expect(style(save(c)).color).toBe(roleColor('primary'))
+    // La cabecera en reposo, del color del contenedor.
+    expect(style(header(c)).backgroundColor).toBe(roleColor('surface'))
+  })
+
+  test('sin DialogClose el título empieza a 24', async () => {
+    const c = await render(<Full noClose />)
+    // El texto: la caja empieza en el relleno de la cabecera (4) y el título suma 20 al inicio.
+    const range = document.createRange()
+    range.selectNodeContents(headline(c))
+    expect(range.getBoundingClientRect().left - dialog(c).getBoundingClientRect().left).toBeCloseTo(24, 1)
+  })
+
+  test('el contenido se desplaza bajo la cabecera fija, que pasa a surface-container con contenido debajo', async () => {
+    const c = await render(<Full fields={40} />)
+    const el = content(c)
+    expect(el.scrollHeight).toBeGreaterThan(el.clientHeight)
+    expect(style(header(c)).backgroundColor).toBe(roleColor('surface'))
+    el.scrollTop = 200
+    await frames()
+    expect(at(c, header(c)).y).toBe(0)
+    await expect.poll(() => style(header(c)).backgroundColor).toBe(roleColor('surface-container'))
+    el.scrollTop = 0
+    await frames()
+    await expect.poll(() => style(header(c)).backgroundColor).toBe(roleColor('surface'))
+  })
+
+  test("DialogClose: botón \"Close\" que pide cerrar con 'close-button'", async () => {
+    const spy = vi.fn()
+    const c = await render(<Full onCloseSpy={spy} />)
+    expect(close(c).getAttribute('aria-label')).toBe(dialogStrings.closeLabel)
+    await userEvent.click(close(c))
+    expect(spy).toHaveBeenCalledExactlyOnceWith('close-button')
+    await expect.poll(() => dialog(c).open).toBe(false)
+  })
+
+  test('DialogClose: la app puede negarse (no cambia open) y un preventDefault propio no pide cerrar', async () => {
+    const spy = vi.fn()
+    const c = await render(<Full onCloseSpy={spy} ignoreClose />)
+    await userEvent.click(close(c))
+    expect(spy).toHaveBeenCalledExactlyOnceWith('close-button')
+    expect(dialog(c).open).toBe(true)
+    expect(dialog(c).matches(':modal')).toBe(true)
+
+    const vetoed = vi.fn()
+    const v = await render(<Full onCloseSpy={vetoed} vetoClose />)
+    await userEvent.click(close(v))
+    expect(vetoed).not.toHaveBeenCalled()
+  })
+
+  test('DialogClose: label cambia el nombre; fuera de un Dialog es un error', async () => {
+    const c = await render(
+      <Dialog open view="full-screen">
+        <DialogHeader>
+          <DialogClose label="Cerrar" />
+          <DialogHeadline>Nuevo evento</DialogHeadline>
+        </DialogHeader>
+      </Dialog>,
+    )
+    expect(close(c).getAttribute('aria-label')).toBe('Cerrar')
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(render(<DialogClose />)).rejects.toMatchObject({ code: 'MK_PART_OUTSIDE_PARENT' })
+    errors.mockRestore()
+  })
+
+  test('foco: al abrir, cerrar; Tab recorre cerrar, la acción y los campos, y da la vuelta', async () => {
+    const c = await render(<Full initialOpen={false} />)
+    await open(c)
+    expect(document.activeElement).toBe(close(c))
+    await userEvent.tab()
+    expect(document.activeElement).toBe(save(c))
+    await userEvent.tab()
+    expect(document.activeElement).toBe(q(c, '#field-0'))
+    await userEvent.tab({ shift: true })
+    await userEvent.tab({ shift: true })
+    await userEvent.tab({ shift: true })
+    expect(document.activeElement).toBe(q(c, '#field-2'))
+  })
+
+  test('data-autofocus en el primer campo empieza ahí', async () => {
+    const c = await render(
+      <Dialog open view="full-screen">
+        <DialogHeader>
+          <DialogClose />
+          <DialogHeadline>Nuevo evento</DialogHeadline>
+        </DialogHeader>
+        <DialogContent>
+          <input id="first" data-autofocus />
+        </DialogContent>
+      </Dialog>,
+    )
+    expect(document.activeElement).toBe(q(c, '#first'))
+  })
+
+  test('nombre desde el título de la cabecera', async () => {
+    const c = await render(<Full />)
+    expect(dialog(c).getAttribute('aria-labelledby')).toBe(headline(c).id)
+    expect(headline(c).tagName).toBe('H2')
+  })
+
+  test('RTL: cerrar al inicio (derecha) y la acción al final (izquierda)', async () => {
+    document.documentElement.dir = 'rtl'
+    const c = await render(<Full />)
+    expect(at(c, close(c)).right).toBeCloseTo(8, 2)
+    expect(at(c, save(c)).x).toBeCloseTo(12, 2)
+    expect(at(c, headline(c)).right).toBeCloseTo(56, 2)
+  })
+
+  test('movimiento: entra desde abajo (toda la altura); con movimiento reducido, solo fundido', async () => {
+    const c = await render(<Full />)
+    const d = dialog(c)
+    d.setAttribute('data-closing', '')
+    expect(style(d).translate).toBe('0px 100%')
+    d.removeAttribute('data-closing')
+    await commands.reduceMotion(true)
+    d.setAttribute('data-closing', '')
+    expect(style(d).translate).toBe('none')
+    expect(style(d).opacity).toBe('0')
+    d.removeAttribute('data-closing')
+  })
+
+  test("auto: a pantalla completa en una ventana compacta y básico (560, radio 28, scrim) en una ancha", async () => {
+    const c = await render(<Full view="auto" />)
+    const d = dialog(c)
+    expect(d.dataset.view).toBe('auto')
+    expect(d.getBoundingClientRect().width).toBeCloseTo(window.innerWidth, 1)
+    expect(style(d).borderTopLeftRadius).toBe('0px')
+
+    await page.viewport(1024, 800)
+    await expect.poll(() => window.innerWidth).toBe(1024)
+    await expect.poll(() => d.getBoundingClientRect().width).toBeCloseTo(560, 1)
+    expect(style(d).borderTopLeftRadius).toBe('28px')
+    expect(style(d).backgroundColor).toBe(roleColor('surface-container-high'))
+    await expect.poll(() => backdrop(c)).toBe(mixColor('scrim', 32))
+    // La misma cabecera, sin el relleno superior del básico y sin color propio.
+    expect(at(c, header(c)).y).toBe(0)
+    expect(style(header(c)).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    // --mk-dialog-width sigue mandando.
+    d.style.setProperty('--mk-dialog-width', '400px')
+    expect(d.getBoundingClientRect().width).toBeCloseTo(400, 1)
+  })
+
+  test('auto: también a pantalla completa en una ventana baja (teléfono acostado, 844 × 390)', async () => {
+    const c = await render(<Full view="auto" />)
+    await page.viewport(844, 390)
+    await expect.poll(() => window.innerHeight).toBe(390)
+    const d = dialog(c)
+    await expect.poll(() => d.getBoundingClientRect().width).toBeCloseTo(844, 1)
+    expect(d.getBoundingClientRect().height).toBeCloseTo(390, 1)
+    expect(style(d).borderTopLeftRadius).toBe('0px')
+    expect(style(d).backgroundColor).toBe(roleColor('surface'))
+    // Con 480 de alto ya no es compacta: el básico de 560.
+    await page.viewport(844, 480)
+    await expect.poll(() => window.innerHeight).toBe(480)
+    await expect.poll(() => d.getBoundingClientRect().width).toBeCloseTo(560, 1)
+    expect(style(d).borderTopLeftRadius).toBe('28px')
+  })
+
+  test('auto: el HTML del servidor es el mismo y la hidratación no cambia nada', async () => {
+    const errors = vi.spyOn(console, 'error')
+    const host = document.createElement('div')
+    const ui = (
+      <Dialog open view="auto" aria-label="Nuevo evento">
+        <DialogHeader>
+          <DialogClose />
+          <DialogHeadline>Nuevo evento</DialogHeadline>
+        </DialogHeader>
+        <DialogContent>Texto</DialogContent>
+      </Dialog>
+    )
+    // hydrate() agrega un hermano vacío al final (avisa cuándo terminó): el servidor dibuja el mismo
+    // árbol, si no useId da otro id al título (la posición en el árbol cambia) y no es lo que se prueba.
+    const Tail = () => null
+    host.innerHTML = renderToString(<>{ui}<Tail /></>)
+    document.body.append(host)
+    try {
+      expect(host.querySelector('dialog')?.dataset.view).toBe('auto')
+      const { root, recoverable } = await hydrate(host, ui)
+      expect(recoverable).toEqual([])
+      await expect.poll(() => host.querySelector('dialog')?.open).toBe(true)
+      expect(host.querySelector('dialog')!.getBoundingClientRect().width).toBeCloseTo(window.innerWidth, 1)
+      expect(errors).not.toHaveBeenCalled()
+      root.unmount()
+    } finally {
+      host.remove()
+      errors.mockRestore()
+    }
+  })
+
+  test("sin view (o view='basic') no hay atributo y el diálogo sigue siendo el básico", async () => {
+    const c = await render(<Harness initialOpen />)
+    expect(dialog(c).hasAttribute('data-view')).toBe(false)
+    expect(dialog(c).getBoundingClientRect().width).toBeCloseTo(312, 1)
+    const b = await render(<Harness initialOpen view="basic" />)
+    expect(dialog(b).hasAttribute('data-view')).toBe(false)
+  })
+
+  test('DialogHeader acepta ref y props nativas', async () => {
+    const ref = createRef<HTMLDivElement>()
+    const c = await render(
+      <Dialog open view="full-screen">
+        <DialogHeader ref={ref} id="h" className="mine" data-x="1">
+          <DialogHeadline>Nuevo evento</DialogHeadline>
+        </DialogHeader>
+      </Dialog>,
+    )
+    expect(ref.current).toBe(header(c))
+    expect(header(c).className).toBe('mk-dialog-header mine')
+    expect(header(c).dataset.x).toBe('1')
+  })
 })

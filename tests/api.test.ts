@@ -77,8 +77,14 @@ test('Dialog: onClose con DialogCloseReason, sin "| undefined" y elemento dialog
   assert.equal(dialog.element, 'dialog')
   const onClose = prop(dialog, 'onClose')
   assert.equal(onClose.type, '(reason: DialogCloseReason) => void')
-  assert.deepEqual(onClose.refs, [{ name: 'DialogCloseReason', values: ["'escape'", "'scrim'", "'native'"] }])
+  assert.deepEqual(onClose.refs, [{ name: 'DialogCloseReason', values: ["'close-button'", "'escape'", "'scrim'", "'native'"] }])
   assert.equal(prop(dialog, 'closeOnScrimClick').default, 'true')
+  // view: basic, full-screen o auto, por defecto basic (ADR-0041); fullScreen ya no existe.
+  assert.equal(prop(dialog, 'view').type, 'DialogView')
+  assert.equal(prop(dialog, 'view').alias, 'DialogView')
+  assert.deepEqual(prop(dialog, 'view').values, ["'basic'", "'full-screen'", "'auto'"])
+  assert.equal(prop(dialog, 'view').default, 'basic')
+  assert.ok(!dialog.props.some((p) => p.name === 'fullScreen'))
   assert.ok(!dialog.props.some((p) => p.type.includes('undefined')))
 })
 

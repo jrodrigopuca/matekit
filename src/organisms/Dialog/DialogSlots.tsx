@@ -52,3 +52,29 @@ export interface DialogActionsProps extends HTMLAttributes<HTMLDivElement> {
 export function DialogActions({ className, ...props }: DialogActionsProps) {
   return <div {...props} className={className ? `mk-dialog-actions ${className}` : 'mk-dialog-actions'} />
 }
+
+export interface DialogHeaderProps extends HTMLAttributes<HTMLDivElement> {
+  /** Ref to the header container. */
+  ref?: Ref<HTMLDivElement> | undefined
+}
+
+/**
+ * The header bar of a full-screen dialog (`view="full-screen"`, or `auto`): 56 px high, with `DialogClose` at the
+ * start, the `DialogHeadline` (Title Large) and the confirming action at the end, usually a `text`
+ * `Button` ("Save"). It stays fixed while `DialogContent` scrolls under it.
+ *
+ * ```tsx
+ * <DialogHeader>
+ *   <DialogClose />
+ *   <DialogHeadline>New event</DialogHeadline>
+ *   <Button variant="text" onClick={save}>Save</Button>
+ * </DialogHeader>
+ * ```
+ *
+ * The order is also the focus order: close, then the action, then the content. On open, focus goes
+ * to the close button (the first focusable element); mark the first field with `data-autofocus` to
+ * start there instead.
+ */
+export function DialogHeader({ className, ...props }: DialogHeaderProps) {
+  return <div {...props} className={className ? `mk-dialog-header ${className}` : 'mk-dialog-header'} />
+}

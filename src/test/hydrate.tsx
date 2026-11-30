@@ -13,6 +13,11 @@ import { hydrateRoot, type Root } from 'react-dom/client'
  * hace fallar la corrida con todas las pruebas en verde (CI de WebKit, 2026-11-29, prueba de hidratación de
  * PaneScaffold; no se reprodujo en local ni se encontró qué actualizó la raíz). Acá queda en `recoverable`,
  * y la prueba falla con su nombre si aparece.
+ *
+ * Con `useId`: el árbol que se hidrata es `ui` más ese componente vacío al final, así que el HTML del
+ * servidor tiene que salir del mismo árbol (`renderToString(<>{ui}<Vacío /></>)`, con un componente que
+ * devuelve `null`); si no, los ids no coinciden y aparece un desajuste de hidratación que es de la prueba,
+ * no del componente (Dialog a pantalla completa, 2026-11-30).
  */
 export async function hydrate(host: Element, ui: ReactNode): Promise<{ root: Root; recoverable: unknown[] }> {
   const recoverable: unknown[] = []

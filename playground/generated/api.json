@@ -2749,7 +2749,7 @@
     "Dialog": {
       "name": "Dialog",
       "summary": "Material 3 modal dialog, on the native `<dialog>` opened with `showModal()`: focus is trapped, the rest of the page is inert and the scrim is the `::backdrop`.",
-      "description": "Material 3 modal dialog, on the native `<dialog>` opened with `showModal()`: focus is trapped,\nthe rest of the page is inert and the scrim is the `::backdrop`.\n\n```tsx\nconst [open, setOpen] = useState(false)\n\n<Dialog open={open} onClose={() => setOpen(false)}>\n  <DialogIcon><DeleteIcon /></DialogIcon>\n  <DialogHeadline>Delete file?</DialogHeadline>\n  <DialogContent>\n    <DialogSupporting>This cannot be undone.</DialogSupporting>\n  </DialogContent>\n  <DialogActions>\n    <Button variant=\"text\" onClick={() => setOpen(false)}>Cancel</Button>\n    <Button variant=\"text\" onClick={remove}>Delete</Button>\n  </DialogActions>\n</Dialog>\n```\n\n- **Open and close:** the app opens it with `open`; the dialog asks to close with `onClose(reason)`\n  (Escape, scrim, a native close; see `DialogCloseReason`) and the app decides. It has no trigger\n  of its own, so it reports a close request, not an open state (`onOpenChange` is for components\n  with a trigger part, like `Menu`). To refuse, do not change `open`:\n\n  ```tsx\n  <Dialog\n    open={open}\n    onClose={(reason) => {\n      // A stray click on the scrim must not lose the form: ask first.\n      if (reason === 'scrim' && dirty) setConfirming(true)\n      else setOpen(false)\n    }}\n  >\n  ```\n- **Name:** from `DialogHeadline` (`aria-labelledby`), without passing ids. Without a headline,\n  pass `aria-label` or `aria-labelledby`; with none of them, development builds warn\n  (`MK_SURFACE_UNNAMED`) once the dialog opens.\n- **Description:** only what you ask for. `DialogSupporting` (the supporting text, usually inside\n  `DialogContent`) becomes the `aria-describedby`, read together with the name on open; or pass\n  your own `aria-describedby`. `DialogContent` alone is not a description: a list or a form in it\n  would be read in full before the user can act.\n- **Focus:** on open, the browser focuses the first focusable element (or the dialog, if there\n  is none); mark another one with `data-autofocus`. React's `autoFocus` does not work here: React\n  does not write the attribute, it calls `focus()` on mount, while the dialog is still closed. On\n  close, focus returns to the element that had it before opening.\n- **Animated exit:** with `open={false}` the dialog animates out and only then calls `close()`.\n  Keep the `Dialog` mounted and change `open` to see it; unmounted, it disappears at once.\n- While open, the page does not scroll (`overflow: hidden` on `<html>`, in CSS).\n\nNative props and `ref` reach the `<dialog>`; so do `className` and `style` (it is the visible\ncontainer). Default width 312 px (`--mk-dialog-width`), between 280 and 560.",
+      "description": "Material 3 modal dialog, on the native `<dialog>` opened with `showModal()`: focus is trapped,\nthe rest of the page is inert and the scrim is the `::backdrop`.\n\n```tsx\nconst [open, setOpen] = useState(false)\n\n<Dialog open={open} onClose={() => setOpen(false)}>\n  <DialogIcon><DeleteIcon /></DialogIcon>\n  <DialogHeadline>Delete file?</DialogHeadline>\n  <DialogContent>\n    <DialogSupporting>This cannot be undone.</DialogSupporting>\n  </DialogContent>\n  <DialogActions>\n    <Button variant=\"text\" onClick={() => setOpen(false)}>Cancel</Button>\n    <Button variant=\"text\" onClick={remove}>Delete</Button>\n  </DialogActions>\n</Dialog>\n```\n\n- **Open and close:** the app opens it with `open`; the dialog asks to close with `onClose(reason)`\n  (Escape, scrim, a native close; see `DialogCloseReason`) and the app decides. It has no trigger\n  of its own, so it reports a close request, not an open state (`onOpenChange` is for components\n  with a trigger part, like `Menu`). To refuse, do not change `open`:\n\n  ```tsx\n  <Dialog\n    open={open}\n    onClose={(reason) => {\n      // A stray click on the scrim must not lose the form: ask first.\n      if (reason === 'scrim' && dirty) setConfirming(true)\n      else setOpen(false)\n    }}\n  >\n  ```\n- **Name:** from `DialogHeadline` (`aria-labelledby`), without passing ids. Without a headline,\n  pass `aria-label` or `aria-labelledby`; with none of them, development builds warn\n  (`MK_SURFACE_UNNAMED`) once the dialog opens.\n- **Description:** only what you ask for. `DialogSupporting` (the supporting text, usually inside\n  `DialogContent`) becomes the `aria-describedby`, read together with the name on open; or pass\n  your own `aria-describedby`. `DialogContent` alone is not a description: a list or a form in it\n  would be read in full before the user can act.\n- **Focus:** on open, the browser focuses the first focusable element (or the dialog, if there\n  is none); mark another one with `data-autofocus`. React's `autoFocus` does not work here: React\n  does not write the attribute, it calls `focus()` on mount, while the dialog is still closed. On\n  close, focus returns to the element that had it before opening.\n- **Animated exit:** with `open={false}` the dialog animates out and only then calls `close()`.\n  Keep the `Dialog` mounted and change `open` to see it; unmounted, it disappears at once.\n- While open, the page does not scroll (`overflow: hidden` on `<html>`, in CSS).\n- **Full screen:** `view=\"full-screen\"` (or `view=\"auto\"`, only in compact windows), with a\n  `DialogHeader`:\n\n  ```tsx\n  <Dialog view=\"auto\" open={open} onClose={() => setOpen(false)}>\n    <DialogHeader>\n      <DialogClose />\n      <DialogHeadline>New event</DialogHeadline>\n      <Button variant=\"text\" type=\"submit\" form=\"new-event\">Save</Button>\n    </DialogHeader>\n    <DialogContent>\n      <form id=\"new-event\" onSubmit={save}>…</form>\n    </DialogContent>\n  </Dialog>\n  ```\n\n  The header stays fixed while the content scrolls under it, and turns `surface-container` once\n  there is content beneath. With `viewport-fit=cover` in the viewport meta tag, the dialog keeps\n  its content inside the safe areas (`env(safe-area-inset-*)`). With\n  `interactive-widget=resizes-content`, it shrinks above the on-screen keyboard; otherwise the\n  browser pans to the focused field.\n\nNative props and `ref` reach the `<dialog>`; so do `className` and `style` (it is the visible\ncontainer). Default width 312 px (`--mk-dialog-width`), between 280 and 560.",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Dialog/Dialog.tsx",
@@ -2765,11 +2765,12 @@
           "name": "onClose",
           "type": "(reason: DialogCloseReason) => void",
           "required": false,
-          "description": "A **close request**, with the reason (`DialogCloseReason`): Escape, the scrim or a native close.\nThe dialog does not close by itself: the app decides by passing `open={false}`, or refuses by\nkeeping `open` (the dialog stays open and modal), for example to confirm before discarding a\nform only when the reason is `'scrim'`.",
+          "description": "A **close request**, with the reason (`DialogCloseReason`): `DialogClose`, Escape, the scrim or a\nnative close.\nThe dialog does not close by itself: the app decides by passing `open={false}`, or refuses by\nkeeping `open` (the dialog stays open and modal), for example to confirm before discarding a\nform only when the reason is `'scrim'`.",
           "refs": [
             {
               "name": "DialogCloseReason",
               "values": [
+                "'close-button'",
                 "'escape'",
                 "'scrim'",
                 "'native'"
@@ -2791,6 +2792,19 @@
           "description": "Alert dialog (`role=\"alertdialog\"`): an important message that demands an answer, such as a\ndestructive confirmation. Same as `type=\"alert\"` in `@material/web`. Put the message in\n`DialogSupporting` so it is announced with the headline (APG: an alert dialog is described by its\nmessage)."
         },
         {
+          "name": "view",
+          "type": "DialogView",
+          "required": false,
+          "description": "Presentation (`DialogView`). `full-screen` fills the window (`surface`, square corners, no\nscrim) and slides up from the bottom, for long forms or tasks on small screens: put a\n`DialogHeader` first, with `DialogClose`, the `DialogHeadline` and the confirming action (a\n`text` `Button`). `auto` is full screen only in a compact window (narrower than 600 px or\nshorter than 480 px, like `NavigationSuite`); otherwise it is a basic dialog with the same\nheader, 560 px wide by default. The switch is a CSS media query, so the server HTML and the\nclient HTML are the same.",
+          "default": "basic",
+          "values": [
+            "'basic'",
+            "'full-screen'",
+            "'auto'"
+          ],
+          "alias": "DialogView"
+        },
+        {
           "name": "ref",
           "type": "Ref<HTMLDialogElement>",
           "required": false,
@@ -2808,6 +2822,39 @@
           "description": "Default width 312 px (`--mk-dialog-width`), between 280 and 560."
         }
       ]
+    },
+    "DialogClose": {
+      "name": "DialogClose",
+      "summary": "Close button (standard icon button with `close`, `on-surface`), the first item of a full-screen dialog's `DialogHeader`.",
+      "description": "Close button (standard icon button with `close`, `on-surface`), the first item of a full-screen\ndialog's `DialogHeader`. It asks the `Dialog` to close (`onClose('close-button')`), unless its own\n`onClick` calls `preventDefault()`. Like every close request, the app can refuse it, for example to\nask before discarding a form with changes.",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Dialog/Dialog.tsx",
+      "element": "button",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "The button's accessible name (its `aria-label`).",
+          "default": "\"Close\""
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false,
+          "description": "Ref to the `<button>`."
+        }
+      ],
+      "inherits": {
+        "element": "button",
+        "attributes": "ButtonHTMLAttributes",
+        "omit": [
+          "children",
+          "aria-label"
+        ]
+      },
+      "cssVariables": []
     },
     "DialogHeadline": {
       "name": "DialogHeadline",
@@ -2892,6 +2939,29 @@
           "type": "Ref<HTMLDivElement>",
           "required": false,
           "description": "Ref to the content container."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "DialogHeader": {
+      "name": "DialogHeader",
+      "summary": "The header bar of a full-screen dialog (`view=\"full-screen\"`, or `auto`): 56 px high, with `DialogClose` at the start, the `DialogHeadline` (Title Large) and the confirming action at the end, usually a `text` `Button` (\"Save\").",
+      "description": "The header bar of a full-screen dialog (`view=\"full-screen\"`, or `auto`): 56 px high, with `DialogClose` at the\nstart, the `DialogHeadline` (Title Large) and the confirming action at the end, usually a `text`\n`Button` (\"Save\"). It stays fixed while `DialogContent` scrolls under it.\n\n```tsx\n<DialogHeader>\n  <DialogClose />\n  <DialogHeadline>New event</DialogHeadline>\n  <Button variant=\"text\" onClick={save}>Save</Button>\n</DialogHeader>\n```\n\nThe order is also the focus order: close, then the action, then the content. On open, focus goes\nto the close button (the first focusable element); mark the first field with `data-autofocus` to\nstart there instead.",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/Dialog/DialogSlots.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the header container."
         }
       ],
       "inherits": {
@@ -7672,6 +7742,10 @@
     "0040": {
       "file": "0040-submenus-del-menu-partes-planas-popover-manual-anidado-al-costado-del-elemento-y-gracia-del-puntero.md",
       "title": "Submenús del Menu como partes planas con estado propio, popover manual anidado al costado del elemento y gracia del puntero"
+    },
+    "0041": {
+      "file": "0041-dialog-a-pantalla-completa-prop-view-con-auto-por-media-query-y-cabecera-propia.md",
+      "title": "Dialog a pantalla completa como prop `view` del mismo Dialog (`basic`, `full-screen`, `auto`), con `auto` por media query y una cabecera propia (`DialogHeader`, `DialogClose`)"
     }
   }
 }

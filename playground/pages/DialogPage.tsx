@@ -3,7 +3,9 @@ import {
   Button,
   Dialog,
   DialogActions,
+  DialogClose,
   DialogContent,
+  DialogHeader,
   DialogHeadline,
   DialogIcon,
   DialogSupporting,
@@ -27,7 +29,7 @@ const ex = exampleFiles(
   import.meta.glob('../examples/dialog/*.tsx', { eager: true, import: 'default', query: '?raw' }),
 )
 
-type Case = 'basic' | 'icon' | 'confirm' | 'long' | 'form'
+type Case = 'basic' | 'icon' | 'confirm' | 'long' | 'form' | 'full-screen' | 'full-screen-auto'
 
 const CASES: Record<Case, string> = {
   basic: 'Basic',
@@ -35,7 +37,11 @@ const CASES: Record<Case, string> = {
   confirm: 'Confirmation (alert)',
   long: 'Long list that scrolls',
   form: 'Form',
+  'full-screen': 'Full screen',
+  'full-screen-auto': 'Full screen (auto)',
 }
+
+const EVENT_FIELDS = ['Title', 'Location', 'Guests', 'Starts', 'Ends', 'Time zone', 'Repeats', 'Calendar', 'Reminder', 'Color', 'Visibility', 'Notes', 'Attachment', 'Link']
 
 /** Caso abierto al cargar, desde la URL (`#dialog?open=icon`, también `#dialog/test-bench?open=icon`): para capturas. */
 function initialCase(): Case | null {
@@ -170,6 +176,9 @@ function TestBench() {
   const [log, setLog] = useState<string[]>([])
   const [name, setName] = useState('Mate amargo')
   const [country, setCountry] = useState('Uruguay')
+  const [event, setEvent] = useState<Record<string, string>>({})
+  const [discarding, setDiscarding] = useState<Case | null>(null)
+  const dirty = Object.values(event).some((v) => v.trim() !== '')
 
   const note = (text: string) => setLog((l) => [text, ...l].slice(0, 5))
   const close = (why: string) => {
@@ -282,12 +291,74 @@ function TestBench() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Pantalla completa: siempre, y `auto` (solo en una ventana compacta). Un formulario largo que
+          se desplaza bajo la cabecera (cambia de color) y, con cambios, cerrar pregunta antes en un
+          diálogo básico encima (el único diálogo sobre el que se abre otro, MDC-Android). */}
+      {(['full-screen', 'full-screen-auto'] as const).map((c) => (
+        <Dialog
+          key={c}
+          id={`pg-dialog-${c}`}
+          view={c === 'full-screen' ? 'full-screen' : 'auto'}
+          open={isOpen(c)}
+          onClose={(reason) => {
+            if (dirty) {
+              note(`${CASES[c]}: ${reason} (asks first)`)
+              setDiscarding(c)
+            } else close(`${CASES[c]}: ${reason}`)
+          }}
+        >
+          <DialogHeader>
+            <DialogClose />
+            <DialogHeadline>New event</DialogHeadline>
+            <Button variant="text" type="submit" form={`pg-event-${c}`}>
+              Save
+            </Button>
+          </DialogHeader>
+          <DialogContent>
+            <form
+              id={`pg-event-${c}`}
+              onSubmit={(e) => {
+                e.preventDefault()
+                setEvent({})
+                close(`${CASES[c]}: Save`)
+              }}
+              style={{ display: 'grid', gap: 16, paddingBlockEnd: 8 }}
+            >
+              {EVENT_FIELDS.map((field) => (
+                <TextField key={field} variant="outlined" style={{ width: '100%' }}>
+                  <TextFieldLabel>{field}</TextFieldLabel>
+                  <TextFieldInput value={event[field] ?? ''} onChange={(e) => setEvent((v) => ({ ...v, [field]: e.target.value }))} />
+                </TextField>
+              ))}
+            </form>
+          </DialogContent>
+        </Dialog>
+      ))}
+
+      <Dialog open={discarding !== null} onClose={() => setDiscarding(null)}>
+        <DialogHeadline>Discard changes?</DialogHeadline>
+        <DialogActions>
+          <Button variant="text" onClick={() => setDiscarding(null)}>Keep editing</Button>
+          <Button
+            variant="text"
+            onClick={() => {
+              const c = discarding
+              setDiscarding(null)
+              setEvent({})
+              if (c) close(`${CASES[c]}: discarded`)
+            }}
+          >
+            Discard
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   )
 }
 
 export const dialogDoc: ComponentDoc = {
-  components: ['Dialog', 'DialogIcon', 'DialogHeadline', 'DialogContent', 'DialogSupporting', 'DialogActions'],
+  components: ['Dialog', 'DialogIcon', 'DialogHeadline', 'DialogContent', 'DialogSupporting', 'DialogActions', 'DialogHeader', 'DialogClose'],
   summary: (
     <p>
       A modal window for a decision or a short task, on the native <code>&lt;dialog&gt;</code>: focus is trapped and the
@@ -301,6 +372,7 @@ export const dialogDoc: ComponentDoc = {
       'Confirming a destructive or irreversible action.',
       'A short task that must finish before going on (rename, choose one option).',
       'An important message that demands an answer (alert).',
+      <>A long form or task on a phone: <code>view="auto"</code> fills a compact window and stays a basic dialog on larger ones.</>,
     ],
     instead: [
       <><a href="#snackbar">Snackbar</a> for a brief message that needs no answer.</>,
@@ -314,6 +386,11 @@ export const dialogDoc: ComponentDoc = {
       required: true,
       children: [
         { name: 'DialogIcon', note: 'optional' },
+        {
+          name: 'DialogHeader',
+          note: 'full screen, instead of the icon',
+          children: [{ name: 'DialogClose' }, { name: 'DialogHeadline', note: 'and the confirming Button' }],
+        },
         { name: 'DialogHeadline', required: true, note: 'the name' },
         { name: 'DialogContent', children: [{ name: 'DialogSupporting', note: 'the description' }] },
         { name: 'DialogActions', note: 'buttons, at the end' },
@@ -328,6 +405,11 @@ export const dialogDoc: ComponentDoc = {
         <p>
           Only <code>DialogSupporting</code> describes the dialog: <code>DialogContent</code> alone is not read on open, so a
           list or a form inside is not announced in full.
+        </p>
+        <p>
+          A full-screen dialog (<code>view="full-screen"</code>) starts with a <code>DialogHeader</code> instead of the icon: <code>DialogClose</code>,
+          the <code>DialogHeadline</code> and the confirming action (a <code>text</code> <code>Button</code>); it usually has no{' '}
+          <code>DialogActions</code>.
         </p>
       </>
     ),
@@ -347,6 +429,18 @@ export const dialogDoc: ComponentDoc = {
       ),
       file: ex.AskBeforeClosing!,
     },
+    {
+      id: 'full-screen',
+      title: 'Full screen',
+      description: (
+        <p>
+          <code>view="auto"</code> fills a compact window (narrower than 600 px or shorter than 480 px, like NavigationSuite) with a
+          header bar: close, the headline and the confirming action. On a larger window it is a basic dialog with the same header. The switch is CSS, so the server
+          HTML matches. <code>DialogClose</code> asks to close with <code>onClose('close-button')</code>.
+        </p>
+      ),
+      file: ex.FullScreen!,
+    },
   ],
   tryIt: TryIt,
   accessibility: {
@@ -354,26 +448,30 @@ export const dialogDoc: ComponentDoc = {
       rows: [
         { keys: ['Tab', 'Shift+Tab'], actions: ['Moves focus inside the dialog; it never leaves it while open.'] },
         { keys: ['Escape'], actions: [<>Asks to close with <code>onClose('escape')</code>.</>] },
+        { keys: ['Enter', 'Space'], actions: [<>On <code>DialogClose</code>: asks to close with <code>onClose('close-button')</code>.</>] },
       ],
     },
     notes: [
       { title: 'Initial focus', body: <>The browser focuses the first focusable element; mark another with <code>data-autofocus</code>. React's <code>autoFocus</code> does not work here.</> },
       { title: 'Returning focus', body: 'On close, focus returns to the element that had it before opening.' },
       { title: 'Role', body: <><code>role="dialog"</code>, or <code>alertdialog</code> with <code>alert</code>. Put the message in <code>DialogSupporting</code> so it is read with the headline.</> },
-      { title: 'Motion', body: 'The enter and exit animations follow the motion scheme; with reduced motion they are a fade.' },
+      { title: 'Motion', body: 'The enter and exit animations follow the motion scheme (a full-screen dialog slides up from the bottom); with reduced motion they are a fade.' },
+      { title: 'Full-screen focus order', body: <>Close, the confirming action, then the content. On open, focus goes to the close button (the least destructive choice); mark the first field with <code>data-autofocus</code> to start there.</> },
     ],
   },
+  strings: ['dialog'],
   diagnostics: ['MK_SURFACE_UNNAMED', 'MK_PART_OUTSIDE_PARENT'],
   decisions: [
     { text: <>The app opens it with <code>open</code> and the dialog asks to close with <code>onClose(reason)</code>, a request the app can refuse.</>, adrs: [34] },
     { text: 'Described only on request (DialogSupporting), and warned in development when it has no name.', adrs: [35] },
     { text: 'The modal lifecycle (showModal, focus, Escape, scrim, animated exit) is shared with the sheets and the modal rail.', adrs: [25] },
+    { text: <>Full screen is a prop of the same <code>Dialog</code> (<code>view="full-screen"</code>, or <code>'auto'</code> by a CSS media query), with its own header part rather than the TopAppBar.</>, adrs: [41, 25] },
   ],
   testBench: TestBench,
   testBenchNote: (
     <>
       Open a case from the URL with <code>#dialog?open=basic</code> (also <code>icon</code>, <code>confirm</code>,{' '}
-      <code>long</code> and <code>form</code>).
+      <code>long</code>, <code>form</code>, <code>full-screen</code> and <code>full-screen-auto</code>).
     </>
   ),
 }

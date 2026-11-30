@@ -9,6 +9,11 @@
 // son cliente (mismo patrón que TextFieldLabel y TextFieldSupporting). DialogIcon, DialogContent y
 // DialogActions no necesitan nada de eso y son universales: están en DialogSlots.tsx.
 //
+// Pantalla completa (ítem 24b del plan, ADR-0041): `view` solo escribe data-view; el cambio de
+// presentación es CSS (dialog.css), también el de `auto` por el tamaño de la ventana, así el HTML del servidor y el del cliente son iguales (sin desajuste al hidratar).
+// DialogClose pide cerrar por contexto ('close-button'), como SideSheetClose: es cliente y vive acá;
+// DialogHeader, la barra, es universal (DialogSlots.tsx).
+//
 // Descripción (ADR-0035): solo DialogSupporting (o el aria-describedby de la app) describe el
 // diálogo. Antes lo hacía todo DialogContent, y con una lista o un formulario adentro el lector leía
 // todo al abrir.
@@ -19,18 +24,23 @@ import {
   useId,
   useMemo,
   useState,
+  type ButtonHTMLAttributes,
   type DialogHTMLAttributes,
   type HTMLAttributes,
   type Ref,
 } from 'react'
+import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
+import { CloseIcon } from '../../icons/icons.tsx'
 import { useModalDialog, useRegisteredId } from '../../internal/modal-dialog.ts'
 import { partOutsideParent } from '../../internal/diagnostics.ts'
+import { dialogStrings } from './strings.ts'
 
 interface DialogContextValue {
   headlineId: string
   supportingId: string
   setHeadlineId: (id: string | undefined) => void
   setSupportingId: (id: string | undefined) => void
+  requestClose: (reason: DialogCloseReason) => void
 }
 
 const DialogContext = createContext<DialogContextValue | null>(null)
@@ -45,13 +55,23 @@ const cx = (base: string, extra: string | undefined) => (extra ? `${base} ${extr
 
 /**
  * Why a dialog asks to close (`onClose(reason)`):
+ * - `close-button`: `DialogClose` (the close button of a full-screen dialog's header);
  * - `escape`: Escape, or the platform's close request (Android back), including the second
  *   Escape in a row that Chrome does not let the page cancel;
  * - `scrim`: a click on the scrim (with `closeOnScrimClick`);
  * - `native`: the `<dialog>` closed itself without matekit: a `<form method="dialog">`, a
  *   `command="close"` button or a call to `close()`.
  */
-export type DialogCloseReason = 'escape' | 'scrim' | 'native'
+export type DialogCloseReason = 'close-button' | 'escape' | 'scrim' | 'native'
+
+/**
+ * How the dialog is presented (`view`):
+ * - `basic`: the basic dialog, centered over a scrim;
+ * - `full-screen`: it fills the window, for long forms or tasks on small screens;
+ * - `auto`: full screen in a compact window (narrower than 600 px or shorter than 480 px, the same
+ *   breakpoints as `NavigationSuite`), basic otherwise.
+ */
+export type DialogView = 'basic' | 'full-screen' | 'auto'
 
 export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'onClose'> {
   /**
@@ -60,7 +80,8 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
    */
   open?: boolean | undefined
   /**
-   * A **close request**, with the reason (`DialogCloseReason`): Escape, the scrim or a native close.
+   * A **close request**, with the reason (`DialogCloseReason`): `DialogClose`, Escape, the scrim or a
+   * native close.
    * The dialog does not close by itself: the app decides by passing `open={false}`, or refuses by
    * keeping `open` (the dialog stays open and modal), for example to confirm before discarding a
    * form only when the reason is `'scrim'`.
@@ -79,6 +100,18 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
    * message).
    */
   alert?: boolean | undefined
+  /**
+   * Presentation (`DialogView`). `full-screen` fills the window (`surface`, square corners, no
+   * scrim) and slides up from the bottom, for long forms or tasks on small screens: put a
+   * `DialogHeader` first, with `DialogClose`, the `DialogHeadline` and the confirming action (a
+   * `text` `Button`). `auto` is full screen only in a compact window (narrower than 600 px or
+   * shorter than 480 px, like `NavigationSuite`); otherwise it is a basic dialog with the same
+   * header, 560 px wide by default. The switch is a CSS media query, so the server HTML and the
+   * client HTML are the same.
+   *
+   * Defaults to `basic`.
+   */
+  view?: DialogView | undefined
   /** Ref to the native `<dialog>`. */
   ref?: Ref<HTMLDialogElement> | undefined
 }
@@ -132,6 +165,27 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
  * - **Animated exit:** with `open={false}` the dialog animates out and only then calls `close()`.
  *   Keep the `Dialog` mounted and change `open` to see it; unmounted, it disappears at once.
  * - While open, the page does not scroll (`overflow: hidden` on `<html>`, in CSS).
+ * - **Full screen:** `view="full-screen"` (or `view="auto"`, only in compact windows), with a
+ *   `DialogHeader`:
+ *
+ *   ```tsx
+ *   <Dialog view="auto" open={open} onClose={() => setOpen(false)}>
+ *     <DialogHeader>
+ *       <DialogClose />
+ *       <DialogHeadline>New event</DialogHeadline>
+ *       <Button variant="text" type="submit" form="new-event">Save</Button>
+ *     </DialogHeader>
+ *     <DialogContent>
+ *       <form id="new-event" onSubmit={save}>…</form>
+ *     </DialogContent>
+ *   </Dialog>
+ *   ```
+ *
+ *   The header stays fixed while the content scrolls under it, and turns `surface-container` once
+ *   there is content beneath. With `viewport-fit=cover` in the viewport meta tag, the dialog keeps
+ *   its content inside the safe areas (`env(safe-area-inset-*)`). With
+ *   `interactive-widget=resizes-content`, it shrinks above the on-screen keyboard; otherwise the
+ *   browser pans to the focused field.
  *
  * Native props and `ref` reach the `<dialog>`; so do `className` and `style` (it is the visible
  * container). Default width 312 px (`--mk-dialog-width`), between 280 and 560.
@@ -141,6 +195,7 @@ export function Dialog({
   onClose,
   closeOnScrimClick = true,
   alert = false,
+  view = 'basic',
   className,
   children,
   ref,
@@ -153,7 +208,7 @@ export function Dialog({
   // El ciclo de vida modal (showModal, Escape, scrim, Tab, salida animada, devolución del foco)
   // es la base común de src/internal/modal-dialog.ts (ADR-0025).
   // Controlado: Escape, el scrim y el cierre nativo piden cerrar con su motivo (ADR-0034).
-  const { setRef, dialogProps } = useModalDialog({
+  const { setRef, requestClose, dialogProps } = useModalDialog<'close-button'>({
     open,
     onRequestClose: onClose,
     closeOnScrimClick,
@@ -178,8 +233,10 @@ export function Dialog({
       supportingId: `${generatedId}supporting`,
       setHeadlineId,
       setSupportingId,
+      requestClose,
     }),
-    [generatedId],
+    // requestClose cambia con onClose.
+    [generatedId, onClose],
   )
 
   const labelledBy = props['aria-labelledby'] ?? headlineId
@@ -193,6 +250,7 @@ export function Dialog({
         {...dialogProps}
         ref={setRef}
         className={cx('mk-dialog', className)}
+        data-view={view === 'basic' ? undefined : view}
         aria-labelledby={labelledBy || undefined}
         aria-describedby={describedBy || undefined}
       >
@@ -248,4 +306,35 @@ export function DialogSupporting({ id, className, ...props }: DialogSupportingPr
   const ctx = useDialog('DialogSupporting')
   const ownId = useRegisteredId(id, ctx.supportingId, ctx.setSupportingId)
   return <div {...props} id={ownId} className={cx('mk-dialog-supporting', className)} />
+}
+
+export interface DialogCloseProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {
+  /** The button's accessible name (its `aria-label`). Defaults to "Close". */
+  label?: string | undefined
+  'aria-label'?: never
+  /** Ref to the `<button>`. */
+  ref?: Ref<HTMLButtonElement> | undefined
+}
+
+/**
+ * Close button (standard icon button with `close`, `on-surface`), the first item of a full-screen
+ * dialog's `DialogHeader`. It asks the `Dialog` to close (`onClose('close-button')`), unless its own
+ * `onClick` calls `preventDefault()`. Like every close request, the app can refuse it, for example to
+ * ask before discarding a form with changes.
+ */
+export function DialogClose({ label = dialogStrings.closeLabel, className, onClick, ...props }: DialogCloseProps) {
+  const ctx = useDialog('DialogClose')
+  return (
+    <IconButton
+      {...props}
+      label={label}
+      className={cx('mk-dialog-close', className)}
+      onClick={(e) => {
+        onClick?.(e)
+        if (!e.defaultPrevented) ctx.requestClose('close-button')
+      }}
+    >
+      <CloseIcon />
+    </IconButton>
+  )
 }

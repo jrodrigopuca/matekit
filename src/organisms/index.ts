@@ -1,18 +1,23 @@
 export {
   Dialog,
+  DialogClose,
   DialogHeadline,
   DialogSupporting,
+  type DialogCloseProps,
   type DialogHeadlineProps,
   type DialogSupportingProps,
   type DialogCloseReason,
+  type DialogView,
   type DialogProps,
 } from './Dialog/Dialog.tsx'
 export {
   DialogActions,
   DialogContent,
+  DialogHeader,
   DialogIcon,
   type DialogActionsProps,
   type DialogContentProps,
+  type DialogHeaderProps,
   type DialogIconProps,
 } from './Dialog/DialogSlots.tsx'
 export {

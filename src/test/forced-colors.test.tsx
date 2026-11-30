@@ -40,6 +40,8 @@ import {
   CircularProgressIndicator,
   Shape,
   Dialog,
+  DialogClose,
+  DialogHeader,
   EditIcon,
   ExtendedFab,
   Fab,
@@ -416,6 +418,25 @@ describe('Dialog', () => {
     const d = style(q(c, 'dialog'))
     expect(d.outlineStyle).toBe('solid')
     expect(d.outlineColor).toBe(systemColor('CanvasText'))
+  })
+
+  // El color al desplazar desaparece (el fondo se fuerza): un borde CanvasText separa la cabecera.
+  test('pantalla completa: la cabecera queda en Canvas, con un borde inferior CanvasText', async () => {
+    const c = await render(
+      <Dialog open view="full-screen">
+        <DialogHeader>
+          <DialogClose />
+          <DialogHeadline>Título</DialogHeadline>
+        </DialogHeader>
+        <DialogContent>{Array.from({ length: 60 }, (_, i) => <p key={i}>Línea {i + 1}</p>)}</DialogContent>
+      </Dialog>,
+    )
+    const h = q(c, '.mk-dialog-header')
+    q(c, '.mk-dialog-content').scrollTop = 300
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    expect(style(h).borderBottomStyle).toBe('solid')
+    expect(style(h).borderBottomColor).toBe(systemColor('CanvasText'))
+    expect(style(h).backgroundColor).toBe(systemColor('Canvas'))
   })
 })
 

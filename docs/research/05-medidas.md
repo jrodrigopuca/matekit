@@ -259,6 +259,9 @@ Jetpack Compose, junto con el color de los iconos (ver
   Son botones Text Small.
 - Diálogo con lista: el título lleva relleno 24 en los cuatro lados; las acciones, 16 a la
   izquierda. La lista usa elementos de lista "baseline" de 56–57 de alto.
+- Pantalla completa (buscado el 2026-11-29): la página Dialogs solo trae `Basic dialog`,
+  `List dialog`, `Scrollable list dialog` y `XR/XR Dialog`. El kit no dibuja el diálogo a pantalla
+  completa: sus medidas salen de Compose y de la guía de Material.
 
 ## Menu
 

@@ -356,6 +356,45 @@ relleno vertical y sigue midiendo 88.
 |---|---|---|---|
 | Alineación con icono | "Con icono, todo el contenido se centra" | Se centran el icono y el título; el texto sigue al inicio (`Alignment.Start` en `AlertDialog.kt`; `@material/web` centra solo el título) | **Icono y título centrados, texto al inicio**: dos fuentes contra una, y un párrafo centrado se lee peor. El kit no distingue texto de una línea y de varias; puede que "todo" se refiera al bloque superior. |
 
+## Dialog a pantalla completa
+
+Buscado el 2026-11-30 (ítem 24b del plan, ADR-0041). **Compose no lo implementa:** en
+`compose/material3/material3` no hay `FullScreenDialog` ni `FullScreenDialogTokens` (tampoco en el
+historial de `tokens/`), los samples (`AlertDialogSamples.kt`) no tienen un diálogo a pantalla completa ni
+usan `DialogProperties(usePlatformDefaultWidth = false)`, y `tokens/DialogTokens.kt` (commit `76990c62ac`,
+2026-11-24) es solo el básico. El kit tampoco lo dibuja (`05-medidas.md` § Dialog). Por eso la fuente de
+medidas son los tokens oficiales de Material que publica `@material/web`:
+`tokens/versions/latest/sass/_md-comp-full-screen-dialog.scss` (commit `763a97326f`, 2026-04-06, "Google
+Material 3 34.0.21", contexto web).
+
+| Dato | Token (`md.comp.full-screen-dialog.*`) | Uso en matekit |
+|---|---|---|
+| Contenedor `surface`, elevación 0, forma `corner-none` | `container.color`, `container.elevation`, `container.shape` | igual |
+| Cabecera de **56** en `surface` | `header.container.height`, `header.container.color` | igual |
+| Cabecera al desplazar: `surface-container`, elevación Level2 | `header.on-scroll.container.color`, `header.on-scroll.container.elevation` | el color sí, en los primeros 16 px de desplazamiento; la sombra no (ver conflictos) |
+| Icono de la cabecera de **24** en `on-surface` | `header.icon.size`, `header.icon.color` | `DialogClose` |
+| Título Title Large en `on-surface` | `header.headline.*` | `DialogHeadline` dentro de `DialogHeader` |
+| Acción Label Large en `primary` (estados en `primary`) | `header.action.*` | un `Button` `text` (mismos colores) |
+| Divisor de 1 en `surface-variant` | `with-divider.divider.*` (obsoleto: "use the standalone divider") | no se dibuja; la app puede poner un `Divider` |
+| Barra de acciones de 56 | `action-bar.*` (marcados "should not have been created") | no se usa |
+
+Uso (tercera fuente): MDC-Android `docs/components/Dialog.md` (anatomía: contenedor, cabecera, icono de
+cerrar, título, botón de texto, divisor opcional; "There is no specific Material implementation of a
+full-screen dialog"; "the only dialogs over which other dialogs can appear") y la guía de Android "Show a
+dialog fullscreen or as an embedded fragment" (pantalla completa en pantallas chicas y diálogo en las
+grandes; transición `TRANSIT_FRAGMENT_OPEN`). La guía de m3.material.io no se pudo leer (sin JavaScript solo
+entrega el título).
+
+### Conflictos y decisiones
+
+| Tema | Fuentes | Decisión |
+|---|---|---|
+| Alto de la barra | Token de la cabecera: 56. TopAppBar small (`AppBarSmallTokens.kt`, kit): 64 | 56: es otra barra (`DialogHeader`), no la TopAppBar (ADR-0041) |
+| Sombra al desplazar | Token: Level2. Compose no pinta sombra en la TopAppBar al desplazar (solo el color) | sin sombra, como la TopAppBar de matekit |
+| Rellenos de la cabecera y del contenido | No los da ninguna fuente leída | cerrar a 8 (área de 48 a 4, como el small del kit), título a 56, acción con 12 al final, contenido 8 más abajo de la barra y 24 a los lados como el básico: decisiones propias |
+| Presentación en ventanas grandes (`view="auto"`) | Android: diálogo en pantallas grandes, sin decir cuál | básico con la misma cabecera, 560 de ancho por defecto (decisión propia, confirmada por el autor); compacta = menos de 600 de ancho o de 480 de alto, como el NavigationSuite |
+| Movimiento | Sin dato de M3 leído; Android abre la pantalla completa con la transición de fragmento | entra desde abajo (`translate: 0 100%`), con fundido; reducido, solo fundido: decisión propia |
+
 ## Menu
 
 Leído el 2026-11-24: `tokens/StandardMenuTokens.kt`, `tokens/VibrantMenuTokens.kt` y

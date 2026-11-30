@@ -39,7 +39,9 @@ import {
   RadioGroup,
   RadioGroupLabel,
   Dialog,
+  DialogClose,
   DialogContent,
+  DialogHeader,
   DialogHeadline,
   IconButton,
   LoadingIndicator,
@@ -624,6 +626,37 @@ for (const scheme of SCHEMES) {
       )
       expect(textContrast(q(c, '.mk-dialog-headline'))).toBeGreaterThanOrEqual(TEXT)
       expect(textContrast(q(c, '.mk-dialog-content'))).toBeGreaterThanOrEqual(TEXT)
+    })
+
+    // Pantalla completa: la cabecera en reposo (surface) y con contenido debajo (surface-container).
+    test('Dialog a pantalla completa: cerrar, título y acción sobre la cabecera, plana y desplazada', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <Dialog open view="full-screen">
+            <DialogHeader>
+              <DialogClose />
+              <DialogHeadline>Título</DialogHeadline>
+              <Button variant="text">Guardar</Button>
+            </DialogHeader>
+            <DialogContent>
+              {Array.from({ length: 60 }, (_, i) => <p key={i}>Línea {i + 1}</p>)}
+            </DialogContent>
+          </Dialog>
+        </Themed>,
+      )
+      const check = () => {
+        expect(textContrast(q(c, '.mk-dialog-headline'))).toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(c, '.mk-dialog-header .mk-button'))).toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(c, '.mk-dialog-content p'))).toBeGreaterThanOrEqual(TEXT)
+        const close = q(c, '.mk-dialog-close svg')
+        expect(contrastRatio(cs(close).color, effectiveBackground(close))).toBeGreaterThanOrEqual(NON_TEXT)
+      }
+      check()
+      const header = q(c, '.mk-dialog-header')
+      const flat = cs(header).backgroundColor
+      q(c, '.mk-dialog-content').scrollTop = 300
+      await expect.poll(() => cs(header).backgroundColor).not.toBe(flat)
+      check()
     })
 
     for (const layout of ['vertical', 'horizontal'] as const) {

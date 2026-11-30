@@ -42,7 +42,9 @@ import {
   RadioGroupLabel,
   Dialog,
   DialogActions,
+  DialogClose,
   DialogContent,
+  DialogHeader,
   DialogHeadline,
   DialogIcon,
   DialogSupporting,
@@ -872,6 +874,47 @@ describe('Accesibilidad automática (axe-core)', () => {
           </Themed>,
         )
         expect(await a11yViolations(c)).toEqual([])
+      })
+    }
+  }
+
+  // Pantalla completa: cabecera (cerrar, título, acción) y un formulario que se desplaza; también el
+  // `auto` en una ventana ancha (básico con la misma cabecera).
+  for (const theme of THEMES) {
+    for (const view of ['full-screen', 'auto'] as const) {
+      test(`Dialog a pantalla completa (${view === 'full-screen' ? 'siempre' : 'auto, ventana ancha'}), tema ${theme === 'light' ? 'claro' : 'oscuro'}`, async () => {
+        if (view === 'auto') {
+          await page.viewport(1024, 800)
+          await expect.poll(() => window.innerWidth).toBe(1024)
+        }
+        try {
+          const c = await render(
+            <Themed theme={theme}>
+              <Dialog open view={view}>
+                <DialogHeader>
+                  <DialogClose />
+                  <DialogHeadline>Nuevo evento</DialogHeadline>
+                  <Button variant="text">Guardar</Button>
+                </DialogHeader>
+                <DialogContent>
+                  {Array.from({ length: 20 }, (_, i) => (
+                    <p key={i}>
+                      <label>
+                        Campo {i + 1} <input />
+                      </label>
+                    </p>
+                  ))}
+                </DialogContent>
+              </Dialog>
+            </Themed>,
+          )
+          expect(await a11yViolations(c)).toEqual([])
+        } finally {
+          if (view === 'auto') {
+            await page.viewport(414, 896)
+            await expect.poll(() => window.innerWidth).toBe(414)
+          }
+        }
       })
     }
   }

@@ -347,6 +347,9 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     `light-dark()` no se recalcula al cambiar el tema: registrar el color con `@property` y sintaxis
     `<color>`. Una animación de `opacity` vuelve al elemento un contexto de apilado que, por orden en
     el árbol, tapa a un hermano posicionado anterior (`z-index` en los ítems de grilla lo ordena).
+    Entre hermanos (Dialog a pantalla completa, comprobado el 2026-11-30 en los tres): `timeline-scope`
+    en el padre y `scroll-timeline` con nombre en el hermano que se desplaza (`DialogContent`) tiñen la
+    cabecera, que no es su ancestro.
   - Grilla con filas `auto` e ítems que las abarcan (TopAppBar, comprobado en Chrome el 2026-11-26):
     un ítem de 48 sobre dos filas `auto` (28 y 0) las dejó en 28 y 24; con filas `minmax(0, 1fr)`
     arriba y abajo y `min-block-size`, el centrado da lo esperado. Un ítem que abarca columnas

@@ -8,6 +8,7 @@
 import { fabMenuStrings, type FabMenuStrings } from '../organisms/FabMenu/strings.ts'
 import { inputChipStrings, type InputChipStrings } from '../molecules/Chip/strings.ts'
 import { bottomSheetStrings, type BottomSheetStrings } from '../organisms/BottomSheet/strings.ts'
+import { dialogStrings, type DialogStrings } from '../organisms/Dialog/strings.ts'
 import { modalNavigationRailStrings, type ModalNavigationRailStrings } from '../organisms/NavigationRail/strings.ts'
 import { searchStrings, type SearchStrings } from '../organisms/Search/strings.ts'
 import { sideSheetStrings, type SideSheetStrings } from '../organisms/SideSheet/strings.ts'
@@ -17,6 +18,7 @@ import { splitButtonStrings, type SplitButtonStrings } from '../organisms/SplitB
 /** The texts of every component, grouped by component; each key is named after the prop that changes it. */
 export interface MatekitStrings {
   bottomSheet: BottomSheetStrings
+  dialog: DialogStrings
   fabMenu: FabMenuStrings
   inputChip: InputChipStrings
   modalNavigationRail: ModalNavigationRailStrings
@@ -37,6 +39,7 @@ export interface MatekitStrings {
  */
 export const defaultStrings: MatekitStrings = {
   bottomSheet: bottomSheetStrings,
+  dialog: dialogStrings,
   fabMenu: fabMenuStrings,
   inputChip: inputChipStrings,
   modalNavigationRail: modalNavigationRailStrings,

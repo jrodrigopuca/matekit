@@ -27,13 +27,48 @@
    llama a close(). La salida no puede ser
    solo CSS (transition-behavior: allow-discrete con display y overlay): `overlay` no existe
    en Safari ni en Firefox, y sin él el diálogo sale de la capa superior (top layer) y pierde
-   el ::backdrop en el primer cuadro de la salida. */
+   el ::backdrop en el primer cuadro de la salida.
+
+   Pantalla completa (ítem 24b, actualización del ADR-0025): el kit no la dibuja
+   (docs/research/05-medidas.md § Dialog) y Compose no la implementa (ni FullScreenDialog ni
+   FullScreenDialogTokens en material3). Las medidas y colores salen de los tokens oficiales
+   md.comp.full-screen-dialog que publica @material/web (tokens/versions/latest/sass/
+   _md-comp-full-screen-dialog.scss, commit 763a97326f, 2026-04-06, Material 3 34.0.21): contenedor
+   Surface, sin forma (corner-none) ni elevación; cabecera de 56 en Surface que pasa a Surface
+   Container al desplazar (on-scroll), icono de 24 en On Surface, título Title Large en On Surface y
+   acción Label Large en Primary (un Button text). Material lo usa en ventanas compactas
+   (MDC-Android docs/components/Dialog.md y la guía de Android "Show a dialog fullscreen or as an
+   embedded fragment": pantalla completa en pantallas chicas, diálogo en las grandes). Ver
+   docs/research/07-jetpack-compose.md § Dialog a pantalla completa.
+
+   Las reglas de pantalla completa se escriben dos veces (siempre, y `auto` dentro de la media
+   query de ventana compacta): una media query no entra en un selector. Son solo variables y la caja,
+   así la copia es corta. */
+
+/* Fondo de la cabecera, registrado como <color> (fuera de las capas): la animación por
+   desplazamiento interpola el color ya resuelto y se recalcula al cambiar el tema (con un var() de un
+   token light-dark() sin registrar, Chrome conservaba el del tema anterior; ver TopAppBar). */
+@property --_dialog-header-flat {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --_dialog-header-scrolled {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
 
 @layer matekit.components {
   .mk-dialog {
     --_scrim: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
     /* Desplazamiento de entrada y salida, como el "slide" de @material/web. */
     --_offset: 0 -48px;
+    /* La cabecera (DialogHeader) no cambia de color en el diálogo básico: el título fijo del básico
+       tampoco lo hace. Pantalla completa los cambia por los de la cabecera de Material. */
+    --_header-flat: transparent;
+    --_header-scrolled: transparent;
 
     box-sizing: border-box;
     width: var(--mk-dialog-width, 312px);
@@ -45,6 +80,8 @@
     border: none;
     border-radius: var(--md-sys-shape-corner-extra-large);
     background-color: var(--md-sys-color-surface-container-high);
+    /* La línea de tiempo del desplazamiento del contenido, visible para la cabecera (hermana). */
+    timeline-scope: --mk-dialog-content;
     box-shadow: none;
     color: var(--md-sys-color-on-surface);
     overflow: hidden;
@@ -95,14 +132,6 @@
     background-color: transparent;
     transition-duration: var(--md-sys-motion-spring-fast-effects-duration);
     transition-timing-function: var(--md-sys-motion-spring-fast-effects-easing);
-  }
-
-  /* Movimiento reducido: solo fundido, sin desplazamiento (los resortes spatial ya valen 0,
-     pero sin esto la salida saltaría 48 px antes de desvanecerse). */
-  @media (prefers-reduced-motion: reduce) {
-    .mk-dialog {
-      --_offset: none;
-    }
   }
 
   /* La página de fondo no se desplaza mientras hay un diálogo modal. Al cerrarse, :has() deja
@@ -201,12 +230,164 @@
     margin-bottom: 0;
   }
 
+  /* --- Cabecera (DialogHeader) ---
+     56 de alto (header.container.height). Cerrar a 8 del borde (el icon button mide 40; su área
+     de 48 empieza a 4, como el small de la TopAppBar: relleno 4) y el título a 56 del borde (4 de
+     separación tras el área de 48). La acción de confirmar, al final con 12 de relleno. */
+  .mk-dialog:has(> .mk-dialog-header) {
+    padding-top: 0;
+  }
+
+  .mk-dialog-header {
+    --_dialog-header-flat: var(--_header-flat);
+    --_dialog-header-scrolled: var(--_header-scrolled);
+
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--md-sys-space-50);
+    box-sizing: border-box;
+    min-block-size: 56px;
+    padding-inline: var(--md-sys-space-50) var(--md-sys-space-150);
+    background-color: var(--_dialog-header-flat);
+  }
+
+  .mk-dialog-header > .mk-dialog-close {
+    --mk-icon-button-color: var(--md-sys-color-on-surface);
+
+    flex-shrink: 0;
+    margin-inline: var(--md-sys-space-50);
+  }
+
+  /* El título de la cabecera: Title Large (header.headline), al inicio, en las líneas que necesite
+     (sin recortar: a 320 px o con letra grande se lee entero, WCAG 1.4.10). */
+  .mk-dialog-header > .mk-dialog-headline {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: var(--md-sys-space-150) 0;
+    overflow-wrap: anywhere;
+    text-align: start;
+    font-family: var(--md-sys-typescale-title-large-font);
+    font-size: var(--md-sys-typescale-title-large-size);
+    line-height: var(--md-sys-typescale-title-large-line-height);
+    font-weight: var(--md-sys-typescale-title-large-weight);
+    letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  }
+  /* Sin botón de cerrar, el título no queda pegado al borde: 24, como el diálogo básico. */
+  .mk-dialog-header > .mk-dialog-headline:first-child {
+    padding-inline-start: var(--md-sys-space-250);
+  }
+  .mk-dialog-header > :not(.mk-dialog-close, .mk-dialog-headline) {
+    flex-shrink: 0;
+  }
+  /* El contenido bajo la cabecera empieza 8 más abajo: sin eso la etiqueta de un campo outlined
+     (que sobresale del borde) tocaría la barra. La guía no da el valor; es una decisión propia. */
+  .mk-dialog-header + .mk-dialog-content {
+    padding-block-start: var(--md-sys-space-100);
+  }
+
+  /* El contenido declara su línea de tiempo con nombre; la cabecera cambia de color en los primeros
+     16 px de desplazamiento (como el small de la TopAppBar). Sin desplazamiento posible la línea de
+     tiempo está inactiva y la cabecera queda en su color plano. Dentro de @supports: un motor sin
+     animaciones por desplazamiento la correría como una animación de 0 s y la dejaría tintada. */
+  .mk-dialog-content {
+    scroll-timeline: --mk-dialog-content block;
+  }
+
+  @keyframes mk-dialog-header-tint {
+    from {
+      background-color: var(--_dialog-header-flat);
+    }
+    to {
+      background-color: var(--_dialog-header-scrolled);
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .mk-dialog-header {
+      animation: mk-dialog-header-tint linear both;
+      animation-timeline: --mk-dialog-content;
+      animation-range: 0 16px;
+    }
+  }
+
+  /* `auto` en una ventana ancha es un diálogo básico con la cabecera: el formulario o la tarea
+     larga que justifica la pantalla completa necesita lugar, así que su ancho por defecto es el
+     máximo del básico (560, DialogMaxWidth de Compose) en vez de 312. */
+  .mk-dialog[data-view='auto'] {
+    width: var(--mk-dialog-width, 560px);
+  }
+
+  /* --- Pantalla completa (view="full-screen") ---
+     Llena la ventana: el bloque que contiene a un <dialog> modal es la ventana (position: fixed), así
+     que 100 % sigue al viewport de diseño, también cuando el teclado lo achica
+     (interactive-widget=resizes-content). Sin scrim (el diálogo tapa todo), entra desde abajo y
+     guarda el contenido dentro de las áreas seguras (con viewport-fit=cover; sin eso env() vale 0). */
+  .mk-dialog[data-view='full-screen'] {
+    --_scrim: transparent;
+    --_offset: 0 100%;
+    --_header-flat: var(--md-sys-color-surface);
+    --_header-scrolled: var(--md-sys-color-surface-container);
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-radius: var(--md-sys-shape-corner-none);
+    background-color: var(--md-sys-color-surface);
+  }
+
+  /* `auto`: lo mismo solo en una ventana compacta: menos de 600 de ancho (la clase de ancho de
+     Material) o menos de 480 de alto (un teléfono acostado), los mismos cortes que el
+     NavigationSuite (ADR-0029), así una ventana que muestra la barra de navegación también muestra
+     el diálogo a pantalla completa. */
+  @media (width < 37.5rem), (height < 30rem) {
+    .mk-dialog[data-view='auto'] {
+      --_scrim: transparent;
+      --_offset: 0 100%;
+      --_header-flat: var(--md-sys-color-surface);
+      --_header-scrolled: var(--md-sys-color-surface-container);
+
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      border-radius: var(--md-sys-shape-corner-none);
+      background-color: var(--md-sys-color-surface);
+    }
+  }
+
+  /* Movimiento reducido: solo fundido, sin desplazamiento (los resortes spatial ya valen 0,
+     pero sin esto la salida saltaría 48 px, o la pantalla entera, antes de desvanecerse). Después
+     de pantalla completa y con su especificidad, para ganarle a su desplazamiento. */
+  @media (prefers-reduced-motion: reduce) {
+    .mk-dialog,
+    .mk-dialog[data-view] {
+      --_offset: none;
+    }
+  }
+
   /* --- Alto contraste (forced-colors) ---
      El diálogo se distingue de la página solo por su fondo, que el navegador fuerza al mismo
      color que la página. Un contorno CanvasText marca su borde. */
   @media (forced-colors: active) {
     .mk-dialog {
       outline: 1px solid CanvasText;
+    }
+    /* El cambio de color al desplazar desaparece (el fondo se fuerza a Canvas): un borde inferior
+       separa la cabecera del contenido, siempre. Sin la animación, que en un motor que no fuerza los
+       colores le ganaría a la declaración. */
+    .mk-dialog-header {
+      animation: none;
+      background-color: Canvas;
+      border-block-end: 1px solid CanvasText;
     }
   }
 }
