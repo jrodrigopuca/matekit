@@ -37,6 +37,9 @@ import {
   Button,
   CancelIcon,
   Checkbox,
+  CheckboxGroup,
+  CheckboxGroupLabel,
+  CheckboxGroupSupporting,
   RadioButton,
   RadioGroup,
   RadioGroupLabel,
@@ -72,7 +75,9 @@ import {
   StarIcon,
   Switch,
   Slider,
+  SliderLabel,
   RangeSlider,
+  RangeSliderLabel,
   RangeSliderStart,
   RangeSliderEnd,
   TextField,
@@ -139,6 +144,7 @@ import {
   FabMenuContent,
   FabMenuItem,
   FabMenuTrigger,
+  ToolbarDock,
   ToolbarLayout,
   TopAppBar,
   TopAppBarActions,
@@ -221,6 +227,9 @@ const GALLERIES: Record<string, ReactNode> = {
       {(['filled', 'tonal', 'outlined', 'elevated', 'text'] as const).map((v) => (
         <Button key={`${v}-link`} variant={v} href={`#${v}`}>{v} enlace</Button>
       ))}
+      {(['filled', 'tonal', 'outlined', 'elevated', 'text'] as const).map((v) => (
+        <Button key={`${v}-error`} variant={v} color="error">{v} error</Button>
+      ))}
     </>
   ),
   IconButton: (
@@ -264,6 +273,18 @@ const GALLERIES: Record<string, ReactNode> = {
       <Checkbox indeterminate>Indeterminado</Checkbox>
       <Checkbox error>Con error</Checkbox>
       <Checkbox disabled defaultChecked>Deshabilitado</Checkbox>
+      <CheckboxGroup error>
+        <CheckboxGroupLabel>Cuentas que avisan</CheckboxGroupLabel>
+        <Checkbox>Trabajo</Checkbox>
+        <Checkbox>Casa</Checkbox>
+        <CheckboxGroupSupporting>Elegí al menos una</CheckboxGroupSupporting>
+      </CheckboxGroup>
+      <CheckboxGroup disabled orientation="horizontal">
+        <CheckboxGroupLabel>Días</CheckboxGroupLabel>
+        <Checkbox defaultChecked>Lunes</Checkbox>
+        <Checkbox>Martes</Checkbox>
+        <CheckboxGroupSupporting>Deshabilitado</CheckboxGroupSupporting>
+      </CheckboxGroup>
     </>
   ),
   RadioButton: (
@@ -305,6 +326,17 @@ const GALLERIES: Record<string, ReactNode> = {
       <RangeSlider defaultValue={[30, 60]} disabled orientation="vertical">
         <RangeSliderStart aria-label="Desde" />
         <RangeSliderEnd aria-label="Hasta" />
+      </RangeSlider>
+      <Slider defaultValue={50}>
+        <SliderLabel>Con etiqueta</SliderLabel>
+      </Slider>
+      <Slider disabled defaultValue={50}>
+        <SliderLabel>Con etiqueta deshabilitado</SliderLabel>
+      </Slider>
+      <RangeSlider defaultValue={[20, 40]}>
+        <RangeSliderLabel>Horas</RangeSliderLabel>
+        <RangeSliderStart aria-label="Desde la hora" />
+        <RangeSliderEnd aria-label="Hasta la hora" />
       </RangeSlider>
     </>
   ),
@@ -355,6 +387,17 @@ const GALLERIES: Record<string, ReactNode> = {
           </NavigationBarItem>
         </NavigationBar>
       ))}
+      <NavigationBar labels="hidden" aria-label="Solo iconos">
+        <NavigationBarItem href="#inicio" current>
+          <NavigationBarItemIcon><HomeIcon filled /></NavigationBarItemIcon>
+          <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
+        </NavigationBarItem>
+        <NavigationBarItem href="#favoritos">
+          <NavigationBarItemIcon><StarIcon /></NavigationBarItemIcon>
+          <NavigationBarItemLabel>Favoritos</NavigationBarItemLabel>
+          <Badge label="3 nuevos">3</Badge>
+        </NavigationBarItem>
+      </NavigationBar>
     </>
   ),
   NavigationRail: (
@@ -847,6 +890,13 @@ const GALLERIES: Record<string, ReactNode> = {
           <Button selected>Vista</Button>
         </Toolbar>
       ))}
+      <ToolbarDock>
+        <Button variant="tonal" size="sm">Mensajes nuevos</Button>
+        <Toolbar label="Redactar" variant="docked">
+          <IconButton label="Adjuntar"><EditIcon /></IconButton>
+          <Button>Enviar</Button>
+        </Toolbar>
+      </ToolbarDock>
       <ToolbarLayout>
         <Toolbar label="Formato" color="vibrant">
           <IconButton label="Negrita" selected><EditIcon /></IconButton>

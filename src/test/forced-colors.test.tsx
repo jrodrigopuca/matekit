@@ -31,6 +31,9 @@ import {
   NavigationSuiteItemIcon,
   NavigationSuiteItemLabel,
   Checkbox,
+  CheckboxGroup,
+  CheckboxGroupLabel,
+  CheckboxGroupSupporting,
   Divider,
   DividerSubhead,
   RadioButton,
@@ -66,6 +69,7 @@ import {
   StarIcon,
   Switch,
   Slider,
+  SliderLabel,
   RangeSlider,
   RangeSliderStart,
   RangeSliderEnd,
@@ -170,9 +174,12 @@ describe('Button e IconButton', () => {
         <Button className="filled">F</Button>
         <Button variant="text" className="text">T</Button>
         <IconButton label="s" className="std"><StarIcon /></IconButton>
+        <Button variant="outlined" color="error" className="error">E</Button>
       </div>,
     )
-    for (const sel of ['.filled', '.text', '.std']) {
+    // El destructivo (M23) se ve como cualquier botón: su contorno pintado a mano con error pasa a
+    // ButtonText (en WebKit, que no reemplaza, lo fuerza la regla de outline-color de button.css).
+    for (const sel of ['.filled', '.text', '.std', '.error']) {
       expect(style(q(c, sel)).outlineColor, sel).toBe(systemColor('ButtonText'))
       expect(style(q(c, sel)).outlineStyle, sel).toBe('solid')
       expect(style(q(c, sel)).outlineWidth, sel).toBe('1px')
@@ -284,6 +291,20 @@ describe('Checkbox', () => {
     expect(style(q(c, '.mk-checkbox-label')).color).toBe(systemColor('GrayText'))
     expect(style(q(c, '.mk-checkbox-label')).opacity).toBe('1')
   })
+
+  test('CheckboxGroup deshabilitado: título y ayuda en GrayText, sin opacidad', async () => {
+    const c = await render(
+      <CheckboxGroup disabled>
+        <CheckboxGroupLabel>Cuentas</CheckboxGroupLabel>
+        <Checkbox>Uno</Checkbox>
+        <CheckboxGroupSupporting>Ayuda</CheckboxGroupSupporting>
+      </CheckboxGroup>,
+    )
+    for (const sel of ['.mk-checkbox-group-label', '.mk-checkbox-group-supporting']) {
+      expect(style(q(c, sel)).color).toBe(systemColor('GrayText'))
+      expect(style(q(c, sel)).opacity).toBe('1')
+    }
+  })
 })
 
 describe('RadioButton', () => {
@@ -382,6 +403,23 @@ describe('Slider y RangeSlider', () => {
     expect(style(seg(c, 'inactive-end')).outlineColor).toBe(systemColor('GrayText'))
     expect(style(q(c, '.mk-slider-handle')).backgroundColor).toBe(systemColor('GrayText'))
     expect(style(q(seg(c, 'inactive-end'), '.mk-slider-mark')).backgroundColor).toBe(systemColor('GrayText'))
+  })
+
+  test('SliderLabel: CanvasText; deshabilitada, GrayText sin opacidad', async () => {
+    const c = await render(
+      <>
+        <Slider className="a" defaultValue={50}>
+          <SliderLabel>Sí</SliderLabel>
+        </Slider>
+        <Slider className="b" disabled defaultValue={50}>
+          <SliderLabel>No</SliderLabel>
+        </Slider>
+      </>,
+    )
+    // La habilitada la fuerza el navegador (WebKit no reemplaza colores: solo lo que matekit define).
+    if (autoForced) expect(style(q(c, '.a .mk-slider-label')).color).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.b .mk-slider-label')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.b .mk-slider-label')).opacity).toBe('1')
   })
 })
 

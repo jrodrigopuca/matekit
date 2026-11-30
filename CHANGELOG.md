@@ -9,12 +9,16 @@ changes, always listed here).
 
 API additions and accessibility fixes found by building an app with 0.1.1 (a port of Compose's Reply). Behavior
 changes, listed under Changed: snackbars now rise above a `NavigationSuite` bar by themselves; a text field inside
-a `Toolbar` now splits its Tab stops; and the unselected tonal toggle button changes color at medium and high
-contrast.
+a `Toolbar` now splits its Tab stops; the unselected tonal toggle button changes color at medium and high
+contrast; and a toolbar over the suite's bar no longer adds the bottom safe area.
 
 **Breaking (small):** `NavigationSuiteLayout` gains `'none'` and `--mk-navigation-suite-layout` can be `none`, so an
 exhaustive `switch` over the type, or CSS that treats anything but `bar` as the rail, needs the new case. In a
-`Toolbar` with a text field there are now several Tab stops (see Changed).
+`Toolbar` with a text field there are now several Tab stops (see Changed). `Button`'s `color` prop now only
+accepts `ButtonColor` (`'default'` or `'error'`) instead of the obsolete HTML `color` attribute, and
+`SnackbarActionProps` no longer accepts `color`. With a `SliderLabel` or `RangeSliderLabel`, `className` and `style`
+(and on `RangeSlider` the container props, `ref` and `role="group"`) move to a new outer element; without a label
+the DOM is unchanged.
 
 ### Added
 
@@ -55,6 +59,46 @@ exhaustive `switch` over the type, or CSS that treats anything but `bar` as the 
   replaces the title, the rest of a short link's name). A `<span>` by default, any element with `render`;
   `revealOnFocus` shows a skip link while it has focus.
 
+- **Mail and chat icons.** A new `Communication` group in the included set: `InboxIcon`, `MailIcon`, `DraftsIcon`,
+  `SendIcon`, `ReplyIcon`, `AttachFileIcon`, `ArticleIcon`, `ChatBubbleIcon`, `GroupIcon`, `PersonIcon` and
+  `ScheduleIcon` (47 icons in all), with their filled versions for the current destination (`reply` and
+  `attach_file` have none). `Icon` does not take `filled`: it cannot know the filled shape of an SVG of yours; the
+  Icons page shows a small component that takes `filled` and picks its path.
+- **`Button color="error"`** (type `ButtonColor`): the error color roles for a destructive action in any style:
+  filled `error`/`on-error`, tonal `error-container`/`on-error-container`, outlined, elevated and text with `error`
+  content (and the outlined border). Material 3 has no destructive button; this one is built only from the scheme's
+  error pairs, so it keeps contrast in every palette and level. Toggles keep their colors; disabled looks like any
+  disabled button.
+- **`Card render`:** render the card as another element for semantics, like `Stack`: `render={<article />}` for a
+  message in a thread or a post, `render={<li />}` for a card in a list. The card stays a surface (use
+  `CardPrimaryAction` for a link or button card). Its `ref` type widens to `Ref<HTMLDivElement> | Ref<HTMLElement>`.
+- **`--mk-list-item-avatar-size`:** another size for `ListItemLeading variant="avatar"` (40 px by default, the
+  kit's), set on the list, an item or a `SearchView`, such as 32 px for search suggestions. A `ListItemCheckbox`
+  inside follows it (its target is the whole avatar when it is smaller than 40 px).
+- **`LoadingIndicator size`** and the inherited **`--mk-loading-indicator-size`**: a number in px or any CSS
+  length; the shape scales and keeps the 38/48 proportion (Compose's `Modifier.size`). Defaults to 48 px.
+- **`ToolbarDock`:** the sticky container of a docked toolbar and of what goes right above it (suggested replies, a
+  "New messages" button), like the content of Compose's `Scaffold` `bottomBar` slot. Put it last in the scrolling
+  container with the `Toolbar variant="docked"` as its last child; with `scrollBehavior="exit-always"` the whole
+  dock hides.
+- **`NavigationBar labels="hidden"`** (type `NavigationBarLabels`): icons only, the 56 × 32 indicator centered in
+  the bar with either layout; each label stays as the accessible name (like `NavigationSuite labels="hidden"`).
+- **`SliderLabel` and `RangeSliderLabel`:** a visible label above the slider, like `TextFieldLabel`. `SliderLabel`
+  is a `<label>` for the native input and names it (it can replace `label`/`aria-label`); `RangeSliderLabel` names
+  the group. See the breaking note above for where `className` and `style` go.
+- **`CheckboxGroup`, `CheckboxGroupLabel`, `CheckboxGroupSupporting`:** a `<fieldset>` named by its legend and
+  described by its supporting text. `error` puts every checkbox inside in error (unless one sets its own) and the
+  supporting text in the error color; `disabled` disables them all; `orientation="horizontal"` lays them out in a
+  row. Each `Checkbox` keeps its own `checked`, and takes `error` from an enclosing group when it doesn't set one.
+- **`TextFieldTextarea maxRows`:** grows with its content from `rows` lines up to `maxRows`, then scrolls. CSS only
+  (`field-sizing: content`), so the server HTML already has the right height; a browser without it keeps `rows`.
+- **Docs:** dismissing an action snackbar on navigation with `show({ signal })` (one `AbortController` per visit to
+  the route); an "Attachments" recipe on the Chips page (`AssistChip` with `href` and `download`: there is no chip
+  without an action, Material and Compose define chips as interactive, so a read-only value is plain text or a
+  `List`); a text field without a visible label (`aria-label` and a placeholder); and a "Compact rows" recipe on the
+  Time picker page (a list item that opens `TimePickerDialog`, or a native time input in a `TextField`) instead of a
+  compact `TimeInput`, which Material 3 does not define.
+
 ### Changed
 
 - **Snackbars rise above a `NavigationSuite` bar and its `NavigationSuiteBarFab`.** Without
@@ -73,8 +117,20 @@ exhaustive `switch` over the type, or CSS that treats anything but `bar` as the 
   high contrast, instead of `secondary-container`: at those levels it was 1.4–2.5:1 from the selected one
   (`secondary`), with the same white text, so the selected segment was hard to tell apart. Now it is at least 7:1.
   Standard contrast keeps the kit's colors.
+- **No double bottom safe area over a `NavigationSuite` bar.** A docked toolbar no longer adds
+  `env(safe-area-inset-bottom)` when `--mk-navigation-suite-layout` is `bar` (the bar already does, as in Compose's
+  `NavigationSuiteScaffold`), and a floating toolbar keeps 16 px above the bar instead of 16 px plus the inset; beside
+  the rail, toolbars don't add the start inset. Inside a `<dialog>` or a popover they still do.
 - `NavigationSuiteHeader` JSDoc no longer says Compose leaves the primary action out of the bar: it puts it
   above the bar, which is `NavigationSuiteBarFab`.
+
+### Fixed
+
+- **The native `hidden` attribute hides a `NavigationSuite`** like `layout="none"` (its `display: flex` used to
+  win), with `:root` at `none`/`0px` and a `PaneScaffold` laid out as without a suite.
+- **Playwright's `click()` on a list item's control.** In a list item whose row is a `Switch`, `Checkbox` or
+  `RadioButton`, the pointer over the control now reaches its `<input>`; `click()` used to wait until its timeout on
+  "label intercepts pointer events" (no `force: true` needed now). The rest of the row still toggles it.
 
 ## [0.1.1] - 2026-11-30
 

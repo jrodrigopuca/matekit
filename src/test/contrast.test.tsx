@@ -34,6 +34,9 @@ import {
   NavigationSuiteItemIcon,
   NavigationSuiteItemLabel,
   Checkbox,
+  CheckboxGroup,
+  CheckboxGroupLabel,
+  CheckboxGroupSupporting,
   DividerSubhead,
   RadioButton,
   RadioGroup,
@@ -78,6 +81,7 @@ import {
   StarIcon,
   Switch,
   Slider,
+  SliderLabel,
   RangeSlider,
   RangeSliderStart,
   RangeSliderEnd,
@@ -208,12 +212,18 @@ for (const scheme of SCHEMES) {
           {(['filled', 'tonal', 'outlined', 'elevated', 'text'] as const).map((v) => (
             <Button key={`${v}-link`} variant={v} href={`#${v}`}>{v} enlace</Button>
           ))}
+          {(['filled', 'tonal', 'outlined', 'elevated', 'text'] as const).map((v) => (
+            <Button key={`${v}-error`} variant={v} color="error">{v} error</Button>
+          ))}
         </Themed>,
       )
       expect(c.querySelectorAll('a.mk-button')).toHaveLength(5)
       for (const b of c.querySelectorAll<HTMLElement>('.mk-button')) {
         expect(textContrast(b), `${b.textContent} (${b.dataset['variant']})`).toBeGreaterThanOrEqual(TEXT)
       }
+      // M23: el borde error del Outlined destructivo, que sí lo distingue del común, a 3:1 de la página.
+      const outlinedError = q(c, '.mk-button[data-color="error"][data-variant="outlined"]')
+      expect(contrastRatio(cs(outlinedError).outlineColor, effectiveBackground(q(c, 'main')))).toBeGreaterThanOrEqual(NON_TEXT)
     })
 
     // Chips: texto a 4,5:1 e iconos (inicio, marca, final y quitar) a 3:1 sobre el contenedor de
@@ -308,6 +318,15 @@ for (const scheme of SCHEMES) {
           <Checkbox className="off">Sin marcar</Checkbox>
           <Checkbox className="on" defaultChecked>Marcado</Checkbox>
           <Checkbox className="err" error>Error</Checkbox>
+          <CheckboxGroup className="g" error>
+            <CheckboxGroupLabel>Cuentas</CheckboxGroupLabel>
+            <Checkbox>Uno</Checkbox>
+            <CheckboxGroupSupporting>Elegí una</CheckboxGroupSupporting>
+          </CheckboxGroup>
+          <CheckboxGroup className="h">
+            <Checkbox>Uno</Checkbox>
+            <CheckboxGroupSupporting>Ayuda</CheckboxGroupSupporting>
+          </CheckboxGroup>
         </Themed>,
       )
       const surface = effectiveBackground(c.querySelector('main') as Element)
@@ -318,6 +337,9 @@ for (const scheme of SCHEMES) {
       const box = q(c, '.on .mk-checkbox-box')
       expect(contrastRatio(cs(box).backgroundColor, surface), 'relleno marcado').toBeGreaterThanOrEqual(NON_TEXT)
       expect(contrastRatio(cs(q(c, '.on .mk-checkbox-icon')).stroke, effectiveBackground(box)), 'marca').toBeGreaterThanOrEqual(NON_TEXT)
+      expect(textContrast(q(c, '.g .mk-checkbox-group-label')), 'título del grupo').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.g .mk-checkbox-group-supporting')), 'ayuda en error').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.h .mk-checkbox-group-supporting')), 'ayuda').toBeGreaterThanOrEqual(TEXT)
     })
 
     test('RadioButton: título del grupo, etiqueta, anillo sin seleccionar, anillo y punto seleccionados', async () => {
@@ -365,6 +387,9 @@ for (const scheme of SCHEMES) {
       const c = await render(
         <Themed scheme={scheme}>
           <Slider label="Volumen" className="s" step={25} ticks defaultValue={50} />
+          <Slider className="l" defaultValue={50}>
+            <SliderLabel>Etiqueta</SliderLabel>
+          </Slider>
           <RangeSlider className="r" defaultValue={[20, 80]}>
             <RangeSliderStart aria-label="Desde" />
             <RangeSliderEnd aria-label="Hasta" />
@@ -383,6 +408,7 @@ for (const scheme of SCHEMES) {
       }
       const active = q(c, '.s .mk-slider-segment[data-segment="active"]')
       expect(contrastRatio(cs(q(active, '.mk-slider-mark')).backgroundColor, effectiveBackground(active)), 'paso sobre la activa').toBeGreaterThanOrEqual(NON_TEXT)
+      expect(textContrast(q(c, '.l .mk-slider-label')), 'etiqueta (SliderLabel)').toBeGreaterThanOrEqual(TEXT)
     })
 
     for (const variant of ['filled', 'outlined'] as const) {

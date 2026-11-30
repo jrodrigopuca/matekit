@@ -517,7 +517,7 @@
     "Button": {
       "name": "Button",
       "summary": "Material 3 Expressive button.",
-      "description": "Material 3 Expressive button.\n\nIcons are passed as children, with no special props: the CSS gives them the button's size and\nspacing. With `href` or `render` it is a link that looks the same.\n\nCustomization with CSS variables (inherited; the Toolbar sets them for its buttons):\n`--mk-button-unselected-container`, `--mk-button-unselected-color`,\n`--mk-button-selected-container` and `--mk-button-selected-color` change the toggle colors of\nthe `filled` style (the default) when unselected and selected. Disabled keeps its own.\n`--mk-button-selected-round: 1` keeps the selected toggle round (in any style; by default it\nturns square).\n\n```tsx\n<Button>Save</Button>\n<Button variant=\"tonal\" size=\"md\"><svg …/>Create</Button>\n<Button variant=\"outlined\" selected={on} onClick={() => setOn(!on)}>Favorite</Button>\n<Button variant=\"text\" href=\"/orders/42\">View details</Button>\n<Button render={<Link href=\"/orders/42\" />}>View details</Button>\n```",
+      "description": "Material 3 Expressive button.\n\nIcons are passed as children, with no special props: the CSS gives them the button's size and\nspacing. With `href` or `render` it is a link that looks the same.\n\nCustomization with CSS variables (inherited; the Toolbar sets them for its buttons):\n`--mk-button-unselected-container`, `--mk-button-unselected-color`,\n`--mk-button-selected-container` and `--mk-button-selected-color` change the toggle colors of\nthe `filled` style (the default) when unselected and selected. Disabled keeps its own.\n`--mk-button-selected-round: 1` keeps the selected toggle round (in any style; by default it\nturns square).\n\n```tsx\n<Button>Save</Button>\n<Button variant=\"tonal\" size=\"md\"><svg …/>Create</Button>\n<Button variant=\"outlined\" selected={on} onClick={() => setOn(!on)}>Favorite</Button>\n<Button variant=\"text\" href=\"/orders/42\">View details</Button>\n<Button render={<Link href=\"/orders/42\" />}>View details</Button>\n<Button variant=\"text\" color=\"error\">Delete</Button>\n```",
       "client": false,
       "layer": "molecule",
       "file": "src/molecules/Button/Button.tsx",
@@ -605,6 +605,18 @@
             "'square'"
           ],
           "alias": "ButtonShape"
+        },
+        {
+          "name": "color",
+          "type": "ButtonColor",
+          "required": false,
+          "description": "Color role (`ButtonColor`): `error` for a destructive action. It applies to plain buttons and\nlinks; a toggle (`selected`) keeps its colors, and disabled looks like any disabled button.",
+          "default": "default",
+          "values": [
+            "'default'",
+            "'error'"
+          ],
+          "alias": "ButtonColor"
         },
         {
           "name": "children",
@@ -922,7 +934,8 @@
           "name": "error",
           "type": "boolean",
           "required": false,
-          "description": "Error state: error colors and `aria-invalid` on the input."
+          "description": "Error state: error colors and `aria-invalid` on the input. Inside a `CheckboxGroup`, it .",
+          "default": "the group's `error`"
         },
         {
           "name": "ref",
@@ -937,6 +950,99 @@
         "omit": [
           "type"
         ]
+      },
+      "cssVariables": []
+    },
+    "CheckboxGroup": {
+      "name": "CheckboxGroup",
+      "summary": "A titled group of checkboxes with supporting or error text: a `<fieldset>` (role `group`) named by its `CheckboxGroupLabel` and described by its `CheckboxGroupSupporting`.",
+      "description": "A titled group of checkboxes with supporting or error text: a `<fieldset>` (role `group`) named by\nits `CheckboxGroupLabel` and described by its `CheckboxGroupSupporting`. Each `Checkbox` keeps its\nown `checked`, `name` and `value`; the group adds the title, the description, `error` and\n`disabled`.\n\n```tsx\n<CheckboxGroup error={none}>\n  <CheckboxGroupLabel>Accounts that notify</CheckboxGroupLabel>\n  <Checkbox name=\"accounts\" value=\"work\" defaultChecked>Work</Checkbox>\n  <Checkbox name=\"accounts\" value=\"home\">Home</Checkbox>\n  <CheckboxGroupSupporting>{none ? 'Pick at least one account' : 'Where new mail alerts come from'}</CheckboxGroupSupporting>\n</CheckboxGroup>\n```\n\nIt needs a name: `CheckboxGroupLabel` as the first child, or `aria-label` / `aria-labelledby`.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/Checkbox/CheckboxGroup.tsx",
+      "element": "fieldset",
+      "props": [
+        {
+          "name": "error",
+          "type": "boolean",
+          "required": false,
+          "description": "Error state: every `Checkbox` inside takes the error look and `aria-invalid` (unless it sets its\nown `error`), and `CheckboxGroupSupporting` the error color. Put the message in the supporting\ntext."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disables every checkbox inside (the native `disabled` of the `<fieldset>`)."
+        },
+        {
+          "name": "orientation",
+          "type": "CheckboxGroupOrientation",
+          "required": false,
+          "description": "Layout of the checkboxes: a column or a row that wraps.",
+          "default": "vertical",
+          "values": [
+            "'vertical'",
+            "'horizontal'"
+          ],
+          "alias": "CheckboxGroupOrientation"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLFieldSetElement>",
+          "required": false,
+          "description": "Ref to the `<fieldset>`."
+        }
+      ],
+      "inherits": {
+        "element": "fieldset",
+        "attributes": "FieldsetHTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "CheckboxGroupLabel": {
+      "name": "CheckboxGroupLabel",
+      "summary": "Visible title of the group: a `<legend>`, which gives the `CheckboxGroup` its accessible name.",
+      "description": "Visible title of the group: a `<legend>`, which gives the `CheckboxGroup` its accessible name. Goes first.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/Checkbox/CheckboxGroup.tsx",
+      "element": "legend",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLLegendElement>",
+          "required": false,
+          "description": "Ref to the `<legend>`."
+        }
+      ],
+      "inherits": {
+        "element": "legend",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "CheckboxGroupSupporting": {
+      "name": "CheckboxGroupSupporting",
+      "summary": "Supporting text below the checkboxes (Body Small).",
+      "description": "Supporting text below the checkboxes (Body Small). It becomes the group's accessible description\n(`aria-describedby` on the `<fieldset>`). With `error` on the group it takes the error color: to\nshow the error message, change its content. Goes last.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/Checkbox/CheckboxGroup.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the `<div>`."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
       },
       "cssVariables": []
     },
@@ -1391,12 +1497,18 @@
     "TextFieldTextarea": {
       "name": "TextFieldTextarea",
       "summary": "Multi-line variant: a native `<textarea>` instead of the input.",
-      "description": "Multi-line variant: a native `<textarea>` instead of the input. The field grows with `rows`\n(defaults to 2) or with CSS (`field-sizing: content`, `resize`). Same label, placeholder and\naccessible association rules as `TextFieldInput`.",
+      "description": "Multi-line variant: a native `<textarea>` instead of the input. Its height is `rows` lines\n(defaults to 2); with `maxRows` it grows with the text up to that many lines. Same label,\nplaceholder and accessible association rules as `TextFieldInput`.\n\n```tsx\n<TextField>\n  <TextFieldTextarea aria-label=\"Message\" placeholder=\"Message\" rows={1} maxRows={5} />\n</TextField>\n```",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/TextField/TextField.tsx",
       "element": "textarea",
       "props": [
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false,
+          "description": "Grows with its content from `rows` lines up to this many, then scrolls (CSS\n`field-sizing: content`, no script: also right in the server HTML). In a browser without\n`field-sizing`, it keeps the height of `rows` and scrolls."
+        },
         {
           "name": "ref",
           "type": "Ref<HTMLTextAreaElement>",
@@ -1958,7 +2070,7 @@
     "LoadingIndicator": {
       "name": "LoadingIndicator",
       "summary": "Material 3 Expressive loading indicator: a shape that spins and morphs through seven shapes (indeterminate) or advances with `value` (determinate).",
-      "description": "Material 3 Expressive loading indicator: a shape that spins and morphs through seven shapes\n(indeterminate) or advances with `value` (determinate). It measures 48 × 48; set another size\nwith `width` and `height` in CSS and the shape scales.\n\nWith reduced motion (`prefers-reduced-motion: reduce`), the indeterminate one stays still on\nthe first shape, pulsing in opacity (the same activity signal as the indeterminate progress\nindicators); the determinate one stays still.\n\n```tsx\n<LoadingIndicator label=\"Loading messages\" />\n<LoadingIndicator contained label=\"Refreshing\" />\n<LoadingIndicator value={0.4} label=\"Uploading photo\" />\n```",
+      "description": "Material 3 Expressive loading indicator: a shape that spins and morphs through seven shapes\n(indeterminate) or advances with `value` (determinate). It measures 48 × 48; `size` (or the\ninherited `--mk-loading-indicator-size`) changes it and the shape scales, as `Modifier.size` does\nin Compose (a 32 px one next to a 32 px avatar, for a typing indicator).\n\nWith reduced motion (`prefers-reduced-motion: reduce`), the indeterminate one stays still on\nthe first shape, pulsing in opacity (the same activity signal as the indeterminate progress\nindicators); the determinate one stays still.\n\n```tsx\n<LoadingIndicator label=\"Loading messages\" />\n<LoadingIndicator contained label=\"Refreshing\" />\n<LoadingIndicator value={0.4} label=\"Uploading photo\" />\n<LoadingIndicator size={32} label=\"Ana is typing\" />\n```",
       "client": false,
       "layer": "molecule",
       "file": "src/molecules/LoadingIndicator/LoadingIndicator.tsx",
@@ -1990,6 +2102,12 @@
           "description": "Progress from 0 to 1 (clamped outside that range). Without `value`, the indicator is\nindeterminate: it spins and changes shape on its own. With `value`, it is determinate: it goes\nfrom the circle to the SoftBurst shape and turns half a revolution as it advances."
         },
         {
+          "name": "size",
+          "type": "number | string",
+          "required": false,
+          "description": "Size of the square, in px or any CSS length; the shape scales with it and keeps the kit's\nproportion (38 of 48). It sets `--mk-loading-indicator-size` on the element; without it, the\nvariable inherited from a container, or 48 px."
+        },
+        {
           "name": "ref",
           "type": "Ref<HTMLSpanElement>",
           "required": false,
@@ -2010,7 +2128,12 @@
           "children"
         ]
       },
-      "cssVariables": []
+      "cssVariables": [
+        {
+          "name": "--mk-loading-indicator-size",
+          "description": "It measures 48 × 48; `size` (or the inherited `--mk-loading-indicator-size`) changes it and the shape scales, as `Modifier.size` does in Compose (a 32 px one next to a 32 px avatar, for a typing indicator)."
+        }
+      ]
     },
     "LinearProgressIndicator": {
       "name": "LinearProgressIndicator",
@@ -2153,7 +2276,7 @@
     "Slider": {
       "name": "Slider",
       "summary": "Material 3 Expressive slider on a native, invisible `<input type=\"range\">` that covers the drawn control: keyboard, dragging, forms and screen readers are the browser's.",
-      "description": "Material 3 Expressive slider on a native, invisible `<input type=\"range\">` that covers the drawn\ncontrol: keyboard, dragging, forms and screen readers are the browser's.\n\nIt needs an accessible name: `label`, `aria-labelledby` or `aria-label`. The input props\n(`name`, `disabled`, `onChange`, `onInput`, `id`, `form`…) pass through as they are; `className`\nand `style` go to the container.\n\n```tsx\n<Slider label=\"Volume\" defaultValue={40} />\n<Slider label=\"Brightness\" value={v} onValueChange={setV} size=\"md\" />\n<Slider label=\"Balance\" min={-50} max={50} defaultValue={0} centered />\n<Slider label=\"Price\" step={10} ticks format={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} />\n```",
+      "description": "Material 3 Expressive slider on a native, invisible `<input type=\"range\">` that covers the drawn\ncontrol: keyboard, dragging, forms and screen readers are the browser's.\n\nIt needs an accessible name: a visible `SliderLabel` child, or `label`, `aria-labelledby` or\n`aria-label`. The input props (`name`, `disabled`, `onChange`, `onInput`, `id`, `form`…) pass\nthrough as they are; `className` and `style` go to the container (with a `SliderLabel`, to the\nelement that holds the label and the control).\n\n```tsx\n<Slider label=\"Volume\" defaultValue={40} />\n<Slider defaultValue={40}><SliderLabel>Volume</SliderLabel></Slider>\n<Slider label=\"Brightness\" value={v} onValueChange={setV} size=\"md\" />\n<Slider label=\"Balance\" min={-50} max={50} defaultValue={0} centered />\n<Slider label=\"Price\" step={10} ticks format={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} />\n```",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/Slider/Slider.tsx",
@@ -2251,6 +2374,12 @@
           "description": "Text of the value in the indicator and in `aria-valuetext`: a function or an\n`Intl.NumberFormat`. Without it, the plain number (and no `aria-valuetext`: the screen reader\nannounces the number)."
         },
         {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A `SliderLabel`: the visible label above the control, which names it. With it, `className` and\n`style` go to the outer element that holds the label and the control."
+        },
+        {
           "name": "ref",
           "type": "Ref<HTMLInputElement>",
           "required": false,
@@ -2279,16 +2408,38 @@
         "element": "input",
         "attributes": "InputHTMLAttributes",
         "omit": [
-          "type",
-          "children"
+          "type"
         ]
+      },
+      "cssVariables": []
+    },
+    "SliderLabel": {
+      "name": "SliderLabel",
+      "summary": "Visible label of a `Slider`, above the control (Body Medium, `on-surface-variant`, like `RadioGroupLabel`): a `<label>` associated with the native input, so it names the slider (and a click on it focuses the slider, except in Safari, which does not focus a range on click).",
+      "description": "Visible label of a `Slider`, above the control (Body Medium, `on-surface-variant`, like\n`RadioGroupLabel`): a `<label>` associated with the native input, so it names the slider (and a\nclick on it focuses the slider, except in Safari, which does not focus a range on click). Goes as the\nchild of `Slider`.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/Slider/Slider.tsx",
+      "element": "label",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLLabelElement>",
+          "required": false,
+          "description": "Ref to the `<label>`."
+        }
+      ],
+      "inherits": {
+        "element": "label",
+        "attributes": "LabelHTMLAttributes",
+        "omit": []
       },
       "cssVariables": []
     },
     "RangeSlider": {
       "name": "RangeSlider",
       "summary": "Material 3 Expressive range slider: two handles, each a native `<input type=\"range\">` (`RangeSliderStart` and `RangeSliderEnd`, with their own accessible name and `name`).",
-      "description": "Material 3 Expressive range slider: two handles, each a native `<input type=\"range\">`\n(`RangeSliderStart` and `RangeSliderEnd`, with their own accessible name and `name`). The\nhandles do not cross.\n\nThe container props (`className`, `style`, `id`, `aria-*`…) go to the `<div>`; with\n`aria-label` or `aria-labelledby` the container becomes a group (`role=\"group\"`).\n\n```tsx\n<RangeSlider defaultValue={[20, 80]} aria-label=\"Price\">\n  <RangeSliderStart label=\"Minimum price\" name=\"from\" />\n  <RangeSliderEnd label=\"Maximum price\" name=\"to\" />\n</RangeSlider>\n```",
+      "description": "Material 3 Expressive range slider: two handles, each a native `<input type=\"range\">`\n(`RangeSliderStart` and `RangeSliderEnd`, with their own accessible name and `name`). The\nhandles do not cross.\n\nThe container props (`className`, `style`, `id`, `aria-*`, `ref`…) go to the outer `<div>`; with\na `RangeSliderLabel`, `aria-label` or `aria-labelledby` it becomes a group (`role=\"group\"`). With a\n`RangeSliderLabel`, the outer element holds the label and the control.\n\n```tsx\n<RangeSlider defaultValue={[20, 80]} aria-label=\"Price\">\n  <RangeSliderStart label=\"Minimum price\" name=\"from\" />\n  <RangeSliderEnd label=\"Maximum price\" name=\"to\" />\n</RangeSlider>\n<RangeSlider defaultValue={[20, 80]}>\n  <RangeSliderLabel>Price</RangeSliderLabel>\n  <RangeSliderStart label=\"Minimum price\" name=\"from\" />\n  <RangeSliderEnd label=\"Maximum price\" name=\"to\" />\n</RangeSlider>\n```",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/Slider/RangeSlider.tsx",
@@ -2389,7 +2540,7 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "`RangeSliderStart` and `RangeSliderEnd`."
+          "description": "`RangeSliderStart` and `RangeSliderEnd`, and optionally a `RangeSliderLabel` (the visible label\nabove the control, which names the group)."
         },
         {
           "name": "ref",
@@ -2454,6 +2605,29 @@
           "size",
           "children"
         ]
+      },
+      "cssVariables": []
+    },
+    "RangeSliderLabel": {
+      "name": "RangeSliderLabel",
+      "summary": "Visible label of a `RangeSlider`, above the control (Body Medium, `on-surface-variant`, like `SliderLabel`).",
+      "description": "Visible label of a `RangeSlider`, above the control (Body Medium, `on-surface-variant`, like\n`SliderLabel`). It names the group (`aria-labelledby`); each handle keeps its own name. Goes as a\nchild of `RangeSlider`.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/Slider/RangeSlider.tsx",
+      "element": "span",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLSpanElement>",
+          "required": false,
+          "description": "Ref to the `<span>`."
+        }
+      ],
+      "inherits": {
+        "element": "span",
+        "attributes": "HTMLAttributes",
+        "omit": []
       },
       "cssVariables": []
     },
@@ -2550,9 +2724,15 @@
         },
         {
           "name": "ref",
-          "type": "Ref<HTMLDivElement>",
+          "type": "Ref<HTMLDivElement> | Ref<HTMLElement>",
           "required": false,
-          "description": "Ref to the card's container."
+          "description": "Ref to the card's container (the `<div>`, or the `render` element if it does not bring its\nown). A ref typed for `HTMLDivElement` still works."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement<LayoutRenderedProps>",
+          "required": false,
+          "description": "The element rendered instead of the `<div>`, for semantics: `render={<article />}` for a\nmessage in a thread or a post in a feed, `render={<li />}` for a card in a list,\n`render={<section aria-labelledby=\"…\" />}`. It is cloned with the card's class and data\nattributes added (its own class is kept), the other props and the children; its own props\nwin, and its `style` is merged with the card's. The card stays a surface: for a card that is\na link or a button, use `CardPrimaryAction` inside, not `render={<a />}`."
         }
       ],
       "inherits": {
@@ -4550,6 +4730,17 @@
           "alias": "NavigationBarLayout"
         },
         {
+          "name": "labels",
+          "type": "NavigationBarLabels",
+          "required": false,
+          "description": "Destination labels: `visible` (the default) or `hidden`, icons only (Compose's\n`ShortNavigationBarItem` with `label = null`; the same as `NavigationSuite labels=\"hidden\"` and\n`NavigationRail collapsedLabels=\"hidden\"`). Hidden, every destination draws the 56 × 32 indicator\ncentered in the 64 px bar, with either `layout`. Each `NavigationBarItemLabel` stays in the DOM,\nout of sight, as the destination's accessible name: keep writing it. Labels help people recognize\nthe destinations; hide them only when the icons are unmistakable.",
+          "values": [
+            "'visible'",
+            "'hidden'"
+          ],
+          "alias": "NavigationBarLabels"
+        },
+        {
           "name": "ref",
           "type": "Ref<HTMLElement>",
           "required": false,
@@ -5460,7 +5651,7 @@
     "ListItemCheckbox": {
       "name": "ListItemCheckbox",
       "summary": "A checkbox drawn as the item's leading content, for selecting several items whose row is a link (Reply's avatar that turns into a check).",
-      "description": "A checkbox drawn as the item's leading content, for selecting several items whose row is a link\n(Reply's avatar that turns into a check). It goes inside `ListItemLeading` (`avatar`, `image` or\n`icon`): unchecked it shows its children; checked, a `primary` circle with a 20 px check in\n`on-primary`, and the whole item looks selected (the kit's `secondary-container`). The item's\n`ListItemAction` still covers the rest of the row.\n\nIt is a native `<input type=\"checkbox\">` over the leading content (at least 40 × 40), so Space,\nforms and screen readers work with no extra code; name it per item, since the avatar is not read.\n`className` and `style` go to the container; the other props, to the `<input>`.\n\n```tsx\n<ListItem>\n  <ListItemLeading variant=\"avatar\">\n    <ListItemCheckbox label={`Select \"${subject}\"`} checked={selected} onChange={() => toggle(id)}>\n      <img src={photo} alt=\"\" />\n    </ListItemCheckbox>\n  </ListItemLeading>\n  <ListItemHeadline><ListItemAction href={`/inbox/${id}`}>{subject}</ListItemAction></ListItemHeadline>\n</ListItem>\n```\n\nTo tell how many are selected, show it as text (a live `role=\"status\"` with \"2 selected\").",
+      "description": "A checkbox drawn as the item's leading content, for selecting several items whose row is a link\n(Reply's avatar that turns into a check). It goes inside `ListItemLeading` (`avatar`, `image` or\n`icon`): unchecked it shows its children; checked, a `primary` circle with a 20 px check in\n`on-primary`, and the whole item looks selected (the kit's `secondary-container`). The item's\n`ListItemAction` still covers the rest of the row.\n\nIt is a native `<input type=\"checkbox\">` over the leading content (at least 40 × 40, or the\nwhole avatar when `--mk-list-item-avatar-size` makes it smaller), so Space,\nforms and screen readers work with no extra code; name it per item, since the avatar is not read.\n`className` and `style` go to the container; the other props, to the `<input>`.\n\n```tsx\n<ListItem>\n  <ListItemLeading variant=\"avatar\">\n    <ListItemCheckbox label={`Select \"${subject}\"`} checked={selected} onChange={() => toggle(id)}>\n      <img src={photo} alt=\"\" />\n    </ListItemCheckbox>\n  </ListItemLeading>\n  <ListItemHeadline><ListItemAction href={`/inbox/${id}`}>{subject}</ListItemAction></ListItemHeadline>\n</ListItem>\n```\n\nTo tell how many are selected, show it as text (a live `role=\"status\"` with \"2 selected\").",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/List/List.tsx",
@@ -5504,7 +5695,12 @@
           "type"
         ]
       },
-      "cssVariables": []
+      "cssVariables": [
+        {
+          "name": "--mk-list-item-avatar-size",
+          "description": "It is a native `<input type=\"checkbox\">` over the leading content (at least 40 × 40, or the whole avatar when `--mk-list-item-avatar-size` makes it smaller), so Space, forms and screen readers work with no extra code; name it per item, since the avatar is not read."
+        }
+      ]
     },
     "ListItemDetails": {
       "name": "ListItemDetails",
@@ -5565,7 +5761,7 @@
           "name": "variant",
           "type": "ListItemLeadingVariant",
           "required": false,
-          "description": "- `icon` (the default): a 20 px icon in `on-surface-variant`, or any content. Empty, it is the\n  kit's 20 px indent (it aligns the text with that of items with an icon).\n- `avatar`: a 40 px circle; an image inside covers it, or initials on `primary-container`.\n- `image`: 56 × 56, radius 4 and an `outline-variant` border (kit).\n- `video`: 114 × 64, radius 4 (kit); it shrinks in narrow lists.",
+          "description": "- `icon` (the default): a 20 px icon in `on-surface-variant`, or any content. Empty, it is the\n  kit's 20 px indent (it aligns the text with that of items with an icon).\n- `avatar`: a 40 px circle (the kit's); an image inside covers it, or initials on\n  `primary-container`. Another size with `--mk-list-item-avatar-size` on the item or the list,\n  such as `32px` for search suggestions (Reply); a `ListItemCheckbox` inside follows it.\n- `image`: 56 × 56, radius 4 and an `outline-variant` border (kit).\n- `video`: 114 × 64, radius 4 (kit); it shrinks in narrow lists.",
           "values": [
             "'icon'",
             "'avatar'",
@@ -5586,7 +5782,12 @@
         "attributes": "HTMLAttributes",
         "omit": []
       },
-      "cssVariables": []
+      "cssVariables": [
+        {
+          "name": "--mk-list-item-avatar-size",
+          "description": "Another size with `--mk-list-item-avatar-size` on the item or the list, such as `32px` for search suggestions (Reply); a `ListItemCheckbox` inside follows it."
+        }
+      ]
     },
     "ListItemOverline": {
       "name": "ListItemOverline",
@@ -5973,7 +6174,9 @@
       "inherits": {
         "element": "button",
         "attributes": "ButtonHTMLAttributes",
-        "omit": []
+        "omit": [
+          "color"
+        ]
       },
       "cssVariables": []
     },
@@ -6618,7 +6821,7 @@
     "Toolbar": {
       "name": "Toolbar",
       "summary": "Material 3 Expressive toolbar: a `<div role=\"toolbar\">` with a required accessible name (`label`, `aria-label` or `aria-labelledby`), a single Tab stop and arrow keys.",
-      "description": "Material 3 Expressive toolbar: a `<div role=\"toolbar\">` with a required accessible name\n(`label`, `aria-label` or `aria-labelledby`), a single Tab stop and arrow keys.\n\nA text field (or another control that uses the arrow keys: a `Select`, a slider) keeps its own Tab\nstop and splits the toolbar into runs: the buttons before it and the buttons after it get one Tab\nstop each, so Tab reaches every action of a chat composer (attach, the field, send). The arrow keys\nmove among all the buttons and skip the field, which keeps them for its caret. Buttons inside the\nfield (a `TextFieldTrailing`) belong to the field.\n\nIt goes as the last child of the scrolling container (the window or a pane), except the vertical\none, which goes as the first child: `position: sticky` keeps it at the bottom (or on the side)\nwhile scrolling.\n\n```tsx\n<Toolbar label=\"Formatting\" color=\"vibrant\">\n  <IconButton label=\"Bold\" selected={bold} onClick={() => setBold(!bold)}><BoldIcon filled={bold} /></IconButton>\n  <IconButton label=\"Italic\"><ItalicIcon /></IconButton>\n  <Menu>\n    <MenuTrigger><IconButton label=\"More options\"><MoreVertIcon /></IconButton></MenuTrigger>\n    <MenuContent>…</MenuContent>\n  </Menu>\n</Toolbar>\n```\n\nWith a FAB next to it, both pieces go inside `ToolbarLayout` (floating only).",
+      "description": "Material 3 Expressive toolbar: a `<div role=\"toolbar\">` with a required accessible name\n(`label`, `aria-label` or `aria-labelledby`), a single Tab stop and arrow keys.\n\nA text field (or another control that uses the arrow keys: a `Select`, a slider) keeps its own Tab\nstop and splits the toolbar into runs: the buttons before it and the buttons after it get one Tab\nstop each, so Tab reaches every action of a chat composer (attach, the field, send). The arrow keys\nmove among all the buttons and skip the field, which keeps them for its caret. Buttons inside the\nfield (a `TextFieldTrailing`) belong to the field.\n\nIt goes as the last child of the scrolling container (the window or a pane), except the vertical\none, which goes as the first child: `position: sticky` keeps it at the bottom (or on the side)\nwhile scrolling. Content right above a docked toolbar (suggested replies, \"New messages\") goes with\nit inside `ToolbarDock`, which sticks instead.\n\nSafe areas (with `viewport-fit=cover`): the docked toolbar adds the device's bottom inset, and the\nfloating one keeps its 16 px above it. Over the bar of a `NavigationSuite` they don't (the bar\nalready does, as in Compose), and beside its rail the start inset belongs to the rail.\n\n```tsx\n<Toolbar label=\"Formatting\" color=\"vibrant\">\n  <IconButton label=\"Bold\" selected={bold} onClick={() => setBold(!bold)}><BoldIcon filled={bold} /></IconButton>\n  <IconButton label=\"Italic\"><ItalicIcon /></IconButton>\n  <Menu>\n    <MenuTrigger><IconButton label=\"More options\"><MoreVertIcon /></IconButton></MenuTrigger>\n    <MenuContent>…</MenuContent>\n  </Menu>\n</Toolbar>\n```\n\nWith a FAB next to it, both pieces go inside `ToolbarLayout` (floating only).",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Toolbar/Toolbar.tsx",
@@ -6777,6 +6980,35 @@
           "type": "Ref<HTMLDivElement>",
           "required": false,
           "description": ""
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "ToolbarDock": {
+      "name": "ToolbarDock",
+      "summary": "The sticky container of a docked toolbar and of what goes right above it (suggested replies, a \"New messages\" button), like the content of Compose's `Scaffold` `bottomBar` slot.",
+      "description": "The sticky container of a docked toolbar and of what goes right above it (suggested replies, a\n\"New messages\" button), like the content of Compose's `Scaffold` `bottomBar` slot. A `<div>` with\nno role: put it as the last child of the scrolling container, with the content above first and the\n`Toolbar variant=\"docked\"` last. The container sticks to the bottom (the toolbar inside stops\nsticking on its own), and with `scrollBehavior=\"exit-always\"` on the toolbar the whole dock hides\non scroll. It has no background: give the content above one if it should cover what scrolls under\nit.\n\n```tsx\n<ToolbarDock>\n  <ChipGroup layout=\"scroll\" aria-label=\"Suggested replies\">…</ChipGroup>\n  <Toolbar variant=\"docked\" label=\"Message composer\">…</Toolbar>\n</ToolbarDock>\n```",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/Toolbar/ToolbarDock.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What goes above the toolbar, then the `Toolbar variant=\"docked\"` as the last child."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the `<div>`."
         }
       ],
       "inherits": {
@@ -7892,6 +8124,18 @@
           "alias": "ButtonShape"
         },
         {
+          "name": "color",
+          "type": "ButtonColor",
+          "required": false,
+          "description": "Color role (`ButtonColor`): `error` for a destructive action. It applies to plain buttons and\nlinks; a toggle (`selected`) keeps its colors, and disabled looks like any disabled button.",
+          "default": "default",
+          "values": [
+            "'default'",
+            "'error'"
+          ],
+          "alias": "ButtonColor"
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": false,
@@ -7994,6 +8238,18 @@
       "element": "button",
       "props": [
         {
+          "name": "color",
+          "type": "ButtonColor",
+          "required": false,
+          "description": "Color role (`ButtonColor`): `error` for a destructive action. It applies to plain buttons and\nlinks; a toggle (`selected`) keeps its colors, and disabled looks like any disabled button.",
+          "default": "default",
+          "values": [
+            "'default'",
+            "'error'"
+          ],
+          "alias": "ButtonColor"
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": false,
@@ -8040,6 +8296,18 @@
           "type": "ReactNode",
           "required": false,
           "description": "Another icon instead of the arrow (it still rotates when opening)."
+        },
+        {
+          "name": "color",
+          "type": "ButtonColor",
+          "required": false,
+          "description": "Color role (`ButtonColor`): `error` for a destructive action. It applies to plain buttons and\nlinks; a toggle (`selected`) keeps its colors, and disabled looks like any disabled button.",
+          "default": "default",
+          "values": [
+            "'default'",
+            "'error'"
+          ],
+          "alias": "ButtonColor"
         },
         {
           "name": "ref",
@@ -8442,6 +8710,14 @@
     "0046": {
       "file": "0046-visually-hidden-componente-con-render-y-revelar-al-enfocar-a-pedido.md",
       "title": "`VisuallyHidden` como componente universal con `render`, y mostrar al enfocar solo a pedido"
+    },
+    "0047": {
+      "file": "0047-button-color-error-para-acciones-destructivas-con-los-pares-de-error-del-esquema.md",
+      "title": "`Button color=\"error\"` para acciones destructivas, armado solo con los pares de error del esquema"
+    },
+    "0048": {
+      "file": "0048-checkbox-group-fieldset-con-titulo-ayuda-y-error-sin-guardar-los-valores.md",
+      "title": "`CheckboxGroup` como `<fieldset>` con título, ayuda y error, sin guardar los valores"
     }
   }
 }

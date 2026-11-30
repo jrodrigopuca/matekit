@@ -30,6 +30,9 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   flechas; de Inicio y Fin, solo que el foco no sale del campo.
 - Toolbar con un campo en el medio (M15, 2026-11-30): en WebKit de macOS falla la prueba de Tab por los
   tramos (Tab no lleva a los `<button>`, la falla conocida); las de flechas pasan en los tres.
+- Etiqueta de un range (SliderLabel, M24, comprobado el 2026-11-30): en WebKit 27.2 de macOS, el clic en el
+  `<label for>` de un `input type="range"` no lo enfoca; en Chrome y Firefox sí (la prueba se saltea en WebKit; el
+  WebKit de Linux del CI no se comprobó).
 
 ## Medidas y grilla
 
@@ -199,6 +202,10 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   valor llega por `scrollend`).
 - Casilla nativa en posición absoluta (ListItemCheckbox, comprobado el 2026-11-30): con `inset: 0`, WebKit le
   deja su tamaño propio (12 × 12) y Chrome y Firefox la estiran: escribir `inline-size` y `block-size`.
+- `field-sizing: content` en un `<textarea>` (TextFieldTextarea `maxRows`, M18, comprobado el 2026-11-30): anda en
+  Chrome 158, Firefox 159 y WebKit 27.2 de Playwright (`CSS.supports` verdadero, crece con el texto, `max-block-size`
+  lo limita, con solo un placeholder mide una línea). Con `field-sizing: content`, `rows` deja de fijar el alto: darlo
+  con `min-block-size` (`1lh` sirve en los tres). Versiones mínimas sin buscar.
 
 ## Ventana, servidor e hidratación
 
@@ -224,6 +231,15 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   Chrome, Firefox y WebKit de Playwright (la prueba de contraste de las 24 combinaciones pasa en los tres) y Vite la
   deja intacta en `dist/styles.css`. Como la consulta mira al padre, un botón que lleva `data-contrast` propio no
   se ve a sí mismo (caso sin uso conocido).
+- `[hidden]` contra `display` (NavigationSuite, comprobado el 2026-11-30 en los tres): el `display: none` de la hoja
+  del navegador para `[hidden]` pierde contra cualquier `display` de autor, aunque esté en `@layer`; cada componente
+  que fija `display` en su raíz necesita su regla `[hidden] { display: none }`.
+- Style query de la suite desde la Toolbar (M17, 2026-11-30): `@container style(--mk-navigation-suite-layout: bar)`
+  sin nombre de contenedor lee la variable heredada de `:root`. La regla que quita la zona segura solo se probó en
+  Chrome (en Firefox y WebKit no se puede emular la zona segura, ver "Herramientas de prueba").
+- SVG con `viewBox` al 100 % de un contenedor medido por una variable heredada (LoadingIndicator `size`, M19,
+  comprobado el 2026-11-30): escala igual en los tres, también con las animaciones SMIL congeladas con
+  `setCurrentTime`.
 
 ## Herramientas de prueba
 
@@ -248,3 +264,15 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
 - Roboto Flex (F1, comprobado el 2026-11-29): WebKit en Linux (el del CI) no aplica
   `font-optical-sizing: auto` con el eje `opsz` (el ancho a 57 px da igual con y sin él); el de macOS sí.
   `src/test/fonts.test.tsx` saltea esa comprobación solo en WebKit sobre Linux.
+- Zona segura (Toolbar, M17, comprobado el 2026-11-30): Chrome 158 emula `env(safe-area-inset-*)` con
+  `Emulation.setSafeAreaInsetsOverride` por CDP, también dentro del iframe de Vitest (comando
+  `commands.safeArea(insets | null)`). Firefox y WebKit no tienen forma desde Playwright: esas pruebas se saltean ahí.
+- `click()` de Playwright sobre un `<input>` transparente tapado (List con Switch, Checkbox o RadioButton en la fila,
+  M27, comprobado el 2026-11-30 en los tres): el `click()` de Playwright (y `userEvent.click` de Vitest, que lo usa)
+  espera hasta el tiempo límite con "`<label>` intercepts pointer events" si otra capa (el `::after` de la etiqueta)
+  está en el punto, aunque un mouse real active el control por la etiqueta. `document.elementFromPoint` en el centro
+  del input lo detecta igual en los tres.
+- Ejemplos del playground en pruebas (Snackbar, M12, 2026-11-30): importado desde una prueba de `src/`, un ejemplo
+  resuelve `@matekit/react` al `dist/` por autorreferencia del paquete (Vitest no tiene el alias del playground):
+  probaría código compilado viejo. No importar ejemplos en pruebas.
+
