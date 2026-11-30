@@ -7,13 +7,17 @@ import { useCallback, useLayoutEffect, useRef, type InputHTMLAttributes, type Re
 import { FocusRing } from '../../atoms/FocusRing/FocusRing.tsx'
 import { Ripple } from '../../atoms/Ripple/Ripple.tsx'
 import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
+import { useCheckboxGroupContext } from './CheckboxGroup.tsx'
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children'> {
   /** Label text or content. Clicking it also toggles the checkbox. */
   children?: ReactNode
   /** "Partially checked" state (for example, when only some items of a group are checked). */
   indeterminate?: boolean | undefined
-  /** Error state: error colors and `aria-invalid` on the input. */
+  /**
+   * Error state: error colors and `aria-invalid` on the input. Inside a `CheckboxGroup`, it defaults
+   * to the group's `error`.
+   */
   error?: boolean | undefined
   /** Ref to the native `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined
@@ -36,13 +40,15 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 export function Checkbox({
   children,
   indeterminate = false,
-  error = false,
+  error: errorProp,
   className,
   style,
   ref,
   ...inputProps
 }: CheckboxProps) {
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const group = useCheckboxGroupContext()
+  const error = errorProp ?? group?.error ?? false
 
   // Se aplica en cada render: el navegador quita el estado indeterminado al hacer clic, y
   // así la casilla vuelve a reflejar la prop si el componente padre no la cambió.

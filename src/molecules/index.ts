@@ -16,6 +16,15 @@ export {
 } from './Fab/Fab.tsx'
 export { Checkbox, type CheckboxProps } from './Checkbox/Checkbox.tsx'
 export {
+  CheckboxGroup,
+  CheckboxGroupLabel,
+  CheckboxGroupSupporting,
+  type CheckboxGroupLabelProps,
+  type CheckboxGroupOrientation,
+  type CheckboxGroupProps,
+  type CheckboxGroupSupportingProps,
+} from './Checkbox/CheckboxGroup.tsx'
+export {
   IconButton,
   type IconButtonProps,
   type IconButtonShape,

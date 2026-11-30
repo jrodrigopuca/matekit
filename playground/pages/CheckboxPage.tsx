@@ -94,7 +94,7 @@ function TestBench() {
 }
 
 export const checkboxDoc: ComponentDoc = {
-  components: ['Checkbox'],
+  components: ['Checkbox', 'CheckboxGroup', 'CheckboxGroupLabel', 'CheckboxGroupSupporting'],
   summary: (
     <p>
       Lets people turn options on or off, one or several from a list, on a native{' '}
@@ -116,7 +116,39 @@ export const checkboxDoc: ComponentDoc = {
       <><a href="#chips">FilterChip</a> for filters in a compact row.</>,
     ],
   },
+  anatomy: {
+    tree: {
+      name: 'CheckboxGroup',
+      children: [
+        { name: 'CheckboxGroupLabel', note: 'the <legend>, names the group' },
+        { name: 'Checkbox', required: true, note: 'one or more' },
+        { name: 'CheckboxGroupSupporting', note: 'description, or the error message' },
+      ],
+    },
+    note: (
+      <p>
+        <code>Checkbox</code> alone has no parts: its children are the label. <code>CheckboxGroup</code> is optional, for a
+        titled set with supporting or error text, like <a href="#radio-button">RadioGroup</a>. Each checkbox keeps its own{' '}
+        <code>checked</code>, <code>name</code> and <code>value</code>. <code>CheckboxGroupSupporting</code> outside a group
+        throws <code>MK_PART_OUTSIDE_PARENT</code>.
+      </p>
+    ),
+  },
   examples: [
+    {
+      id: 'group',
+      title: 'Group with supporting and error text',
+      description: (
+        <p>
+          A <code>&lt;fieldset&gt;</code> named by <code>CheckboxGroupLabel</code> and described by{' '}
+          <code>CheckboxGroupSupporting</code>. <code>error</code> on the group puts every checkbox in error (unless one sets
+          its own) and the supporting text in the error color; <code>disabled</code> disables them all.{' '}
+          <code>orientation="horizontal"</code> puts them in a row.
+        </p>
+      ),
+      file: ex.Group!,
+      stage: 'start',
+    },
     {
       id: 'select-all',
       title: 'Select all',
@@ -151,6 +183,16 @@ export const checkboxDoc: ComponentDoc = {
           </>
         ),
       },
+      {
+        title: 'Group',
+        body: (
+          <>
+            <code>CheckboxGroup</code> is a <code>&lt;fieldset&gt;</code> (role <code>group</code>): screen readers say its
+            title when focus enters it, and its supporting text is the group's description (<code>aria-describedby</code>).
+            Without a <code>CheckboxGroupLabel</code>, pass <code>aria-label</code> or <code>aria-labelledby</code>.
+          </>
+        ),
+      },
       { title: 'Target size', body: 'The input covers a 48 × 48 touch area around the box.' },
       { title: 'Contrast', body: 'In forced colors the box keeps a visible border and mark.' },
     ],
@@ -158,7 +200,9 @@ export const checkboxDoc: ComponentDoc = {
   decisions: [
     { text: 'A molecule on a native checkbox inside a label: forms, keyboard and screen readers work with no extra code.', adrs: [2] },
     { text: <>Client only because <code>indeterminate</code> is a DOM property, not an attribute.</>, adrs: [3] },
+    { text: <>A titled group as a <code>&lt;fieldset&gt;</code> that hands its error to the checkboxes and takes its description from the supporting text, without owning the values.</>, adrs: [48, 12] },
   ],
+  diagnostics: ['MK_PART_OUTSIDE_PARENT'],
   testBench: TestBench,
 }
 

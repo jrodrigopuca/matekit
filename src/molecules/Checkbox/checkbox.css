@@ -18,6 +18,54 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* --- Grupo (CheckboxGroup, ADR-0048; M25) ---
+     El kit no tiene un grupo de casillas: el fieldset sin borde de RadioGroup, el título con el
+     aspecto de RadioGroupLabel (Body Medium, on-surface-variant) y la ayuda con el de
+     TextFieldSupporting (Body Small, on-surface-variant; error en error). Título y ayuda a 4 del
+     inicio, alineados con el área táctil de las casillas. */
+  .mk-checkbox-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .mk-checkbox-group[data-orientation='horizontal'] {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .mk-checkbox-group-label,
+  .mk-checkbox-group-supporting {
+    padding: 0;
+    padding-inline: 4px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .mk-checkbox-group-label {
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    font-weight: var(--md-sys-typescale-body-medium-weight);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  }
+  /* En la fila, la ayuda ocupa su propia línea debajo de las casillas. */
+  .mk-checkbox-group-supporting {
+    flex-basis: 100%;
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  }
+  .mk-checkbox-group[data-error] > .mk-checkbox-group-supporting {
+    color: var(--md-sys-color-error);
+  }
+  .mk-checkbox-group:disabled > :is(.mk-checkbox-group-label, .mk-checkbox-group-supporting) {
+    color: var(--md-sys-color-on-surface);
+    opacity: var(--md-sys-state-disabled-content-opacity);
+  }
+
   /* Círculo de 40 px con 4 px alrededor: 48 px de área táctil, como el kit. */
   .mk-checkbox-control {
     /* Sin marcar. */
@@ -183,6 +231,11 @@
     }
     .mk-checkbox-control:has(> .mk-checkbox-input:disabled:is(:checked, :indeterminate)) .mk-checkbox-icon {
       stroke: Canvas;
+    }
+    .mk-checkbox-group:disabled > :is(.mk-checkbox-group-label, .mk-checkbox-group-supporting) {
+      forced-color-adjust: none;
+      opacity: 1;
+      color: GrayText;
     }
   }
 }
