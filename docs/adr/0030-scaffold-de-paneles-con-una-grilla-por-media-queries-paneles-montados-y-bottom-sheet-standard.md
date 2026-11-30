@@ -40,7 +40,7 @@
     <TopAppBar>…</TopAppBar>
     <List>…</List>
   </Pane>
-  <Pane name="detail" render={<main />}>…</Pane>
+  <Pane name="detail" render={<main />}>…</Pane>              {/* landmarks: receta cambiada en la 0.1.1, ver la actualización al final */}
   <Pane name="extra">…</Pane>                                   {/* opcional */}
   <BottomSheet modal={false}>…</BottomSheet>                    {/* opcional */}
 </PaneScaffold>
@@ -255,3 +255,39 @@ variante densa de dos paneles en medium.
 - o un uso real pide la superficie de la lista, o paneles sin superficie, con otra regla que el corte de
   600.
 - Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): El panel mirado del `PaneScaffold` pasa de `current` a `pane` (`<PaneScaffold pane="detail">`), para dejar `current` al destino actual de la navegación; el JSDoc dice en la primera línea que cuenta paneles por su propio ancho y no por la ventana. `onClose` del bottom sheet standard recibe el motivo (`'drag'`).
+- Actualización (2026-11-30, `0.1.1`, M2 y M3 del plan, hallados por mk-mail):
+  - **Solo los paneles que hay ocupan lugar (M2).** Las plantillas de dos y tres pistas ya miraban con
+    `:has()` si había `extra`, pero no si estaban la lista y el detalle (o el principal y el apoyo): con
+    solo `<Pane name="main">` en `supporting`, o un solo panel en `list-detail`, desde 840 quedaba la
+    pista del que falta vacía (360, o 412 desde 1200). Ahora cada plantilla pide sus paneles con
+    `:has()`: L y D (lista o apoyo y detalle o principal) dan las dos pistas (desde 1200, tres con E);
+    D y E sin L dan esas dos (la regla de Compose: el actual y el de más prioridad que quede); uno solo
+    de L o D sin E, una columna y visible aunque no sea el `pane` (como cuando entraban los dos); L y E
+    sin D, una columna con el actual (no se agregó una plantilla lista y extra: sin uso conocido). Las
+    reglas que no dependen del corte van en un bloque `width >= 52.5rem`; los de dos y tres paneles
+    solo pisan lo suyo. El ancho de la columna única es el de siempre (entre los márgenes del kit).
+    Se descartó una prop o variante de "un panel": la grilla ya sabe qué hijos tiene.
+  - **Landmarks: el `main` sigue al panel actual (M3).** La receta de la 0.1.0 (`render={<main />}` en
+    el detalle, `<nav>`/`<section>` en la lista) deja a un teléfono en la lista sin `main` visible: el
+    detalle está oculto (`visibility: hidden`, fuera del árbol de accesibilidad). Opciones miradas:
+    (a) `<main>` en la raíz del scaffold: la `NavigationSuite` es hija de la grilla y quedaría dentro
+    del `main`, contra la guía de APG (landmarks hermanos; la navegación del sitio fuera del contenido
+    principal) y del HTML (el `main` excluye la navegación repetida), y un `<aside>` adentro lo marca axe
+    (`landmark-complementary-is-top-level`); envolver solo los paneles necesita otro elemento entre la
+    grilla y los paneles (`display: contents` en un landmark no es confiable en todos los lectores) y
+    rompe los selectores `> .mk-pane`. (b) Que el componente ponga el rol: es universal (sin contexto)
+    y con el App Router de Next los paneles llegan como `children` opacos de un layout (el caso de
+    mk-mail), así que no puede reconocerlos para clonarlos. (c) **Elegida: receta.** Cada panel es un
+    `<section>` con nombre y el que es `pane` lleva `role="main"`; la app ya sabe cuál es (es lo que le
+    pasa al scaffold). Siempre hay exactamente un `main` visible, en cualquier ancho (en un teléfono, el
+    que está en pantalla; con dos paneles, el que mira el usuario, y el otro es una región con nombre),
+    la suite queda afuera como `<nav>`, y el HTML no tiene nunca dos `main` (la regla del HTML cuenta
+    los que no tienen `hidden`, y `visibility` no es `hidden`). Se cambia el atributo, no el elemento de
+    `render`: otro elemento volvería a montar el panel y perdería estado y desplazamiento. Compose no
+    tiene landmarks (en Android el equivalente es el orden de recorrido), así que no hay receta que
+    copiar. Una pantalla de un solo panel puede usar `<main>` directo. JSDoc de `PaneScaffold` y
+    `Pane`, página del playground y `PaneScaffold.test.tsx` ("landmarks"): un `main` visible, el
+    panel actual, a 400, 700, 900 y 1300.
+  - Revisar si: un uso real no puede saber en cada panel cuál es el actual (entonces, una ayuda del
+    componente, por ejemplo una prop que ponga el rol, para 0.2.0), o aparece un uso de lista y extra
+    sin detalle.

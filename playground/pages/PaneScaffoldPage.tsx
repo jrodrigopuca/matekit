@@ -48,6 +48,27 @@ const ex = exampleFiles(
 
 const px = (n: number) => `${n} px`
 
+// La receta de landmarks (M3 del plan, ADR-0030): texto y no ejemplo vivo, porque el sitio ya tiene su
+// <main> y un role="main" adentro quedaría anidado.
+const LANDMARKS_RECIPE = `const main = (name: ListDetailPaneName) =>
+  pane === name ? 'main' : undefined
+
+<PaneScaffold pane={pane}>
+  <NavigationSuite aria-label="Main">
+    …
+  </NavigationSuite>
+  <Pane
+    name="list"
+    render={<section aria-label="Inbox" />}
+    role={main('list')}
+  >…</Pane>
+  <Pane
+    name="detail"
+    render={<section aria-labelledby="subject" />}
+    role={main('detail')}
+  >…</Pane>
+</PaneScaffold>`
+
 /** Cuántos paneles muestra un scaffold de este ancho (los cortes de pane-scaffold.css). */
 const paneCount = (width: number) => (width >= WINDOW_WIDTH.large ? 3 : width >= WINDOW_WIDTH.expanded ? 2 : 1)
 
@@ -467,7 +488,7 @@ export const paneScaffoldDoc: ComponentDoc = {
       children: [
         { name: 'NavigationSuite', note: 'optional; rail at the start or bar at the bottom' },
         { name: 'Pane', required: true, note: 'list or main', children: [{ name: 'TopAppBar', note: 'first child; sticks in the pane' }] },
-        { name: 'Pane', required: true, note: 'detail or supporting' },
+        { name: 'Pane', note: 'detail or supporting; without it, the one pane fills the width' },
         { name: 'Pane', note: 'extra, optional' },
         { name: 'BottomSheet', note: 'standard (modal={false}), optional' },
       ],
@@ -480,9 +501,21 @@ export const paneScaffoldDoc: ComponentDoc = {
           <code>MK_PANE_NOT_IN_VARIANT</code>.
         </p>
         <p>
-          Give each pane semantics with <code>render</code>: <code>&lt;main /&gt;</code> for the detail,{' '}
-          <code>&lt;nav aria-label="…" /&gt;</code> or <code>&lt;section aria-label="…" /&gt;</code> for the list.
+          Only the panes that exist take room: a screen with a single <code>Pane</code> (nothing to support it yet) fills
+          the width at every size, with no empty column.
         </p>
+        <p id="landmarks">
+          <strong>Landmarks.</strong> Make each pane a named <code>&lt;section&gt;</code> with <code>render</code>, and give
+          the one that is the <code>pane</code> <code>role="main"</code>. There is always exactly one visible{' '}
+          <code>main</code>: on a phone, whichever pane is on screen; with two panes, the one the user is looking at. The{' '}
+          <code>NavigationSuite</code> is a <code>&lt;nav&gt;</code> outside it. Change the <code>role</code>, not the{' '}
+          <code>render</code> element, which would mount the pane again and lose its state and scroll position. A fixed{' '}
+          <code>render={'{<main />}'}</code> on the detail leaves a phone showing the list with no visible <code>main</code>;
+          a screen that only ever has one pane can use it.
+        </p>
+        <pre className="site-code">
+          <code>{LANDMARKS_RECIPE}</code>
+        </pre>
       </>
     ),
   },
@@ -530,7 +563,17 @@ export const paneScaffoldDoc: ComponentDoc = {
     notes: [
       { title: 'Hidden panes', body: 'Panes the width leaves out stay mounted but hidden, also from accessibility; their state and scroll position are kept.' },
       { title: 'Order', body: 'DOM order is start-to-end, so reading and Tab order follow what is on screen.' },
-      { title: 'Landmarks', body: <>Each pane is a <code>&lt;div&gt;</code> by default: use <code>render</code> to make it a landmark with a name.</> },
+      {
+        title: 'Landmarks',
+        body: (
+          <>
+            Each pane is a <code>&lt;div&gt;</code> by default. Make it a named <code>&lt;section&gt;</code> with{' '}
+            <code>render</code> and put <code>role="main"</code> on the one that is the <code>pane</code>, so a{' '}
+            <code>main</code> is always visible, also on a phone (<a href="#pane-scaffold/landmarks">recipe</a>). The
+            examples on this page leave it out: the site already has its <code>main</code>.
+          </>
+        ),
+      },
       { title: 'One pane', body: 'With one pane, the app moves between panes with pane; give the detail a back button and hide it with the same container query when two panes show.' },
       { title: 'Safe areas', body: <>With <code>viewport-fit=cover</code>, the scaffold keeps panes inside <code>env(safe-area-inset-*)</code>, except where the NavigationSuite already takes them.</> },
     ],

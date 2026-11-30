@@ -288,6 +288,188 @@ describe('PaneScaffold: cuántos paneles y cuáles, según la ventana y el actua
   })
 })
 
+// M2 del plan (mk-mail): desde 840 la grilla reservaba la pista del panel que falta (360, o 412 desde
+// 1200) aunque no hubiera ese Pane. Las reglas de dos y tres paneles miran con :has() qué paneles hay.
+describe('PaneScaffold: solo los paneles que existen (sin pistas vacías)', () => {
+  type Name = ListDetailPaneName | SupportingPaneName
+  function Only({ variant, names, current }: { variant: 'list-detail' | 'supporting'; names: Name[]; current?: Name }) {
+    const props = variant === 'supporting' ? { variant, pane: current as SupportingPaneName | undefined } : { pane: current as ListDetailPaneName | undefined }
+    return (
+      <PaneScaffold {...props} style={{ height: 600 }}>
+        {names.map((n) => (
+          <Pane key={n} name={n}>
+            <Bar title={n} />
+          </Pane>
+        ))}
+      </PaneScaffold>
+    )
+  }
+
+  /** El panel ocupa todo el ancho entre los márgenes del kit (24 al inicio, 16 al final). */
+  function expectFull(el: HTMLElement, width: number) {
+    expect(rect(el).left).toBeCloseTo(24, 1)
+    expect(width - rect(el).right).toBeCloseTo(16, 1)
+  }
+
+  for (const width of [840, 1000, 1300, 1600]) {
+    test(`${width}: supporting con solo el principal, o solo el apoyo, ocupa todo el ancho`, async () => {
+      await viewport(width, 800)
+      const c = await render(<Only variant="supporting" names={['main']} />)
+      expect(shown(c)).toEqual(['main'])
+      expectFull(pane(c, 'main'), width)
+      const s = await render(<Only variant="supporting" names={['supporting']} current="supporting" />)
+      expect(shown(s)).toEqual(['supporting'])
+      expectFull(pane(s, 'supporting'), width)
+    })
+
+    test(`${width}: list-detail con solo la lista, o solo el detalle, ocupa todo el ancho`, async () => {
+      await viewport(width, 800)
+      const c = await render(<Only variant="list-detail" names={['list']} />)
+      expect(shown(c)).toEqual(['list'])
+      expectFull(pane(c, 'list'), width)
+      const d = await render(<Only variant="list-detail" names={['detail']} current="detail" />)
+      expect(shown(d)).toEqual(['detail'])
+      expectFull(pane(d, 'detail'), width)
+    })
+
+    test(`${width}: el principal (o el detalle) y el extra, sin el secundario: dos paneles, el extra con el preferido al final`, async () => {
+      await viewport(width, 800)
+      const pref = width >= 1200 ? 412 : 360
+      for (const [variant, primary] of [['supporting', 'main'], ['list-detail', 'detail']] as const) {
+        const c = await render(<Only variant={variant} names={[primary, 'extra']} current={primary} />)
+        expect(shown(c)).toEqual([primary, 'extra'])
+        const p = rect(pane(c, primary))
+        const e = rect(pane(c, 'extra'))
+        expect(p.left).toBeCloseTo(24, 1)
+        expect(e.left - p.right).toBeCloseTo(24, 1)
+        expect(e.width).toBeCloseTo(pref, 1)
+        expect(width - e.right).toBeCloseTo(16, 1)
+      }
+    })
+  }
+
+  test('900: un solo panel que no es el actual se ve igual (como antes, desde 840 se ven los que entran)', async () => {
+    await viewport(900, 800)
+    const c = await render(<Only variant="list-detail" names={['list']} current="detail" />)
+    expect(shown(c)).toEqual(['list'])
+    expectFull(pane(c, 'list'), 900)
+  })
+
+  test('900: la lista y el extra sin detalle: un panel, el actual', async () => {
+    await viewport(900, 800)
+    const c = await render(<Only variant="list-detail" names={['list', 'extra']} current="list" />)
+    expect(shown(c)).toEqual(['list'])
+    expectFull(pane(c, 'list'), 900)
+    const e = await render(<Only variant="list-detail" names={['list', 'extra']} current="extra" />)
+    expect(shown(e)).toEqual(['extra'])
+    expectFull(pane(e, 'extra'), 900)
+  })
+
+  test('con los paneles completos no cambia nada (1300, list-detail con extra; 900, supporting con extra actual)', async () => {
+    await viewport(1300, 800)
+    const c = await render(<Only variant="list-detail" names={['list', 'detail', 'extra']} />)
+    expect(shown(c)).toEqual(['list', 'detail', 'extra'])
+    await viewport(900, 800)
+    const s = await render(<Only variant="supporting" names={['main', 'supporting', 'extra']} current="extra" />)
+    expect(shown(s)).toEqual(['main', 'extra'])
+  })
+
+  test('scaffold de 880 en una ventana de 1300 (container queries): supporting con solo el principal, sin columna vacía', async () => {
+    await viewport(1300, 800)
+    const c = await render(
+      <div style={{ width: 880 }}>
+        <Only variant="supporting" names={['main']} />
+      </div>,
+    )
+    expect(rect(pane(c, 'main')).width).toBeCloseTo(880 - 24 - 16, 1)
+  })
+})
+
+// M3 del plan (mk-mail): con la receta de la 0.1.0 (`render={<main />}` en el detalle), en un teléfono en
+// la lista el detalle está oculto y la página queda sin `main`. La receta nueva (JSDoc de Pane, página
+// del playground, ADR-0030): cada panel es un <section> con nombre y el que es `pane` lleva role="main"
+// (un atributo: cambiar de elemento volvería a montar el panel y perdería su estado y lo desplazado).
+describe('PaneScaffold: landmarks (un main visible en todo ancho)', () => {
+  function Recipe({ current, extra = false }: { current: ListDetailPaneName; extra?: boolean }) {
+    const main = (name: ListDetailPaneName) => (current === name ? 'main' : undefined)
+    return (
+      <PaneScaffold pane={current} style={{ height: 600 }}>
+        <Nav />
+        <Pane name="list" render={<section aria-label="Mensajes" />} role={main('list')}>
+          <Bar title="Mensajes" />
+        </Pane>
+        <Pane name="detail" render={<section aria-label="Detalle" />} role={main('detail')}>
+          <Bar title="Detalle" />
+        </Pane>
+        {extra && (
+          <Pane name="extra" render={<section aria-label="Extra" />} role={main('extra')}>
+            <Bar title="Extra" />
+          </Pane>
+        )}
+      </PaneScaffold>
+    )
+  }
+
+  /** Los landmarks main que ve la accesibilidad (los ocultos con visibility no cuentan). */
+  const mains = () => page.getByRole('main').all().map((l) => l.element() as HTMLElement)
+
+  test('la receta de la 0.1.0 (main en el detalle) deja al teléfono sin main en la lista', async () => {
+    await viewport(400, 800)
+    await render(<ListDetail current="list" nav="auto" />)
+    expect(mains()).toEqual([])
+  })
+
+  for (const [width, label] of [[400, 'teléfono'], [700, 'mediana'], [900, 'expandida'], [1300, 'grande']] as const) {
+    test(`${label} (${width}): con la receta hay exactamente un main, visible, y es el panel actual`, async () => {
+      await viewport(width, 800)
+      for (const current of ['list', 'detail', 'extra'] as const) {
+        const c = await render(<Recipe current={current} extra />)
+        const found = mains()
+        expect(found).toHaveLength(1)
+        expect(found[0]).toBe(pane(c, current))
+        expect(visible(found[0]!)).toBe(true)
+        expect(found[0]!.getAttribute('aria-label')).not.toBeNull()
+        // La navegación queda fuera del main (APG: landmarks hermanos, no anidados).
+        expect(found[0]!.querySelector('nav')).toBeNull()
+        expect(page.getByRole('navigation', { name: 'Principal' }).query()).not.toBeNull()
+      }
+    })
+  }
+
+  test('cambiar de panel actual mueve el main sin volver a montar el panel (conserva lo desplazado)', async () => {
+    await viewport(400, 800)
+    function Switching() {
+      const [current, setCurrent] = useState<ListDetailPaneName>('list')
+      return (
+        <>
+          <button type="button" className="go" onClick={() => setCurrent(current === 'list' ? 'detail' : 'list')}>cambiar</button>
+          <PaneScaffold pane={current} style={{ height: 600 }}>
+            <Pane name="list" render={<section aria-label="Mensajes" />} role={current === 'list' ? 'main' : undefined}>
+              <Long label="Mensaje" />
+            </Pane>
+            <Pane name="detail" render={<section aria-label="Detalle" />} role={current === 'detail' ? 'main' : undefined}>
+              <Bar title="Detalle" />
+            </Pane>
+          </PaneScaffold>
+        </>
+      )
+    }
+    const c = await render(<Switching />)
+    const list = pane(c, 'list')
+    list.scrollTop = 300
+    await frames()
+    expect(mains()).toEqual([list])
+    q(c, 'button.go').click()
+    await frames()
+    expect(mains()).toEqual([pane(c, 'detail')])
+    q(c, 'button.go').click()
+    await frames()
+    expect(pane(c, 'list')).toBe(list)
+    expect(mains()).toEqual([list])
+    expect(list.scrollTop).toBeCloseTo(300, 0)
+  })
+})
+
 function Toggle() {
   const [current, setCurrent] = useState<ListDetailPaneName>('list')
   return (

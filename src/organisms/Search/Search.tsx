@@ -20,7 +20,11 @@
 // en el orden del DOM del listbox; sus datos (valor, texto) se registran en un Map por id.
 
 import {
+  Children,
+  cloneElement,
   createContext,
+  Fragment,
+  isValidElement,
   use,
   useCallback,
   useEffect,
@@ -38,6 +42,7 @@ import {
   type KeyboardEvent,
   type LiHTMLAttributes,
   type MouseEvent,
+  type ReactElement,
   type ReactNode,
   type Ref,
   type RefObject,
@@ -57,6 +62,7 @@ import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useModalDialog } from '../../internal/modal-dialog.ts'
 import { settleAnimations } from '../../internal/settle-animations.ts'
 import { WINDOW_WIDTH } from '../../tokens/breakpoints.ts'
+import { SearchBarTrailing } from './SearchSlots.tsx'
 import { searchStrings } from './strings.ts'
 
 /** How the suggestions are shown: below the bar (`docked`) or in a modal view that fills the screen. */
@@ -553,7 +559,11 @@ export type SearchBarProps = Omit<InputHTMLAttributes<HTMLInputElement>, Managed
   AccessibleNameProps & {
     /** Name of the clear button, shown while there is text. Defaults to "Clear search". */
     clearLabel?: string | undefined
-    /** The parts: `SearchBarLeading` and `SearchBarTrailing`. */
+    /**
+     * The parts: `SearchBarLeading` and `SearchBarTrailing`, as direct children (or inside a fragment). In
+     * the DOM they go in the order they are seen (start, input, clear button, end), whatever order they
+     * are written in, so Tab reaches the field before a button at the end.
+     */
     children?: ReactNode
     /** Ref to the `<input>`. */
     ref?: Ref<HTMLInputElement> | undefined
@@ -655,6 +665,8 @@ export function SearchBar({
     ctx.requestOpen()
   }
 
+  const parts = splitBarParts(children)
+
   return (
     <div
       ref={barRef}
@@ -664,7 +676,7 @@ export function SearchBar({
     >
       <StateLayer />
       <FocusRing />
-      {children}
+      {parts.before}
       <input
         enterKeyHint="search"
         spellCheck={false}
@@ -686,8 +698,32 @@ export function SearchBar({
       {ctx.value !== '' && !inputProps.disabled && !inputProps.readOnly && (
         <ClearButton label={clearLabel} onClear={(e) => ctx.clear('bar', e)} />
       )}
+      {parts.after}
     </div>
   )
+}
+
+// Reparte los hijos de la barra (M1 del plan, WCAG 2.4.3): SearchBarTrailing va después del <input> (y
+// del botón de borrar) y lo demás (SearchBarLeading) antes, para que el orden del DOM, el de Tab y el
+// del lector sea el que se ve, escriba el uso las partes en el orden que las escriba. Entra en los
+// fragmentos (`{cond && <>…</>}`); una parte envuelta en un componente propio no se reconoce y queda
+// antes, como hasta la 0.1.0 (la grilla la ubica igual).
+function splitBarParts(children: ReactNode, before: ReactNode[] = [], after: ReactNode[] = [], prefix = '') {
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement(child)) {
+      before.push(child)
+      continue
+    }
+    const keyed = prefix ? cloneElement(child, { key: `${prefix}${String(child.key)}` }) : child
+    if (child.type === Fragment) {
+      splitBarParts((child as ReactElement<{ children?: ReactNode }>).props.children, before, after, `${prefix}${String(child.key)}/`)
+    } else if (child.type === SearchBarTrailing) {
+      after.push(keyed)
+    } else {
+      before.push(keyed)
+    }
+  }
+  return { before, after }
 }
 
 function ClearButton({ label, onClear }: { label: string; onClear: (e: MouseEvent<HTMLElement>) => void }) {

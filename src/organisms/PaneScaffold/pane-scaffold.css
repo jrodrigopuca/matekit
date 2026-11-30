@@ -153,9 +153,19 @@
     }
   }
 
-  /* --- Dos paneles (scaffold de 840 a 1199): el actual y el de más prioridad que quede --- */
-  @container mk-pane-scaffold (52.5rem <= width < 75rem) {
-    .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid {
+  /* --- Varios paneles (scaffold desde 840): solo con los paneles que hay ---
+     Cada plantilla de dos o tres pistas pide con :has() que existan sus paneles (M2 del plan, hallado
+     por mk-mail: con solo <Pane name="main"> en supporting, o un solo panel en list-detail, la grilla
+     reservaba la pista del que falta y quedaba una franja vacía de 360, o 412 desde 1200). Sin el par
+     que llena una plantilla, la grilla queda en una columna (--_panes por defecto). Lo que no depende
+     del corte va en este bloque; lo de dos y de tres paneles, en los de abajo, que lo pisan. Con L la
+     lista o el apoyo (Secondary), D el detalle o el principal (Primary) y E el extra (Tertiary):
+     - L y D: los dos (desde 1200, más el E si lo hay).
+     - D y E sin L: los dos (Compose: el actual y el de más prioridad que quede).
+     - Uno solo de L o D, sin E: se ve aunque no sea el actual, como cuando entraban los dos.
+     - L y E sin D: una columna, el actual (no hay plantilla lista y extra; sin uso conocido). */
+  @container mk-pane-scaffold (width >= 52.5rem) {
+    .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='list']):has(> .mk-pane[data-pane='detail']) {
       --_show-list: visible;
       --_fade-list: 1;
       --_hit-list: auto;
@@ -164,14 +174,26 @@
       --_hit-detail: auto;
       --_panes: var(--_list-detail);
     }
-    /* El extra actual va con el detalle (prioridad 10); la lista (5) no entra. */
-    .mk-pane-scaffold[data-variant='list-detail'][data-current='extra'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='extra']) {
-      --_show-list: hidden;
-      --_fade-list: 0;
-      --_hit-list: none;
+    .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid:not(:has(> .mk-pane[data-pane='list'])):has(> .mk-pane[data-pane='detail']):has(> .mk-pane[data-pane='extra']) {
+      --_show-detail: visible;
+      --_fade-detail: 1;
+      --_hit-detail: auto;
+      --_show-extra: visible;
+      --_fade-extra: 1;
+      --_hit-extra: auto;
       --_panes: var(--_detail-extra);
     }
-    .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid {
+    .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='list']):not(:has(> .mk-pane:is([data-pane='detail'], [data-pane='extra']))) {
+      --_show-list: visible;
+      --_fade-list: 1;
+      --_hit-list: auto;
+    }
+    .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='detail']):not(:has(> .mk-pane:is([data-pane='list'], [data-pane='extra']))) {
+      --_show-detail: visible;
+      --_fade-detail: 1;
+      --_hit-detail: auto;
+    }
+    .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='main']):has(> .mk-pane[data-pane='supporting']) {
       --_show-main: visible;
       --_fade-main: 1;
       --_hit-main: auto;
@@ -180,7 +202,37 @@
       --_hit-supporting: auto;
       --_panes: var(--_main-supporting);
     }
-    .mk-pane-scaffold[data-variant='supporting'][data-current='extra'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='extra']) {
+    .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid:not(:has(> .mk-pane[data-pane='supporting'])):has(> .mk-pane[data-pane='main']):has(> .mk-pane[data-pane='extra']) {
+      --_show-main: visible;
+      --_fade-main: 1;
+      --_hit-main: auto;
+      --_show-extra: visible;
+      --_fade-extra: 1;
+      --_hit-extra: auto;
+      --_panes: var(--_main-extra);
+    }
+    .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='supporting']):not(:has(> .mk-pane:is([data-pane='main'], [data-pane='extra']))) {
+      --_show-supporting: visible;
+      --_fade-supporting: 1;
+      --_hit-supporting: auto;
+    }
+    .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='main']):not(:has(> .mk-pane:is([data-pane='supporting'], [data-pane='extra']))) {
+      --_show-main: visible;
+      --_fade-main: 1;
+      --_hit-main: auto;
+    }
+  }
+
+  /* --- Dos paneles (scaffold de 840 a 1199): el actual y el de más prioridad que quede --- */
+  @container mk-pane-scaffold (52.5rem <= width < 75rem) {
+    /* El extra actual va con el detalle (prioridad 10); la lista (5) no entra. */
+    .mk-pane-scaffold[data-variant='list-detail'][data-current='extra'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='extra']):has(> .mk-pane[data-pane='detail']) {
+      --_show-list: hidden;
+      --_fade-list: 0;
+      --_hit-list: none;
+      --_panes: var(--_detail-extra);
+    }
+    .mk-pane-scaffold[data-variant='supporting'][data-current='extra'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='extra']):has(> .mk-pane[data-pane='main']) {
       --_show-supporting: hidden;
       --_fade-supporting: 0;
       --_hit-supporting: none;
@@ -193,31 +245,13 @@
     .mk-pane-scaffold-grid {
       --_pref: 412px;
     }
-    .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid {
-      --_show-list: visible;
-      --_fade-list: 1;
-      --_hit-list: auto;
-      --_show-detail: visible;
-      --_fade-detail: 1;
-      --_hit-detail: auto;
-      --_panes: var(--_list-detail);
-    }
-    .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='extra']) {
+    .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='list']):has(> .mk-pane[data-pane='detail']):has(> .mk-pane[data-pane='extra']) {
       --_show-extra: visible;
       --_fade-extra: 1;
       --_hit-extra: auto;
       --_panes: var(--_list-detail-extra);
     }
-    .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid {
-      --_show-main: visible;
-      --_fade-main: 1;
-      --_hit-main: auto;
-      --_show-supporting: visible;
-      --_fade-supporting: 1;
-      --_hit-supporting: auto;
-      --_panes: var(--_main-supporting);
-    }
-    .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='extra']) {
+    .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='main']):has(> .mk-pane[data-pane='supporting']):has(> .mk-pane[data-pane='extra']) {
       --_show-extra: visible;
       --_fade-extra: 1;
       --_hit-extra: auto;

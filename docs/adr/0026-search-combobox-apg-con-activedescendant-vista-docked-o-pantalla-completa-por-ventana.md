@@ -177,3 +177,13 @@
   menú; la clase común solo pone lo que no es aspecto (`user-select: none`, y CanvasText en alto
   contraste), y el aspecto de sección del menú se aplica solo dentro de una lista de menú
   (`.mk-menu .mk-group-label`). Fuera de un `SearchSuggestionGroup`, `MK_PART_OUTSIDE_PARENT`.
+- Actualización (2026-11-30, `0.1.1`, M1 del plan, hallado por mk-mail): `SearchBar` dibujaba sus hijos
+  (las partes) antes del `<input>` y la grilla los ubicaba por clase, así que un botón en
+  `SearchBarTrailing` (el avatar de cuentas de Reply) recibía el foco con Tab antes que el campo (WCAG
+  2.4.3, orden del foco). Ahora la barra reparte sus hijos: `SearchBarTrailing` va después del input y
+  del botón de borrar, y lo demás (`SearchBarLeading`) antes; el DOM, el orden de Tab y el del lector
+  siguen al visual (inicio, campo, borrar, final, espejado en RTL por la grilla) aunque el uso escriba
+  las partes en otro orden, también en el HTML del servidor. Entra en fragmentos; una parte envuelta en
+  un componente propio no se reconoce por tipo y queda antes, como en la 0.1.0 (lo dice el JSDoc). Se
+  descartó pedir el orden al uso (rompía en silencio con el orden escrito al revés) y una prop de
+  contenido (ADR-0002). La barra de la vista a pantalla completa ya iba en orden (volver, campo, borrar).

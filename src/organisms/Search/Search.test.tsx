@@ -1,4 +1,5 @@
 import { createRef, useState, type FormEvent, type ReactNode } from 'react'
+import { renderToString } from 'react-dom/server'
 import { describe, expect, test, vi } from 'vitest'
 import { commands, page, server, userEvent } from 'vitest/browser'
 import {
@@ -16,6 +17,7 @@ import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
 import { ListItemHeadline } from '../List/List.tsx'
 import { TopAppBar, TopAppBarActions, TopAppBarLeading } from '../TopAppBar/TopAppBar.tsx'
 import { ArrowBackIcon, MenuIcon, MoreVertIcon, SearchIcon } from '../../icons/icons.tsx'
+import { hydrate } from '../../test/hydrate.tsx'
 import { render, roleColor, style } from '../../test/render.tsx'
 import { withTransitions } from '../../test/exit.ts'
 
@@ -977,6 +979,184 @@ describe('Search dentro del TopAppBar', () => {
     await userEvent.click(input(c))
     await expect.poll(() => popoverOpen(popup(c))).toBe(true)
     expect(popup(c).getBoundingClientRect().top - bar(c).getBoundingClientRect().bottom).toBeCloseTo(2, 1)
+  })
+})
+
+// M1 del plan (mk-mail): las partes iban antes del <input> en el DOM y la grilla las ubicaba, así que
+// Tab llegaba al botón del final antes que al campo (WCAG 2.4.3). El DOM sigue el orden visual:
+// inicio, campo, borrar, final, escriba el uso las partes en el orden que las escriba.
+describe('Search: orden del DOM y de Tab igual al visual', () => {
+  /** Las clases de los hijos de la píldora, sin los átomos. */
+  const order = (b: Element) =>
+    [...b.children]
+      .map((el) => el.className.split(' ').find((c) => /^mk-search-(bar-(leading|trailing|clear)|input)$/.test(c)))
+      .filter(Boolean)
+
+  function Parts({ view = 'docked', initial = '', trailingFirst = false }: { view?: SearchViewChoice; initial?: string; trailingFirst?: boolean }) {
+    const [text, setText] = useState(initial)
+    const leading = (
+      <SearchBarLeading key="l">
+        <IconButton label="Menú"><MenuIcon /></IconButton>
+      </SearchBarLeading>
+    )
+    const trailing = (
+      <SearchBarTrailing key="t">
+        <button type="button" aria-label="Cuentas">JR</button>
+      </SearchBarTrailing>
+    )
+    return (
+      <>
+        <button type="button">Antes</button>
+        <Search view={view} value={text} onValueChange={setText}>
+          <SearchBar label="Buscar correos">{trailingFirst ? [trailing, leading] : [leading, trailing]}</SearchBar>
+          <SearchView>
+            {filter(text).map((f) => (
+              <SearchSuggestion key={f} value={f} />
+            ))}
+          </SearchView>
+        </Search>
+        <button type="button">Después</button>
+      </>
+    )
+  }
+
+  test('el DOM va inicio, campo, borrar y final, también con las partes escritas al revés', async () => {
+    const c = await render(<Parts trailingFirst initial="ma" />)
+    expect(order(bar(c))).toEqual(['mk-search-bar-leading', 'mk-search-input', 'mk-search-bar-clear', 'mk-search-bar-trailing'])
+  })
+
+  test('dentro de un fragmento también; una parte envuelta en un componente propio queda donde está', async () => {
+    const Wrapped = () => <SearchBarTrailing data-x="envuelta" />
+    const c = await render(
+      <Search view="docked">
+        <SearchBar label="Buscar">
+          <>
+            <SearchBarTrailing data-x="fragmento" />
+            <SearchBarLeading data-x="inicio" />
+          </>
+          <Wrapped />
+        </SearchBar>
+      </Search>,
+    )
+    const xs = [...bar(c).children].map((el) => (el as HTMLElement).dataset['x'] ?? (el.classList.contains('mk-search-input') ? 'input' : null)).filter(Boolean)
+    expect(xs).toEqual(['inicio', 'envuelta', 'input', 'fragmento'])
+  })
+
+  test('Tab: inicio, campo, final (un botón en SearchBarTrailing va después del campo)', async () => {
+    const c = await render(<Parts />)
+    const before = page.getByRole('button', { name: 'Antes' }).element() as HTMLElement
+    before.focus()
+    const names: string[] = []
+    for (let i = 0; i < 4; i++) {
+      await userEvent.tab()
+      const el = document.activeElement as HTMLElement
+      names.push(el.getAttribute('aria-label') ?? el.textContent ?? '')
+    }
+    expect(names).toEqual(['Menú', 'Buscar correos', 'Cuentas', 'Después'])
+    expect(c.contains(document.activeElement)).toBe(true)
+  })
+
+  test('con texto, Tab pasa por borrar entre el campo y el final', async () => {
+    await render(<Parts initial="ma" />)
+    ;(page.getByRole('button', { name: 'Antes' }).element() as HTMLElement).focus()
+    const names: string[] = []
+    for (let i = 0; i < 4; i++) {
+      await userEvent.tab()
+      const el = document.activeElement as HTMLElement
+      names.push(el.getAttribute('aria-label') ?? '')
+    }
+    expect(names).toEqual(['Menú', 'Buscar correos', 'Clear search', 'Cuentas'])
+  })
+
+  test('view="auto": el mismo orden a pantalla completa (bajo 600) y docked; la vista abierta, inicio, campo y borrar', async () => {
+    const width = window.innerWidth
+    const height = window.innerHeight
+    try {
+      await page.viewport(400, 700)
+      const c = await render(<Parts view="auto" trailingFirst initial="ma" />)
+      expect(root(c).dataset['view']).toBe('full-screen')
+      expect(order(bar(c))).toEqual(['mk-search-bar-leading', 'mk-search-input', 'mk-search-bar-clear', 'mk-search-bar-trailing'])
+      await userEvent.click(input(c))
+      await expect.poll(() => dialog(c).open).toBe(true)
+      expect(order(q(c, '.mk-search-view .mk-search-bar'))).toEqual(['mk-search-bar-leading', 'mk-search-input', 'mk-search-bar-clear'])
+      await userEvent.keyboard('{Escape}')
+      await expect.poll(() => dialog(c).open).toBe(false)
+      await page.viewport(800, 700)
+      await expect.poll(() => root(c).dataset['view']).toBe('docked')
+      expect(order(bar(c))).toEqual(['mk-search-bar-leading', 'mk-search-input', 'mk-search-bar-clear', 'mk-search-bar-trailing'])
+    } finally {
+      await page.viewport(width, height)
+    }
+  })
+
+  test('RTL: el inicio a la derecha y el final a la izquierda, con el DOM en el mismo orden', async () => {
+    const c = await render(
+      <div dir="rtl">
+        <Parts trailingFirst />
+      </div>,
+    )
+    expect(order(bar(c))).toEqual(['mk-search-bar-leading', 'mk-search-input', 'mk-search-bar-trailing'])
+    const l = q(c, '.mk-search-bar-leading').getBoundingClientRect()
+    const i = input(c).getBoundingClientRect()
+    const t = q(c, '.mk-search-bar-trailing').getBoundingClientRect()
+    expect(l.left).toBeGreaterThanOrEqual(i.right - 0.5)
+    expect(t.right).toBeLessThanOrEqual(i.left + 0.5)
+  })
+
+  test('dentro del TopAppBar: Tab va del inicio de la barra superior al de la búsqueda, el campo, el final y las acciones', async () => {
+    const c = await render(
+      <TopAppBar>
+        <TopAppBarLeading>
+          <IconButton label="Volver"><ArrowBackIcon /></IconButton>
+        </TopAppBarLeading>
+        <Search view="docked">
+          <SearchBar label="Buscar en la bandeja">
+            <SearchBarTrailing>
+              <button type="button" aria-label="Cuentas">JR</button>
+            </SearchBarTrailing>
+            <SearchBarLeading><SearchIcon /></SearchBarLeading>
+          </SearchBar>
+        </Search>
+        <TopAppBarActions>
+          <IconButton label="Más"><MoreVertIcon /></IconButton>
+        </TopAppBarActions>
+      </TopAppBar>,
+    )
+    expect(order(bar(c))).toEqual(['mk-search-bar-leading', 'mk-search-input', 'mk-search-bar-trailing'])
+    const names: string[] = []
+    for (let i = 0; i < 4; i++) {
+      await userEvent.tab()
+      names.push((document.activeElement as HTMLElement).getAttribute('aria-label') ?? '')
+    }
+    expect(names).toEqual(['Volver', 'Buscar en la bandeja', 'Cuentas', 'Más'])
+  })
+
+  test('HTML del servidor en orden e hidratación sin desajustes', async () => {
+    function Empty() {
+      return null
+    }
+    const ui = <Parts trailingFirst initial="ma" />
+    const html = renderToString(
+      <>
+        {ui}
+        <Empty />
+      </>,
+    )
+    const host = document.createElement('div')
+    host.innerHTML = html
+    expect(order(bar(host))).toEqual(['mk-search-bar-leading', 'mk-search-input', 'mk-search-bar-clear', 'mk-search-bar-trailing'])
+    document.body.append(host)
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const { root: r, recoverable } = await hydrate(host, ui)
+      expect(recoverable).toEqual([])
+      expect(errors).not.toHaveBeenCalled()
+      expect(order(bar(host))).toEqual(['mk-search-bar-leading', 'mk-search-input', 'mk-search-bar-clear', 'mk-search-bar-trailing'])
+      r.unmount()
+    } finally {
+      errors.mockRestore()
+      host.remove()
+    }
   })
 })
 

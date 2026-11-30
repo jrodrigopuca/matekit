@@ -1167,7 +1167,8 @@ describe('Accesibilidad automática (axe-core)', () => {
 
 // PaneScaffold: lista y detalle con barra por panel, navegación y el bottom sheet standard, en una
 // ventana compacta (un panel, la barra abajo) y en una ancha (dos paneles con superficie, el rail).
-// Va dentro de un <div> y no del <main> de Themed: el detalle es el <main>.
+// Va dentro de un <div> y no del <main> de Themed: con la receta de landmarks (ADR-0030, 0.1.1), el panel
+// actual (la lista) lleva role="main" y el detalle es una región con nombre.
 describe('Accesibilidad automática (axe-core): PaneScaffold', () => {
   afterEach(async () => {
     if (window.innerWidth !== 414) {
@@ -1193,7 +1194,7 @@ describe('Accesibilidad automática (axe-core): PaneScaffold', () => {
                   <NavigationSuiteItemLabel>Ajustes</NavigationSuiteItemLabel>
                 </NavigationSuiteItem>
               </NavigationSuite>
-              <Pane name="list" render={<section aria-label="Mensajes" />}>
+              <Pane name="list" render={<section aria-label="Mensajes" />} role="main">
                 <TopAppBar><TopAppBarTitle level={2}>Mensajes</TopAppBarTitle></TopAppBar>
                 <List>
                   <ListItem>
@@ -1204,7 +1205,7 @@ describe('Accesibilidad automática (axe-core): PaneScaffold', () => {
                   </ListItem>
                 </List>
               </Pane>
-              <Pane name="detail" render={<main />}>
+              <Pane name="detail" render={<section aria-label="Reunión del jueves" />}>
                 <TopAppBar><TopAppBarTitle>Reunión del jueves</TopAppBarTitle></TopAppBar>
                 <p>Nos vemos a las diez.</p>
               </Pane>

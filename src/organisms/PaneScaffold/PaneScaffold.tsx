@@ -10,7 +10,7 @@
 // panel de `pane` en atributos (`data-variant`, `data-current`) y el nombre de cada panel
 // (`data-pane`); así el HTML del servidor ya es el correcto y no hay salto al hidratar.
 //
-// Los paneles ocultos quedan montados (`display: none`): su estado de React y lo desplazado
+// Los paneles ocultos quedan montados (`visibility: hidden`): su estado de React y lo desplazado
 // sobreviven al cambiar de ventana o de panel actual (comprobado en los tres motores, ADR-0030).
 
 import { Children, Fragment, isValidElement, type ReactNode } from 'react'
@@ -64,14 +64,17 @@ export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSuppor
  * layout with its own sidebar, a 900 px window can show the rail and a single pane.
  *
  * ```tsx
- * <PaneScaffold pane={selected ? 'detail' : 'list'}>
+ * const pane = selected ? 'detail' : 'list'
+ * const main = (name: ListDetailPaneName) => (pane === name ? 'main' : undefined)
+ *
+ * <PaneScaffold pane={pane}>
  *   <NavigationSuite aria-label="Main">…</NavigationSuite>
- *   <Pane name="list" render={<nav aria-label="Messages" />}>
+ *   <Pane name="list" render={<section aria-label="Inbox" />} role={main('list')}>
  *     <TopAppBar><TopAppBarTitle>Inbox</TopAppBarTitle></TopAppBar>
  *     <List>…</List>
  *   </Pane>
- *   <Pane name="detail" render={<main />}>
- *     <TopAppBar>…</TopAppBar>
+ *   <Pane name="detail" render={<section aria-labelledby="subject" />} role={main('detail')}>
+ *     <TopAppBar><TopAppBarTitle id="subject">…</TopAppBarTitle></TopAppBar>
  *     …
  *   </Pane>
  * </PaneScaffold>
@@ -88,7 +91,16 @@ export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSuppor
  * - **Which:** with one, the `pane`. With more, the `pane` and the higher-priority ones (Compose: the
  *   detail or the main pane, then the list or the supporting one, then the extra), from start to end:
  *   list, detail, extra; or main, supporting, extra. The rest stay mounted and hidden (also from
- *   accessibility): their state and scroll position are kept.
+ *   accessibility): their state and scroll position are kept. Only the panes that exist take room: a
+ *   scaffold with a single `Pane` (a screen with no supporting content) fills the width at any size,
+ *   and the detail or main pane with the extra one and no list or supporting pane shows those two.
+ * - **Landmarks:** give each pane a named `<section>` with `render` and add `role="main"` to the one
+ *   that is the `pane`, as in the example: there is always exactly one visible `main` (on a phone,
+ *   whichever pane is on screen), and the `NavigationSuite`, a `<nav>`, stays outside it. Change the
+ *   `role`, not the `render` element: a different element would mount the pane again and lose its
+ *   state and scroll position. A fixed `render={<main />}` on the detail leaves a phone showing the
+ *   list with no visible `main`. A pane that is always the only one (a single-pane screen) can be a
+ *   `<main>`.
  * - **Widths:** the secondary pane is 360 (412 from 1200), the detail or main pane takes the rest, 24
  *   between panes; if they do not fit, all shrink equally (Compose's split).
  * - **Look (kit):** `surface` background. From a scaffold width of 600, panes with a surface (all but
@@ -137,10 +149,10 @@ export interface PaneProps extends LayoutElementProps {
 }
 
 /**
- * A pane of the `PaneScaffold`: a `<div>` that scrolls on its own (or the `render` element:
- * `<main />` for the detail, `<nav aria-label="…" />` or `<section aria-label="…" />` for the list).
- * It goes as a direct child of the scaffold, in start-to-end order (list, detail, extra), which is
- * also the reading and Tab order.
+ * A pane of the `PaneScaffold`: a `<div>` that scrolls on its own (or the `render` element, usually a
+ * named `<section aria-label="…" />`, with `role="main"` while it is the scaffold's `pane`: see
+ * Landmarks in `PaneScaffold`). It goes as a direct child of the scaffold, in start-to-end order
+ * (list, detail, extra), which is also the reading and Tab order.
  *
  * Its first child can be a `TopAppBar`: it sticks to the top of the pane and collapses as the pane
  * scrolls. Native props, `ref` and `render` reach the element.
