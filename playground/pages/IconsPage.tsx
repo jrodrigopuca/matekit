@@ -115,6 +115,18 @@ export const iconsDoc: ComponentDoc = {
     { id: 'size-and-fill', title: 'Size and fill', file: ex.SizeAndFill! },
     { id: 'meaningful', title: 'An icon with meaning', file: ex.Meaningful! },
     { id: 'your-own-svg', title: 'Your own SVG', file: ex.YourOwnSvg! },
+    {
+      id: 'your-own-filled',
+      title: 'Your own icon with a filled version',
+      file: ex.YourOwnFilled!,
+      description: (
+        <p>
+          A destination’s icon fills while it is current. For an icon outside the set, write a small component that
+          takes <code>filled</code> and picks its path, as the included ones do; <code>Icon</code> cannot draw the
+          filled shape of an SVG it does not know.
+        </p>
+      ),
+    },
     { id: 'catalog', title: 'Included icons', file: ex.Catalog!, stage: 'start' },
   ],
   tryIt: TryIt,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { Icon } from './Icon.tsx'
 import { Button } from '../../molecules/Button/Button.tsx'
-import { AddIcon, HomeIcon, ICONS, SearchIcon, StarIcon } from '../../icons/index.ts'
+import { AddIcon, AttachFileIcon, ChatBubbleIcon, HomeIcon, ICONS, InboxIcon, SearchIcon, StarIcon } from '../../icons/index.ts'
 import paths from '../../../icons/material-symbols.json' with { type: 'json' }
 import list from '../../../icons/icons.json' with { type: 'json' }
 import { render, roleColor, style } from '../../test/render.tsx'
@@ -116,6 +116,27 @@ describe('Iconos incluidos', () => {
     expect(painted(gn25(dark.querySelector(':scope > .mk-icon')!))).toBe('rgb(10, 20, 30)')
     expect(painted(g0(nested))).toBe('rgb(10, 20, 30)')
     expect(painted(gn25(nested))).toBe('rgba(0, 0, 0, 0)')
+  })
+
+  // M7 (mk-mail, 2026-11-30): los destinos de Reply (inbox, article, chat_bubble, group) y las
+  // acciones de un correo o un chat, con su versión rellena para el destino actual.
+  test('grupo Communication: los iconos de una app de correo, con relleno donde lo hay', async () => {
+    expect(list.groups.Communication).toEqual([
+      'inbox', 'mail', 'drafts', 'send', 'reply', 'attach_file', 'article', 'chat_bubble', 'group', 'person', 'schedule',
+    ])
+    const c = await render(
+      <div>
+        <InboxIcon className="i" filled />
+        <ChatBubbleIcon className="c" filled />
+        <AttachFileIcon className="a" filled />
+      </div>,
+    )
+    expect(g0(c.querySelector('.i')!)?.getAttribute('d')).toBe(paths.icons.inbox.fill)
+    expect(paths.icons.inbox.fill).not.toBe(paths.icons.inbox.outline)
+    expect(g0(c.querySelector('.c')!)?.getAttribute('d')).toBe(paths.icons.chat_bubble.fill)
+    // El clip no tiene superficie: filled no lo cambia.
+    expect(g0(c.querySelector('.a')!)?.getAttribute('d')).toBe(paths.icons.attach_file.outline)
+    expect(ICONS.find((i) => i.name === 'attach_file')?.fillable).toBe(false)
   })
 
   test('aceptan las props de Icon (label, size, className)', async () => {

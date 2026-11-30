@@ -45,3 +45,15 @@
 - Actualización (2026-11-29, ítem 36 del plan, [ADR-0040](0040-submenus-del-menu-partes-planas-popover-manual-anidado-al-costado-del-elemento-y-gracia-del-puntero.md)):
   se suma `arrow_right` (grupo Navigation, sin relleno propio), la flecha de submenú que este ADR anticipaba: el
   kit la dibuja en el elemento "Active (submenú abierto)" y el `MenuSubTrigger` la pone sola. El set queda en 34.
+- Actualización (2026-11-30, M7 del plan, hallado por mk-mail): se cumple el "Revisit if" para una app de correo y
+  chat. El port de Reply tuvo que copiar cuatro trazos (inbox, article, chat_bubble, group) y los dejó sin versión
+  rellena para el destino actual. Grupo nuevo **Communication** con 11 iconos del mismo commit y estilo: `inbox`,
+  `mail`, `drafts`, `send`, `reply`, `attach_file`, `article`, `chat_bubble`, `group`, `person` y `schedule` (los
+  destinos de Reply y las acciones de un correo o un chat: responder, adjuntar, enviar, programar, una cuenta); 9
+  tienen relleno propio (`reply` y `attach_file` no). El set pasa de 36 a 47; los trazos de los 36 anteriores no
+  cambian (mismo commit). Sigue acotado: se suma un grupo cuando un caso de muestra real lo pide, no un icono suelto
+  por pedido. **Descartado:** `filled` en `Icon` para SVG propios: `Icon` no puede saber cuál es la forma rellena de un
+  SVG que no conoce, y los destinos de navegación no inyectan `filled` (la app lo pasa con el mismo booleano que
+  `current`), así que un icono propio con relleno es un componente de la app que recibe `filled` y elige el trazo,
+  como los incluidos. Ejemplo "Your own icon with a filled version" en `#icons`. Prueba nueva en `Icon.test.tsx`
+  (el grupo, el relleno de `InboxIcon` y `ChatBubbleIcon`, y `AttachFileIcon` sin relleno).

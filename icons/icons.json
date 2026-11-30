@@ -46,6 +46,19 @@
       "star",
       "favorite",
       "bookmark"
+    ],
+    "Communication": [
+      "inbox",
+      "mail",
+      "drafts",
+      "send",
+      "reply",
+      "attach_file",
+      "article",
+      "chat_bubble",
+      "group",
+      "person",
+      "schedule"
     ]
   }
 }
