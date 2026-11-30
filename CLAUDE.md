@@ -84,7 +84,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  arrastre entre anclas portada de Compose, de BottomSheet y ModalNavigationRail; anchor-position.ts: la posición de una capa junto a su ancla, respaldo sin anchor positioning, de Menu y
                  Tooltip, ADR-0007 y ADR-0021, y al costado del ancla con JavaScript (placeBeside, el submenú, ADR-0040); roving-focus.ts: useRovingFocus, el foco
                  itinerante de una sola parada de Tab de ChipGroup, Tabs y Toolbar, ADR-0023 y
-                 ADR-0027; nearest-scroller.ts: el contenedor que se desplaza más cercano, de las
+                 ADR-0027; con `boundary`, un campo corta las paradas en tramos con su propia parada
+                 de Tab (Toolbar, M15); nearest-scroller.ts: el contenedor que se desplaza más cercano, de las
                  partes cliente de TopAppBar y Toolbar; dev.ts: isDevelopment, los avisos solo en
                  desarrollo con `process.env.NODE_ENV` como React; diagnostics.ts: mkWarn y mkError,
                  los avisos y errores con formato único y código, y MatekitError con los tipos de
@@ -135,7 +136,8 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   WCAG 2.4.3). Si el uso puede escribir las partes en cualquier orden, el componente las reparte por
   tipo, como `SearchBar` (M1, ADR-0026).
 - **Lo que flota con la suite (ADR-0045):** una pieza que deba evitar la barra de la `NavigationSuite` lee
-  `--mk-navigation-suite-bottom-inset` o `--mk-navigation-suite-layout` de `:root`; no repetir la media query.
+  `--mk-navigation-suite-bottom-inset` o `--mk-navigation-suite-layout` (`bar`, `rail`, o `none` con la suite
+  oculta) de `:root`; no repetir la media query.
 - **Props:** se extienden los atributos del elemento nativo principal; `ref` como prop
   (React 19). Props opcionales tipadas como `T | undefined` (por `exactOptionalPropertyTypes`).
 - **Nombres de la API (ADR-0034):**
@@ -207,7 +209,9 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   contenido (`on-surface`, `on-surface-variant`, `primary`, `outline`) sobre las superficies.
   Otro par (por ejemplo `tertiary` sobre `tertiary-container`) puede cumplir en el nivel
   estándar y fallar en el medio o el alto. `src/test/contrast.test.tsx` mide cada componente
-  en todas las paletas, niveles y temas.
+  en todas las paletas, niveles y temas. Si un par necesita otros roles en contraste medio o alto, leer
+  `--mk-contrast-level` (lo escribe cada esquema) con `@container style(--mk-contrast-level: high)`, como
+  el toggle Tonal (ADR-0031); no repetir los selectores de `data-contrast`.
 - Solo tokens `--md-sys-*` para color, tipografía, forma, elevación, estados, movimiento y
   espaciado (`gap`, `padding` y `margin` con `--md-sys-space-*`, ADR-0016); nada de colores,
   duraciones ni separaciones sueltos. `pnpm lint:css` lo verifica (también en CI); una
