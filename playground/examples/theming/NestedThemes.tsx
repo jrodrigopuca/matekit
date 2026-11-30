@@ -2,7 +2,7 @@ import { Button, Card, CardActions, CardContent, CardHeader, CardHeadline, Stack
 
 // The attributes work on any element, and nest: each card picks its own palette, theme and
 // contrast, whatever the page around it uses. The palettes need their stylesheet
-// (src/tokens/palettes/index.css, or one file per palette).
+// (@matekit/react/palettes/index.css, or one file per palette).
 const VARIANTS = [
   { palette: 'baseline', theme: 'light', contrast: 'standard' },
   { palette: 'green', theme: 'dark', contrast: 'standard' },

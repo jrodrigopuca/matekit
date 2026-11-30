@@ -63,6 +63,7 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
 | Dialog a pantalla completa (ítem 24b) | organismo | ADR-0041 (y actualización del ADR-0025): prop `view` del mismo `Dialog` (`DialogView`: `basic`, `full-screen`, o `'auto'`: pantalla completa bajo 600 px de ancho o 480 de alto, los cortes del NavigationSuite, con una media query, mismo HTML en el servidor y el cliente; nombre elegido por el autor, antes `fullScreen`), `DialogHeader` (universal: 56 de alto, cerrar a 8, título Title Large a 56, acción al final) y `DialogClose` (cliente: `onClose('close-button')`, nombre "Close" en `strings.ts`); `DialogCloseReason` suma `close-button`. Llena la ventana en `surface` sin forma ni scrim, entra desde abajo (reducido: fundido), áreas seguras con `env()`, la cabecera pasa a `surface-container` al desplazar el contenido (animación por desplazamiento con línea de tiempo con nombre) y en alto contraste lleva un borde inferior. `auto` en ventana grande: básico de 560 con la misma cabecera. Medidas de los tokens `md.comp.full-screen-dialog` de `@material/web` (el kit no lo dibuja y Compose no lo implementa; 07-jetpack-compose.md). Pruebas en Chromium, Firefox y WebKit (Dialog y a11y), alto contraste, contraste en las 24 combinaciones (cabecera plana y desplazada), HTML del servidor. 2026-11-30, agente |
 | Time picker, fase 1: TimeInput y TimePickerDialog (ítem 28b) | molécula y organismo | ADR-0042 (proposed): `TimeInput` cliente, la entrada por teclado del kit (`Keyboard picker`) y de Compose: valor `"HH:mm"` en 24 horas (el de `<input type="time">`), `value`/`defaultValue`/`onValueChange(value, event)`, dos `<input>` de texto con `role="spinbutton"` (teclado APG y escritura de React Aria: paso automático al minuto, Re Pág/Av Pág de 2 h y 15 min, inicial de AM/PM), período como radiogroup, `hourCycle` (12 o 24) y `locale` con el reloj y los nombres de `Intl` (el del navegador después de hidratar, sin desajuste), partes `TimeInputLabel` y `TimeInputSupporting`, `error`, `disabled`, formulario con un `<input>` de texto oculto (`name`, `required`, `reset`; `type="time"` falló en WebKit de macOS), aviso `MK_TIME_VALUE_INVALID`; `TimePickerDialog` universal, el Dialog con las medidas del kit (título Label Medium, ancho del contenido, campos que se achican a 320 px). Página "Time picker" (grupo inputs). La rueda, en la fila siguiente |
 | Time picker, fase 2: ScrollField y TimeScroll (ítem 28b) | moléculas | ADR-0043 (proposed): `ScrollField` genérico como `spinbutton` (el contenedor que se desplaza, lista `aria-hidden`) dibujado con scroll snapping de CSS, valor al terminar el desplazamiento (`scrollend`), teclado APG (flechas, páginas, Inicio/Fin, dígitos; `wrap` solo de teclado), clic en un número, HTML del servidor centrado con `translate`, medidas de Compose (100 × 120, lugares de 52, Display Large Emphasized el elegido); `TimeScroll` con el valor, las props y el formulario de `TimeInput` y el período común (`src/internal/time-period.tsx`); el botón de modo del `TimePickerDialog` lo compone la app (iconos `keyboard` y `swipe_vertical`). Ejemplos en la página "Time picker". Sin vuelta infinita (mejora futura de prioridad baja) |
+| Publicación del paquete: `@matekit/react@0.1.0` preparado | transversal | ADR-0044 (2026-11-30): `pnpm build` (`scripts/build-package.ts`) compila `src/` archivo por archivo con `tsc` (`tsconfig.build.json`; `'use client'` queda primera en los 38 módulos cliente) y une las hojas públicas con Vite sin transformarlas (`dist/styles.css`, `styles-no-fonts.css`, `shapes.css`, `palettes/*.css`, Roboto Flex con su OFL en `dist/fonts/roboto-flex/`); `exports` acotado, `engines` del paquete (`>=22.12`) por `publishConfig`; `LICENSE` Apache-2.0, `NOTICE`, README en inglés (lo de desarrollo pasó a `CONTRIBUTING.md`) y `CHANGELOG.md`; prueba de humo `pnpm check-package` (tarball instalado fuera del repositorio: archivos, directivas, grafo de un Server Component, Node, tipos con `tsc`, app de Vite) en `prepublishOnly` y en el trabajo `package` del CI. Publicación manual con `pnpm publish`: pasos en `docs/publishing.md`. Falta: que el autor publique y etiquete `v0.1.0`. |
 
 ## Orden y motivo
 
@@ -760,8 +761,8 @@ rueda (solo `Dial picker` e `Input`, revisado el 2026-11-29): la fuente es Compo
 
 ### Fuera de esta etapa
 
-Color dinámico en tiempo de ejecución (ADR-0009), paleta de referencia (`md.ref.palette`), XR
-y la publicación (que va en paralelo: no depende de estos componentes).
+Color dinámico en tiempo de ejecución (ADR-0009), paleta de referencia (`md.ref.palette`) y XR. La
+publicación del paquete quedó preparada aparte (ADR-0044, `docs/publishing.md`).
 
 ## Fuera de este plan
 
@@ -783,9 +784,9 @@ posterior, cuando la librería tenga versiones estables y haya un proyecto para 
 tanto, al extraer datos del kit se ignoran las variantes XR. Revisar si aparece un proyecto
 que lo necesite.
 
-Los componentes que faltaban pasaron a la "Segunda etapa" de arriba. Quedan fuera:
-compilación y publicación del paquete, y color dinámico (ADR-0004). Al publicar: crear `@matekit/theme` con el generador de `scripts/lib/` y
-su comando (ADR-0009).
+Los componentes que faltaban pasaron a la "Segunda etapa" de arriba. Queda fuera el color dinámico
+(ADR-0004). La compilación y la publicación de `@matekit/react` están preparadas (ADR-0044); `@matekit/theme`, con el
+generador de `scripts/lib/` y su comando (ADR-0009), quedó fuera de 0.1.0 (decidido con el autor el 2026-11-30).
 
 **Formas decorativas (ADR-0011).** Las 35 formas de Expressive (`03-tokens.md` § Formas
 decorativas; Compose `MaterialShapes.kt` sobre `androidx.graphics.shapes`):

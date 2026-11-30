@@ -100,7 +100,7 @@ export const shapesDoc: ComponentDoc = {
     tree: { name: 'Shape', required: true, children: [{ name: 'content', note: 'an <img>, an icon, or nothing' }] },
     note: (
       <p>
-        <strong>Needs the optional stylesheet</strong> <code>shapes.css</code> (<code>src/shapes.css</code> in the repository),
+        <strong>Needs the optional stylesheet</strong> <code>@matekit/react/shapes.css</code>,
         besides <code>styles.css</code>: it defines the 35 masks. Without it, <code>Shape</code> does not clip and shows its
         content whole.
       </p>

@@ -1,4 +1,4 @@
-# Integración continua: tipos, archivos generados al día y pruebas (tokens en Node y
+# Integración continua: tipos, archivos generados al día, el paquete publicable y pruebas (tokens en Node y
 # componentes en Chrome, Firefox y WebKit). Corre en cada push a main y en cada pull request.
 #
 # Las acciones están fijadas por commit (no por etiqueta, que se puede mover); el comentario
@@ -76,6 +76,36 @@ jobs:
           path: .vitest/attachments/
           if-no-files-found: ignore
           retention-days: 7
+
+  # El paquete que se publica (ADR-0044): pnpm build arma dist/ y la prueba de humo empaqueta con
+  # pnpm pack, instala el tarball en una carpeta temporal y lo usa como una app (Node, tipos, Vite).
+  # Publicar es manual (docs/publishing.md); acá solo se verifica que el paquete saldría bien.
+  package:
+    name: Paquete publicable
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Node 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Compilar el paquete
+        run: pnpm build
+
+      - name: Prueba de humo del tarball
+        run: pnpm check-package
 
   # Las mismas pruebas de componentes en Firefox y en WebKit (el motor de Safari), con los
   # navegadores de Playwright: matekit usa CSS y APIs recientes (light-dark(), anchor

@@ -9,5 +9,5 @@ node_modules/
 # Caché y artefactos de Vitest
 .vitest/
 
-# Sitio de documentación construido (pnpm docs:build)
+# Paquete compilado (pnpm build) y sitio de documentación construido (pnpm docs:build, en dist/docs)
 dist/

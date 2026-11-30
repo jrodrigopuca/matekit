@@ -1,0 +1,56 @@
+matekit (@matekit/react)
+Copyright 2026 The matekit Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party content, listed below with its license.
+
+--------------------------------------------------------------------------------
+Roboto Flex (font)
+--------------------------------------------------------------------------------
+Files: dist/fonts/roboto-flex/*.woff2
+Copyright 2017 The Roboto Flex Project Authors (https://github.com/TypeNetwork/Roboto-Flex)
+Licensed under the SIL Open Font License, Version 1.1; the full license is
+shipped next to the fonts in dist/fonts/roboto-flex/OFL.txt.
+Version 3.200, as served by Google Fonts (v31): six variable subsets (latin,
+latin-ext, cyrillic, cyrillic-ext, greek, vietnamese) with the opsz, wght and
+GRAD axes, unmodified.
+
+--------------------------------------------------------------------------------
+Material Symbols (icon outlines)
+--------------------------------------------------------------------------------
+Files: the SVG path data of the icon components (dist/icons/icons.js)
+Copyright Google LLC
+Licensed under the Apache License, Version 2.0.
+Source: https://github.com/google/material-design-icons, commit 10ecc1479061,
+symbols/web/*/materialsymbolsoutlined (Outlined style, weight 400, optical
+size 24, grades 0 and -25, unfilled and filled).
+
+--------------------------------------------------------------------------------
+Android Open Source Project: Jetpack Compose and androidx.graphics.shapes
+--------------------------------------------------------------------------------
+Copyright The Android Open Source Project
+Licensed under the Apache License, Version 2.0.
+Source: https://github.com/androidx/androidx
+
+Portions of this product are derived from AndroidX source code, ported to
+TypeScript or generated with such ports:
+
+- The outlines of the 35 Material 3 Expressive decorative shapes
+  (dist/atoms/Shape/shapes.js and dist/shapes.css), the LoadingIndicator
+  animation frames (dist/molecules/LoadingIndicator/loading-indicator-data.js)
+  and the wavy circular progress outlines
+  (dist/molecules/ProgressIndicator/circular-wavy-data.js), generated from
+  ports of androidx.graphics.shapes (RoundedPolygon, Morph), MaterialShapes.kt,
+  LoadingIndicator.kt and CircularWavyProgressModifiers.kt
+  (compose/material3, graphics/graphics-shapes).
+- The release decision of anchored drags (dist/internal/anchored-drag.js),
+  ported from AnchoredDraggable.kt, SheetDefaults.kt and VelocityTracker.kt.
+- Measurement and motion logic adapted from Compose Material 3: the
+  ButtonGroup pressed-width policy (ButtonGroup.kt), the FAB menu stagger
+  (FloatingActionButtonMenu.kt) and the progress indicator geometry and timing
+  (WavyProgressIndicator.kt, ProgressIndicator.kt and their tokens).
+
+Design token values (color, typography, shape, elevation, motion, spacing)
+follow the Material 3 specification, Material 3 Design Kit and the Compose
+Material 3 token files (androidx/androidx, compose/material3).

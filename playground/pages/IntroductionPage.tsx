@@ -17,8 +17,8 @@ const STEPS = [
     title: 'Install',
     body: (
       <p>
-        Not on npm yet. Once published it will be <code>pnpm add @matekit/react</code>, with React 19 as a peer
-        dependency. Until then, work from the repository.
+        From npm, with React 19 (<code>react</code> and <code>react-dom</code>) as a peer dependency. Any package
+        manager works: <code>npm install @matekit/react</code> too.
       </p>
     ),
     code: 'pnpm add @matekit/react',
@@ -28,11 +28,11 @@ const STEPS = [
     body: (
       <p>
         One stylesheet holds the tokens, every component and the font (plain CSS in <code>@layer matekit.*</code>, so your
-        styles win without fighting specificity). In the repository it is <code>src/styles.css</code>; the published path
-        is not decided yet.
+        styles win without fighting specificity). Import it once, at the root of your app; any bundler that handles CSS
+        imports picks up the font files next to it.
       </p>
     ),
-    code: "import '<path-to-matekit>/src/styles.css' // published path not decided",
+    code: "import '@matekit/react/styles.css'",
   },
   {
     title: 'Use a component',

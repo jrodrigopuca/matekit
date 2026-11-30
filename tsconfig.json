@@ -14,7 +14,7 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
 
-    // Por ahora solo se verifican tipos; la compilación de la librería se configura después.
+    // Acá solo se verifican tipos; la compilación del paquete es tsconfig.build.json (pnpm build, ADR-0044).
     "noEmit": true,
     // Node ejecuta los .ts quitando los tipos, sin compilar: solo admite sintaxis que se
     // pueda borrar (nada de enum ni namespace) y los imports llevan la extensión .ts.

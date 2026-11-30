@@ -1,0 +1,23 @@
+{
+  // Compilación del paquete publicado (ADR-0044): `pnpm build` (scripts/build-package.ts) emite con
+  // esta configuración un .js y un .d.ts por cada módulo de src/ en dist/, archivo por archivo y sin
+  // bundler, para que cada módulo cliente conserve su 'use client' como primera sentencia.
+  // `pnpm typecheck` sigue usando tsconfig.json (sin emitir).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    // Sin mapas: el .js que emite tsc es el mismo código con sus comentarios, sin los tipos, y los
+    // mapas apuntarían a src/, que no se publica.
+    "sourceMap": false,
+    "declarationMap": false,
+    // Los imports de src/ llevan .ts/.tsx; en dist/ salen como .js.
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "./src",
+    "outDir": "./dist",
+    // El alias de los ejemplos del sitio no aplica al paquete.
+    "paths": {}
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
+}

@@ -1,80 +1,116 @@
-# matekit
+# @matekit/react
 
-Librería de componentes React basada en Material 3 Expressive, la versión actual del
-sistema de diseño de Google. Se publicará en npm como `@matekit/react`.
+React components for **Material 3 Expressive**, the current version of Google's design system:
+accessible, themeable with plain CSS, and ready for React Server Components.
 
-> **Estado:** en investigación. Todavía no hay código ni paquete publicado.
+- **Faithful to the spec.** Measurements, colors and motion come from the official Material 3 Design
+  Kit and Jetpack Compose, including Expressive shapes, sizes and spring motion.
+- **Native elements first.** `<button>`, `<input>`, `<dialog>` and the Popover API, with WAI-ARIA APG
+  keyboard behavior. Tested with axe and custom contrast checks in Chrome, Firefox and Safari (WebKit).
+- **Server Components ready.** Components without state or events are universal and render on the
+  server with no JavaScript; interactive ones are marked `'use client'`.
+- **Themes in CSS.** Light and dark, optional palettes and three contrast levels, all as CSS custom
+  properties inside `@layer`, so your own styles always win.
+- **No runtime dependencies.** Only React 19 as a peer.
 
-## Por qué
+Documentation, live examples and the full API: **https://jrodrigopuca.github.io/matekit/**
 
-Google mantiene implementaciones oficiales de Material 3 para Android y Flutter, pero no para
-React. Su librería web (`@material/web`) son web components y está en modo mantenimiento
-desde 2024, y MUI sigue basada en Material Design 2. matekit busca una implementación de
-Material 3 para React hecha con cuidado: accesible, con temas completos y fiel al kit de
-diseño oficial.
+> **Status:** 0.x. The API can still change between minor versions; see [CHANGELOG.md](CHANGELOG.md).
 
-## Enfoque
+## Install
 
-- **Fuente de verdad:** el Material 3 Design Kit oficial de Figma, del que se extrajeron
-  tokens y medidas.
-- **Tokens primero:** color (claro y oscuro), tipografía, esquinas, elevación y capas de
-  estado como variables CSS, antes que cualquier componente.
-- **Paletas y contraste:** además del esquema del kit, paletas opcionales generadas desde un
-  color semilla y tres niveles de contraste, elegidos con atributos en cualquier elemento
-  ([ADR-0008](docs/adr/0008-paletas-y-niveles-de-contraste.md)):
-
-  ```html
-  <!-- import '@matekit/react/styles.css' y, si se usa, la paleta: tokens/palettes/green.css -->
-  <html data-palette="green" data-contrast="high" data-theme="dark">
-  ```
-- **Sin dependencias de comportamiento al inicio:** elementos nativos de HTML, `<dialog>` y
-  la API Popover donde alcancen.
-- **API por composición:** las partes de cada componente se arman con subcomponentes
-  (`TextFieldLabel`, `DialogActions`) organizados en capas al estilo Atomic Design, y las
-  primitivas se exportan para construir componentes propios
-  ([ADR-0002](docs/adr/0002-api-por-composicion-con-capas-atomicas.md)).
-- **Pocos componentes, bien hechos:** primer conjunto de Button, Text field, Checkbox,
-  Switch, Dialog, Menu y Navigation.
-
-## Uso
-
-Todavía no está publicado en npm; mientras tanto se usa desde `src/`. Una vez por aplicación:
-
-```ts
-import '@matekit/react/styles.css'           // tokens, componentes y la fuente (obligatoria)
-import '@matekit/react/palettes/orange.css'  // opcional: una paleta (ADR-0008)
-import '@matekit/react/shapes.css'           // opcional: las formas del átomo Shape (ADR-0011)
+```sh
+pnpm add @matekit/react
+# or: npm install @matekit/react
 ```
 
-- **Tema, paleta y contraste** se eligen con atributos en `<html>` o en cualquier contenedor:
-  `data-theme="light|dark"` (sin él, sigue al sistema), `data-palette="…"` y
-  `data-contrast="standard|medium|high"` (sin él, `prefers-contrast: more` elige el alto).
-- **La tipografía viene incluida:** `styles.css` carga Roboto Flex, alojada en el paquete (sin pedidos a
-  terceros; el navegador baja solo los subconjuntos que la página usa, unos 120 KB para texto latino), con un
-  respaldo ajustado para que el diseño no salte al cargar
-  ([ADR-0038](docs/adr/0038-roboto-flex-alojada-en-el-paquete-con-respaldo-ajustado.md)). Para usar otra
-  familia, redefinir `--md-ref-typeface-brand` y `--md-ref-typeface-plain`, e importar
-  `styles-no-fonts.css` en lugar de `styles.css` para que el build no copie los archivos de Roboto Flex:
+Requires `react` and `react-dom` 19.
 
-  ```css
-  :root {
-    --md-ref-typeface-brand: 'Mi Marca', system-ui, sans-serif;
-    --md-ref-typeface-plain: 'Mi Texto', system-ui, sans-serif;
-  }
-  ```
+## Usage
 
-## Documentación
+Import the stylesheet once, at the root of your app:
 
-- [Investigación](docs/research/README.md): panorama, kit de Figma, tokens, componentes y
-  medidas.
-- [Decisiones de arquitectura](docs/adr/README.md).
+```ts
+import '@matekit/react/styles.css'
+```
 
-## Contribuir con la investigación
+Then use the components:
 
-Las herramientas de extracción leen una copia propia del kit de Figma. Copia
-[`.env.example`](.env.example) a `.env.local` y completa la clave de tu copia; ese archivo no
-se versiona.
+```tsx
+import { Button, AddIcon, TextField, TextFieldLabel, TextFieldInput } from '@matekit/react'
 
-## Licencia
+export function CreateForm() {
+  return (
+    <form>
+      <TextField>
+        <TextFieldLabel>Name</TextFieldLabel>
+        <TextFieldInput name="name" />
+      </TextField>
+      <Button type="submit">
+        <AddIcon />
+        Create
+      </Button>
+    </form>
+  )
+}
+```
 
-Por definir.
+Components with several pieces are composed from flat-named parts (`DialogHeadline`,
+`TextFieldLabel`) instead of content props.
+
+### Stylesheets
+
+| Import | What it contains |
+|---|---|
+| `@matekit/react/styles.css` | Tokens, every component and the Roboto Flex font (required, or the next one) |
+| `@matekit/react/styles-no-fonts.css` | The same without the font, for apps that set another typeface |
+| `@matekit/react/palettes/<name>.css` | Optional palette: `green`, `blue`, `orange`, or `index` for all of them |
+| `@matekit/react/shapes.css` | Optional: the 35 Expressive shapes used by the `Shape` component |
+
+The stylesheets are plain CSS. Any bundler that handles CSS imports works (Vite, webpack, Next.js,
+Parcel…); without a bundler, link `node_modules/@matekit/react/dist/styles.css` and keep the
+`dist/fonts/` folder next to it. The font is hosted in the package: no requests to third parties.
+
+### Theme, palette and contrast
+
+Set attributes on `<html>` or on any element; everything inside follows:
+
+```html
+<html data-theme="dark" data-palette="green" data-contrast="medium">
+```
+
+- `data-theme="light" | "dark"`: without it, the system preference applies.
+- `data-palette`: needs the matching palette stylesheet.
+- `data-contrast="standard" | "medium" | "high"`: without it, `prefers-contrast: more` selects high.
+
+To use another font, set `--md-ref-typeface-brand` and `--md-ref-typeface-plain` and import
+`styles-no-fonts.css` instead of `styles.css`.
+
+## Server Components and SSR
+
+The package is ESM, compiled file by file, so each module keeps its own directive:
+
+- **Universal** components (Button, Card, List, NavigationBar, TopAppBar, the icons…) have no
+  `'use client'`. Imported from a Server Component they render on the server and ship no JavaScript.
+- **Client** components (Dialog, Menu, TextField, Tabs, Select…) start with `'use client'`, so a
+  Server Component can still render them and pass them props and children.
+
+Each component page in the documentation says which one it is.
+
+Development warnings read `process.env.NODE_ENV`, which your bundler replaces as it does for React;
+in a production build they are removed.
+
+## Browser support
+
+matekit relies on modern platform features (`light-dark()`, the Popover API, `<dialog>`, CSS anchor
+positioning with a JavaScript fallback, `@starting-style`). It targets current versions of Chrome,
+Edge, Firefox and Safari, and its tests run on the three engines.
+
+## License
+
+[Apache-2.0](LICENSE). The package includes third-party content: the Roboto Flex font (SIL Open Font
+License 1.1, shipped in `dist/fonts/roboto-flex/OFL.txt`), Material Symbols icon outlines
+(Apache-2.0) and code ported from AndroidX (Apache-2.0). See [NOTICE](NOTICE).
+
+matekit is an independent project, not affiliated with or endorsed by Google. Material Design is a
+design system by Google.

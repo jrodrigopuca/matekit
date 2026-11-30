@@ -8289,6 +8289,10 @@
     "0043": {
       "file": "0043-time-picker-rueda-scrollfield-spinbutton-con-scroll-snapping-y-timescroll-con-el-valor-de-timeinput.md",
       "title": "Time picker, fase 2 (la rueda): `ScrollField` como `spinbutton` dibujado con scroll snapping de CSS, y `TimeScroll` con el valor y las props de `TimeInput`"
+    },
+    "0044": {
+      "file": "0044-paquete-publicado-tsc-por-archivo-css-unido-por-vite-y-prueba-de-humo.md",
+      "title": "Paquete publicado: módulos compilados archivo por archivo con `tsc`, hojas unidas por Vite, `exports` acotado y una prueba de humo del tarball"
     }
   }
 }

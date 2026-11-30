@@ -1,17 +1,89 @@
 {
   "name": "@matekit/react",
-  "version": "0.0.0",
-  "description": "Librería de componentes React basada en Material 3 Expressive",
-  "private": true,
-  "type": "module",
-  "license": "UNLICENSED",
+  "version": "0.1.0",
+  "description": "React components for Material 3 Expressive: accessible, themeable, with universal (server) and client components.",
+  "keywords": [
+    "react",
+    "react-components",
+    "material",
+    "material-3",
+    "material-you",
+    "material-design",
+    "expressive",
+    "design-system",
+    "ui",
+    "components",
+    "accessibility",
+    "server-components"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://jrodrigopuca.github.io/matekit/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jrodrigopuca/matekit.git"
   },
+  "bugs": {
+    "url": "https://github.com/jrodrigopuca/matekit/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": {
+      "types": "./dist/stylesheet.d.ts",
+      "default": "./dist/styles.css"
+    },
+    "./styles-no-fonts.css": {
+      "types": "./dist/stylesheet.d.ts",
+      "default": "./dist/styles-no-fonts.css"
+    },
+    "./shapes.css": {
+      "types": "./dist/stylesheet.d.ts",
+      "default": "./dist/shapes.css"
+    },
+    "./palettes/*.css": {
+      "types": "./dist/stylesheet.d.ts",
+      "default": "./dist/palettes/*.css"
+    },
+    "./fonts/roboto-flex/*": "./dist/fonts/roboto-flex/*",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "!dist/docs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "engines": {
+      "node": ">=22.12"
+    }
+  },
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "vite --config playground/vite.config.ts",
+    "build": "node scripts/build-package.ts",
+    "check-package": "node scripts/check-package.ts",
+    "prepublishOnly": "pnpm build && pnpm check-package",
     "tokens": "node scripts/build-tokens.ts",
     "icons": "node scripts/build-icons.ts",
     "shapes": "node scripts/build-shapes.ts",

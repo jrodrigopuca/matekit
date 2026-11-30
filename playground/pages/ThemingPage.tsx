@@ -129,14 +129,14 @@ export function ThemingPage() {
                 </th>
                 <td data-label="Seed"><code>{p.seed}</code></td>
                 <td data-label="Variant">{p.variant}</td>
-                <td data-label="Stylesheet"><code>src/tokens/palettes/{id}.css</code></td>
+                <td data-label="Stylesheet"><code>@matekit/react/palettes/{id}.css</code></td>
               </tr>
             ))}
           </tbody>
         </table>
         <div className="site-prose">
           <p>
-            <code>src/tokens/palettes/index.css</code> imports all of them. A palette of your own (a brand color) will come
+            <code>@matekit/react/palettes/index.css</code> has all of them. A palette of your own (a brand color) will come
             from a separate package, <code>@matekit/theme</code>, that writes the same CSS from a seed <Adr n={9} />; until it
             is published, add the seed to <code>tokens/palettes.json</code> in the repository and run{' '}
             <code>pnpm tokens</code>. Picking a color at run time is not supported: everything is computed at build time.
