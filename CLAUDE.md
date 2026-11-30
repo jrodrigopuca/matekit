@@ -80,7 +80,7 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  comprobación en el DOM de los avisos de nombre (ADR-0035); activity-pulse.css: el latido
                  de los indicadores indeterminados con movimiento reducido; layout-element.tsx:
                  el `<div>` (o `<header>`, o el `<span>` de VisuallyHidden) o el elemento de `render`
-                 de Stack, Group, TopAppBar y VisuallyHidden; anchored-drag.ts: computeTarget y VelocityTracker, la decisión al soltar un
+                 de Stack, Group, TopAppBar, VisuallyHidden y Card; anchored-drag.ts: computeTarget y VelocityTracker, la decisión al soltar un
                  arrastre entre anclas portada de Compose, de BottomSheet y ModalNavigationRail; anchor-position.ts: la posición de una capa junto a su ancla, respaldo sin anchor positioning, de Menu y
                  Tooltip, ADR-0007 y ADR-0021, y al costado del ancla con JavaScript (placeBeside, el submenú, ADR-0040); roving-focus.ts: useRovingFocus, el foco
                  itinerante de una sola parada de Tab de ChipGroup, Tabs y Toolbar, ADR-0023 y
@@ -198,7 +198,8 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
 - **Iconos:** los de `src/icons/` o cualquier SVG dentro de `<Icon>`. El componente define
   `--mk-icon-size` para el tamaño. Un estado activo o seleccionado rellena el icono con
   `filled` (todos lo aceptan). El grado -25 en tema oscuro es automático (ADR-0006): no
-  cambiar el `fill` de los trazos `.mk-icon-grade-*` desde un componente.
+  cambiar el `fill` de los trazos `.mk-icon-grade-*` desde un componente. Un icono propio con relleno
+  es un componente de la app que recibe `filled` y elige el trazo; `Icon` no lo hace (ADR-0006).
 
 ## CSS (ADR-0005)
 
@@ -212,6 +213,8 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   en todas las paletas, niveles y temas. Si un par necesita otros roles en contraste medio o alto, leer
   `--mk-contrast-level` (lo escribe cada esquema) con `@container style(--mk-contrast-level: high)`, como
   el toggle Tonal (ADR-0031); no repetir los selectores de `data-contrast`.
+- El `[hidden]` del navegador pierde contra cualquier `display` de autor: un componente que fija `display`
+  en su raíz y debe poder ocultarse con `hidden` lleva `.mk-x[hidden] { display: none }` (NavigationSuite).
 - Solo tokens `--md-sys-*` para color, tipografía, forma, elevación, estados, movimiento y
   espaciado (`gap`, `padding` y `margin` con `--md-sys-space-*`, ADR-0016); nada de colores,
   duraciones ni separaciones sueltos. `pnpm lint:css` lo verifica (también en CI); una
@@ -266,7 +269,11 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
   `commands.moveTo(selector, x, y)`, `commands.pressAt(selector, x, y)` (mueve y aprieta) y
   `commands.dragThrough(selector, puntos)` (aprieta en el primero y pasa por los demás sin
   soltar; después, `pressUp`). Para la rueda del mouse: `commands.wheel(selector, deltaY)` (sobre
-  el centro del elemento; desplazamiento real, con su snapping y su `scrollend`). Están en `vitest.config.ts` y sus tipos en `src/test/commands.d.ts`.
+  el centro del elemento; desplazamiento real, con su snapping y su `scrollend`). Para las zonas seguras:
+  `commands.safeArea({ bottom: 34 })` las emula por CDP (solo Chromium; en Firefox y WebKit, `describe.skipIf`
+  con el motivo) y `commands.safeArea(null)` las saca en `afterEach`. Están en `vitest.config.ts` y sus tipos en
+  `src/test/commands.d.ts`. No importar ejemplos del playground desde pruebas de `src/`: resuelven
+  `@matekit/react` al `dist/`.
 - Probar: estructura y accesibilidad (roles, nombres, `aria-*`), teclado, medidas contra la
   fuente, colores por estado con `roleColor`, deshabilitado, y que las props nativas y `ref`
   lleguen al elemento.
