@@ -862,6 +862,13 @@ Hallados al armar Settings en mk-mail (2026-11-30, con 0.1.1; hallazgos 20–26 
 - **M26. `TimeInput` compacto** (declinado el 2026-11-30, ver "Hecho": receta "Compact rows")**:** solo existe el formato grande del kit; dos juntos ocupan unos 330 px en un teléfono.
 - **M27. Pruebas con Playwright sobre `Switch`** (hecho el 2026-11-30 para `0.2.0`, ver "Hecho": el input recibe el puntero)**:** `click()` en el input no se resuelve (opacidad 0 debajo de la
   etiqueta); documentar `click({ force: true })` o hacer que el input reciba el puntero.
+- **M28. El atributo `hidden` en todos los componentes** (anotado con el autor el 2026-11-30, **prioridad baja**): casi
+  todos los componentes que fijan `display` en su raíz reciben `hidden` (llega con las props nativas) y lo ignoran,
+  porque el `[hidden]` del navegador pierde contra el `display` de autor; solo `NavigationSuite` lo respeta (tanda 3).
+  Una regla transversal lo resolvería para todos (sin tocar `hidden="until-found"`). La renderización condicional de
+  React sigue siendo lo normal: `hidden` sirve para ocultar sin desmontar (conservar estado y scroll), solo con CSS
+  (sin diferencias entre servidor e hidratación) o para que lo encuentre la búsqueda del navegador. Para la próxima
+  iteración.
 - **M29. `RadioGroup` con `error` y texto de ayuda** (anotado con el autor el 2026-11-30, de la tanda 3): que quede
   igual que `CheckboxGroup` (ADR-0048): `error` por contexto a los radios y una parte `RadioGroupSupporting` como
   `aria-describedby` del grupo, que toma el color de error. Para la próxima iteración.
