@@ -8,7 +8,7 @@
 //    `ExitAlwaysFloatingToolbarScrollBehavior` de Compose, FloatingToolbar.kt), al terminar de
 //    desplazar se acomoda al estado más cercano (`settleFloatingToolbar`) y vuelve cuando el foco
 //    entra. Escribe `--_offset` (px, de 0 a `range`) y `--_progress` (de 0 a 1) en la barra o, dentro
-//    de `ToolbarLayout`, en el conjunto con el FAB; el CSS los aplica:
+//    de `ToolbarLayout` o `ToolbarDock`, en el conjunto con el FAB o con lo de encima; el CSS los aplica:
 //    - Docked y floating horizontal: al `inset-block-end` del `position: sticky`, que la baja hasta
 //      sacarla por el borde. No es `translate`: un elemento corrido con `translate` hacia abajo
 //      agranda lo que se puede desplazar en Chrome y Firefox (sonda del 2026-11-26), y el inset de un
@@ -60,7 +60,8 @@ export function ToolbarScroll({ hide, collapse, measure }: ToolbarScrollProps) {
     const bar = ref.current?.parentElement
     if (!bar) return
     const layout = bar.parentElement
-    const target = layout?.classList.contains('mk-toolbar-layout') ? layout : bar
+    // Dentro de ToolbarLayout (con el FAB) o de ToolbarDock (con lo de encima, M17), se mueve el conjunto.
+    const target = layout?.matches('.mk-toolbar-layout, .mk-toolbar-dock') ? layout : bar
     const scroller = nearestScroller(target)
     const source = scroller ?? document.scrollingElement ?? document.documentElement
     const events: HTMLElement | Window = scroller ?? window

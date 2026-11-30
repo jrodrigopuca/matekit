@@ -25,9 +25,32 @@
    del borde a cada icono visible). El Button mide su ancho y 40 de alto, como en Compose. */
 
 @layer matekit.components {
-  /* Distancia de la floating horizontal (sola o con FAB) al borde de abajo, con la zona segura. */
+  /* Zonas seguras del dispositivo que suma la barra (env() es físico), y la distancia de la floating
+     horizontal (sola o con FAB) al borde de abajo. */
   :is(.mk-toolbar, .mk-toolbar-layout) {
-    --_edge: calc(var(--md-sys-space-200) + env(safe-area-inset-bottom, 0px));
+    --_safe-bottom: env(safe-area-inset-bottom, 0px);
+    --_safe-left: env(safe-area-inset-left, 0px);
+    --_safe-right: env(safe-area-inset-right, 0px);
+    --_edge: calc(var(--md-sys-space-200) + var(--_safe-bottom));
+  }
+  /* Con una NavigationSuite (M17, ADR-0045): la barra de la suite ya toma la zona segura de abajo y el
+     rail la del inicio, como Compose (NavigationSuiteScaffold, navigationSuiteScaffoldConsumeWindowInsets:
+     consume para el contenido el inset de abajo de la barra, o el del inicio del rail). Sin esto, una
+     docked sobre la barra sumaba la de abajo otra vez (el hueco doble de un iPhone). La forma resuelta se
+     lee de :root con una style query. No dentro de un <dialog> ni de un popover: en la capa superior la
+     barra de la toolbar vuelve a tocar el borde de la pantalla. */
+  @container style(--mk-navigation-suite-layout: bar) {
+    :is(.mk-toolbar, .mk-toolbar-layout):not(:is(dialog, [popover]) *) {
+      --_safe-bottom: 0px;
+    }
+  }
+  @container style(--mk-navigation-suite-layout: rail) {
+    :is(.mk-toolbar, .mk-toolbar-layout):not(:is(dialog, [popover]) *):dir(ltr) {
+      --_safe-left: 0px;
+    }
+    :is(.mk-toolbar, .mk-toolbar-layout):not(:is(dialog, [popover]) *):dir(rtl) {
+      --_safe-right: 0px;
+    }
   }
 
   .mk-toolbar {
@@ -92,15 +115,31 @@
     position: sticky;
     inset-block-end: calc(0px - var(--_offset, 0px));
     inline-size: 100%;
-    min-block-size: calc(var(--_size) + env(safe-area-inset-bottom, 0px));
+    min-block-size: calc(var(--_size) + var(--_safe-bottom));
     justify-content: space-between;
     /* Separación mínima del kit (8; Compose DockedToolbarTokens.ContainerMinSpacing dice 4). */
     gap: var(--md-sys-space-100);
     /* 12 arriba y abajo hasta los 40 visibles (64 de alto); 16 a los lados hasta el área de 48. Las
        zonas seguras son físicas (env): por eso left y right. */
-    padding-block: var(--md-sys-space-150) calc(var(--md-sys-space-150) + env(safe-area-inset-bottom, 0px));
-    padding-left: calc(var(--md-sys-space-200) + env(safe-area-inset-left, 0px));
-    padding-right: calc(var(--md-sys-space-200) + env(safe-area-inset-right, 0px));
+    padding-block: var(--md-sys-space-150) calc(var(--md-sys-space-150) + var(--_safe-bottom));
+    padding-left: calc(var(--md-sys-space-200) + var(--_safe-left));
+    padding-right: calc(var(--md-sys-space-200) + var(--_safe-right));
+  }
+
+  /* --- ToolbarDock (M17): el contenedor sticky de la docked y de lo que va encima de ella. El sticky es
+     del contenedor (dos sticky abajo del mismo contenedor se pisan); la barra adentro queda en el flujo,
+     al final. Con exit-always, ToolbarScroll escribe --_offset en el contenedor y se va el conjunto. --- */
+  .mk-toolbar-dock {
+    position: sticky;
+    inset-block-end: calc(0px - var(--_offset, 0px));
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .mk-toolbar-dock > .mk-toolbar[data-variant='docked'] {
+    position: relative;
+    inset-block-end: auto;
   }
 
   /* --- Floating: una píldora sobre el contenido, con margen al borde --- */
@@ -117,9 +156,7 @@
     position: sticky;
     inset-block-end: calc(var(--_edge) - var(--_offset, 0px));
     inline-size: fit-content;
-    max-inline-size: calc(
-      100% - 2 * var(--md-sys-space-200) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
-    );
+    max-inline-size: calc(100% - 2 * var(--md-sys-space-200) - var(--_safe-left) - var(--_safe-right));
     margin-inline: auto;
     margin-block: var(--md-sys-space-200) var(--_edge);
   }
@@ -147,7 +184,7 @@
     max-inline-size: none;
     /* Un float con el margen inferior más negativo que su alto no empuja nada (ver ADR-0027). */
     margin-block: 0 -100vh; /* lint-css-allow: margen que anula el alto del float, no es espaciado */
-    margin-inline: 0 calc(var(--_side) + env(safe-area-inset-right, 0px));
+    margin-inline: 0 calc(var(--_side) + var(--_safe-right));
     /* Se esconde hacia el costado hasta el borde y se desvanece (ToolbarScroll). */
     translate: calc(var(--_dir) * var(--_progress, 0) * var(--_side)) -50%;
     opacity: calc(1 - var(--_progress, 0));
@@ -155,19 +192,19 @@
   .mk-toolbar[data-variant='floating'][aria-orientation='vertical']:dir(rtl),
   .mk-toolbar-layout:has(> .mk-toolbar[aria-orientation='vertical']):dir(rtl) {
     --_dir: -1;
-    margin-inline: 0 calc(var(--_side) + env(safe-area-inset-left, 0px));
+    margin-inline: 0 calc(var(--_side) + var(--_safe-left));
   }
   /* Al principio de la línea (izquierda en LTR, derecha en RTL). */
   .mk-toolbar[data-variant='floating'][aria-orientation='vertical'][data-side='start'],
   .mk-toolbar-layout:has(> .mk-toolbar[aria-orientation='vertical'][data-side='start']) {
     --_dir: -1;
     float: inline-start;
-    margin-inline: calc(var(--_side) + env(safe-area-inset-left, 0px)) 0;
+    margin-inline: calc(var(--_side) + var(--_safe-left)) 0;
   }
   .mk-toolbar[data-variant='floating'][aria-orientation='vertical'][data-side='start']:dir(rtl),
   .mk-toolbar-layout:has(> .mk-toolbar[aria-orientation='vertical'][data-side='start']):dir(rtl) {
     --_dir: 1;
-    margin-inline: calc(var(--_side) + env(safe-area-inset-right, 0px)) 0;
+    margin-inline: calc(var(--_side) + var(--_safe-right)) 0;
   }
   .mk-toolbar[data-variant='floating'][aria-orientation='vertical'] {
     flex-direction: column;
@@ -275,15 +312,15 @@
   }
 
   /* Escondida del todo: sin puntero (la vertical queda transparente en su lugar). */
-  :is(.mk-toolbar, .mk-toolbar-layout)[data-hidden],
-  .mk-toolbar-layout[data-hidden] > * {
+  :is(.mk-toolbar, .mk-toolbar-layout, .mk-toolbar-dock)[data-hidden],
+  :is(.mk-toolbar-layout, .mk-toolbar-dock)[data-hidden] > * {
     pointer-events: none;
   }
 
   /* Al soltar, se acomoda con FastSpatial (FloatingToolbarDefaults.animationSpec). Con movimiento
      reducido, sin deslizamiento animado: salta. */
   @media (prefers-reduced-motion: no-preference) {
-    :is(.mk-toolbar, .mk-toolbar-layout)[data-settling] {
+    :is(.mk-toolbar, .mk-toolbar-layout, .mk-toolbar-dock)[data-settling] {
       transition:
         inset-block-end var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
         translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),

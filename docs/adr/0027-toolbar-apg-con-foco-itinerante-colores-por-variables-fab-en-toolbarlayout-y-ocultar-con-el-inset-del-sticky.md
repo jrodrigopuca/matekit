@@ -199,3 +199,39 @@
     texto"); las 3 primeras fallaban antes del cambio, la del campo deshabilitado es la guarda.
   - Revisit if: APG cambia el patrón para campos en el medio; un lector de pantalla anuncia mal las varias
     paradas; o hace falta lo mismo en el `ButtonGroup` toolbar.
+- Actualización (2026-11-30, M17 del plan, hallado por mk-mail, para la 0.2.0): **lo que va encima de la docked y la
+  zona segura con la `NavigationSuite`.**
+  - Problema: la docked es el último hijo del contenedor que se desplaza y se pega sola con `position: sticky`; no
+    había lugar para lo que va justo encima (respuestas sugeridas, "New messages"): dos elementos sticky abajo del
+    mismo contenedor se pegan cada uno al borde y se pisan (mk-mail envolvía todo en un `div` sticky propio y el sticky
+    de la barra quedaba sin efecto). Y la docked sumaba `env(safe-area-inset-bottom)` aunque abajo estuviera la barra
+    de la suite, que ya la toma: en un iPhone, 34 px de más.
+  - Decisión: parte universal **`ToolbarDock`** (un `<div>` sin rol, `mk-toolbar-dock`): el contenedor sticky de la
+    docked y de lo de encima, último hijo del contenedor que se desplaza, con lo de encima primero y la barra al
+    final; la barra adentro pierde el sticky propio (`position: relative`). Con `scrollBehavior="exit-always"` en la
+    barra, `ToolbarScroll` mueve el conjunto (como el `ToolbarLayout` con el FAB) y `data-hidden`/`data-settling` van
+    en el contenedor. Sin fondo: lo de encima pone el suyo si debe tapar lo que pasa por debajo.
+  - Fuentes: ni el kit ni Compose tienen una parte así; el `bottomBar` del `Scaffold` de Compose es un slot que acepta
+    cualquier composable (una `Column` con las sugerencias y la `BottomAppBar`), y `ToolbarDock` es ese slot.
+    Descartados: una parte de "accesorio" dentro del `role="toolbar"` (un `ChipGroup` o un botón ahí serían paradas
+    del foco itinerante de la barra); reusar `ToolbarLayout` (es cliente, del FAB y de la floating, con `expanded`);
+    un segundo sticky con `inset-block-end` igual al alto de la barra (el alto cambia con la zona segura y con
+    `exit-always` se separarían); solo una receta con clases propias (las clases no son API pública).
+  - Zona segura: la barra lee `--_safe-bottom`, `--_safe-left` y `--_safe-right` (de `env()`), y con una style query
+    sobre la forma que publica la suite en `:root` (ADR-0045) la de abajo pasa a `0px` con
+    `--mk-navigation-suite-layout: bar` y la del inicio (izquierda en LTR, derecha en RTL) con `rail`. Fuente:
+    `NavigationSuiteScaffold.kt` de Compose (`navigationSuiteScaffoldConsumeWindowInsets`, commit `85f242ae80`,
+    2026-11-05) consume para el contenido el inset de abajo de la barra y el del inicio del rail. Vale para la docked
+    (alto y relleno) y para la floating (su distancia al borde y los márgenes de la vertical), también dentro de un
+    `ToolbarLayout`. No dentro de un `<dialog>` ni de un popover: en la capa superior la barra vuelve a tocar el borde.
+  - Pruebas: `ToolbarDock.test.tsx` (9). Las zonas seguras se emulan con el protocolo de DevTools
+    (`Emulation.setSafeAreaInsetsOverride`, comando `safeArea` nuevo en `vitest.config.ts`, solo Chromium: Firefox y
+    WebKit no pueden emularlas desde Playwright); sin suite la docked mide 98 con 34 abajo, sobre la barra 64, con el
+    rail o la suite oculta 98, junto al rail sin los 47 del inicio (LTR y RTL), dentro de un `<dialog>` modal 98. 4
+    fallaban antes del cambio (la del contenedor, `exit-always` del conjunto, la barra y el rail); la de sin suite es
+    la guarda que prueba la emulación.
+  - Consecuencias: una parte pública más (universal). Sin un iPhone real no se verificó en un dispositivo: la
+    emulación de Chrome es la evidencia.
+  - Revisit if: Material publica un accesorio para la docked; Firefox o WebKit dejan emular las zonas seguras (sumar
+    los motores a la prueba); o una app pone la docked dentro de algo que no sea el contenido de la suite (un sheet,
+    un panel aparte) y la regla de `:root` le quita una zona segura que sí necesita.

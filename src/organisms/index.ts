@@ -253,6 +253,7 @@ export {
   type ToolbarLayoutExpandedChangeReason,
   type ToolbarLayoutProps,
 } from './Toolbar/ToolbarLayout.tsx'
+export { ToolbarDock, type ToolbarDockProps } from './Toolbar/ToolbarDock.tsx'
 export {
   Search,
   SearchBar,

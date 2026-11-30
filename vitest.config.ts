@@ -55,6 +55,22 @@ const prefersContrast: BrowserCommand<[on: boolean]> = async (ctx, on) => {
   await ctx.page.emulateMedia({ contrast: on ? 'more' : null })
 }
 
+// Zonas seguras del dispositivo (env(safe-area-inset-*)), las de un teléfono con muesca, o en 0
+// (null, lo de un escritorio). Solo Chromium: el protocolo de DevTools (Emulation.setSafeAreaInsetsOverride, probado
+// el 2026-11-30 con Chrome 158, también dentro del iframe de las pruebas); Firefox y WebKit no tienen
+// forma de emularlas desde Playwright, así que ahí falla y la prueba se saltea.
+const safeArea: BrowserCommand<[insets: { top?: number; right?: number; bottom?: number; left?: number } | null]> = async (
+  ctx,
+  insets,
+) => {
+  // newCDPSession falla fuera de Chromium.
+  const session = await ctx.page.context().newCDPSession(ctx.page)
+  await session.send('Emulation.setSafeAreaInsetsOverride', {
+    insets: { top: 0, right: 0, bottom: 0, left: 0, ...(insets ?? {}) },
+  })
+  await session.detach()
+}
+
 // Motores donde corren las pruebas, elegidos con la variable MK_BROWSERS (separados por coma):
 // - chrome (por defecto): el Chrome instalado en el sistema (channel: 'chrome'), sin descargar
 //   navegadores. Es lo que corre en local.
@@ -96,7 +112,7 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       instances: requested.map((name) => ({ ...ENGINES[name as Engine] })),
-      commands: { pressDown, pressUp, pressAt, moveTo, dragThrough, wheel, reduceMotion, forcedColors, prefersContrast },
+      commands: { pressDown, pressUp, pressAt, moveTo, dragThrough, wheel, reduceMotion, forcedColors, prefersContrast, safeArea },
     },
   },
 })

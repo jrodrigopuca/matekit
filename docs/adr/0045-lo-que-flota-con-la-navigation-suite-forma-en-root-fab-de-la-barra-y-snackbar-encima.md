@@ -75,3 +75,11 @@
   `--mk-navigation-suite-bottom-inset: 0px`: lo que flota baja al borde (el snackbar del host queda a 12 de la ventana)
   y una style query de la app puede reaccionar a `none`. La regla de `compactLayout` lleva `nav` en el `:has()` para
   pesar (0,4,1) y ganarle a la de la barra con FAB (0,4,0) sin depender del orden.
+- Actualización (2026-11-30, tanda 3 del 0.2.0): (1) **la `Toolbar` lee la forma** (M17, ADR-0027): sobre la barra
+  (`--mk-navigation-suite-layout: bar`) la docked no suma la zona segura de abajo y la floating no la suma a su
+  distancia al borde, y junto al rail no suman la del inicio; es lo que hace el `NavigationSuiteScaffold` de Compose al
+  consumir esos insets para el contenido. Se lee con `@container style(…)` sin nombre, que mira la variable heredada de
+  `:root`. (2) **El atributo nativo `hidden`** en la suite cuenta como `layout="none"`: `:root` recibe `none` y `0px`
+  con una regla `:root:has(nav.mk-navigation-suite[data-layout][hidden][hidden])` que pesa (0,5,1), más que todas las
+  anteriores sin depender del orden, y el `PaneScaffold` ignora una suite oculta así (`:not([hidden])` en sus
+  `:has()`).

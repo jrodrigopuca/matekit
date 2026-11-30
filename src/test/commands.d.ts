@@ -31,5 +31,10 @@ declare module 'vitest/browser' {
     forcedColors(on: boolean): Promise<void>
     /** Emula `prefers-contrast: more` (true) o lo quita (false). */
     prefersContrast(on: boolean): Promise<void>
+    /**
+     * Emula las zonas seguras del dispositivo (`env(safe-area-inset-*)`, en px) o las quita (`null`).
+     * Solo Chromium (protocolo de DevTools): en Firefox y WebKit falla; saltear la prueba ahí.
+     */
+    safeArea(insets: { top?: number; right?: number; bottom?: number; left?: number } | null): Promise<void>
   }
 }

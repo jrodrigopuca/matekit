@@ -122,7 +122,12 @@ const BOUNDARY = [
  *
  * It goes as the last child of the scrolling container (the window or a pane), except the vertical
  * one, which goes as the first child: `position: sticky` keeps it at the bottom (or on the side)
- * while scrolling.
+ * while scrolling. Content right above a docked toolbar (suggested replies, "New messages") goes with
+ * it inside `ToolbarDock`, which sticks instead.
+ *
+ * Safe areas (with `viewport-fit=cover`): the docked toolbar adds the device's bottom inset, and the
+ * floating one keeps its 16 px above it. Over the bar of a `NavigationSuite` they don't (the bar
+ * already does, as in Compose), and beside its rail the start inset belongs to the rail.
  *
  * ```tsx
  * <Toolbar label="Formatting" color="vibrant">

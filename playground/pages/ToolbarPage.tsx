@@ -215,7 +215,7 @@ function TestBench() {
 }
 
 export const toolbarDoc: ComponentDoc = {
-  components: ['Toolbar', 'ToolbarLayout'],
+  components: ['Toolbar', 'ToolbarLayout', 'ToolbarDock'],
   summary: (
     <p>
       A bar of actions for the current screen or selection, with a single Tab stop and arrow keys. Floating (horizontal or
@@ -257,6 +257,17 @@ export const toolbarDoc: ComponentDoc = {
           <code>ToolbarLayout</code> goes in the same place. Only the floating toolbar has a companion FAB and a vertical
           orientation.
         </p>
+        <p>
+          Content right above a docked toolbar (suggested replies, a "New messages" button) goes with it in{' '}
+          <code>ToolbarDock</code>, last in the scrolling container: the dock sticks to the bottom instead of the toolbar,
+          and the content above stays out of the toolbar's roving focus.
+        </p>
+        <p>
+          Safe areas (<code>viewport-fit=cover</code>): the docked toolbar adds the device's bottom inset, and the floating
+          one keeps 16 px above it. Over the bar of a <a href="#navigation-suite">NavigationSuite</a> neither adds it (the
+          bar already does, as in Compose), and beside the rail the start inset belongs to the rail. Inside a{' '}
+          <code>&lt;dialog&gt;</code> or a popover they add it again.
+        </p>
       </>
     ),
   },
@@ -278,6 +289,18 @@ export const toolbarDoc: ComponentDoc = {
         </p>
       ),
       file: ex.WithATextField!,
+      stage: 'start',
+    },
+    {
+      id: 'with-content-above',
+      title: 'With content above (ToolbarDock)',
+      description: (
+        <p>
+          <code>ToolbarDock</code> keeps suggested replies, or a "New messages" button, right above a docked toolbar while
+          the pane scrolls. With <code>scrollBehavior="exit-always"</code> on the toolbar, the whole dock hides.
+        </p>
+      ),
+      file: ex.WithContentAbove!,
       stage: 'start',
     },
     { id: 'docked-hide-on-scroll', title: 'Docked, hiding on scroll', file: ex.DockedHideOnScroll!, stage: 'start' },
@@ -322,6 +345,7 @@ export const toolbarDoc: ComponentDoc = {
     { text: 'The toolbar colors its children through their public CSS variables (--mk-icon-button-*, --mk-button-*).', adrs: [27] },
     { text: <>Sticky in its scrolling container; hiding on scroll moves the sticky inset, so it never makes the content scroll further.</>, adrs: [27, 24] },
     { text: <>A FAB only through <code>ToolbarLayout</code>, and only with the floating toolbar, as in the kit and Compose.</>, adrs: [27] },
+    { text: <>Content above a docked toolbar through <code>ToolbarDock</code>, the sticky container (like the content of Compose's <code>bottomBar</code> slot); no bottom safe area over a NavigationSuite bar.</>, adrs: [27, 45] },
   ],
   testBench: TestBench,
 }
