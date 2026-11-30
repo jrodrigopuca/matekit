@@ -61,7 +61,7 @@ import { GroupLabel, useGroupLabel, type GroupLabelRegistry } from '../../intern
 import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useModalDialog } from '../../internal/modal-dialog.ts'
 import { settleAnimations } from '../../internal/settle-animations.ts'
-import { WINDOW_WIDTH } from '../../tokens/breakpoints.ts'
+import { WINDOW_HEIGHT, WINDOW_WIDTH } from '../../tokens/breakpoints.ts'
 import { SearchBarTrailing } from './SearchSlots.tsx'
 import { searchStrings } from './strings.ts'
 
@@ -69,8 +69,10 @@ import { searchStrings } from './strings.ts'
 export type SearchViewMode = 'docked' | 'full-screen'
 
 /**
- * Which view the search uses. `auto` (the default) chooses by the window width: full screen in the
- * compact class (under 600 px, `WINDOW_WIDTH.medium`) and docked from medium.
+ * Which view the search uses. `auto` (the default) chooses by the window size: full screen in a
+ * compact window (under 600 px wide, `WINDOW_WIDTH.medium`, or under 480 px tall,
+ * `WINDOW_HEIGHT.medium`, like a phone in landscape, where the on-screen keyboard leaves no room for a
+ * list below the bar) and docked otherwise; the same rule as `Dialog view="auto"` and `NavigationSuite`.
  */
 export type SearchViewChoice = 'auto' | SearchViewMode
 
@@ -79,8 +81,11 @@ const ANNOUNCE_DELAY_MS = 500
 // Tras `formatRemoved` ("Removed …"), el anuncio de la cantidad nueva se calla este tiempo (no lo pisa).
 const REMOVAL_QUIET_MS = 1000
 
-// Ventana medium o más ancha: `min-width` en rem (base 16), como los demás cortes (ADR-0016).
-const WIDE_WINDOW_QUERY = `(min-width: ${WINDOW_WIDTH.medium / 16}rem)`
+// Ventana medium o más ancha y no baja: `min-width` y `min-height` en rem (base 16), como los demás cortes
+// (ADR-0016). Es el mismo corte que Dialog `view="auto"` y NavigationSuite: un teléfono acostado (844 × 390)
+// es ancho pero bajo, y con el teclado en pantalla la lista docked quedaba en una franja; ahí va a pantalla
+// completa (M13, encontrado en Android con mk-mail, 2026-11-30).
+const WIDE_WINDOW_QUERY = `(min-width: ${WINDOW_WIDTH.medium / 16}rem) and (min-height: ${WINDOW_HEIGHT.medium / 16}rem)`
 
 function subscribeWideWindow(onChange: () => void) {
   const query = matchMedia(WIDE_WINDOW_QUERY)
@@ -88,7 +93,7 @@ function subscribeWideWindow(onChange: () => void) {
   return () => query.removeEventListener('change', onChange)
 }
 
-// Si la ventana es medium o más ancha. En el servidor, sí (la vista docked no cambia el HTML de la barra).
+// Si la ventana es medium o más ancha, y no baja. En el servidor, sí (la vista docked no cambia el HTML de la barra).
 function useWideWindow(): boolean {
   return useSyncExternalStore(
     subscribeWideWindow,
@@ -325,7 +330,7 @@ export function Search({
   const latest = useRef({ value, open, expanded, activeId, mode, hasView, onValueChange, onSubmit, onSelect })
   latest.current = { value, open, expanded, activeId, mode, hasView, onValueChange, onSubmit, onSelect }
 
-  // Cambiar de vista (la ventana cruzó los 600 px) cierra las sugerencias.
+  // Cambiar de vista (la ventana cruzó los 600 px de ancho o los 480 de alto) cierra las sugerencias.
   useEffect(() => {
     setOpen(false)
     setActiveId(null)
@@ -760,11 +765,11 @@ export interface SearchViewProps extends HTMLAttributes<HTMLUListElement> {
  * children. Native props and `ref` go to the `<ul role="listbox">`; `className` and `style`, to the
  * layer that contains it.
  *
- * - **Docked** (medium or wider windows, or `view="docked"`): a top-layer popover anchored below
+ * - **Docked** (medium or wider windows that are at least 480 px tall, or `view="docked"`): a top-layer popover anchored below
  *   the bar, 2 px apart, as wide as the bar, Surface Container High with a 12 radius (kit). It opens
  *   on typing, on a click in the bar or with the arrows, and closes with Escape, on choosing, on
  *   searching or when focus leaves the search.
- * - **Full screen** (compact windows, or `view="full-screen"`): a modal `<dialog>` with its own bar
+ * - **Full screen** (compact windows, narrow or short, or `view="full-screen"`): a modal `<dialog>` with its own bar
  *   (back, the field and clear) and the list below; focus is trapped, Escape and the back button
  *   close it, and focus returns to the bar.
  *

@@ -398,7 +398,7 @@ export const searchDoc: ComponentDoc = {
   diagnostics: ['MK_PART_OUTSIDE_PARENT'],
   decisions: [
     { text: 'A combobox with aria-activedescendant: suggestions are options that do not take focus, built from the ListItem parts.', adrs: [26, 18] },
-    { text: <>The view is docked or full screen by the window class (<code>view="auto"</code>, under 600 px full screen), with a modal dialog shared with Dialog and the sheets.</>, adrs: [26, 25] },
+    { text: <>The view is docked or full screen by the window class (<code>view="auto"</code>: full screen under 600 px wide or 480 px tall, like Dialog and NavigationSuite), with a modal dialog shared with Dialog and the sheets.</>, adrs: [26, 25] },
     { text: 'The search stores and filters nothing: the app gets onSubmit, onSelect and onRemove.', adrs: [26] },
     { text: <><code>onValueChange(value, event)</code> with the event as second argument.</>, adrs: [34] },
   ],

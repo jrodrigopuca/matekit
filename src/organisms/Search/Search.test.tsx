@@ -903,6 +903,23 @@ describe('Search: vista por el ancho de la ventana', () => {
     }
   })
 
+  test('auto: también a pantalla completa en una ventana baja (bajo 480 de alto, un teléfono acostado; M13)', async () => {
+    const width = window.innerWidth
+    const height = window.innerHeight
+    try {
+      // 844 × 390: ancha, pero con el teclado en pantalla no queda lugar para la lista docked.
+      await page.viewport(844, 390)
+      const c = await render(<Harness view="auto" initial="ma" />)
+      expect(root(c).dataset['view']).toBe('full-screen')
+      expect(input(c).getAttribute('aria-haspopup')).toBe('dialog')
+      // Con 480 de alto ya es docked (el mismo corte que Dialog y NavigationSuite).
+      await page.viewport(844, 480)
+      await expect.poll(() => root(c).dataset['view']).toBe('docked')
+    } finally {
+      await page.viewport(width, height)
+    }
+  })
+
   test('cambiar de vista con la lista abierta la cierra', async () => {
     const width = window.innerWidth
     const height = window.innerHeight

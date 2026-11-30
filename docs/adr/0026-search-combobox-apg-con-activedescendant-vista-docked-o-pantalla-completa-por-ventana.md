@@ -177,6 +177,11 @@
   menú; la clase común solo pone lo que no es aspecto (`user-select: none`, y CanvasText en alto
   contraste), y el aspecto de sección del menú se aplica solo dentro de una lista de menú
   (`.mk-menu .mk-group-label`). Fuera de un `SearchSuggestionGroup`, `MK_PART_OUTSIDE_PARENT`.
+- Actualización (2026-11-30, `0.1.1`, M13 del plan, hallado por el autor con mk-mail en Chrome de Android):
+  `view="auto"` elegía solo por el ancho, así que un teléfono acostado (unos 844 × 390) mostraba la lista
+  docked y, con el teclado en pantalla, le quedaba una franja. Ahora `auto` es pantalla completa también en
+  una ventana baja (menos de 480 de alto, `WINDOW_HEIGHT.medium`): `(min-width: 37.5rem) and (min-height:
+  30rem)` para docked, el mismo corte que `Dialog view="auto"` (ADR-0041) y `NavigationSuite` (ADR-0029).
 - Actualización (2026-11-30, `0.1.1`, M1 del plan, hallado por mk-mail): `SearchBar` dibujaba sus hijos
   (las partes) antes del `<input>` y la grilla los ubicaba por clase, así que un botón en
   `SearchBarTrailing` (el avatar de cuentas de Reply) recibía el foco con Tab antes que el campo (WCAG

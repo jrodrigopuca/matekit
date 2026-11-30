@@ -131,6 +131,9 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   Preferir resolver estados con CSS (pseudo-clases) para que el componente quede universal.
 - **Elementos nativos primero:** `<button>`, `<input>`, `<dialog>`, API Popover. El
   comportamiento de teclado sigue la guía WAI-ARIA APG.
+- **Partes ubicadas por la grilla:** el orden del DOM sigue al visual (es el de Tab y el del lector,
+  WCAG 2.4.3). Si el uso puede escribir las partes en cualquier orden, el componente las reparte por
+  tipo, como `SearchBar` (M1, ADR-0026).
 - **Props:** se extienden los atributos del elemento nativo principal; `ref` como prop
   (React 19). Props opcionales tipadas como `T | undefined` (por `exactOptionalPropertyTypes`).
 - **Nombres de la API (ADR-0034):**
