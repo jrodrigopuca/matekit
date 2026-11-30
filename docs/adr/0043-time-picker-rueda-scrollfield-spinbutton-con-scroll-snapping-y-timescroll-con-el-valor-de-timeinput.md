@@ -1,6 +1,6 @@
 # ADR-0043: Time picker, fase 2 (la rueda): `ScrollField` como `spinbutton` dibujado con scroll snapping de CSS, y `TimeScroll` con el valor y las props de `TimeInput`
 
-- Status: proposed (2026-11-30)
+- Status: accepted (2026-11-30, por el autor)
 - Complementa: [ADR-0042](0042-time-picker-entrada-por-teclado-valor-hh-mm-spinbuttons-de-texto-e-input-oculto.md)
   (valor `"HH:mm"`, `hourCycle`/`locale`, formulario: todo se reutiliza),
   [ADR-0002](0002-api-por-composicion-con-capas-atomicas.md) (partes planas),
@@ -87,7 +87,9 @@
 - Una app ofrece los dos modos con un solo estado y el mismo texto de formulario.
 - Los números vecinos (Outline, como Compose) dan 4,46:1 sobre Surface Container Lowest en el tema claro estándar
   (tres paletas): `contrast.test.tsx` los mide con 3:1 (no son el valor, el lector no los lee y se ven cortados).
-  **Pregunta abierta para el autor:** quedarse con Compose o pasar a `on-surface-variant` (4,5 en todas).
+  Decidido con el autor el 2026-11-30: se queda Outline, como Compose (también el período del kit en lugar del
+  toggle de Compose, y el botón de modo compuesto por la app en lugar de una prop de `TimePickerDialog`).
+  Revisar si: una auditoría pide 4,5:1 para los vecinos (`on-surface-variant` lo cumple en todas).
 - Sin verificar: el arrastre con el dedo en un teléfono real, la inercia del trackpad y VoiceOver o TalkBack sobre el
   `spinbutton` (iOS: la misma duda que ADR-0042). El arrastre con el mouse no desplaza (como cualquier lista de la
   web): rueda, trackpad, teclado o clic en un número.

@@ -100,7 +100,9 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  NavigationRailSectionLabel (registro del id que nombra el grupo, con la pista opcional
                  `initialLabel` para que el HTML del servidor salga nombrado; clase `mk-group-label`
                  con `cursor: default` y `user-select: none`; `as="li"`); el aspecto de sección del
-                 menú solo dentro de `.mk-menu` (ADR-0039, ADR-0036, ADR-0026, ADR-0029)
+                 menú solo dentro de `.mk-menu` (ADR-0039, ADR-0036, ADR-0026, ADR-0029);
+                 time-period.tsx y time-period.css: el selector de AM/PM (radiogroup) común a
+                 TimeInput y TimeScroll (ADR-0042, ADR-0043)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja que importa la app: la fuente (src/fonts.css, generada) y styles-no-fonts.css
@@ -251,7 +253,8 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
   puntero en un punto del elemento (x, y desde su esquina superior izquierda):
   `commands.moveTo(selector, x, y)`, `commands.pressAt(selector, x, y)` (mueve y aprieta) y
   `commands.dragThrough(selector, puntos)` (aprieta en el primero y pasa por los demás sin
-  soltar; después, `pressUp`). Están en `vitest.config.ts` y sus tipos en `src/test/commands.d.ts`.
+  soltar; después, `pressUp`). Para la rueda del mouse: `commands.wheel(selector, deltaY)` (sobre
+  el centro del elemento; desplazamiento real, con su snapping y su `scrollend`). Están en `vitest.config.ts` y sus tipos en `src/test/commands.d.ts`.
 - Probar: estructura y accesibilidad (roles, nombres, `aria-*`), teclado, medidas contra la
   fuente, colores por estado con `roleColor`, deshabilitado, y que las props nativas y `ref`
   lleguen al elemento.
@@ -441,6 +444,18 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     `<input>` cuyo ancho sale de `flex-basis`, Firefox y WebKit miden el contenedor por el ancho propio del
     input (dejaba un hueco): escribir `inline-size`. El WebKit de Playwright resuelve otro idioma que el
     Chrome del sistema (`Intl` da "am"/"pm"): fijar `locale` en las pruebas que leen nombres del idioma.
+  - Scroll snapping y `scrollend` (ScrollField, comprobado el 2026-11-30 con sondas y pruebas en los tres):
+    `scrollend` existe en los tres y llega también para desplazamientos por script; un `scrollTop` o un
+    `scrollTo` (también con `overflow: hidden`) terminan en un punto de ajuste de `scroll-snap-type: y
+    mandatory` en el mismo cuadro. La rueda del mouse (60 px) avanza un número en Chrome y Firefox y dos en
+    WebKit. Chrome ancla el desplazamiento (`overflow-anchor`) al cambiar el tamaño de letra de un elemento
+    de la lista y deja la posición 7 px fuera del punto de ajuste: `overflow-anchor: none`. Un `scrollTo`
+    suave que se redirige antes de moverse falla distinto en cada motor: Chrome corta el anterior a mitad de
+    camino sin ajustar ni mandar `scrollend` si se pide de nuevo la posición actual; WebKit a veces manda un
+    `scrollend` antes de que arranque y después sigue; Firefox lo abandona si la lista se achica en el mismo
+    cuadro. ScrollField espera a que la rueda quede quieta (200 ms) y la lleva al valor. En Firefox, el clic
+    de Playwright desplaza un elemento a medias visible dentro de un contenedor antes de hacer clic (el
+    valor llega por `scrollend`).
   - `position-try-order: most-block-size` (Select, comprobado el 2026-11-29): Chrome y Firefox eligen el
     lado con más lugar; WebKit dice soportarlo (`CSS.supports`) y no lo aplica (queda abajo aunque arriba
     haya más). Un `max-height` en porcentaje dentro de `position-area` se mide contra el área elegida en
