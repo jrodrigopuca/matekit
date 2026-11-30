@@ -757,7 +757,42 @@ y el dial solo si alguien lo pide. La rueda se hace como componente propio (`Scr
 como mejora futura de prioridad baja (el autor: "lo importante es tener la rueda de selección"); hoy solo el teclado da
 la vuelta, con un salto (ADR-0043). El kit no tiene la
 rueda (solo `Dial picker` e `Input`, revisado el 2026-11-29): la fuente es Compose (ADR-0004). Riesgo medio a alto.
-**29. Carousel**. Riesgo alto; se planifica en detalle cuando lleguemos.
+**29. Carousel**. Riesgo alto; se planifica en detalle cuando lleguemos. **28a y 29 pasan a la próxima iteración**
+(decidido con el autor el 2026-11-30: los dos son de riesgo alto; primero publicar y probar la librería en una app).
+
+### Lo que encontró mk-mail (anotado con el autor el 2026-11-30)
+
+`@matekit/react@0.1.0` se publicó el 2026-11-30 y el ejemplo de app vive en otro repositorio,
+[mk-mail](https://github.com/jrodrigopuca/mk-mail): un port del Reply de Compose con Next.js (exportación estática en
+GitHub Pages) que instala el paquete de npm. El autor: "priorizaría ir experimentando y probando los límites de la lib y
+con eso ir mejorándolo". El detalle de cada hallazgo, con evidencia y el rodeo que usa la app, está en
+`mk-mail/docs/matekit-findings.md`; al resolver uno, quitar el rodeo de mk-mail.
+
+Errores (para un `0.1.1`):
+
+- **M1. Search:** `SearchBarLeading`/`SearchBarTrailing` quedan antes del `<input>` en el DOM y la grilla los ubica: Tab
+  va al botón del final antes que al campo (WCAG 2.4.3). Dibujarlos en orden.
+- **M2. PaneScaffold con un solo panel:** desde 840 reserva la pista del panel que falta (360/412 vacíos). Condicionar las
+  reglas de dos y tres paneles con `:has()`, como ya hace el `extra`.
+- **M3. Landmarks:** con la receta de la doc (`Pane render={<main />}` en el detalle), en un teléfono el detalle está oculto
+  y la página queda sin `main`. Revisar la receta (o el componente) y documentarla.
+
+API y faltantes (para un `0.2.0`; en 0.x una minor puede romper):
+
+- **M4. `ListItem` seleccionado** para selección múltiple (Reply: tocar el avatar), con los colores del kit, sin pisar
+  variables privadas.
+- **M5. `NavigationSuite` sin etiquetas** (lo que `NavigationRail` ya tiene con `collapsedLabels="hidden"`).
+- **M6. Saber si la suite es barra o rail desde CSS** sin repetir su media query (Reply muestra el FAB solo con la barra).
+- **M7. Iconos de una app de correo** (inbox, article, chat, group, send, schedule, attach) o `filled` para iconos propios
+  dentro de `Icon` (ADR-0006).
+- **M8. Chip sin acción** (adjuntos de solo lectura).
+- **M9. `Card` con `render`** (por ejemplo `<article>`).
+- **M10. Utilidad para ocultar visualmente** (un título que solo lee el lector).
+- **M11. Avatar de 32** en `ListItemLeading` (sugerencias de búsqueda).
+- **M12. Snackbar con acción al navegar:** documentar cómo cancelarlo con `signal`.
+
+Diferencias con Compose que son decisión de matekit: sin navigation drawer ni rail expandido permanente en la suite
+(ADR-0029). Se vuelve a charlar si mk-mail lo necesita.
 
 ### Fuera de esta etapa
 
