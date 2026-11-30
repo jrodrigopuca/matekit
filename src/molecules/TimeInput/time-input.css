@@ -102,6 +102,14 @@
     --_box-outline: var(--md-sys-color-primary);
     --_box-outline-width: 2px;
   }
+  /* El foco selecciona el número (lo que se escribe lo reemplaza): la selección en Primary al 40 % sin
+     cambiar el color del texto, como Compose (MaterialTheme.kt, TextSelectionBackgroundOpacity = 0.4),
+     en lugar del azul del sistema, que desentonaba sobre Primary Container (con el autor, 2026-11-30). En
+     alto contraste, la del sistema (abajo). */
+  .mk-time-input-input::selection {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
+    color: inherit;
+  }
 
   /* Debajo de la caja, al inicio del texto: `plaintext` alinea la etiqueta según su propio idioma
      aunque la fila de la hora sea `dir="ltr"` (en árabe queda a la derecha). */
@@ -263,6 +271,10 @@
     .mk-time-input .mk-time-input-input:focus {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+    .mk-time-input-input::selection {
+      background-color: Highlight;
+      color: HighlightText;
     }
     .mk-time-input-period-option[aria-checked='true'] {
       forced-color-adjust: none;

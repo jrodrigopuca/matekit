@@ -1,6 +1,6 @@
 # ADR-0042: Time picker, fase 1 (entrada por teclado): `TimeInput` con valor `"HH:mm"`, campos de texto con rol `spinbutton`, un `<input>` de texto oculto para el formulario, reloj e idioma después de hidratar, y `TimePickerDialog` sobre el Dialog
 
-- Status: proposed (2026-11-30; espera la revisión del autor)
+- Status: accepted (2026-11-30, por el autor)
 - Complementa: [ADR-0002](0002-api-por-composicion-con-capas-atomicas.md) (partes planas),
   [ADR-0003](0003-componentes-universales-e-interactivos.md) (`TimeInput` cliente, `TimePickerDialog` universal),
   [ADR-0004](0004-fuentes-de-verdad-y-especificacion-de-color.md) (kit, Compose, tercera fuente),
@@ -108,8 +108,8 @@
   lector lee el número.
 - Caja sin foco sin borde, como el kit (decidido con el autor el 2026-11-30): solo el fondo Surface Container
   Highest; la etiqueta visible debajo identifica cada campo.
-- El minuto no pasa solo al período (como Compose; el `<input type="time">` de Chrome sí lo hace): el período
-  se elige con Tab, con las flechas o con la inicial.
+- El minuto no pasa solo al período: decidido con el autor el 2026-11-30 siguiendo a Compose (el
+  `<input type="time">` de Chrome sí salta). El período se elige con Tab, con las flechas o con la inicial.
 - Revisar si: aparece la rueda (que use `src/internal/time.ts` y estas props), alguien pide `min`/`max`/`step` o
   segundos, los dígitos del idioma (árabe, persa) se piden, o la prueba en iOS muestra que VoiceOver no llega a
   los campos.

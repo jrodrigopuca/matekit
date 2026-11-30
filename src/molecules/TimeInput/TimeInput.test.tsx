@@ -490,6 +490,13 @@ describe('medidas y colores (kit)', () => {
     expect(s.outlineColor).toBe(roleColor('primary'))
     expect(s.outlineWidth).toBe('2px')
     expect(style(hour(c)).outlineWidth).toBe('0px')
+    // La selección del número, en Primary al 40 % (Compose), no en el azul del sistema; el texto no cambia.
+    const sel = getComputedStyle(minute(c), '::selection')
+    const probe = document.createElement('div')
+    probe.style.backgroundColor = 'color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent)'
+    minute(c).parentElement!.append(probe)
+    expect(sel.backgroundColor).toBe(getComputedStyle(probe).backgroundColor)
+    probe.remove()
   })
 
   test('error: aria-invalid en los dos campos, borde y ayuda en Error', async () => {
