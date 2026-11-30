@@ -21,6 +21,14 @@ import { assertRenderElement, cx, type ToggleButtonOrLinkProps } from '../../int
 export type ButtonVariant = 'filled' | 'tonal' | 'outlined' | 'elevated' | 'text'
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 export type ButtonShape = 'round' | 'square'
+/**
+ * Color role of a plain button or link. `default` keeps each style's roles; `error` swaps them for the
+ * error roles, for a destructive action ("Delete", "Sign out"): `filled` takes `error`/`on-error`,
+ * `tonal` `error-container`/`on-error-container`, and `outlined`, `elevated` and `text` take `error`
+ * content (and the `outlined` border). Material 3 has no destructive button: this is matekit's,
+ * built only from the scheme's error pairs. Toggles keep their colors.
+ */
+export type ButtonColor = 'default' | 'error'
 
 interface ButtonOwnProps {
   /** Color style. Defaults to `filled`. */
@@ -29,6 +37,12 @@ interface ButtonOwnProps {
   size?: ButtonSize | undefined
   /** Resting shape. When pressed, and when a toggle is selected, it turns square. */
   shape?: ButtonShape | undefined
+  /**
+   * Color role (`ButtonColor`): `error` for a destructive action. It applies to plain buttons and
+   * links; a toggle (`selected`) keeps its colors, and disabled looks like any disabled button.
+   * Defaults to `default`.
+   */
+  color?: ButtonColor | undefined
   /** Icons and text. */
   children?: ReactNode
 }
@@ -63,10 +77,11 @@ export type ButtonProps = ToggleButtonOrLinkProps<ButtonOwnProps>
  * <Button variant="outlined" selected={on} onClick={() => setOn(!on)}>Favorite</Button>
  * <Button variant="text" href="/orders/42">View details</Button>
  * <Button render={<Link href="/orders/42" />}>View details</Button>
+ * <Button variant="text" color="error">Delete</Button>
  * ```
  */
 export function Button(props: ButtonProps) {
-  const { variant = 'filled', size = 'sm', shape = 'round', selected, className, children, ...rest } = props
+  const { variant = 'filled', size = 'sm', shape = 'round', color, selected, className, children, ...rest } = props
   assertRenderElement('Button', rest.render)
   return (
     <Interactive
@@ -76,6 +91,7 @@ export function Button(props: ButtonProps) {
       data-variant={variant}
       data-size={size}
       data-shape={shape}
+      data-color={color}
       className={cx('mk-button', className)}
     >
       <StateLayer />

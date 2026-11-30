@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AddIcon, Button, StarIcon, type ButtonShape, type ButtonSize, type ButtonVariant } from '@matekit/react'
+import { AddIcon, Button, StarIcon, type ButtonColor, type ButtonShape, type ButtonSize, type ButtonVariant } from '@matekit/react'
 import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
 import { exampleFiles } from '../site/Example.tsx'
 import { BoolKnob, EnumKnob, Knobs, TextKnob, TryItStage } from '../site/Knobs.tsx'
@@ -12,12 +12,14 @@ const ex = exampleFiles(
 const VARIANTS: ButtonVariant[] = ['filled', 'tonal', 'outlined', 'elevated', 'text']
 const SIZES: ButtonSize[] = ['xs', 'sm', 'md', 'lg', 'xl']
 const SHAPES: ButtonShape[] = ['round', 'square']
+const COLORS: ButtonColor[] = ['default', 'error']
 type Toggle = 'none' | 'off' | 'on'
 
 function TryIt() {
   const [variant, setVariant] = useState<ButtonVariant>('filled')
   const [size, setSize] = useState<ButtonSize>('sm')
   const [shape, setShape] = useState<ButtonShape>('round')
+  const [color, setColor] = useState<ButtonColor>('default')
   const [toggle, setToggle] = useState<Toggle>('none')
   const [withIcon, setWithIcon] = useState(true)
   const [disabled, setDisabled] = useState(false)
@@ -30,6 +32,7 @@ function TryIt() {
     variant !== 'filled' && `variant="${variant}"`,
     size !== 'sm' && `size="${size}"`,
     shape !== 'round' && `shape="${shape}"`,
+    color !== 'default' && `color="${color}"`,
     selected !== undefined && `selected={${selected}}`,
     disabled && 'disabled',
   ]
@@ -43,6 +46,7 @@ function TryIt() {
         <EnumKnob label="Variant" value={variant} options={VARIANTS} onChange={setVariant} />
         <EnumKnob label="Size" value={size} options={SIZES} onChange={setSize} />
         <EnumKnob label="Shape" value={shape} options={SHAPES} onChange={setShape} />
+        <EnumKnob label="Color" value={color} options={COLORS} onChange={setColor} />
         <EnumKnob<Toggle>
           label="Toggle"
           value={toggle}
@@ -59,6 +63,7 @@ function TryIt() {
           variant={variant}
           size={size}
           shape={shape}
+          color={color}
           selected={selected}
           disabled={disabled}
           onClick={() => {
@@ -102,6 +107,18 @@ function TestBench() {
         {VARIANTS.map((v) => (
           <LinkRow key={v} variant={v} />
         ))}
+      </div>
+
+      <h3 id="pg-button-error">Destructive (color="error")</h3>
+      <div className="pg-row">
+        {VARIANTS.map((v) => (
+          <Button key={v} variant={v} color="error">
+            {v}
+          </Button>
+        ))}
+        <Button color="error" disabled>
+          disabled
+        </Button>
       </div>
 
       <h3>Sizes</h3>
@@ -236,6 +253,18 @@ export const buttonDoc: ComponentDoc = {
       ),
       file: ex.AsALink!,
     },
+    {
+      id: 'destructive',
+      title: 'Destructive',
+      description: (
+        <p>
+          <code>color="error"</code> gives any style the error color roles, for an action that deletes or signs out.
+          Material 3 has no destructive button; this is matekit's, built only from the scheme's error pairs, so it keeps
+          its contrast in every palette and level. Toggles keep their colors, and disabled looks like any disabled button.
+        </p>
+      ),
+      file: ex.Destructive!,
+    },
   ],
   tryIt: TryIt,
   accessibility: {
@@ -275,6 +304,7 @@ export const buttonDoc: ComponentDoc = {
     { text: <>A button, a link and a router link share one component with three forms: <code>href</code> or <code>render</code> choose the element.</>, adrs: [10, 20] },
     { text: 'Universal: no state or effects, so it renders in a Server Component; states are CSS.', adrs: [3] },
     { text: <><code>variant</code> names the style, as Material does; a toggle is <code>selected</code>, not a separate component.</>, adrs: [34] },
+    { text: <><code>color="error"</code> for destructive actions: not in Material 3, built from the error pairs only; no public color variables yet.</>, adrs: [47, 34] },
   ],
   testBench: TestBench,
 }

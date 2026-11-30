@@ -263,6 +263,84 @@ describe('Button: colores', () => {
   })
 })
 
+// M23: color="error" (acción destructiva). Material 3 no tiene un botón "danger": matekit cambia el
+// rol de color del mismo estilo por el de error (error/on-error, error-container/on-error-container,
+// contenido error), los pares de contraste garantizado de ADR-0008.
+describe('Button: color error (M23)', () => {
+  const cases: [ButtonVariant, string, string, string][] = [
+    ['filled', 'error', 'on-error', 'transparent'],
+    ['tonal', 'error-container', 'on-error-container', 'transparent'],
+    ['outlined', 'transparent', 'error', 'error'],
+    ['elevated', 'surface-container-low', 'error', 'transparent'],
+    ['text', 'transparent', 'error', 'transparent'],
+  ]
+  const color = (role: string) => (role === 'transparent' ? 'rgba(0, 0, 0, 0)' : roleColor(role))
+  for (const [variant, container, content, outline] of cases) {
+    test(`${variant}: fondo ${container}, contenido ${content}, borde ${outline}`, async () => {
+      const c = await render(
+        <Button variant={variant} color="error">
+          Delete
+        </Button>,
+      )
+      const b = button(c)
+      expect(b.dataset['color']).toBe('error')
+      const s = style(b)
+      expect(s.backgroundColor).toBe(color(container))
+      expect(s.color).toBe(color(content))
+      expect(s.outlineColor).toBe(color(outline))
+    })
+  }
+
+  test('sin color (o con default) no hay data-color y quedan los colores del estilo', async () => {
+    const c = await render(
+      <div>
+        <Button>A</Button>
+        <Button color="default">B</Button>
+      </div>,
+    )
+    const [a, b] = [...c.querySelectorAll('button')]
+    expect(a?.hasAttribute('data-color')).toBe(false)
+    expect(b?.dataset['color']).toBe('default')
+    expect(style(b as HTMLElement).backgroundColor).toBe(roleColor('primary'))
+  })
+
+  test('también como enlace', async () => {
+    const c = await render(
+      <Button variant="text" color="error" href="#borrar">
+        Delete
+      </Button>,
+    )
+    const a = c.querySelector('a') as HTMLElement
+    expect(style(a).color).toBe(roleColor('error'))
+  })
+
+  test('deshabilitado se atenúa como cualquier botón', async () => {
+    const c = await render(
+      <div>
+        <Button color="error" disabled>A</Button>
+        <Button variant="outlined" color="error" disabled>B</Button>
+      </div>,
+    )
+    const [filled, outlined] = [...c.querySelectorAll('button')].map((b) => style(b))
+    const onSurface = roleColor('on-surface').match(/\d+/g)?.slice(0, 3).join(', ')
+    expect(filled?.backgroundColor).toBe(`color(srgb ${rgbFraction(onSurface)} / 0.1)`)
+    expect(filled?.color).toBe(`color(srgb ${rgbFraction(onSurface)} / 0.38)`)
+    expect(outlined?.outlineColor).toBe(roleColor('outline-variant'))
+  })
+
+  test('un toggle conserva sus colores de toggle (error es para acciones, no para estados)', async () => {
+    const c = await render(
+      <div>
+        <Button color="error" selected>A</Button>
+        <Button color="error" selected={false}>B</Button>
+      </div>,
+    )
+    const [on, off] = [...c.querySelectorAll('button')].map((b) => style(b))
+    expect(on?.backgroundColor).toBe(roleColor('primary'))
+    expect(off?.backgroundColor).toBe(roleColor('surface-container'))
+  })
+})
+
 describe('Button: estados', () => {
   test('presionado con la onda: capa al 8 % y una onda al 10 % que se va al soltar', async () => {
     const c = await render(<Button size="md">Onda</Button>)

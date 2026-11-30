@@ -56,7 +56,9 @@ export function SnackbarMessage({ className, ...rest }: SnackbarMessageProps) {
   return <div {...rest} className={cx('mk-snackbar-message', className)} />
 }
 
-export interface SnackbarActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+// Sin `color`: el atributo HTML obsoleto que trae React chocaría con el `color` de Button (M23); la
+// acción tiene su color propio (Inverse Primary).
+export interface SnackbarActionProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color'> {
   ref?: Ref<HTMLButtonElement> | undefined
 }
 

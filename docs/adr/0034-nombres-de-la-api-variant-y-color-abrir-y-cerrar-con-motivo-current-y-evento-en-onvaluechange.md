@@ -145,3 +145,7 @@
   como un `DialogTrigger`): ese componente pasaría a `open`/`defaultOpen`/`onOpenChange` por la misma
   regla; o React o la plataforma estandarizan otro nombre (por ejemplo, si `<dialog closedby>` y
   `requestClose()` cambian qué cuenta como `native`).
+- Actualización (2026-11-30, M23, [ADR-0047](0047-button-color-error-para-acciones-destructivas-con-los-pares-de-error-del-esquema.md)):
+  `Button color` (`ButtonColor`: `default` | `error`) sigue la regla: el estilo queda en `variant` y `error` es un rol de
+  color (en el DOM `data-color`). `ButtonOwnProps` declara `color`, así que el `color` de `HTMLAttributes` queda
+  omitido por `ToggleButtonOrLinkProps`.

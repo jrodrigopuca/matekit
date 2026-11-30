@@ -274,6 +274,27 @@
     --_elevation-hover: var(--md-sys-elevation-level0);
   }
 
+  /* Color de error (M23, ADR-0047): Material 3 no tiene botón destructivo; Compose lo arma pasando
+     ButtonColors propios. matekit cambia el rol del mismo estilo por el de error, solo con pares de
+     contraste garantizado (ADR-0008): Filled error/on-error, Tonal error-container/on-error-container,
+     y en Outlined, Elevated y Text el contenido error (que va sobre las superficies como primary) y
+     el borde del Outlined. Solo botones comunes: un toggle conserva sus colores (sin aria-pressed) y
+     deshabilitado gana (la regla no lo toma; la de deshabilitado tiene menos especificidad). */
+  .mk-button[data-color='error']:not([aria-pressed], :disabled, [aria-disabled='true']) {
+    --_content: var(--md-sys-color-error);
+  }
+  .mk-button[data-color='error'][data-variant='filled']:not([aria-pressed], :disabled, [aria-disabled='true']) {
+    --_container: var(--md-sys-color-error);
+    --_content: var(--md-sys-color-on-error);
+  }
+  .mk-button[data-color='error'][data-variant='tonal']:not([aria-pressed], :disabled, [aria-disabled='true']) {
+    --_container: var(--md-sys-color-error-container);
+    --_content: var(--md-sys-color-on-error-container);
+  }
+  .mk-button[data-color='error'][data-variant='outlined']:not([aria-pressed], :disabled, [aria-disabled='true']) {
+    --_outline: var(--md-sys-color-error);
+  }
+
   /* --- Estados --- */
   @media (hover: hover) {
     :is(.mk-button, .mk-icon-button):hover:not(:disabled, [aria-disabled='true']) {
