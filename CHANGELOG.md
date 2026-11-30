@@ -7,7 +7,7 @@ changes, always listed here).
 
 ## [0.1.1] - Unreleased
 
-Fixes for three problems found by building an app with 0.1.0. No API changes.
+Fixes for four problems found by building an app with 0.1.0 and testing it on a phone. No API changes.
 
 ### Fixed
 
@@ -30,6 +30,10 @@ Fixes for three problems found by building an app with 0.1.0. No API changes.
   (`role={pane === 'list' ? 'main' : undefined}`). There is always exactly one visible `main`, and the
   `NavigationSuite` stays outside it. Change the `role`, not the `render` element, so the pane keeps its
   state and scroll position. Updated in the `PaneScaffold` and `Pane` JSDoc and the documentation site.
+- **`Search`: full screen on a phone in landscape.** `view="auto"` chose only by the window width, so a
+  phone in landscape (about 844 × 390) got the docked list, and with the on-screen keyboard open it was
+  left a thin strip. It now goes full screen in a short window too (under 480 px tall), the same rule as
+  `Dialog view="auto"` and `NavigationSuite`.
 
 ## [0.1.0] - 2026-11-30
 
