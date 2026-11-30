@@ -169,6 +169,11 @@ export const timePickerDoc: ComponentDoc = {
     instead: [
       <><a href="#select">Select</a> for a few fixed slots (09:00, 12:00, 15:00).</>,
       <><a href="#chips">FilterChip</a> to pick several slots at once.</>,
+      <>
+        A list item that shows the time and opens the dialog, or a <a href="#text-field">TextField</a> with{' '}
+        <code>type="time"</code>, where a large <code>TimeInput</code> does not fit (a settings row, a dense form): see{' '}
+        <a href="#time-picker/compact-rows">Compact rows</a>.
+      </>,
     ],
   },
   anatomy: {
@@ -201,6 +206,19 @@ export const timePickerDoc: ComponentDoc = {
     { id: 'hour-cycle', title: '12 and 24 hours', description: <p>The clock and the AM/PM names follow <code>hourCycle</code> and <code>locale</code>.</p>, file: ex.HourCycle!, stage: 'start' },
     { id: 'scroll', title: 'Scroll wheel', description: <p><code>TimeScroll</code> takes the same value and props as <code>TimeInput</code>: the number that stops in the middle of a wheel is chosen.</p>, file: ex.Scroll!, stage: 'start' },
     { id: 'scroll-hour-cycle', title: 'Wheel: 12 and 24 hours', file: ex.ScrollHourCycle!, stage: 'start' },
+    {
+      id: 'compact-rows',
+      title: 'Compact rows',
+      description: (
+        <p>
+          <code>TimeInput</code> has one size, the large one of the kit and of Compose (fields of 96 × 72): there is no compact
+          time input in Material 3. Where two of them would take a phone screen, show the time in a list item that opens the{' '}
+          <code>TimePickerDialog</code> (the Android settings pattern), or use a native <code>&lt;input type="time"&gt;</code>{' '}
+          in a <code>TextField</code>.
+        </p>
+      ),
+      file: ex.CompactRows!,
+    },
     { id: 'in-a-dialog', title: 'In a dialog', description: <p>The time picker dialog of Material 3: the dialog edits a draft and OK commits it.</p>, file: ex.InADialog! },
     { id: 'dialog-with-modes', title: 'Dialog with both modes', description: <p>One draft for both modes and an icon button in the actions that switches between them, as in Compose. The app composes it: <code>TimePickerDialog</code> has no mode prop.</p>, file: ex.DialogWithModes! },
     { id: 'in-a-form', title: 'In a form', description: <p>Submitting without a time is stopped by the browser and focus returns to the hour.</p>, file: ex.InAForm!, stage: 'start' },

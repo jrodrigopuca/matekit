@@ -113,3 +113,12 @@
 - Revisar si: aparece la rueda (que use `src/internal/time.ts` y estas props), alguien pide `min`/`max`/`step` o
   segundos, los dígitos del idioma (árabe, persa) se piden, o la prueba en iOS muestra que VoiceOver no llega a
   los campos.
+- Actualización (2026-11-30, M26, hallado por mk-mail): **sin `TimeInput` compacto (declinado)**. mk-mail pidió una
+  forma compacta: dos `TimeInput` (desde y hasta) ocupan unos 330 px de alto en un teléfono. Ni el kit (un solo
+  `Keyboard picker`, campos de 96 × 72, `docs/research/05-medidas.md` § Time picker) ni Compose (`TimeInput` con
+  `TimeInputTokens.TimeFieldContainerHeight` 72 y `Width` 96, sin otro tamaño; `TimePicker.kt` en `5e7904ae97`, del
+  2026-11-19: sus sobrecargas solo cambian colores y formas) ni `@material/web` (no tiene time picker) traen uno; un
+  tamaño propio sería inventar medidas fuera de la especificación. La respuesta es una receta en la página Time
+  picker ("Compact rows"): un ítem de lista que muestra la hora y abre el `TimePickerDialog` (el patrón de los ajustes
+  de Android) o un `<input type="time">` nativo en un `TextField`. Revisar si Material publica un time input compacto
+  o Compose suma un tamaño.
