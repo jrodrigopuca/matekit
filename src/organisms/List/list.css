@@ -170,9 +170,11 @@
   .mk-list-item-leading:is([data-variant='avatar'], [data-variant='image'], [data-variant='video']) {
     overflow: hidden;
   }
+  /* --mk-list-item-avatar-size (M11): otro tamaño, como los 32 de las sugerencias de búsqueda del
+     Reply de Compose (ListItem no fija el tamaño de su leadingContent); el kit y Compose, 40. */
   .mk-list-item-leading[data-variant='avatar'] {
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: var(--mk-list-item-avatar-size, 40px);
+    block-size: var(--mk-list-item-avatar-size, 40px);
     border-radius: 50%;
     background-color: var(--md-sys-color-primary-container);
     color: var(--md-sys-color-on-primary-container);
@@ -361,8 +363,10 @@
     display: grid;
     flex: none;
     place-items: center;
-    min-inline-size: 40px;
-    min-block-size: 40px;
+    /* 40 como mínimo, salvo que la caja del inicio sea más chica (un avatar de 32, M11): entonces
+       la caja entera, que sigue por encima de los 24 de WCAG 2.5.8. */
+    min-inline-size: min(40px, 100%);
+    min-block-size: min(40px, 100%);
     inline-size: 100%;
     block-size: 100%;
     border-radius: inherit;
@@ -486,6 +490,12 @@
        borde, como en Compose, donde el control mide 20 dentro de la fila (TrailingDecorator). */
     margin-block: calc(-1 * var(--md-sys-space-50));
     margin-inline: var(--md-sys-space-150) calc(-1 * var(--md-sys-space-125));
+    /* Sobre el ::after de la etiqueta (M27): el control ya está posicionado y aislado (lo hace el
+       átomo StateLayer), así que su input, que lo cubre, quedaba debajo del área de la fila y el
+       puntero en el control llegaba a la <label>. Con el control encima, el input recibe el puntero
+       (el click() de Playwright deja de esperar "intercepts pointer events"); el resto de la fila
+       sigue siendo la etiqueta, y el hover y la onda de la fila llegan igual (el input está dentro). */
+    z-index: 2;
   }
   /* El switch (área de 52 × 48, pista de 52 × 32) termina a 16 del borde. */
   .mk-list-item > .mk-switch > .mk-switch-control {

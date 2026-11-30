@@ -339,6 +339,17 @@ export const listDoc: ComponentDoc = {
   },
   examples: [
     { id: 'content', title: 'Content', description: <p>A list that is only content; <code>dividers</code> draws a line between items (standard list only).</p>, file: ex.Content! },
+    {
+      id: 'avatar-size',
+      title: 'Avatar size',
+      description: (
+        <p>
+          The avatar is 40 px (the kit's). <code>--mk-list-item-avatar-size</code> on the list or an item sets another size,
+          such as 32 px for search suggestions; a <code>ListItemCheckbox</code> inside follows it.
+        </p>
+      ),
+      file: ex.AvatarSize!,
+    },
     { id: 'actions', title: 'Buttons and secondary actions', file: ex.Actions! },
     { id: 'selection', title: 'Selection', description: <p>The segmented list separates the items into blocks 2 px apart.</p>, file: ex.Selection! },
     {

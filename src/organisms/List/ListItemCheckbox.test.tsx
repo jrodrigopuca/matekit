@@ -1,4 +1,4 @@
-import { createRef, useState } from 'react'
+import { createRef, useState, type CSSProperties } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
@@ -119,6 +119,31 @@ describe('ListItemCheckbox: semántica', () => {
     expect(rect(input).left).toBeCloseTo(rect(lead).left, 1)
     const r = rect(lead)
     expect(document.elementFromPoint(r.left + 20, r.top + 20)).toBe(input)
+  })
+
+  // M11: en un avatar de 32 (las sugerencias de búsqueda de Reply) el área del control es el avatar
+  // (32, por encima de los 24 de WCAG 2.5.8), no un círculo de 40 que se sale del avatar.
+  test('en un avatar de 32 (--mk-list-item-avatar-size) el control y el check miden 32 y lo cubren', async () => {
+    const c = await render(
+      <List style={{ '--mk-list-item-avatar-size': '32px' } as CSSProperties}>
+        <ListItem id="s1">
+          <ListItemLeading variant="avatar">
+            <ListItemCheckbox label="Select Ana" defaultChecked>AR</ListItemCheckbox>
+          </ListItemLeading>
+          <ListItemHeadline>Ana</ListItemHeadline>
+        </ListItem>
+      </List>,
+    )
+    const lead = q(c, '#s1 .mk-list-item-leading')
+    const input = q(c, '#s1 .mk-list-item-checkbox-input')
+    const check = q(c, '#s1 .mk-list-item-checkbox-check')
+    expect([rect(lead).width, rect(lead).height]).toEqual([32, 32])
+    for (const el of [input, check]) {
+      expect(rect(el).width).toBeCloseTo(32, 1)
+      expect(rect(el).height).toBeCloseTo(32, 1)
+      expect(rect(el).left).toBeCloseTo(rect(lead).left, 1)
+      expect(rect(el).top).toBeCloseTo(rect(lead).top, 1)
+    }
   })
 
   test('props nativas y ref llegan al <input>; className y style, al contenedor', async () => {

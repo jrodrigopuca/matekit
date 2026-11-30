@@ -150,3 +150,29 @@
   Evidencia: `ListItemCheckbox.test.tsx` (15 pruebas, tres motores), contraste en las 4 paletas, 3 niveles y 2 temas,
   alto contraste y galería de axe; falsificado quitando la condición nueva del seleccionado (fallan 3) y el color del
   anillo (fallan 16 de contraste).
+- Actualización (2026-11-30, M11 del plan, hallado por mk-mail): **variable pública `--mk-list-item-avatar-size`**
+  (40 px por defecto, el del kit y `ListTokens.ItemLeadingAvatarSize` de Compose) para el inicio `avatar`. El kit no
+  trae otro tamaño de avatar en la lista; el Reply de Compose pone avatares de 32 en las sugerencias de búsqueda
+  (`ReplyAppBars.kt`, `ReplyProfileImage` con `Modifier.size(32.dp)` en el `leadingContent` de `ListItem`,
+  android/compose-samples@080e78c5), que el `ListItem` de Compose permite porque no fija el tamaño de su inicio. En
+  matekit el contenedor del avatar es fijo (círculo, fondo e iniciales), así que una imagen de 32 adentro dejaba un
+  anillo de `primary-container`: por eso una variable y no una prop (es un valor fuera del kit, como
+  `--mk-card-media-size`; se pone en la lista, en un ítem o en el `SearchView` y se hereda: las sugerencias usan el mismo inicio, comprobado con una prueba descartable). `ListItemCheckbox` adentro la sigue: su área
+  es `min(40px, 100%)` de la caja del inicio (32 en un avatar de 32, por encima de los 24 de WCAG 2.5.8; igual que
+  antes en avatares, imágenes e iconos). 2 pruebas nuevas (`List.test.tsx` "avatar de otro tamaño" y
+  `ListItemCheckbox.test.tsx` "en un avatar de 32"), las dos fallaban antes; ejemplo "Avatar size" en `#list`. Libera
+  la decisión de mk-mail de usar 40 en las sugerencias (hallazgo 11; sin rodeo en el código).
+- Actualización (2026-11-30, M27 de mk-mail, `mk-mail/docs/matekit-findings.md` § 26): **el puntero llega al
+  `<input>` del control de selección**. En una fila de selección (`Switch`, `Checkbox` o `RadioButton` que envuelve las
+  partes) el `::after` de la etiqueta cubre el `<li>` con `z-index: 1`, y el control, posicionado y aislado por el átomo
+  `StateLayer`, quedaba debajo: el punto del centro del input daba la `<label>` y el `click()` de Playwright esperaba
+  hasta el tiempo límite ("`<label class="mk-switch">` intercepts pointer events"; `elementFromPoint` daba
+  `LABEL.mk-switch`, como vio mk-mail). El clic de un mouse real andaba porque la etiqueta activa su input. Ahora el
+  control va con `z-index: 2` sobre ese `::after`: el input, que cubre el control, recibe el puntero; el resto de la
+  fila sigue siendo la etiqueta, y el hover, el presionado y la onda de la fila no cambian (el input está dentro de la
+  etiqueta y del `<li>`). No hace falta `force: true`. Fuera de una lista ya andaba: el input está encima de la pista y
+  el handle (lo prueban `Switch.test.tsx`, `Checkbox.test.tsx` y `RadioButton.test.tsx` con `userEvent.click` sin
+  `force`); `ListItemCheckbox` tampoco cambia (su input transparente ya está sobre el inicio). 1 prueba nueva en
+  `List.test.tsx` ("el puntero sobre el control llega a su `<input>`": `elementFromPoint` en los tres controles y
+  `click()` sin `force`), que fallaba antes con el aviso de Playwright. Rodeo de mk-mail: ninguno en la app (lo anotó
+  para quien pruebe con Playwright); el `click({ force: true })` deja de hacer falta.

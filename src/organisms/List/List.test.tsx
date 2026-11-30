@@ -1,4 +1,4 @@
-import { createRef, type AnchorHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { createRef, type AnchorHTMLAttributes, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { describe, expect, test } from 'vitest'
 import { commands, page, server, userEvent } from 'vitest/browser'
 import { ChevronRightIcon, MoreVertIcon, StarIcon } from '../../icons/icons.tsx'
@@ -272,6 +272,34 @@ describe('estructura y semántica', () => {
     expect(rect(q(c, 'li')).right - rect(q(c, '.mk-switch-track')).right).toBeCloseTo(16, 1)
   })
 
+  // M27 (hallado por mk-mail): el ::after de la etiqueta cubre la fila con z-index 1 y el control
+  // está aislado (lo posiciona el átomo StateLayer), así que el input quedaba debajo: el punto de su
+  // centro daba la <label> y el click() de Playwright (que comprueba qué recibe el puntero) esperaba
+  // hasta el tiempo límite. El control sube sobre ese ::after: el input recibe el puntero.
+  test('(d) el puntero sobre el control llega a su <input>: click() de Playwright sin force (M27)', async () => {
+    const c = await render(
+      <List>
+        <ListItem><Switch><ListItemHeadline>Wi-Fi</ListItemHeadline></Switch></ListItem>
+        <ListItem><Checkbox><ListItemHeadline>Pan</ListItemHeadline></Checkbox></ListItem>
+        <ListItem>
+          <RadioGroup name="m27" aria-label="Envío">
+            <RadioButton value="a"><ListItemHeadline>Correo</ListItemHeadline></RadioButton>
+          </RadioGroup>
+        </ListItem>
+      </List>,
+    )
+    for (const input of c.querySelectorAll('input')) {
+      const r = rect(input)
+      expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), input.type).toBe(input)
+    }
+    const sw = page.getByRole('switch', { name: 'Wi-Fi' })
+    await sw.click({ timeout: 2000 } as never)
+    expect((sw.element() as HTMLInputElement).checked).toBe(true)
+    // La fila entera sigue alternándolo (el ::after de la etiqueta).
+    await userEvent.click(qa(c, 'li')[0]!, { position: { x: 3, y: 3 } })
+    expect((sw.element() as HTMLInputElement).checked).toBe(false)
+  })
+
   test('(d) deshabilitado: la fila no lo marca, inicio y final al 38 %, sin capa ni onda', async () => {
     const c = await render(
       <List>
@@ -454,6 +482,34 @@ describe('medidas (kit)', () => {
     expect(style(lead('image')).outlineWidth).toBe('1px')
     expect([rect(lead('video')).width, rect(lead('video')).height]).toEqual([114, 64])
     expect(rect(q(c, '#image')).height).toBeCloseTo(76, 1)
+  })
+
+  // M11 (hallado por mk-mail): las sugerencias de búsqueda del Reply de Compose ponen avatares de 32
+  // (ReplyAppBars.kt, ReplyProfileImage con size(32.dp) en el leadingContent de ListItem). El kit y
+  // ListTokens.ItemLeadingAvatarSize dan 40, que queda por defecto.
+  test('avatar de otro tamaño con --mk-list-item-avatar-size: 32 redondo, la imagen lo cubre sin anillo', async () => {
+    const c = await render(
+      <Box>
+        <List style={{ '--mk-list-item-avatar-size': '32px' } as CSSProperties}>
+          <ListItem id="initials"><ListItemLeading variant="avatar"><span>AR</span></ListItemLeading><ListItemHeadline>Iniciales</ListItemHeadline></ListItem>
+          <ListItem id="photo">
+            <ListItemLeading variant="avatar"><img alt="" width={40} height={40} /></ListItemLeading>
+            <ListItemHeadline>Foto</ListItemHeadline>
+          </ListItem>
+        </List>
+        <List><ListItem id="default"><ListItemLeading variant="avatar">AR</ListItemLeading><ListItemHeadline>40</ListItemHeadline></ListItem></List>
+      </Box>,
+    )
+    const lead = (id: string) => q(c, `#${id} .mk-list-item-leading`)
+    expect([rect(lead('initials')).width, rect(lead('initials')).height]).toEqual([32, 32])
+    expect(style(lead('initials')).borderRadius).toBe('50%')
+    expect(style(lead('initials')).backgroundColor).toBe(roleColor('primary-container'))
+    const img = q(c, '#photo img')
+    expect([rect(img).width, rect(img).height]).toEqual([32, 32])
+    expect(rect(img).left).toBeCloseTo(rect(lead('photo')).left, 1)
+    expect(rect(img).top).toBeCloseTo(rect(lead('photo')).top, 1)
+    // Sin la variable, el del kit.
+    expect([rect(lead('default')).width, rect(lead('default')).height]).toEqual([40, 40])
   })
 })
 

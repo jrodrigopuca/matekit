@@ -175,7 +175,9 @@ export interface ListItemLeadingProps extends HTMLAttributes<HTMLSpanElement> {
   /**
    * - `icon` (the default): a 20 px icon in `on-surface-variant`, or any content. Empty, it is the
    *   kit's 20 px indent (it aligns the text with that of items with an icon).
-   * - `avatar`: a 40 px circle; an image inside covers it, or initials on `primary-container`.
+   * - `avatar`: a 40 px circle (the kit's); an image inside covers it, or initials on
+   *   `primary-container`. Another size with `--mk-list-item-avatar-size` on the item or the list,
+   *   such as `32px` for search suggestions (Reply); a `ListItemCheckbox` inside follows it.
    * - `image`: 56 × 56, radius 4 and an `outline-variant` border (kit).
    * - `video`: 114 × 64, radius 4 (kit); it shrinks in narrow lists.
    */
@@ -212,7 +214,8 @@ export type ListItemCheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 
  * `on-primary`, and the whole item looks selected (the kit's `secondary-container`). The item's
  * `ListItemAction` still covers the rest of the row.
  *
- * It is a native `<input type="checkbox">` over the leading content (at least 40 × 40), so Space,
+ * It is a native `<input type="checkbox">` over the leading content (at least 40 × 40, or the
+ * whole avatar when `--mk-list-item-avatar-size` makes it smaller), so Space,
  * forms and screen readers work with no extra code; name it per item, since the avatar is not read.
  * `className` and `style` go to the container; the other props, to the `<input>`.
  *
