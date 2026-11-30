@@ -45,3 +45,14 @@
 - Revisit if: `shape()` y la animación de contornos desde CSS están en los tres navegadores y
   simplifican el indicador; o Google publica la geometría en un formato que se pueda importar
   sin portar código.
+- Actualización (2026-11-30, M19 de mk-mail, `mk-mail/docs/matekit-findings.md` § 18): **tamaño del
+  `LoadingIndicator`**. Como "escribiendo…" de un chat, el de 48 queda grande al lado de un avatar de 32. Compose no
+  tiene tamaños con nombre (`LoadingIndicatorTokens`: `ContainerWidth`/`ContainerHeight` 48 y `ActiveSize` 38, nada
+  más); `LoadingIndicator(modifier = Modifier.size(…))` achica el contenedor (el `size` del uso va antes que el de 48
+  de `LoadingIndicatorImpl`, y en Compose gana la restricción de afuera) y la forma conserva la escala 38/48
+  (`ActiveIndicatorScale`, `LoadingIndicator.kt`). matekit ya escalaba igual (el SVG ocupa el contenedor); se suma la
+  forma pública: prop `size` (número en px o una longitud CSS, como `Icon`) que escribe
+  `--mk-loading-indicator-size` en el elemento, y la variable, pública y heredada, para que un contenedor la fije
+  (por defecto 48 px). Sigue universal. 2 pruebas nuevas en `LoadingIndicator.test.tsx` (fallaban las dos: a 32 la
+  forma mide dos tercios de la de 48; la variable se hereda); falsificado volviendo a `width: 48px`. Rodeo de mk-mail
+  que se puede quitar: ninguno (lo dejó en 48); puede pasar `size={32}` en `components/messages/ChatPane.tsx:258`.

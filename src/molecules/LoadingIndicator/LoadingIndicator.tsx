@@ -12,7 +12,7 @@
 // - un <path> por transición (las 7 tienen estructuras de comandos distintas): cada uno anima su
 //   contorno y se hace visible solo durante su cambio y la espera previa.
 
-import type { HTMLAttributes, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, Ref } from 'react'
 import type { AccessibleNameProps } from '../../internal/accessible-name.ts'
 import { clampProgress, determinatePathData, determinateRotation } from './determinate.ts'
 import {
@@ -46,6 +46,12 @@ export type LoadingIndicatorProps = Omit<HTMLAttributes<HTMLSpanElement>, 'aria-
    * from the circle to the SoftBurst shape and turns half a revolution as it advances.
    */
   value?: number | undefined
+  /**
+   * Size of the square, in px or any CSS length; the shape scales with it and keeps the kit's
+   * proportion (38 of 48). It sets `--mk-loading-indicator-size` on the element; without it, the
+   * variable inherited from a container, or 48 px.
+   */
+  size?: number | string | undefined
   /** Ref to the `<span>` with `role="progressbar"`. */
   ref?: Ref<HTMLSpanElement> | undefined
 }
@@ -54,8 +60,9 @@ const repeat = { repeatCount: 'indefinite' } as const
 
 /**
  * Material 3 Expressive loading indicator: a shape that spins and morphs through seven shapes
- * (indeterminate) or advances with `value` (determinate). It measures 48 × 48; set another size
- * with `width` and `height` in CSS and the shape scales.
+ * (indeterminate) or advances with `value` (determinate). It measures 48 × 48; `size` (or the
+ * inherited `--mk-loading-indicator-size`) changes it and the shape scales, as `Modifier.size` does
+ * in Compose (a 32 px one next to a 32 px avatar, for a typing indicator).
  *
  * With reduced motion (`prefers-reduced-motion: reduce`), the indeterminate one stays still on
  * the first shape, pulsing in opacity (the same activity signal as the indeterminate progress
@@ -65,6 +72,7 @@ const repeat = { repeatCount: 'indefinite' } as const
  * <LoadingIndicator label="Loading messages" />
  * <LoadingIndicator contained label="Refreshing" />
  * <LoadingIndicator value={0.4} label="Uploading photo" />
+ * <LoadingIndicator size={32} label="Ana is typing" />
  * ```
  */
 export function LoadingIndicator({
@@ -72,10 +80,16 @@ export function LoadingIndicator({
   'aria-label': ariaLabel,
   contained,
   value,
+  size,
   className,
+  style,
   ...props
 }: LoadingIndicatorProps) {
   const progress = value === undefined ? undefined : clampProgress(value)
+  const sized: CSSProperties | undefined =
+    size === undefined
+      ? style
+      : ({ ...style, '--mk-loading-indicator-size': typeof size === 'number' ? `${size}px` : size } as CSSProperties)
   return (
     <span
       {...props}
@@ -87,6 +101,7 @@ export function LoadingIndicator({
         ? {}
         : { 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) })}
       className={className ? `mk-loading-indicator ${className}` : 'mk-loading-indicator'}
+      style={sized}
       data-contained={contained ? '' : undefined}
     >
       <svg className="mk-loading-indicator-svg" viewBox={VIEW_BOX} aria-hidden="true" focusable="false">

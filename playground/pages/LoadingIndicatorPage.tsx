@@ -23,7 +23,7 @@ function TryIt() {
     contained ? ' contained' : '',
     determinate ? ` value={${value}}` : '',
     ' label="Loading"',
-    size === 48 ? '' : ` style={{ width: ${size}, height: ${size} }}`,
+    size === 48 ? '' : ` size={${size}}`,
   ].join('')
   return (
     <>
@@ -34,7 +34,7 @@ function TryIt() {
         <RangeKnob label="Size" value={size} min={24} max={160} step={8} unit=" px" onChange={setSize} />
       </Knobs>
       <TryItStage code={`<LoadingIndicator${props} />`}>
-        <LoadingIndicator label="Loading" contained={contained} value={determinate ? value : undefined} style={{ width: size, height: size }} />
+        <LoadingIndicator label="Loading" contained={contained} value={determinate ? value : undefined} size={size} />
       </TryItStage>
     </>
   )
@@ -71,7 +71,7 @@ function TestBench() {
         {paused && <RangeKnob label="Time" value={time} min={0} max={CYCLE_MS} step={10} unit=" ms" onChange={setTime} />}
       </Knobs>
       <div className="pg-stage" id="pg-loading-stage" style={{ marginTop: 12 }}>
-        <LoadingIndicator label="Loading" contained={contained} style={{ width: 96, height: 96 }} />
+        <LoadingIndicator label="Loading" contained={contained} size={96} />
       </div>
       <p className="site-caption">
         Pause freezes every indicator in the test bench at the chosen time of the {CYCLE_MS} ms cycle.
@@ -86,14 +86,14 @@ function TestBench() {
         ])}
         <span className="pg-row-head">Indeterminate</span>
         {SIZES.flatMap((s) => [
-          <LoadingIndicator key={`i${s}`} label={`Loading ${s}`} style={{ width: s, height: s }} />,
-          <LoadingIndicator key={`ic${s}`} contained label={`Loading ${s} contained`} style={{ width: s, height: s }} />,
+          <LoadingIndicator key={`i${s}`} label={`Loading ${s}`} size={s} />,
+          <LoadingIndicator key={`ic${s}`} contained label={`Loading ${s} contained`} size={s} />,
         ])}
         {[0, 0.5, 1].map((v) => [
           <span key={`r${v}`} className="pg-row-head">Determinate {v}</span>,
           ...SIZES.flatMap((s) => [
-            <LoadingIndicator key={`d${v}${s}`} value={v} label={`Progress ${v}`} style={{ width: s, height: s }} />,
-            <LoadingIndicator key={`dc${v}${s}`} contained value={v} label={`Progress ${v}`} style={{ width: s, height: s }} />,
+            <LoadingIndicator key={`d${v}${s}`} value={v} label={`Progress ${v}`} size={s} />,
+            <LoadingIndicator key={`dc${v}${s}`} contained value={v} label={`Progress ${v}`} size={s} />,
           ]),
         ])}
       </div>
@@ -143,7 +143,17 @@ export const loadingIndicatorDoc: ComponentDoc = {
   examples: [
     { id: 'contained', title: 'Contained', file: ex.Contained! },
     { id: 'determinate', title: 'Determinate', file: ex.Determinate! },
-    { id: 'sizes', title: 'Sizes', file: ex.Sizes! },
+    {
+      id: 'sizes',
+      title: 'Sizes',
+      description: (
+        <p>
+          48 px by default. <code>size</code> (or <code>--mk-loading-indicator-size</code> on a container) changes it and
+          the shape scales, like <code>Modifier.size</code> in Compose; Material has no named sizes.
+        </p>
+      ),
+      file: ex.Sizes!,
+    },
     { id: 'replacing-content', title: 'Replacing content', file: ex.ReplacingContent! },
   ],
   tryIt: TryIt,
@@ -170,6 +180,7 @@ export const loadingIndicatorDoc: ComponentDoc = {
       adrs: [11, 3],
     },
     { text: 'The accessible name is required by the types.', adrs: [35] },
+    { text: <><code>size</code> sets one public variable and the whole drawing scales with it; there are no named sizes, as in Compose.</>, adrs: [11] },
   ],
   testBench: TestBench,
 }

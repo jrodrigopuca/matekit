@@ -1,4 +1,4 @@
-import { createRef } from 'react'
+import { createRef, type CSSProperties } from 'react'
 import { describe, expect, test } from 'vitest'
 import { commands, page } from 'vitest/browser'
 import { render, roleColor, style } from '../../test/render.tsx'
@@ -120,6 +120,40 @@ describe('LoadingIndicator', () => {
     await expect.poll(() => visibleShape(c)).toBe(0)
     expect(rect(svg(c)).width).toBe(96)
     expect(rect(shapes(c)[0]!).width).toBeGreaterThan(56)
+  })
+
+  // M19: Compose no tiene tamaños con nombre; LoadingIndicator(Modifier.size(…)) achica el
+  // contenedor (el size del uso va antes que el de 48 de LoadingIndicatorImpl) y la forma conserva
+  // la escala 38/48 (ActiveIndicatorScale). matekit: prop size y variable pública heredada.
+  test('size: el contenedor mide eso y la forma conserva la proporción 38/48 (M19)', async () => {
+    const c = await render(
+      <div>
+        <LoadingIndicator label="a" size={32} className="a" />
+        <LoadingIndicator label="b" size="1.5rem" contained className="b" />
+      </div>,
+    )
+    freeze(c, 0)
+    const a = c.querySelector('.a') as HTMLElement
+    const b = c.querySelector('.b') as HTMLElement
+    expect(rect(a).width).toBe(32)
+    expect(rect(a).height).toBe(32)
+    expect(rect(b).width).toBe(24)
+    expect(style(b).getPropertyValue('--mk-loading-indicator-size')).toBe('1.5rem')
+    // La forma de 48 mide entre 28 y 34 (la prueba del área de 38); a 32, dos tercios.
+    await expect.poll(() => visibleShape(a)).toBe(0)
+    const shape = rect(shapes(a)[0]!)
+    expect(shape.width).toBeGreaterThanOrEqual((28 * 32) / 48)
+    expect(shape.width).toBeLessThanOrEqual((34 * 32) / 48)
+  })
+
+  test('--mk-loading-indicator-size se hereda de un contenedor (sin prop)', async () => {
+    const c = await render(
+      <div style={{ '--mk-loading-indicator-size': '32px' } as CSSProperties}>
+        <LoadingIndicator label="x" />
+      </div>,
+    )
+    expect(rect(root(c)).width).toBe(32)
+    expect(rect(svg(c)).width).toBe(32)
   })
 
   test('la animación está declarada: dos giros y, por transición, contorno y visibilidad', async () => {
