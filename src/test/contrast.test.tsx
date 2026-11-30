@@ -25,6 +25,8 @@ import {
   NavigationRailItemIcon,
   NavigationRailItemLabel,
   NavigationRailHeader,
+  NavigationRailSection,
+  NavigationRailSectionLabel,
   ModalNavigationRail,
   ModalNavigationRailClose,
   NavigationSuite,
@@ -943,6 +945,32 @@ for (const scheme of SCHEMES) {
         expect(contrastRatio(cs(q(c, '.off .mk-badge')).backgroundColor, rail), 'insignia pequeña').toBeGreaterThanOrEqual(NON_TEXT)
         const large = q(c, '.on .mk-badge')
         expect(contrastRatio(cs(large).color, effectiveBackground(large)), 'número de la insignia').toBeGreaterThanOrEqual(TEXT)
+      })
+    }
+
+    // Secciones (ítem 24d): el título (texto, 4,5:1) sobre el rail docked (surface), el floating y el
+    // modal (surface-container). El divisor es decorativo (como el Divider): no identifica un control.
+    for (const where of ['docked', 'floating', 'modal'] as const) {
+      test(`NavigationRailSection (${where}): título de sección`, async () => {
+        const section = (
+          <NavigationRailSection>
+            <NavigationRailSectionLabel className="title">Biblioteca</NavigationRailSectionLabel>
+            <NavigationRailItem href="#"><NavigationRailItemLabel>Álbumes</NavigationRailItemLabel></NavigationRailItem>
+          </NavigationRailSection>
+        )
+        const c = await render(
+          <Themed scheme={scheme}>
+            {where === 'modal' ? (
+              <ModalNavigationRail open>{section}</ModalNavigationRail>
+            ) : (
+              <div style={{ height: 300, display: 'flex' }}>
+                <NavigationRail expanded variant={where}>{section}</NavigationRail>
+              </div>
+            )}
+          </Themed>,
+        )
+        const title = q(c, '.title')
+        expect(contrastRatio(cs(title).color, effectiveBackground(title))).toBeGreaterThanOrEqual(TEXT)
       })
     }
 

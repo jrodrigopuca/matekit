@@ -202,3 +202,64 @@ componente. URLs (`#id`) y foco (a la página actual al abrir, al botón al cerr
 - **Sin "Más"**: un destino "Más" que abra el resto no es un patrón de Material (es de iOS); el resto va
   en un `ModalNavigationRail` o en un `Menu`. Descartado por ahora (plan).
 - Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): Los destinos de `NavigationBar`, `NavigationRail` y `NavigationSuite` pasan de `active` a `current` (`src/internal/navigation-item.tsx`). `onClose` del `ModalNavigationRail` recibe el motivo (`ModalNavigationRailCloseReason`: `select`, `close-button`, `drag`, `escape`, `scrim`, `native`).
+
+## Actualización (2026-11-29, ítem 24d del plan): `NavigationRailSection`
+
+Contexto: el rail expandido y el `ModalNavigationRail` no tienen límite de destinos (ver arriba), así que una
+app con muchos (el menú de páginas del sitio, con unas 40) quiere agruparlos y nombrar los grupos. Ni el kit
+ni Compose definen secciones en el rail (`docs/research/07-jetpack-compose.md` § NavigationRail › Secciones
+del rail); la única medida de Material es el Navigation Drawer obsoleto del kit
+(`docs/research/05-medidas.md` § Navigation rail › Secciones).
+
+Decisión (API acordada con el autor el 2026-11-29):
+
+- **Partes, no una prop `label`:** `NavigationRailSection` (el grupo) y `NavigationRailSectionLabel` (su
+  título), como los grupos del Menu, el Select y el Search (ADR-0039): el título es una parte sobre la base
+  interna común `src/internal/group-label.tsx` (`GroupLabel`, `useGroupLabel`), con su clase propia
+  (`mk-group-label mk-navigation-rail-section-label`) y su comprobación de contexto (fuera de una sección,
+  `MK_PART_OUTSIDE_PARENT`). Una sección sin título vale (un grupo solo visual).
+- **Marcado:** el rail no tiene semántica de lista (los destinos son hijos directos del `<nav>`), así que la
+  sección es un `<div role="group" aria-labelledby>` y el título el `<div>` de la base (sin `as`). Sin
+  título ni `aria-label`/`aria-labelledby` propio, la sección no lleva rol (un grupo sin nombre solo agrega
+  ruido al lector). No es una parada de Tab: el orden de foco y `current` no cambian.
+- **Cliente, con el rail universal:** la sección y su título comparten el id por contexto, así que son
+  `'use client'` (en `NavigationRailSection.tsx`); `NavigationRail`, sus destinos y el bloque superior siguen
+  universales. Desde un Server Component la sección es un límite cliente y los destinos que recibe como hijos
+  se siguen dibujando en el servidor. Se evaluó una sección universal (buscar el título entre los hijos y
+  darle un id con `useId`, sin registro ni contexto): no podía avisar de un título suelto (el aviso necesita
+  contexto) y dejaba sin nombre una sección cuyo título dibuja un componente propio. Para no perder lo bueno
+  de esa idea, la base acepta una pista opcional (`useGroupLabel(own, initialLabel)`): la sección busca su
+  título entre los hijos directos y los fragmentos y arranca con ese id, así el HTML del servidor ya sale con
+  `aria-labelledby` (sin la pista, el registro corre en un efecto y el HTML del servidor salía sin nombre hasta
+  hidratar); el registro manda después de montar. Menu, Select y Search no la pasan.
+- **Título más chico y en Tertiary, no el del kit** (decidido con el autor el 2026-11-29, después de ver las
+  tres variantes en el rail modal del sitio). El drawer del kit y Compose (`NavigationDrawerTokens`:
+  `HeadlineFont` Title Small, `HeadlineColor` On Surface Variant) le dan al título el mismo tamaño, peso y
+  color que a la etiqueta de los destinos (Title Small y Label Large valen 14/20, 500): sin iconos, como en el
+  sitio, se leía como un destino más. Las librerías web que resuelven esto achican el título (Primer
+  `NavList` `GroupHeading` y Fluent v9 `NavSectionHeader`: 12 px semibold; MUI `ListSubheader`: 14 px con
+  `color="primary"` como opción). Label Medium (12/16, 500) es esa medida en la escala de Material, y
+  Tertiary lo separa del destino actual, que usa Secondary Container. El contraste (4,5:1 sobre surface y
+  surface-container) se prueba en las 24 combinaciones de paleta, tema y contraste. El peso es el de Label
+  Medium Emphasized de la escala Expressive (`--md-sys-typescale-label-medium-weight-emphasized`, 600, el
+  semibold de Primer y Fluent): el autor lo pidió después de ver 500, 600 y 700 en el sitio.
+  - Tradeoff accepted: conflicto con el kit y con Compose en tipografía y color del título.
+  - Revisit if: Material publica secciones para el rail expandido con otra medida.
+- **El divisor lo pone el componente**, como un borde de un pseudoelemento (el componente no conoce a sus
+  hermanos): entre una sección y el destino o la sección de al lado, nunca junto a `NavigationRailHeader` ni
+  en los extremos.
+- **Medidas** (el drawer llevado al rail): título de 56 con relleno 20, **Label Medium Emphasized (600) en Tertiary**, con el texto donde empieza el contenido de
+  los destinos (36 del borde: 20 del destino + 16 de su relleno; en el drawer, 12 + 16); divisor de 1 en
+  Outline Variant con 36 de sangría a cada lado y sin separación.
+- **Rail contraído** (decisión propia): el título no se ve (alto 0, sigue en el árbol de accesibilidad y
+  nombra el grupo) y el divisor queda del ancho de los indicadores (56) con 4 arriba y abajo, la separación
+  entre destinos; al expandir, el título crece con el resorte espacial y aparece en la segunda mitad, como las
+  etiquetas ocultas del contraído.
+- **Aviso de destinos:** el del rail contraído (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`) cuenta también los
+  destinos de adentro de las secciones (`countDestinations` recorre los contenedores que se le pasan).
+- **`NavigationSuite` no las usa:** 5 o 7 destinos no necesitan grupos y en una ventana compacta es una barra.
+
+Consecuencias: el menú de páginas del sitio (`playground/PageNav.tsx`, rail modal) usa las secciones y pierde
+el título y el `Divider` armados a mano (`.pg-nav-rail-group`, `.pg-nav-rail-divider`); el panel lateral
+ancho sigue siendo una `List` por grupo (no es un rail). La medida sale de un componente obsoleto del kit: se
+revisa si Material publica secciones para el rail expandido.

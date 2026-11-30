@@ -144,6 +144,12 @@
      (el `MenuContent` y la lista del `Select`, que reutiliza `.mk-menu`). Así la base no le impone el
      aspecto del menú a las sugerencias, y Menu y Select siguen viéndose igual (sus pruebas de medidas,
      colores, contraste y alto contraste no cambiaron).
+   - Extensión (2026-11-29, pedido del autor, con el ítem 24d): `.mk-group-label` suma `cursor: default`
+     junto a `user-select: none`: al pasar el puntero por un título de grupo se veía la barra de texto,
+     aunque no se puede seleccionar. Vale para las cuatro partes sobre la base (`MenuGroupLabel`,
+     `SelectGroupLabel`, `SearchSuggestionGroupLabel` y la nueva `NavigationRailSectionLabel` del rail,
+     actualización del ADR-0029, que usa la base sin `as`: un `<div>`, porque el rail no tiene semántica
+     de lista). Las pruebas de Menu, Search y NavigationRailSection comprueban el `cursor` calculado.
 3. **Barra de desplazamiento de un menú con grupos.** Investigado antes de decidir (fuentes leídas con
    `gh api` en cada repositorio):
    - Material Web (`menu/internal/_menu.scss`, `menu.ts`): la superficie con la elevación no se desplaza

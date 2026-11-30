@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import {
   Divider,
   List,
@@ -9,6 +9,8 @@ import {
   NavigationRailHeader,
   NavigationRailItem,
   NavigationRailItemLabel,
+  NavigationRailSection,
+  NavigationRailSectionLabel,
   Stack,
 } from '@matekit/react'
 
@@ -28,7 +30,8 @@ interface PageNavProps {
   /**
    * `list` (por defecto): el panel lateral, un `<nav>` con una List por grupo. `rail`: el contenido
    * del `ModalNavigationRail` del menú de páginas en pantallas chicas (el rail ya pone el `<nav>`):
-   * el botón de cerrar arriba y, por grupo, un encabezado y sus `NavigationRailItem` sin icono.
+   * el botón de cerrar arriba y, por grupo, una `NavigationRailSection` con su título y sus
+   * `NavigationRailItem` sin icono.
    * La búsqueda de la cabecera reemplaza al filtro que tenía (D5): el panel queda como índice.
    */
   variant?: 'list' | 'rail'
@@ -57,25 +60,17 @@ export function PageNav({ variant = 'list', groups, current }: PageNavProps) {
         <NavigationRailHeader>
           <ModalNavigationRailClose label="Close navigation" />
         </NavigationRailHeader>
-        {groups.map((group, index) => {
-          const labelId = `${baseId}${group.id}`
-          return (
-            <Fragment key={group.id}>
-            {/* Secciones separadas como en el panel de navegación de Material 3 (el título solo no alcanza). */}
-            {index > 0 && <Divider decorative inset="both" className="pg-nav-rail-divider" />}
-            <div role="group" aria-labelledby={labelId} className="pg-nav-rail-group">
-              <span id={labelId} className="pg-nav-group">
-                {group.label}
-              </span>
-              {group.entries.map(({ id, label, href }) => (
-                <NavigationRailItem key={id} href={href} current={id === current}>
-                  <NavigationRailItemLabel>{label}</NavigationRailItemLabel>
-                </NavigationRailItem>
-              ))}
-            </div>
-            </Fragment>
-          )
-        })}
+        {/* Una sección por grupo: el rail pone el divisor entre secciones y el título nombra el grupo. */}
+        {groups.map((group) => (
+          <NavigationRailSection key={group.id}>
+            <NavigationRailSectionLabel>{group.label}</NavigationRailSectionLabel>
+            {group.entries.map(({ id, label, href }) => (
+              <NavigationRailItem key={id} href={href} current={id === current}>
+                <NavigationRailItemLabel>{label}</NavigationRailItemLabel>
+              </NavigationRailItem>
+            ))}
+          </NavigationRailSection>
+        ))}
       </>
     )
   }

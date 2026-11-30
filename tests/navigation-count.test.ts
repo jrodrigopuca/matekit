@@ -37,6 +37,19 @@ test('cuenta los destinos directos, en arrays, en fragmentos y envueltos de a un
   assert.equal(countDestinations([createElement('div'), createElement(Tooltip, null, 'texto')], Item), 0)
 })
 
+test('cuenta los destinos dentro de un contenedor conocido (NavigationRailSection), y solo de ese', () => {
+  const Section = (props: { children?: ReactNode }) => props.children ?? null
+  const Label = () => null
+  const sections = [
+    createElement(Section, { key: 'a' }, createElement(Label), ...items(3)),
+    createElement(Section, { key: 'b' }, createElement(Label), createElement(Fragment, null, ...items(2)), createElement(Tooltip, null, createElement(Item))),
+  ]
+  // Con el contenedor: 3 + 2 (fragmento) + 1 (envuelto) más uno suelto.
+  assert.equal(countDestinations([createElement(Item, { key: 'x' }), ...sections], Item, [Section]), 7)
+  // Sin declararlo, una sección con varios hijos no se recorre (es un elemento cualquiera).
+  assert.equal(countDestinations(sections, Item), 0)
+})
+
 test('límite documentado: no ve los destinos que dibuja otro componente', () => {
   assert.equal(countDestinations(createElement(Mine), Item), 0)
 })

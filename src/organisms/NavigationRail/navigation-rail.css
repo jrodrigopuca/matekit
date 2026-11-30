@@ -313,11 +313,89 @@
     --_label: var(--md-sys-color-on-secondary-container);
   }
 
+  /* --- Secciones (NavigationRailSection, ítem 24d) ---
+     Ni el kit ni Compose definen secciones en el rail. Las medidas salen del Navigation Drawer obsoleto
+     del kit (docs/research/05-medidas.md § Navigation rail › Secciones; Compose NavigationDrawerTokens:
+     HeadlineFont Title Small, HeadlineColor On Surface Variant), llevadas al rail:
+     - Título: 56 de alto (relleno 20 arriba y abajo), Label Medium en Tertiary: se aparta del Title Small
+       en On Surface Variant del drawer, que se leía como un destino más (con el autor, 2026-11-29). En el drawer, el
+       relleno de 16 a los lados cuenta desde el borde del contenido (12), así que el texto empieza donde
+       empieza el contenido de los destinos (12 + 16 de relleno del destino: su icono, o la etiqueta si no
+       tiene). En el rail los destinos empiezan a 20 y su contenido a 20 + 16: el título va a 36 de cada
+       lado (en el sitio, con destinos sin icono, queda alineado con la etiqueta). Una línea, con puntos
+       suspensivos.
+     - Divisor: 1 px en Outline Variant (el del Divider), con 16 de sangría desde el borde del contenido a
+       cada lado (36 en el rail) y sin separación arriba ni abajo: el título siguiente empieza justo
+       debajo. Va entre una sección y el destino o la sección de al lado (nunca junto al bloque superior ni
+       en los extremos); lo dibujan ::before (sección después de otra cosa) y ::after (sección seguida de
+       un destino suelto), porque el componente no conoce a sus hermanos.
+     - Contraído (decisión propia, sin fuente): el título no se ve (alto 0; sigue en el árbol de
+       accesibilidad y nombra el grupo) y el divisor queda del ancho de los indicadores (20 a cada lado,
+       56 de largo) con 4 arriba y abajo, la separación entre destinos. Al expandir, el título crece con
+       el resorte espacial y aparece en la segunda mitad, como las etiquetas sin lugar en el contraído. */
+  .mk-navigation-rail-section {
+    --_divider-inset: 20px;
+    --_divider-space: 4px;
+
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .mk-navigation-rail[data-expanded='true'] .mk-navigation-rail-section {
+    --_divider-inset: 36px;
+    --_divider-space: 0px;
+  }
+  :is(.mk-navigation-rail-item, .mk-navigation-rail-section) + .mk-navigation-rail-section::before,
+  .mk-navigation-rail-section:has(+ .mk-navigation-rail-item)::after {
+    content: '';
+    display: block;
+    align-self: stretch;
+    height: 0;
+    margin: var(--_divider-space) var(--_divider-inset);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    transition: margin var(--_spatial);
+  }
+
+  .mk-navigation-rail-section-label {
+    --_progress: 0;
+
+    align-self: stretch;
+    block-size: 0;
+    padding: 0 36px;
+    overflow: hidden;
+    /* Label Medium Emphasized (600) en Tertiary, no el Title Small en On Surface Variant del drawer obsoleto del kit:
+       con el mismo tamaño y color que los destinos se leía como uno más (decidido con el autor el
+       2026-11-29; ADR-0029). */
+    color: var(--md-sys-color-tertiary);
+    font-family: var(--md-sys-typescale-label-medium-font);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    font-weight: var(--md-sys-typescale-label-medium-weight-emphasized);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: max(0, 2 * var(--_progress) - 1);
+    transition:
+      --_progress var(--_spatial),
+      block-size var(--_spatial),
+      padding var(--_spatial);
+  }
+  .mk-navigation-rail[data-expanded='true'] .mk-navigation-rail-section-label {
+    --_progress: 1;
+
+    block-size: 56px;
+    padding-block: 20px; /* 20 + 16 de Label Medium + 20: el alto de 56 del kit */
+  }
+
   /* --- Alto contraste (forced-colors) ---
      El navegador quita el fondo del floating: el borde del rail se dibuja con un contorno
      interior (no cambia el ancho). El activo usa la base común (navigation-bar.css): indicador
      Highlight, icono HighlightText y etiqueta de debajo en Highlight; expandido, la etiqueta
-     queda dentro del indicador y va en HighlightText. */
+     queda dentro del indicador y va en HighlightText. Las secciones, en CanvasText. */
   @media (forced-colors: active) {
     .mk-navigation-rail {
       outline: 1px solid CanvasText;
@@ -327,6 +405,15 @@
       .mk-navigation-rail-item:is([aria-current]:not([aria-current='false']))
       > .mk-navigation-rail-item-label {
       color: HighlightText;
+    }
+    /* Secciones: el título en CanvasText (el de la base, que el color propio de arriba pisaría) y el
+       divisor, un borde, en CanvasText como el Divider. */
+    .mk-navigation-rail-section-label {
+      color: CanvasText;
+    }
+    :is(.mk-navigation-rail-item, .mk-navigation-rail-section) + .mk-navigation-rail-section::before,
+    .mk-navigation-rail-section:has(+ .mk-navigation-rail-item)::after {
+      border-top-color: CanvasText;
     }
   }
 }

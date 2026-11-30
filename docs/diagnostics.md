@@ -30,7 +30,7 @@ way around.
 
 | Code | Kind | Components |
 |---|---|---|
-| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, Select, SideSheet, BottomSheet, ModalNavigationRail, RichTooltip, RangeSlider and ButtonGroup |
+| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, Select, SideSheet, BottomSheet, ModalNavigationRail, NavigationRail, RichTooltip, RangeSlider and ButtonGroup |
 | [`MK_RENDER_NOT_ELEMENT`](#mk_render_not_element) | error | every component with `render` |
 | [`MK_TRIGGER_NOT_ELEMENT`](#mk_trigger_not_element) | error | Tooltip, RichTooltipTrigger, MenuTrigger |
 | [`MK_TOOLTIP_NO_TEXT`](#mk_tooltip_no_text) | error | Tooltip |
@@ -54,7 +54,7 @@ way around.
 - **Components:** the parts that read their component state from context: `DialogHeadline` and
   `DialogSupporting` (Dialog); `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup` and `MenuSub` (Menu), `MenuSub` (outside a `MenuContent` or `MenuSubContent`), `MenuGroupLabel` (outside a `MenuGroup`), `MenuItemSupporting` (outside a `MenuItem`), and `MenuSubTrigger` and `MenuSubContent` (outside a `MenuSub`; inside a `MenuSubContent`, a nested trigger needs its own `MenuSub`); `TabList`, `Tab` and
   `TabPanel` (Tabs); `TextFieldInput`, `TextFieldLabel` and `TextFieldSupporting` (TextField);
-  `SearchBar`, `SearchView` and `SearchSuggestion` (Search), `SearchSuggestionGroupLabel` (outside a `SearchSuggestionGroup`); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select), `SelectGroupLabel` (outside a `SelectGroup`); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`;
+  `SearchBar`, `SearchView` and `SearchSuggestion` (Search), `SearchSuggestionGroupLabel` (outside a `SearchSuggestionGroup`); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select), `SelectGroupLabel` (outside a `SelectGroup`); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`; `NavigationRailSectionLabel` (outside a `NavigationRailSection`);
   `BottomSheetTitle` and `BottomSheetHandle`; `RichTooltipTrigger`, `RichTooltipContent`,
   `RichTooltipSubhead`, `RichTooltipSupporting` and `RichTooltipActions`; `RangeSliderStart` and
   `RangeSliderEnd`; `ButtonGroupItem` and `ButtonGroupIconItem`.
@@ -248,7 +248,8 @@ queue.show({ message: 'Saved', duration: 'short' })
 - **Kind:** warning (development only, once per component).
 - **Components:** `NavigationBar` (more than 5), `NavigationSuite` (more than 5, since it is shown as a
   navigation bar in compact windows; more than 7 with `layout="rail"`), collapsed `NavigationRail`
-  (more than 7). The expanded rail and `ModalNavigationRail` never warn: their destinations scroll.
+  (more than 7, counting the destinations inside `NavigationRailSection`s too). The expanded rail and
+  `ModalNavigationRail` never warn: their destinations scroll.
 - **Details:** `count`, the destinations found, and `max`, the limit for that case. The message says
   which case it was (the component, and "while collapsed" or `layout="rail"`).
 - **Cause:** Material recommends 3 to 5 destinations in a navigation bar and 3 to 7 in a navigation

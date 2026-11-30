@@ -17,6 +17,9 @@
 //   `NavigationRailItem`) y que un estilo propio sobre el rail no toque la barra.
 // - Sin un contenedor de destinos: los NavigationRailItem son hijos directos del rail, como en la
 //   barra. La alineación `middle` se resuelve con CSS sin envolverlos.
+// - NavigationRailSection y NavigationRailSectionLabel (NavigationRailSection.tsx, cliente por el
+//   contexto del título; ítem 24d): un grupo con título de destinos, para el rail expandido y el modal.
+//   El divisor entre secciones lo pone navigation-rail.css.
 //
 // El `expanded` del rail no controla el ExtendedFab del bloque superior: la aplicación le pasa el
 // mismo booleano (`<ExtendedFab expanded={expanded}>`). Así el FAB sigue siendo un componente
@@ -32,6 +35,9 @@ import type {
 import { cx } from '../../internal/interactive.tsx'
 import { navigationItem, type NavigationItemOwnProps } from '../../internal/navigation-item.tsx'
 import { warnTooManyDestinations } from '../../internal/navigation-count.ts'
+// Solo para contar los destinos de adentro de las secciones; la sección es cliente (contexto) y este
+// módulo sigue universal: importar un componente cliente no lo vuelve cliente.
+import { NavigationRailSection } from './NavigationRailSection.tsx'
 
 export type NavigationRailVariant = 'docked' | 'floating'
 export type NavigationRailAlign = 'top' | 'middle'
@@ -88,8 +94,11 @@ export interface NavigationRailProps extends HTMLAttributes<HTMLElement> {
  * overflows in width: long labels are truncated with an ellipsis. Collapsed with more than 7, it
  * warns in development (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`); the fix is to have fewer, or move the
  * rest to a `ModalNavigationRail` or a `Menu`. The warning counts the `NavigationRailItem` children
- * (also in arrays, fragments or wrapped one by one, as in a `Tooltip`); it does not see the ones
- * another component renders.
+ * (also in arrays, fragments, `NavigationRailSection`s or wrapped one by one, as in a `Tooltip`); it
+ * does not see the ones another component renders.
+ *
+ * **Sections:** with many destinations (expanded or in a `ModalNavigationRail`), group them in
+ * `NavigationRailSection`s with a `NavigationRailSectionLabel`; the rail draws the dividers.
  *
  * ```tsx
  * const [expanded, setExpanded] = useState(false)
@@ -128,7 +137,7 @@ export function NavigationRail({
   className,
   ...props
 }: NavigationRailProps) {
-  if (!expanded) warnTooManyDestinations('NavigationRail', props.children, NavigationRailItem)
+  if (!expanded) warnTooManyDestinations('NavigationRail', props.children, NavigationRailItem, [NavigationRailSection])
   return (
     <nav
       {...props}

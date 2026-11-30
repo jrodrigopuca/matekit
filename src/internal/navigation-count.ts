@@ -5,7 +5,9 @@
 // de 3 a 5; navigation rail: de 3 a 7). Se cuenta en el render, sobre los hijos de React, no en el
 // DOM: contar en el DOM pediría una parte cliente (un efecto) y cambiaría lo universal. El límite: no
 // ve los destinos que dibuja otro componente (`<MyItems />`); sí los que vienen en arrays (`map`),
-// en fragmentos y los envueltos uno por uno en un componente con un solo hijo (`<Tooltip>`).
+// en fragmentos, los envueltos uno por uno en un componente con un solo hijo (`<Tooltip>`) y los que
+// están dentro de un contenedor conocido (`containers`: las NavigationRailSection del rail, ítem 24d),
+// donde se cuenta con las mismas reglas.
 //
 // Solo por arriba: con menos de 3, Material sugiere pestañas, pero dos destinos (o uno, mientras una
 // app crece) funcionan bien y no tienen arreglo dentro del componente; un aviso ahí sería ruido.
@@ -15,15 +17,17 @@ import { isDevelopment } from './dev.ts'
 import { mkWarn } from './diagnostics.ts'
 
 /**
- * Cantidad de destinos de tipo `type` entre los hijos: directos, dentro de arrays y fragmentos, y los
- * envueltos de a uno en otro elemento (un `Tooltip` alrededor del destino).
+ * Cantidad de destinos de tipo `type` entre los hijos: directos, dentro de arrays y fragmentos, los
+ * envueltos de a uno en otro elemento (un `Tooltip` alrededor del destino) y los que están dentro de
+ * un elemento de `containers` (una sección del rail), con las mismas reglas.
  */
-export function countDestinations(children: ReactNode, type: unknown): number {
+export function countDestinations(children: ReactNode, type: unknown, containers: readonly unknown[] = []): number {
   let count = 0
   for (const child of Children.toArray(children)) {
     if (!isValidElement<{ children?: ReactNode }>(child)) continue
     if (child.type === type) count++
-    else if (child.type === Fragment) count += countDestinations(child.props.children, type)
+    else if (child.type === Fragment || containers.includes(child.type))
+      count += countDestinations(child.props.children, type, containers)
     else if (isValidElement(child.props.children) && child.props.children.type === type) count++
   }
   return count
@@ -45,10 +49,15 @@ export type DestinationLimitComponent = keyof typeof LIMITS
  * En desarrollo, avisa una vez por componente si `children` trae más destinos de los recomendados.
  * Devuelve si avisó. En producción no cuenta.
  */
-export function warnTooManyDestinations(component: DestinationLimitComponent, children: ReactNode, type: unknown): boolean {
+export function warnTooManyDestinations(
+  component: DestinationLimitComponent,
+  children: ReactNode,
+  type: unknown,
+  containers: readonly unknown[] = [],
+): boolean {
   if (!isDevelopment()) return false
   const { component: name, max, where } = LIMITS[component]
-  const count = countDestinations(children, type)
+  const count = countDestinations(children, type, containers)
   if (count <= max) return false
   return mkWarn(
     'MK_NAVIGATION_TOO_MANY_DESTINATIONS',

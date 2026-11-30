@@ -114,6 +114,12 @@ export {
   type NavigationRailVariant,
 } from './NavigationRail/NavigationRail.tsx'
 export {
+  NavigationRailSection,
+  NavigationRailSectionLabel,
+  type NavigationRailSectionLabelProps,
+  type NavigationRailSectionProps,
+} from './NavigationRail/NavigationRailSection.tsx'
+export {
   ModalNavigationRail,
   ModalNavigationRailClose,
   type ModalNavigationRailCloseProps,

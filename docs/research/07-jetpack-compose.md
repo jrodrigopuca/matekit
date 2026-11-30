@@ -628,6 +628,26 @@ y `NavigationRailCollapsedTokens.kt` (v41.1.19, `76990c62ac`),
 
 Sin conflictos con el kit: el kit no tiene la variante modal ni la regla.
 
+### Secciones del rail (2026-11-29, ítem 24d, `NavigationRailSection`)
+
+Leído con `gh api` el 2026-11-29: `WideNavigationRail.kt` (último commit `de12189a63`, 2026-11-11; el
+anterior, `41783c1b1c` del 2026-10-21, "Implement adaptive spec of wide navigation rail"),
+`samples/NavigationRailSamples.kt` (`a2bc0e4eae`, 2026-07-23; no hay un `WideNavigationRailSamples.kt`),
+`samples/DrawerSamples.kt` y `tokens/NavigationDrawerTokens.kt` (`VERSION: v0_210`).
+
+| Dato | Kit | Compose | matekit |
+|---|---|---|---|
+| Secciones en el rail expandido o modal | No existen (ni el rail ni su elemento) | Tampoco: `WideNavigationRail` y `ModalWideNavigationRail` solo tienen `header` (el bloque del menú y el FAB) y `content` con los destinos en un `selectableGroup()`; ningún ejemplo agrupa ni titula destinos | `NavigationRailSection` + `NavigationRailSectionLabel`, decisión propia sobre el drawer obsoleto del kit |
+| Título de sección | Drawer obsoleto: 56 de alto, relleno 18 arriba y abajo y 16 a los lados (desde el borde del contenido), Title Small en On Surface Variant | `NavigationDrawerTokens.HeadlineFont = TitleSmall`, `HeadlineColor = OnSurfaceVariant` (confirma tipografía y color); sin alto ni relleno | Alto y posición del kit, pero Label Medium Emphasized (600) en Tertiary (decidido con el autor el 2026-11-29: con el tamaño y el color de los destinos se leía como uno más; Primer `NavList` y Fluent `NavSectionHeader` usan 12 px, MUI `ListSubheader` ofrece `color="primary"`). Conflicto aceptado con el kit y con Compose. Los 16 a los lados se cuentan desde donde empieza el contenido de los destinos del rail (20 + 16 = 36), como en el drawer (12 + 16) |
+| Divisor entre secciones | 1 px, 16 a cada lado del contenido, sin separación arriba ni abajo | Los ejemplos del drawer no tienen secciones (`DrawerSamples.kt` solo lista destinos) | El del kit (36 de cada lado en el rail), dibujado por el CSS entre una sección y lo que tiene al lado |
+| Rail contraído | — | — | Título oculto (sigue nombrando el grupo) y divisor del ancho de los indicadores con 4 arriba y abajo: decisión propia, sin fuente |
+
+Sin conflicto entre kit y Compose: Compose no define secciones y sus tokens del drawer coinciden con el kit
+en tipografía y color. La fuente de las medidas es un componente que el kit marca como obsoleto: se usa
+porque es la única medida de Material para un título de sección de navegación, y se revisa si Material
+publica secciones para el rail expandido. `NavigationSuite` no las usa (5 o 7 destinos, y en compacto es
+una barra).
+
 ## Indicadores de progreso (lineal y circular)
 
 Revisión del 2026-11-25. Archivos (en `compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/`):

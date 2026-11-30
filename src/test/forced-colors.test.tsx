@@ -23,6 +23,8 @@ import {
   NavigationRailItem,
   NavigationRailItemIcon,
   NavigationRailItemLabel,
+  NavigationRailSection,
+  NavigationRailSectionLabel,
   ModalNavigationRail,
   NavigationSuite,
   NavigationSuiteItem,
@@ -713,6 +715,32 @@ describe('NavigationRail', () => {
     }
     expect(style(q(c, '.on .mk-badge')).color).toBe(systemColor('Canvas'))
   })
+})
+
+describe('NavigationRailSection', () => {
+  // El título lo pinta matekit a mano (CanvasText) y el divisor es un borde que también se pone a mano:
+  // valen en WebKit, que no reemplaza colores.
+  for (const expanded of [true, false]) {
+    test(`título en CanvasText y divisor CanvasText de 1 px (${expanded ? 'expandido' : 'contraído'})`, async () => {
+      const c = await render(
+        <div style={{ height: 400, display: 'flex' }}>
+          <NavigationRail expanded={expanded}>
+            <NavigationRailSection>
+              <NavigationRailSectionLabel className="l1">Biblioteca</NavigationRailSectionLabel>
+              <NavigationRailItem href="#"><NavigationRailItemLabel>Álbumes</NavigationRailItemLabel></NavigationRailItem>
+            </NavigationRailSection>
+            <NavigationRailSection className="s2">
+              <NavigationRailSectionLabel>Listas</NavigationRailSectionLabel>
+              <NavigationRailItem href="#"><NavigationRailItemLabel>Recientes</NavigationRailItemLabel></NavigationRailItem>
+            </NavigationRailSection>
+          </NavigationRail>
+        </div>,
+      )
+      expect(style(q(c, '.l1')).color).toBe(systemColor('CanvasText'))
+      const line = getComputedStyle(q(c, '.s2'), '::before')
+      expect([line.borderTopStyle, line.borderTopWidth, line.borderTopColor]).toEqual(['solid', '1px', systemColor('CanvasText')])
+    })
+  }
 })
 
 describe('ModalNavigationRail', () => {

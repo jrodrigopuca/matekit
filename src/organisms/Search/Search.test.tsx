@@ -402,6 +402,8 @@ describe('Search docked: combobox APG', () => {
     expect([s.marginLeft, s.marginRight]).toEqual(['0px', '0px'])
     expect(s.color).toBe(roleColor('on-surface-variant'))
     expect(s.userSelect).toBe('none')
+    // La base pone la flecha, no la barra de texto (group-label.css).
+    expect(s.cursor).toBe('default')
   })
 
   test('SearchSuggestionGroupLabel fuera de un grupo lanza MK_PART_OUTSIDE_PARENT; un aria-labelledby propio del grupo gana', async () => {

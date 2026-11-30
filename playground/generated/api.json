@@ -4102,7 +4102,7 @@
     "NavigationRail": {
       "name": "NavigationRail",
       "summary": "Material 3 Expressive navigation rail: a vertical `<nav>` for medium and large screens, collapsed (96 px) or expanded (220 px).",
-      "description": "Material 3 Expressive navigation rail: a vertical `<nav>` for medium and large screens, collapsed\n(96 px) or expanded (220 px).\n\n**When to use it** (Material 3 window size classes): in a compact window (less than 600 px wide),\na NavigationBar at the bottom; in a medium one (600 to 839 px), the collapsed rail; in an expanded\none (840 px or more), the collapsed or expanded rail, depending on how much room the app wants to\ngive it. The component decides none of that and has no media queries: the app chooses what to\nrender and whether it is `expanded` (for example with `matchMedia` or with the menu button).\n\n**Height and position:** it takes its container's height (`height: 100%`) and scrolls if the\ndestinations do not fit. The app places it (in a grid or flex next to the content, or fixed with\n`position: sticky`). The expanded width changes with the `--mk-navigation-rail-expanded-width`\nvariable, between 220 and 360 px (Compose's minimum and maximum).\n\nName: if the page has more than one `<nav>`, give it a name with `aria-label`.\n\n**Destinations:** collapsed, **3 to 7** (Material guidance), in any window; expanded, **no\nlimit**. If they do not fit in height, the rail scrolls vertically (both states); it never\noverflows in width: long labels are truncated with an ellipsis. Collapsed with more than 7, it\nwarns in development (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`); the fix is to have fewer, or move the\nrest to a `ModalNavigationRail` or a `Menu`. The warning counts the `NavigationRailItem` children\n(also in arrays, fragments or wrapped one by one, as in a `Tooltip`); it does not see the ones\nanother component renders.\n\n```tsx\nconst [expanded, setExpanded] = useState(false)\n\n<NavigationRail aria-label=\"Main\" expanded={expanded} id=\"rail\">\n  <NavigationRailHeader>\n    <IconButton\n      label=\"Navigation\"\n      aria-expanded={expanded}\n      aria-controls=\"rail\"\n      size=\"md\"\n      shape=\"square\"\n      onClick={() => setExpanded(!expanded)}\n    >\n      {expanded ? <MenuOpenIcon /> : <MenuIcon />}\n    </IconButton>\n    <ExtendedFab expanded={expanded}><EditIcon />Write</ExtendedFab>\n  </NavigationRailHeader>\n  <NavigationRailItem href=\"/\" current>\n    <NavigationRailItemIcon><HomeIcon filled /></NavigationRailItemIcon>\n    <NavigationRailItemLabel>Home</NavigationRailItemLabel>\n  </NavigationRailItem>\n  <NavigationRailItem href=\"/favorites\">\n    <NavigationRailItemIcon><StarIcon /></NavigationRailItemIcon>\n    <NavigationRailItemLabel>Favorites</NavigationRailItemLabel>\n    <Badge label=\"3 new\">3</Badge>\n  </NavigationRailItem>\n</NavigationRail>\n```",
+      "description": "Material 3 Expressive navigation rail: a vertical `<nav>` for medium and large screens, collapsed\n(96 px) or expanded (220 px).\n\n**When to use it** (Material 3 window size classes): in a compact window (less than 600 px wide),\na NavigationBar at the bottom; in a medium one (600 to 839 px), the collapsed rail; in an expanded\none (840 px or more), the collapsed or expanded rail, depending on how much room the app wants to\ngive it. The component decides none of that and has no media queries: the app chooses what to\nrender and whether it is `expanded` (for example with `matchMedia` or with the menu button).\n\n**Height and position:** it takes its container's height (`height: 100%`) and scrolls if the\ndestinations do not fit. The app places it (in a grid or flex next to the content, or fixed with\n`position: sticky`). The expanded width changes with the `--mk-navigation-rail-expanded-width`\nvariable, between 220 and 360 px (Compose's minimum and maximum).\n\nName: if the page has more than one `<nav>`, give it a name with `aria-label`.\n\n**Destinations:** collapsed, **3 to 7** (Material guidance), in any window; expanded, **no\nlimit**. If they do not fit in height, the rail scrolls vertically (both states); it never\noverflows in width: long labels are truncated with an ellipsis. Collapsed with more than 7, it\nwarns in development (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`); the fix is to have fewer, or move the\nrest to a `ModalNavigationRail` or a `Menu`. The warning counts the `NavigationRailItem` children\n(also in arrays, fragments, `NavigationRailSection`s or wrapped one by one, as in a `Tooltip`); it\ndoes not see the ones another component renders.\n\n**Sections:** with many destinations (expanded or in a `ModalNavigationRail`), group them in\n`NavigationRailSection`s with a `NavigationRailSectionLabel`; the rail draws the dividers.\n\n```tsx\nconst [expanded, setExpanded] = useState(false)\n\n<NavigationRail aria-label=\"Main\" expanded={expanded} id=\"rail\">\n  <NavigationRailHeader>\n    <IconButton\n      label=\"Navigation\"\n      aria-expanded={expanded}\n      aria-controls=\"rail\"\n      size=\"md\"\n      shape=\"square\"\n      onClick={() => setExpanded(!expanded)}\n    >\n      {expanded ? <MenuOpenIcon /> : <MenuIcon />}\n    </IconButton>\n    <ExtendedFab expanded={expanded}><EditIcon />Write</ExtendedFab>\n  </NavigationRailHeader>\n  <NavigationRailItem href=\"/\" current>\n    <NavigationRailItemIcon><HomeIcon filled /></NavigationRailItemIcon>\n    <NavigationRailItemLabel>Home</NavigationRailItemLabel>\n  </NavigationRailItem>\n  <NavigationRailItem href=\"/favorites\">\n    <NavigationRailItemIcon><StarIcon /></NavigationRailItemIcon>\n    <NavigationRailItemLabel>Favorites</NavigationRailItemLabel>\n    <Badge label=\"3 new\">3</Badge>\n  </NavigationRailItem>\n</NavigationRail>\n```",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/NavigationRail/NavigationRail.tsx",
@@ -4306,6 +4306,54 @@
       ],
       "inherits": {
         "element": "span",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "NavigationRailSection": {
+      "name": "NavigationRailSection",
+      "summary": "A titled group of destinations inside the expanded `NavigationRail` or the `ModalNavigationRail`, where there is no destination limit and a long list reads better in named groups.",
+      "description": "A titled group of destinations inside the expanded `NavigationRail` or the `ModalNavigationRail`,\nwhere there is no destination limit and a long list reads better in named groups. It is a\n`role=\"group\"` named by its `NavigationRailSectionLabel` (your own `aria-labelledby` or\n`aria-label` wins); without a label it is only a visual group, with no role.\n\n```tsx\n<ModalNavigationRail open={open} onClose={() => setOpen(false)}>\n  <NavigationRailSection>\n    <NavigationRailSectionLabel>Library</NavigationRailSectionLabel>\n    <NavigationRailItem href=\"/albums\" current>\n      <NavigationRailItemLabel>Albums</NavigationRailItemLabel>\n    </NavigationRailItem>\n    <NavigationRailItem href=\"/artists\">\n      <NavigationRailItemLabel>Artists</NavigationRailItemLabel>\n    </NavigationRailItem>\n  </NavigationRailSection>\n  <NavigationRailSection>\n    <NavigationRailSectionLabel>Playlists</NavigationRailSectionLabel>\n    …\n  </NavigationRailSection>\n</ModalNavigationRail>\n```\n\n- **Divider:** the rail draws a 1 px `outline-variant` line between a section and the destination\n  or section next to it (never next to `NavigationRailHeader`), inset 36 px on each side (where the\n  destinations' content starts), with no extra space: the next title starts right below it (the\n  kit's navigation drawer).\n- **Collapsed rail:** the title is hidden (it still names the group) and the dividers stay,\n  aligned with the indicators, so the grouping is still visible.\n- **Keyboard:** unchanged. The section is not a Tab stop; Tab goes through the destinations in\n  document order, and `current` works as usual.\n- **Destination count:** the collapsed rail's warning (`MK_NAVIGATION_TOO_MANY_DESTINATIONS`)\n  counts the destinations inside sections too.\n- Not for `NavigationBar` or `NavigationSuite`: 5 or 7 destinations need no groups.",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/NavigationRail/NavigationRailSection.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the group element."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": [
+          "role"
+        ]
+      },
+      "cssVariables": []
+    },
+    "NavigationRailSectionLabel": {
+      "name": "NavigationRailSectionLabel",
+      "summary": "The title of a `NavigationRailSection`, which names the group (`aria-labelledby`): 56 px tall, Label Medium Emphasized in `tertiary` (smaller and in another color than the destinations, so it does not read as one), starting where the destinations' content starts (their icon, or their label when they have none) and truncated with an ellipsis if it does not fit.",
+      "description": "The title of a `NavigationRailSection`, which names the group (`aria-labelledby`): 56 px tall,\nLabel Medium Emphasized in `tertiary` (smaller and in another color than the destinations, so it does not read\nas one), starting where the destinations' content starts (their icon, or\ntheir label when they have none) and truncated with an ellipsis if it does not fit. It is not focusable. With the rail collapsed it is hidden but still\nnames the group. Outside a `NavigationRailSection` it throws (`MK_PART_OUTSIDE_PARENT`).",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/NavigationRail/NavigationRailSection.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the label element."
+        }
+      ],
+      "inherits": {
+        "element": "div",
         "attributes": "HTMLAttributes",
         "omit": []
       },

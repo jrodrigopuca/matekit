@@ -23,6 +23,8 @@ import {
   NavigationRailItem,
   NavigationRailItemIcon,
   NavigationRailItemLabel,
+  NavigationRailSection,
+  NavigationRailSectionLabel,
   ModalNavigationRail,
   ModalNavigationRailClose,
   NavigationSuite,
@@ -381,6 +383,39 @@ const GALLERIES: Record<string, ReactNode> = {
             </NavigationRailItem>
             <NavigationRailItem aria-label="Ajustes">
               <NavigationRailItemIcon><SettingsIcon /></NavigationRailItemIcon>
+            </NavigationRailItem>
+          </NavigationRail>
+        </div>
+      ))}
+    </div>
+  ),
+  // Secciones (ítem 24d): expandido y contraído (título oculto que sigue nombrando el grupo), una
+  // sección sin título y un destino suelto después.
+  NavigationRailSection: (
+    <div style={{ display: 'flex', gap: 16 }}>
+      {[true, false].map((expanded, i) => (
+        <div key={i} style={{ height: 640, display: 'flex' }}>
+          <NavigationRail aria-label={`Riel con secciones ${i + 1}`} expanded={expanded}>
+            <NavigationRailSection>
+              <NavigationRailSectionLabel>Biblioteca</NavigationRailSectionLabel>
+              <NavigationRailItem href="#albumes" current>
+                <NavigationRailItemIcon><HomeIcon filled /></NavigationRailItemIcon>
+                <NavigationRailItemLabel>Álbumes</NavigationRailItemLabel>
+              </NavigationRailItem>
+              <NavigationRailItem href="#artistas">
+                <NavigationRailItemIcon><StarIcon /></NavigationRailItemIcon>
+                <NavigationRailItemLabel>Artistas</NavigationRailItemLabel>
+              </NavigationRailItem>
+            </NavigationRailSection>
+            <NavigationRailSection>
+              <NavigationRailItem href="#recientes">
+                <NavigationRailItemIcon><SearchIcon /></NavigationRailItemIcon>
+                <NavigationRailItemLabel>Recientes</NavigationRailItemLabel>
+              </NavigationRailItem>
+            </NavigationRailSection>
+            <NavigationRailItem href="#ajustes">
+              <NavigationRailItemIcon><SettingsIcon /></NavigationRailItemIcon>
+              <NavigationRailItemLabel>Ajustes</NavigationRailItemLabel>
             </NavigationRailItem>
           </NavigationRail>
         </div>
@@ -856,6 +891,13 @@ describe('Accesibilidad automática (axe-core)', () => {
               <NavigationRailItemLabel>Favoritos</NavigationRailItemLabel>
               <Badge label="3 nuevos">3</Badge>
             </NavigationRailItem>
+            {/* Con secciones (ítem 24d). */}
+            <NavigationRailSection>
+              <NavigationRailSectionLabel>Listas</NavigationRailSectionLabel>
+              <NavigationRailItem href="#recientes">
+                <NavigationRailItemLabel>Recientes</NavigationRailItemLabel>
+              </NavigationRailItem>
+            </NavigationRailSection>
           </ModalNavigationRail>
         </Themed>,
       )

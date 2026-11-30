@@ -14,6 +14,8 @@ import {
   NavigationRailItem,
   NavigationRailItemIcon,
   NavigationRailItemLabel,
+  NavigationRailSection,
+  NavigationRailSectionLabel,
   SearchIcon,
   SettingsIcon,
   StarIcon,
@@ -214,6 +216,33 @@ const STATES: [string, RailOptions][] = [
   ['Expanded, middle, no menu', { ...DEFAULTS, expanded: true, align: 'middle', menu: false, badges: 'none' }],
 ]
 
+/** Rail con secciones para el banco de pruebas: dos secciones con título y un destino suelto. */
+function SectionsRail({ id, expanded }: { id: string; expanded: boolean }) {
+  const groups = [
+    { title: 'Library', items: DESTINATIONS.slice(0, 2) },
+    { title: 'Collections', items: DESTINATIONS.slice(2, 5) },
+  ]
+  return (
+    <NavigationRail id={id} aria-label="Main" expanded={expanded}>
+      {groups.map((g) => (
+        <NavigationRailSection key={g.title}>
+          <NavigationRailSectionLabel>{g.title}</NavigationRailSectionLabel>
+          {DESTINATIONS.filter((d) => g.items.includes(d)).map((d) => (
+            <NavigationRailItem key={d.id} current={d.id === 'favorites'}>
+              <NavigationRailItemIcon>{d.render(d.id === 'favorites')}</NavigationRailItemIcon>
+              <NavigationRailItemLabel>{d.label}</NavigationRailItemLabel>
+            </NavigationRailItem>
+          ))}
+        </NavigationRailSection>
+      ))}
+      <NavigationRailItem>
+        <NavigationRailItemIcon><SettingsIcon /></NavigationRailItemIcon>
+        <NavigationRailItemLabel>Settings</NavigationRailItemLabel>
+      </NavigationRailItem>
+    </NavigationRail>
+  )
+}
+
 function TestBench() {
   return (
     <>
@@ -224,6 +253,17 @@ function TestBench() {
             <span className="pg-row-head">{title}</span>
             <Tablet height={opts.align === 'middle' ? 640 : 480}>
               <Rail id={`pg-rail-${i}`} options={opts} active="favorites" />
+            </Tablet>
+          </div>
+        ))}
+      </div>
+      <h3>Sections</h3>
+      <div className="pg-rail-grid">
+        {[true, false].map((expanded) => (
+          <div key={String(expanded)} style={{ minWidth: 0 }}>
+            <span className="pg-row-head">{expanded ? 'Expanded' : 'Collapsed'}</span>
+            <Tablet height={640}>
+              <SectionsRail id={`pg-rail-sections-${expanded ? 'expanded' : 'collapsed'}`} expanded={expanded} />
             </Tablet>
           </div>
         ))}
@@ -239,6 +279,8 @@ export const navigationRailDoc: ComponentDoc = {
     'NavigationRailItem',
     'NavigationRailItemIcon',
     'NavigationRailItemLabel',
+    'NavigationRailSection',
+    'NavigationRailSectionLabel',
     'ModalNavigationRail',
     'ModalNavigationRailClose',
   ],
@@ -283,6 +325,14 @@ export const navigationRailDoc: ComponentDoc = {
             { name: 'Badge', note: 'direct child' },
           ],
         },
+        {
+          name: 'NavigationRailSection',
+          note: 'groups destinations; dividers drawn by the rail',
+          children: [
+            { name: 'NavigationRailSectionLabel', note: 'names the group; hidden when collapsed' },
+            { name: 'NavigationRailItem', note: 'the same destinations' },
+          ],
+        },
       ],
     },
     note: (
@@ -291,6 +341,12 @@ export const navigationRailDoc: ComponentDoc = {
           <code>ModalNavigationRail</code> takes the same parts as the expanded rail (it draws a <code>&lt;nav&gt;</code>{' '}
           inside its <code>&lt;dialog&gt;</code>) and any other content, like a title or group headings.{' '}
           <code>ModalNavigationRailClose</code> outside it throws <code>MK_PART_OUTSIDE_PARENT</code>.
+        </p>
+        <p>
+          With many destinations (expanded or modal), group them in <code>NavigationRailSection</code>s, each with a{' '}
+          <code>NavigationRailSectionLabel</code>. The rail draws a divider between a section and the destination or
+          section next to it, never next to the header. <code>NavigationRailSectionLabel</code> outside a section throws{' '}
+          <code>MK_PART_OUTSIDE_PARENT</code>.
         </p>
         <p>
           The header is filled by the app. A menu button that toggles the rail gets <code>aria-expanded</code> and{' '}
@@ -308,6 +364,18 @@ export const navigationRailDoc: ComponentDoc = {
   examples: [
     { id: 'floating', title: 'Expanded, floating', file: ex.Floating! },
     { id: 'hidden-labels', title: 'Hidden labels, centered', file: ex.HiddenLabels! },
+    {
+      id: 'sections',
+      title: 'Sections',
+      description: (
+        <p>
+          Titled groups of destinations for the expanded rail and the modal one, where there is no destination limit.
+          Collapsed, the titles hide but still name their groups, and the dividers stay. The site's own page navigation
+          on small screens is built this way.
+        </p>
+      ),
+      file: ex.Sections!,
+    },
     {
       id: 'modal',
       title: 'Modal',
@@ -358,6 +426,17 @@ export const navigationRailDoc: ComponentDoc = {
         title: 'Pointer and touch',
         body: 'The modal follows a horizontal drag towards its edge and closes past half its width or on a fast swipe; a vertical gesture scrolls the list. A click on the scrim asks to close (closeOnScrimClick).',
       },
+      {
+        title: 'Sections',
+        body: (
+          <>
+            A <code>NavigationRailSection</code> with a label is a <code>role="group"</code> named by its{' '}
+            <code>NavigationRailSectionLabel</code> (<code>aria-labelledby</code>); without one it has no role. The rail
+            has no list semantics, so there are none to break. Sections are not Tab stops: focus order and{' '}
+            <code>current</code> do not change.
+          </>
+        ),
+      },
       { title: 'Reduced motion', body: 'The modal fades instead of sliding.' },
     ],
   },
@@ -376,11 +455,22 @@ export const navigationRailDoc: ComponentDoc = {
       adrs: [34],
     },
     { text: <>Destinations are links, buttons or your router's link through <code>render</code>.</>, adrs: [10, 20] },
+    {
+      text: (
+        <>
+          Sections are parts (<code>NavigationRailSection</code> and its label, on the shared group-label base), client
+          components while the rail stays universal; their measurements come from the kit's navigation drawer, since
+          neither the kit's rail nor Compose defines sections.
+        </>
+      ),
+      adrs: [29, 39],
+    },
   ],
   testBench: TestBench,
   testBenchNote: (
     <>
-      The Try it rail is <code>#pg-rail</code>; the states below are <code>#pg-rail-0</code> to <code>#pg-rail-5</code>.
+      The Try it rail is <code>#pg-rail</code>; the states below are <code>#pg-rail-0</code> to <code>#pg-rail-5</code>, and
+      the sections <code>#pg-rail-sections-expanded</code> and <code>#pg-rail-sections-collapsed</code>.
     </>
   ),
 }

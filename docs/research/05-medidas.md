@@ -371,6 +371,18 @@ Los colores se completaron con Jetpack Compose y la tipografía queda sin confir
   va en línea después de la etiqueta (separación 8), no sobre el icono. Tiene "Show icon":
   el icono puede omitirse.
 
+### Secciones (del Navigation Drawer obsoleto, leído el 2026-11-29)
+
+Ni el rail ni su elemento definen secciones. El Navigation Drawer de la sección "Deprecated" de la página
+Navigation (`51593:5827`) las arma así, y es la única medida del kit para un título de sección y su divisor:
+
+- Título (`Building Blocks / Section header`, `51593:5251`): alto 56, relleno 18 arriba y abajo y 16 a los
+  lados, texto Title Small (`M3/title/small`, 14/20 Medium) en `On Surface Variant`.
+- Divisor entre secciones: 1 px, con 16 de margen a cada lado (línea de 304 en un contenido de 336), sin
+  separación extra arriba ni abajo: el título de la sección siguiente empieza justo debajo.
+- También existe `.Building Blocks / Headline` (`53033:28556`), el título del drawer entero: 56 de alto,
+  relleno 8, 8, 8, 16, Title Small en `On Surface Variant`.
+
 ## FAB y FAB extendido
 
 Leído del kit el 2026-11-25 (página Buttons, conjuntos `FAB` y `Extended FAB`; variante

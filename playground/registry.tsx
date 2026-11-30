@@ -125,7 +125,7 @@ export const PAGES: PageEntry[] = [
 
   component('navigation-suite', 'NavigationSuite', 'navigation', NavigationSuitePage, navigationSuiteDoc, ['adaptive', 'responsive navigation', 'NavigationSuiteScaffold', 'bar or rail', 'window size']),
   component('navigation-bar', 'NavigationBar', 'navigation', NavigationBarPage, navigationBarDoc, ['bottom navigation', 'tab bar', 'bottom bar', 'destinations']),
-  component('navigation-rail', 'NavigationRail', 'navigation', NavigationRailPage, navigationRailDoc, ['drawer', 'navigation drawer', 'side navigation', 'ModalNavigationRail', 'wide navigation rail', 'sidebar']),
+  component('navigation-rail', 'NavigationRail', 'navigation', NavigationRailPage, navigationRailDoc, ['drawer', 'navigation drawer', 'side navigation', 'ModalNavigationRail', 'wide navigation rail', 'sidebar', 'NavigationRailSection', 'section', 'navigation group']),
   component('tabs', 'Tabs', 'navigation', TabsPage, tabsDoc, ['tab', 'tab bar', 'TabNav', 'TabLink', 'tabpanel', 'segmented views']),
   component('top-app-bar', 'TopAppBar', 'navigation', TopAppBarPage, topAppBarDoc, ['header', 'app bar', 'toolbar', 'title bar', 'collapsing header', 'sticky header']),
   component('search', 'Search', 'navigation', SearchPage, searchDoc, ['search bar', 'search view', 'autocomplete', 'combobox', 'suggestions', 'recent searches']),

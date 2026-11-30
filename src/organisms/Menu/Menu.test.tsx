@@ -906,6 +906,8 @@ describe('Menu: grupos, etiqueta y texto de apoyo', () => {
     expect(label.hasAttribute('tabindex')).toBe(false)
     expect(label.getAttribute('role')).toBeNull()
     expect(label.className).toBe('mk-group-label mk-menu-group-label')
+    // Sin selección y con la flecha (la base, group-label.css), no la barra de texto.
+    expect([style(label).userSelect, style(label).cursor]).toEqual(['none', 'default'])
     expect(second.hasAttribute('aria-labelledby')).toBe(false)
     await expect.element(page.getByRole('group', { name: 'Archivo' })).toBeInTheDocument()
     expect(items(c).map((i) => i.textContent)).toHaveLength(6)

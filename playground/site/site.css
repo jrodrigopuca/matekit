@@ -145,28 +145,24 @@ body {
 .pg-nav-rail {
   --mk-navigation-rail-expanded-width: 18rem;
 }
-/* Secciones de la navegación separadas como en el panel de navegación de Material 3: un Divider de
-   matekit antes de cada grupo menos el primero (PageNav.tsx), con aire, para que el título de grupo
-   no se lea como un destino más. */
+/* Secciones del panel lateral (una List por grupo) separadas como en el panel de navegación de Material 3:
+   un Divider de matekit antes de cada grupo menos el primero (PageNav.tsx), con aire, para que el título de
+   grupo no se lea como un destino más. El rail modal usa NavigationRailSection, que trae título y divisor. */
 .pg-nav-divider {
   margin-block: var(--md-sys-space-100);
 }
-.pg-nav-rail-divider {
-  --mk-divider-inset: var(--md-sys-space-250);
-  margin-block: var(--md-sys-space-100) 0;
-}
 .pg-nav-group {
+  /* Como la etiqueta de grupo de matekit (group-label.css): no es texto para seleccionar. */
+  cursor: default;
+  user-select: none;
   padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--md-sys-space-50);
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-title-small-size);
-  line-height: var(--md-sys-typescale-title-small-line-height);
-  font-weight: var(--md-sys-typescale-title-small-weight);
-}
-/* Encabezados de grupo alineados con el texto de los destinos (20 del borde + 16 del indicador). */
-.pg-nav-rail-group > .pg-nav-group {
-  display: block;
-  padding: var(--md-sys-space-200) var(--md-sys-space-250) var(--md-sys-space-100)
-    calc(var(--md-sys-space-250) + var(--md-sys-space-200));
+  /* El mismo título que NavigationRailSectionLabel (Label Medium Emphasized en Tertiary, ADR-0029), así el panel
+     ancho y el rail modal se leen igual. */
+  color: var(--md-sys-color-tertiary);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  font-weight: var(--md-sys-typescale-label-medium-weight-emphasized);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
 }
 
 /* --- Contenido --- */

@@ -69,7 +69,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  tipos de botón que también es enlace, ToggleButtonOrLinkProps;
                  navigation-item.tsx: base de los destinos de NavigationBar, NavigationRail y
                  NavigationSuite (ADR-0029); navigation-count.ts: el aviso de destinos de más,
-                 contados en el render sobre los hijos;
+                 contados en el render sobre los hijos (también dentro de los contenedores que se le
+                 pasan: las secciones del rail);
                  merge-refs.ts: mergeRefs une varias ref con la limpieza de
                  React 19, sin hooks: memorizarla al llamarla, como Dialog y Menu;
                  accessible-name.ts: AccessibleNameProps, el nombre obligatorio por label,
@@ -95,9 +96,11 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  nombre) de Dialog, BottomSheet, SideSheet modal y ModalNavigationRail, ADR-0025,
                  ADR-0029, ADR-0034 y ADR-0035); typeahead.ts: la búsqueda por letra de
                  MenuContent y Select (ADR-0036); group-label.tsx y group-label.css: la base de la
-                 etiqueta de grupo de MenuGroupLabel, SelectGroupLabel y SearchSuggestionGroupLabel
-                 (registro del id que nombra el grupo, clase `mk-group-label`, `as="li"`); el
-                 aspecto de sección del menú solo dentro de `.mk-menu` (ADR-0039, ADR-0036, ADR-0026)
+                 etiqueta de grupo de MenuGroupLabel, SelectGroupLabel, SearchSuggestionGroupLabel y
+                 NavigationRailSectionLabel (registro del id que nombra el grupo, con la pista opcional
+                 `initialLabel` para que el HTML del servidor salga nombrado; clase `mk-group-label`
+                 con `cursor: default` y `user-select: none`; `as="li"`); el aspecto de sección del
+                 menú solo dentro de `.mk-menu` (ADR-0039, ADR-0036, ADR-0026, ADR-0029)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja que importa la app: la fuente (src/fonts.css, generada) y styles-no-fonts.css

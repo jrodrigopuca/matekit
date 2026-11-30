@@ -14,6 +14,8 @@ import {
   NavigationRail,
   NavigationRailItem,
   NavigationRailItemLabel,
+  NavigationRailSection,
+  NavigationRailSectionLabel,
   NavigationSuite,
   NavigationSuiteItem,
   NavigationSuiteItemLabel,
@@ -51,6 +53,24 @@ const rail = (n: number, expanded = false) => (
     </NavigationRail>
   </div>
 )
+/** Rail con `loose` destinos sueltos y una sección por cada número de `sections`. */
+const sectioned = (loose: number, sections: number[], expanded = false) => (
+  <div style={{ height: 400, display: 'flex' }}>
+    <NavigationRail aria-label="Rail con secciones" expanded={expanded}>
+      {range(loose).map((i) => (
+        <NavigationRailItem key={i} href={`#${i}`}><NavigationRailItemLabel>Suelto {i}</NavigationRailItemLabel></NavigationRailItem>
+      ))}
+      {sections.map((n, s) => (
+        <NavigationRailSection key={s}>
+          <NavigationRailSectionLabel>Sección {s}</NavigationRailSectionLabel>
+          {range(n).map((i) => (
+            <NavigationRailItem key={i} href={`#${s}-${i}`}><NavigationRailItemLabel>Destino {i}</NavigationRailItemLabel></NavigationRailItem>
+          ))}
+        </NavigationRailSection>
+      ))}
+    </NavigationRail>
+  </div>
+)
 const suite = (n: number, layout?: 'rail') => (
   <NavigationSuite aria-label="Suite" layout={layout}>
     {range(n).map((i) => (
@@ -73,11 +93,16 @@ describe('Aviso de destinos de más (MK_NAVIGATION_TOO_MANY_DESTINATIONS)', () =
     expect(warn).toHaveBeenCalledTimes(1)
   })
 
-  test('NavigationRail: contraído con 7 o expandido con 9 no avisa; contraído con 8 sí', async () => {
+  // El aviso del rail se deduplica por texto: un solo caso que avisa por archivo. Es el de las secciones
+  // (1 suelto + 3 + 4), que prueba a la vez que el rail cuenta y que cuenta lo de adentro de una
+  // NavigationRailSection; 8 sueltos están en tests/navigation-count.test.ts.
+  test('NavigationRail: contraído con 7 (también repartidos en secciones) o expandido con 9 no avisa; contraído con 8 sí, contando los de las secciones', async () => {
     await render(rail(7))
     await render(rail(9, true))
+    await render(sectioned(1, [3, 3]))
+    await render(sectioned(4, [9, 9], true))
     expect(warn).not.toHaveBeenCalled()
-    await render(rail(8))
+    await render(sectioned(1, [3, 4]))
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('NavigationRail: has more destinations than Material recommends, at most 7 while collapsed'),
       expect.objectContaining({ code: CODE, count: 8, max: 7 }),
