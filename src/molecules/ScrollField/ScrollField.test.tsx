@@ -150,7 +150,9 @@ describe('teclado (spinbutton de APG)', () => {
     expect(space.defaultPrevented).toBe(true)
     await userEvent.keyboard('{Control>}{ArrowUp}{/Control}')
     expect(scroller(c).getAttribute('aria-valuenow')).toBe('10')
-    expect(scroller(c).scrollTop).toBe(top)
+    // Un desplazamiento mueve un lugar entero (52); el redondeo del ajuste puede mover 1 px después del Tab
+    // (519 contra 520 en el WebKit de Linux del CI, 2026-11-30): comparar con esa tolerancia.
+    expect(Math.abs(scroller(c).scrollTop - top)).toBeLessThan(2)
   })
 })
 
