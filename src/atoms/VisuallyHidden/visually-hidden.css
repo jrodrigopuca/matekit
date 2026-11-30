@@ -1,0 +1,25 @@
+/* VisuallyHidden: contenido que lee el lector de pantalla y no se ve (ADR-0046).
+
+   El patrón de siempre (el `.sr-only` de Bootstrap 5 y de Tailwind, el VisuallyHidden de React Aria y
+   Radix): fuera del flujo, 1 × 1 y recortado con clip-path. No display: none, visibility: hidden ni
+   aria-hidden, que lo sacarían del árbol de accesibilidad. El margen negativo evita que el píxel
+   que queda empuje algo; white-space: nowrap evita que el lector lea el texto partido palabra por
+   palabra (VoiceOver con el texto envuelto en una caja de 1 px). Es la misma regla de la región
+   viva del SnackbarHost (snackbar.css).
+
+   Con data-reveal-on-focus (revealOnFocus), solo mientras no hay foco adentro: un enlace para
+   saltar se ve al enfocarlo (WCAG 2.4.7) y el que lo usa lo ubica con su clase. */
+
+@layer matekit.atoms {
+  .mk-visually-hidden:not([data-reveal-on-focus]:focus-within) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px; /* lint-css-allow: el píxel del recorte, no una separación */
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}

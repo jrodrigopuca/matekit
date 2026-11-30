@@ -183,6 +183,9 @@ import {
   SideSheetTitle,
   Pane,
   PaneScaffold,
+  ListItemCheckbox,
+  NavigationSuiteBarFab,
+  VisuallyHidden,
 } from '../index.ts'
 import { a11yViolations } from './a11y.ts'
 import { render } from './render.tsx'
@@ -456,6 +459,24 @@ const GALLERIES: Record<string, ReactNode> = {
           </NavigationSuite>
         </div>
       ))}
+      {(['auto', 'rail'] as const).map((layout) => (
+        <div key={`hidden-${layout}`} style={{ height: 400, display: 'flex', alignItems: 'flex-end', position: 'relative' }}>
+          <NavigationSuite aria-label={`Iconos ${layout}`} layout={layout} labels="hidden" style={{ flex: layout === 'rail' ? undefined : '1' }}>
+            <NavigationSuiteBarFab>
+              <ExtendedFab><EditIcon />Redactar {layout}</ExtendedFab>
+            </NavigationSuiteBarFab>
+            <NavigationSuiteItem href="#bandeja" current>
+              <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
+              <NavigationSuiteItemLabel>Bandeja</NavigationSuiteItemLabel>
+            </NavigationSuiteItem>
+            <NavigationSuiteItem href="#destacados">
+              <NavigationSuiteItemIcon><StarIcon /></NavigationSuiteItemIcon>
+              <NavigationSuiteItemLabel>Destacados</NavigationSuiteItemLabel>
+              <Badge label="3 nuevos">3</Badge>
+            </NavigationSuiteItem>
+          </NavigationSuite>
+        </div>
+      ))}
     </div>
   ),
   Icon: (
@@ -614,6 +635,33 @@ const GALLERIES: Record<string, ReactNode> = {
           <ListItem><RadioButton value="retiro"><ListItemHeadline>Retiro</ListItemHeadline></RadioButton></ListItem>
         </List>
       </RadioGroup>
+      <VisuallyHidden render={<h2 />}>Bandeja de entrada</VisuallyHidden>
+      <List variant="segmented" aria-label="Correos">
+        <ListItem>
+          <ListItemLeading variant="avatar">
+            <ListItemCheckbox label="Seleccionar Reunión" defaultChecked>AR</ListItemCheckbox>
+          </ListItemLeading>
+          <ListItemOverline>Ana · 10 min</ListItemOverline>
+          <ListItemHeadline><ListItemAction href="#c1">Reunión</ListItemAction></ListItemHeadline>
+          <ListItemSupporting>Nos vemos el jueves</ListItemSupporting>
+        </ListItem>
+        <ListItem>
+          <ListItemLeading variant="avatar">
+            <ListItemCheckbox label="Seleccionar Fotos">LM</ListItemCheckbox>
+          </ListItemLeading>
+          <ListItemHeadline><ListItemAction href="#c2" current>Fotos</ListItemAction></ListItemHeadline>
+        </ListItem>
+        <ListItem>
+          <ListItemLeading>
+            <ListItemCheckbox label="Seleccionar Archivo" disabled><StarIcon /></ListItemCheckbox>
+          </ListItemLeading>
+          <ListItemHeadline><ListItemAction href="#c3">Archivo</ListItemAction></ListItemHeadline>
+        </ListItem>
+        <ListItem>
+          <ListItemLeading><Checkbox aria-label="Seleccionar Informe" defaultChecked /></ListItemLeading>
+          <ListItemHeadline><ListItemAction href="#c4">Informe</ListItemAction></ListItemHeadline>
+        </ListItem>
+      </List>
       <List variant="segmented" aria-label="Preguntas">
         <ListItem>
           <ListItemDetails open name="a11y-faq">
@@ -843,6 +891,12 @@ const GALLERIES: Record<string, ReactNode> = {
             <li key={t} style={{ padding: 16, background: 'var(--md-sys-color-surface-container)', color: 'var(--md-sys-color-on-surface)' }}>{t}</li>
           ))}
         </Group>
+        <VisuallyHidden revealOnFocus>
+          <a href="#contenido">Saltar al contenido</a>
+        </VisuallyHidden>
+        <p>
+          Descargar<VisuallyHidden> el informe anual</VisuallyHidden>
+        </p>
         <Group role="group" aria-label="Vista del calendario">
           <Button variant="tonal" selected>Día</Button>
           <Button variant="tonal" selected={false}>Semana</Button>

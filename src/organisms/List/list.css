@@ -339,6 +339,116 @@
     z-index: 2;
   }
 
+  /* --- Casilla al inicio (ListItemCheckbox, M4, actualización del ADR-0018) ---
+     El avatar que alterna del Reply de Compose (ReplyEmailListItem: la foto pasa a un círculo
+     Primary con un check en On Primary) y el check de la imagen seleccionada del kit (check de 20
+     en Primary; acá sobre Primary con On Primary, un par garantizado, ADR-0008: Primary sobre
+     Secondary Container no lo es). El <input> nativo transparente cubre la caja del inicio (40 como
+     mínimo, WCAG 2.5.8) por encima del área del enlace; el contenido y el check van debajo. El
+     inicio deja de recortar (el anillo de foco sale hacia afuera) y el contenido recorta solo. */
+  .mk-list-item-leading:has(> .mk-list-item-checkbox) {
+    overflow: visible;
+  }
+  /* Encima del área del enlace (1), como los otros controles: el contenedor aísla su apilado
+     (StateLayer), así que el z-index va en él y no solo en el <input>. Lo mismo un Checkbox común
+     en el inicio, cuya caja también aísla. */
+  .mk-list-item-leading > :is(.mk-list-item-checkbox, .mk-checkbox) {
+    position: relative;
+    z-index: 2;
+  }
+  .mk-list-item-checkbox {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-inline-size: 40px;
+    min-block-size: 40px;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    --mk-state-layer-color: var(--md-sys-color-on-surface);
+    --mk-ripple-color: var(--md-sys-color-on-surface);
+  }
+  /* En el inicio de un icono (20): círculo de 40 centrado en el icono, metido en los rellenos de la
+     fila (10 arriba y abajo, 16 al inicio y 12 al final), así una fila de una línea sigue en 52. */
+  .mk-list-item-leading[data-variant='icon'] > .mk-list-item-checkbox {
+    inline-size: 40px;
+    block-size: 40px;
+    margin: calc(-1 * var(--md-sys-space-125));
+    border-radius: 50%;
+  }
+  .mk-list-item-checkbox-content,
+  .mk-list-item-checkbox-check {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  .mk-list-item-checkbox-content > :is(img, video, picture) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .mk-list-item-checkbox-check {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    opacity: 0;
+    --mk-icon-size: 20px;
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects-easing);
+  }
+  .mk-list-item-checkbox-check > :is(svg, .mk-icon) {
+    inline-size: 20px;
+    block-size: 20px;
+    fill: currentColor;
+  }
+  .mk-list-item-checkbox:has(> .mk-list-item-checkbox-input:checked) {
+    --mk-state-layer-color: var(--md-sys-color-on-primary);
+    --mk-ripple-color: var(--md-sys-color-on-primary);
+  }
+  .mk-list-item-checkbox:has(> .mk-list-item-checkbox-input:checked) > .mk-list-item-checkbox-check {
+    opacity: 1;
+  }
+  .mk-list-item-checkbox > :is(.mk-state-layer, .mk-ripple) {
+    z-index: 1;
+  }
+  /* El anillo sale hacia afuera, sobre el fondo de la fila: el color del anillo de la fila (On
+     Secondary Container en la seleccionada, donde Secondary no llega a 3:1). */
+  .mk-list-item-checkbox > .mk-focus-ring {
+    z-index: 3;
+    --mk-focus-ring-color: var(--_ring);
+  }
+  /* Gana a la regla de los otros controles (position: relative) por especificidad. El tamaño va
+     escrito: WebKit le deja a una casilla con inset: 0 su tamaño propio (12 × 12; comprobado el
+     2026-11-30), Chrome y Firefox la estiran. */
+  .mk-list-item-checkbox > .mk-list-item-checkbox-input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    z-index: 2;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .mk-list-item-checkbox:has(> .mk-list-item-checkbox-input:is(:focus-visible, [data-focus-visible])) {
+    --mk-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    --mk-focus-ring-visible: 1;
+  }
+  .mk-list-item-checkbox:has(> .mk-list-item-checkbox-input:disabled) {
+    opacity: var(--md-sys-state-disabled-content-opacity);
+  }
+  .mk-list-item-checkbox > .mk-list-item-checkbox-input:disabled {
+    cursor: default;
+  }
+  .mk-list-item-checkbox:has(> .mk-list-item-checkbox-input:disabled) > :is(.mk-state-layer, .mk-ripple) {
+    display: none;
+  }
+
   /* --- Selección: el control envuelve el texto; su etiqueta ocupa la fila --- */
   .mk-list-item > :is(.mk-checkbox, .mk-switch, .mk-radio-button) {
     grid-column: 2 / -1;
@@ -487,11 +597,13 @@
   }
 
   /* Seleccionado (kit: Secondary Container, con texto, iconos y capas en On Secondary Container):
-     el destino actual (aria-current) o el control marcado de una casilla o un radio. Un switch
-     encendido no selecciona el elemento: es un ajuste, no una elección entre elementos. */
+     el destino actual (aria-current), el control marcado de una casilla o un radio, o la casilla
+     marcada del inicio (ListItemCheckbox o un Checkbox, M4). Un switch encendido no selecciona el
+     elemento: es un ajuste, no una elección entre elementos. */
   .mk-list-item:where(
       :has(.mk-list-item-action:is([aria-current]:not([aria-current='false']))),
-      :has(> :is(.mk-checkbox, .mk-radio-button) input:checked)
+      :has(> :is(.mk-checkbox, .mk-radio-button) input:checked),
+      :has(> .mk-list-item-leading input[type='checkbox']:checked)
     ) {
     --_container: var(--md-sys-color-secondary-container);
     --_headline: var(--md-sys-color-on-secondary-container);
@@ -671,7 +783,8 @@
     }
     .mk-list-item:where(
         :has(.mk-list-item-action:is([aria-current]:not([aria-current='false']))),
-        :has(> :is(.mk-checkbox, .mk-radio-button) input:checked:not(:disabled))
+        :has(> :is(.mk-checkbox, .mk-radio-button) input:checked:not(:disabled)),
+        :has(> .mk-list-item-leading input[type='checkbox']:checked:not(:disabled))
       ) {
       forced-color-adjust: none;
       --_container: Highlight;
@@ -719,6 +832,23 @@
     .mk-list-item-expand {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
+    }
+    /* La casilla del inicio marcada: sobre la fila en Highlight, el check en HighlightText con un
+       borde del mismo color (el fondo del círculo se confunde con el de la fila). */
+    .mk-list-item-checkbox-check {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      outline: 1px solid HighlightText;
+      outline-offset: -1px;
+    }
+    .mk-list-item-checkbox:has(> .mk-list-item-checkbox-input:disabled) {
+      opacity: 1;
+    }
+    .mk-list-item-checkbox:has(> .mk-list-item-checkbox-input:disabled) > .mk-list-item-checkbox-check {
+      background-color: Canvas;
+      color: GrayText;
+      outline-color: GrayText;
     }
   }
 }

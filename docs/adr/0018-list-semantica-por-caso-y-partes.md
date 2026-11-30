@@ -119,3 +119,34 @@
   StateLayer. La casilla y el radio pasan a On Tertiary Container (contraste, ADR-0008). Alto contraste: un
   contorno de 2 en Highlight. Medido en `contrast.test.tsx` y `forced-colors.test.tsx`; el arrastre, el
   reordenamiento con teclado y el anuncio de cada movimiento son de la app (página `#list`, Accessibility).
+- Actualización (2026-11-30, M4 de mk-mail, `0.2.0`): **selección múltiple de filas que son enlaces** (el
+  Reply de Compose: tocar el avatar marca el correo, la fila sigue llevando al detalle). Fuentes: kit, página Lists
+  (`docs/research/05-medidas.md` § List: seleccionado = `Secondary Container` con contenido y capas en
+  `On Secondary Container` y radio 16; la imagen de inicio seleccionada "lleva un check de 20 en Primary"); Compose
+  `ListItem.kt` (commit `a4587705ec`, 2026-11-20): los `ListItem`/`SegmentedListItem` de selección múltiple son toda
+  la fila como casilla (`toggleableState` y `Role.Checkbox`), y los de selección única, `selected` con
+  `Role.RadioButton`; nunca una fila que es enlace *y* selección, porque en Compose la fila tiene un solo clic.
+  Decisión:
+  - **Parte nueva `ListItemCheckbox`** (universal), dentro de `ListItemLeading`: un `<input type="checkbox">` nativo
+    transparente sobre el contenido de inicio (40 × 40 como mínimo, WCAG 2.5.8; alrededor del icono de 20 en la
+    variante `icon`), con nombre obligatorio (`AccessibleNameProps`: `label`, `aria-label` o `aria-labelledby`) y el
+    contenido (iniciales, foto, icono) `aria-hidden`. Sin marcar muestra sus hijos; marcada, un círculo `primary`
+    con el check de 20 en `on-primary` (el avatar de Reply; el check del kit va sobre `primary` y no en `primary`
+    sobre la fila, porque `primary` sobre `secondary-container` no es un par garantizado, ADR-0008). Queda encima del
+    área del `ListItemAction` (z-index 2 en el contenedor, que aísla su apilado por la capa de estado).
+  - **La fila se ve seleccionada con la casilla del inicio marcada**: `:has(> .mk-list-item-leading
+    input[type='checkbox']:checked)` se suma a las condiciones del seleccionado y de su versión de alto contraste. Vale
+    también un `Checkbox` común en el inicio (el patrón de casilla al inicio de las listas de correo web).
+  - **Sin `selected` en `ListItem` ni `aria-selected`**: `aria-selected` no existe en `listitem` (ARIA 1.2 lo admite
+    en `gridcell`, `option`, `row` y `tab`); convertir la lista en `listbox` o `grid` cambiaría el teclado y haría
+    presentacional el enlace de cada opción. Una prop solo visual dejaría el estado sin anunciar. El lector sabe que la
+    fila está seleccionada porque su casilla está marcada (se anuncia "casilla, marcada" con su nombre, por ejemplo
+    "Select "Meeting""); la cuenta la muestra la app como texto (`role="status"`). Se mantiene la regla: el estado
+    sale de los controles.
+  - Anillo de foco de la casilla hacia afuera (el inicio deja de recortar; recorta el contenido), en el color del
+    anillo de la fila (`On Secondary Container` en la seleccionada: Secondary no llega a 3:1, medido).
+  Rodeo de mk-mail que se puede quitar: `.email-item[data-selected]` (variables privadas, `app/app.css`) y el botón
+  `SelectAvatar` con `aria-pressed` (`components/inbox/SelectAvatar.tsx`), que pasa a ser un `ListItemCheckbox`.
+  Evidencia: `ListItemCheckbox.test.tsx` (15 pruebas, tres motores), contraste en las 4 paletas, 3 niveles y 2 temas,
+  alto contraste y galería de axe; falsificado quitando la condición nueva del seleccionado (fallan 3) y el color del
+  anillo (fallan 16 de contraste).

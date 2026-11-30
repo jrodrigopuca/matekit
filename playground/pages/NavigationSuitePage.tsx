@@ -53,12 +53,13 @@ function TryIt() {
   const [layout, setLayout] = useState<NavigationSuiteLayout>('auto')
   const [count, setCount] = useState<(typeof COUNTS)[number]>('4')
   const [header, setHeader] = useState(true)
+  const [labels, setLabels] = useState(true)
   const [active, setActive] = useState('home')
   const [open, setOpen] = useState(false)
   const shown = DESTINATIONS.slice(0, Number(count))
   const current = shown.some((d) => d.id === active) ? active : (shown[0]?.id ?? '')
   const code = [
-    layout === 'auto' ? '<NavigationSuite aria-label="Main">' : `<NavigationSuite aria-label="Main" layout="${layout}">`,
+    `<NavigationSuite aria-label="Main"${layout === 'auto' ? '' : ` layout="${layout}"`}${labels ? '' : ' labels="hidden"'}>`,
     ...(header
       ? [
           '  <NavigationSuiteHeader>',
@@ -85,11 +86,12 @@ function TryIt() {
         <EnumKnob label="Layout" value={layout} options={LAYOUTS} onChange={setLayout} />
         <EnumKnob label="Destinations" value={count} options={COUNTS} onChange={setCount} />
         <BoolKnob label="Header (rail only)" value={header} onChange={setHeader} />
+        <BoolKnob label="Labels" value={labels} onChange={setLabels} />
       </Knobs>
       <TryItStage code={code}>
         {/* La app ubica la suite con las mismas media queries: abajo la barra, al inicio el rail. */}
         <div className="pg-suite-frame" data-layout={layout} style={{ inlineSize: '100%' }}>
-          <NavigationSuite aria-label="Main" layout={layout} className="pg-suite-nav">
+          <NavigationSuite aria-label="Main" layout={layout} labels={labels ? 'visible' : 'hidden'} className="pg-suite-nav">
             {header && (
               <NavigationSuiteHeader>
                 <IconButton label="Open navigation" aria-haspopup="dialog" size="md" shape="square" onClick={() => setOpen(true)}>
@@ -172,7 +174,7 @@ function TestBench() {
 }
 
 export const navigationSuiteDoc: ComponentDoc = {
-  components: ['NavigationSuite', 'NavigationSuiteHeader', 'NavigationSuiteItem', 'NavigationSuiteItemIcon', 'NavigationSuiteItemLabel'],
+  components: ['NavigationSuite', 'NavigationSuiteHeader', 'NavigationSuiteBarFab', 'NavigationSuiteItem', 'NavigationSuiteItemIcon', 'NavigationSuiteItemLabel'],
   summary: (
     <p>
       Adaptive navigation: write the destinations once and get a <a href="#navigation-bar">NavigationBar</a> or a
@@ -199,6 +201,7 @@ export const navigationSuiteDoc: ComponentDoc = {
       required: true,
       children: [
         { name: 'NavigationSuiteHeader', note: 'rail only: menu button, FAB' },
+        { name: 'NavigationSuiteBarFab', note: 'bar only: the FAB above the bar' },
         {
           name: 'NavigationSuiteItem',
           required: true,
@@ -218,9 +221,10 @@ export const navigationSuiteDoc: ComponentDoc = {
           <code>href</code>, a <code>&lt;button&gt;</code> without it, or your router's link with <code>render</code>.
         </p>
         <p>
-          The header is not shown in the bar, as in Compose: if its action must always be available, place it outside the
-          bar too. There is no expanded suite: the header's menu button can open a <code>ModalNavigationRail</code> with
-          the same destinations.
+          The header is not shown in the bar; there, Compose puts the screen's primary action above the bar, which is{' '}
+          <code>NavigationSuiteBarFab</code> (it can hold another FAB, as Reply does: a <code>Fab</code> in the rail, an{' '}
+          <code>ExtendedFab</code> with the bar). There is no expanded suite: the header's menu button can open a{' '}
+          <code>ModalNavigationRail</code> with the same destinations.
         </p>
       </>
     ),
@@ -237,6 +241,42 @@ export const navigationSuiteDoc: ComponentDoc = {
       file: ex.ForcedLayout!,
     },
     { id: 'with-modal-rail', title: 'Expanding with a modal rail', file: ex.WithModalRail! },
+    {
+      id: 'icons-only',
+      title: 'Icons only',
+      description: (
+        <p>
+          <code>labels="hidden"</code>: a 56 × 56 indicator in the rail and the 56 × 32 one centered in the bar. The labels
+          stay as each destination's accessible name.
+        </p>
+      ),
+      file: ex.IconsOnly!,
+    },
+    {
+      id: 'bar-fab',
+      title: 'FAB with the bar, and snackbars above it',
+      description: (
+        <p>
+          <code>NavigationSuiteBarFab</code> shows its FAB only with the bar, 16 px above it at the end. A{' '}
+          <a href="#snackbar">SnackbarHost</a> snackbar appears above the bar and that FAB instead of covering them. It
+          assumes the bar is at the bottom of the window, as in an app: in this frame it is not, so the snackbar rises by
+          their height from the window's bottom.
+        </p>
+      ),
+      file: ex.BarFab!,
+    },
+    {
+      id: 'only-with-bar',
+      title: 'Following the form from your CSS',
+      description: (
+        <p>
+          While a suite is on the page, <code>:root</code> has <code>--mk-navigation-suite-layout</code> (<code>bar</code>{' '}
+          or <code>rail</code>) and <code>--mk-navigation-suite-bottom-inset</code>: use them with a style query or{' '}
+          <code>calc()</code> instead of repeating the media query. The suites on this page count too.
+        </p>
+      ),
+      file: ex.OnlyWithBar!,
+    },
   ],
   tryIt: TryIt,
   accessibility: {
@@ -271,6 +311,16 @@ export const navigationSuiteDoc: ComponentDoc = {
       },
       { title: 'Landmark', body: <>A single <code>&lt;nav&gt;</code> in every presentation; with more than one on the page, name it with <code>aria-label</code>.</> },
       { title: 'Current destination and names', body: <><code>current</code> sets <code>aria-current="page"</code>. The name is the label and then the badge's <code>label</code>; the icon is decorative.</> },
+      {
+        title: 'Hidden labels',
+        body: (
+          <>
+            With <code>labels="hidden"</code> each <code>NavigationSuiteItemLabel</code> is still in the page, out of sight,
+            and names its destination. Labels help people recognize destinations: hide them only when the icons are
+            unmistakable.
+          </>
+        ),
+      },
     ],
   },
   diagnostics: ['MK_NAVIGATION_TOO_MANY_DESTINATIONS', 'MK_RENDER_NOT_ELEMENT'],
@@ -282,6 +332,8 @@ export const navigationSuiteDoc: ComponentDoc = {
     { text: 'Destinations limit: 3 to 5 (as a bar in a compact window), 3 to 7 with layout="rail"; above it, a development warning.', adrs: [29] },
     { text: 'The window breakpoints are data (WINDOW_WIDTH, WINDOW_HEIGHT), written in rem in the CSS.', adrs: [16] },
     { text: 'Inside a PaneScaffold, the scaffold places the suite: the rail at the start, the bar at the bottom.', adrs: [30] },
+    { text: 'labels="hidden": the rail\'s unlabeled item from the kit, and Compose\'s icon-only bar item, also in a short window.', adrs: [29] },
+    { text: 'The resolved form published on :root, the bar FAB as a part, and snackbars above the bar and its FAB (Compose\'s Scaffold), all without JavaScript.', adrs: [45, 22] },
   ],
   testBench: TestBench,
 }

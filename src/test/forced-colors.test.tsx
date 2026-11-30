@@ -133,6 +133,7 @@ import {
   SideSheetContent,
   SideSheetHeader,
   SideSheetTitle,
+  ListItemCheckbox,
 } from '../index.ts'
 import { render, style } from './render.tsx'
 import { near, pixelsOf } from './pixels.ts'
@@ -881,6 +882,20 @@ describe('NavigationSuite', () => {
     expect(nav.borderTopStyle).toBe('none')
   })
 
+  test('sin etiquetas: el activo sigue en Highlight y la etiqueta oculta no deja rastro', async () => {
+    const c = await render(
+      <NavigationSuite labels="hidden">
+        <NavigationSuiteItem href="#" current className="on">
+          <NavigationSuiteItemIcon><StarIcon filled /></NavigationSuiteItemIcon>
+          <NavigationSuiteItemLabel>Favoritos</NavigationSuiteItemLabel>
+        </NavigationSuiteItem>
+      </NavigationSuite>,
+    )
+    expect(style(q(c, '.on > .mk-navigation-bar-item-indicator')).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(q(c, '.on .mk-navigation-bar-item-icon')).color).toBe(systemColor('HighlightText'))
+    expect(q(c, '.on .mk-navigation-bar-item-label').getBoundingClientRect().width).toBeLessThanOrEqual(1)
+  })
+
   for (const layout of ['auto', 'rail'] as const) {
     test(`activo (${layout}): indicador en Highlight, icono en HighlightText y etiqueta en Highlight`, async () => {
       const c = await render(suite(layout))
@@ -1297,6 +1312,30 @@ describe('List', () => {
     }
     expect(style(q(c, '.cur .mk-list-item-leading')).color).toBe(systemColor('HighlightText'))
     expect(style(q(c, '.cur .mk-list-item-supporting')).color).toBe(systemColor('HighlightText'))
+  })
+
+  test('casilla del inicio (ListItemCheckbox) marcada: la fila en Highlight y el check en HighlightText con borde', async () => {
+    const c = await render(
+      <List>
+        <ListItem className="sel">
+          <ListItemLeading variant="avatar"><ListItemCheckbox label="Seleccionar" defaultChecked>AB</ListItemCheckbox></ListItemLeading>
+          <ListItemHeadline><ListItemAction href="#s">Correo</ListItemAction></ListItemHeadline>
+        </ListItem>
+        <ListItem className="dis">
+          <ListItemLeading variant="avatar"><ListItemCheckbox label="Deshabilitada" defaultChecked disabled>CD</ListItemCheckbox></ListItemLeading>
+          <ListItemHeadline><ListItemAction href="#d">Otro</ListItemAction></ListItemHeadline>
+        </ListItem>
+      </List>,
+    )
+    expect(style(q(c, '.sel')).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(q(c, '.sel .mk-list-item-headline')).color).toBe(systemColor('HighlightText'))
+    const check = style(q(c, '.sel .mk-list-item-checkbox-check'))
+    expect(check.color).toBe(systemColor('HighlightText'))
+    expect([check.outlineStyle, check.outlineColor]).toEqual(['solid', systemColor('HighlightText')])
+    // Deshabilitada: GrayText sin opacidad, y la fila no se pinta como seleccionada.
+    expect(style(q(c, '.dis .mk-list-item-checkbox')).opacity).toBe('1')
+    expect(style(q(c, '.dis .mk-list-item-checkbox-check')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.dis')).backgroundColor).not.toBe(systemColor('Highlight'))
   })
 
   test('arrastrado: contorno de 2 px en Highlight por dentro', async () => {

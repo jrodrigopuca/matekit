@@ -263,3 +263,22 @@ Consecuencias: el menú de páginas del sitio (`playground/PageNav.tsx`, rail mo
 el título y el `Divider` armados a mano (`.pg-nav-rail-group`, `.pg-nav-rail-divider`); el panel lateral
 ancho sigue siendo una `List` por grupo (no es un rail). La medida sale de un componente obsoleto del kit: se
 revisa si Material publica secciones para el rail expandido.
+- Actualización (2026-11-30, M5 de mk-mail, `0.2.0`): **`NavigationSuite labels="hidden"`** (tipo
+  `NavigationSuiteLabels`, `visible` por defecto), el equivalente de `NavigationRail collapsedLabels="hidden"` en
+  la suite (Reply muestra solo iconos). Compose no tiene un `alwaysShowLabel` en la API nueva (queda en la vieja,
+  `NavigationSuiteScope.item`): un `NavigationSuiteItem` sin `label` es de solo icono (`NavigationSuiteScaffold.kt`,
+  commit `85f242ae80`). Medidas: el rail, el destino sin etiqueta del kit (indicador 56 × 56, radio 28, relleno 4; el
+  mismo de `collapsedLabels="hidden"`); la barra, el de Compose (`NavigationItem.kt`: con `label == null`,
+  `TopIconOrIconOnlyMeasurePolicy` con `noLabelCentered`; `ShortNavigationBar.kt`: sin relleno de destino): el
+  indicador vertical de 56 × 32 centrado en los 64, **también en la barra de una ventana baja** (sin etiqueta no hay
+  destino horizontal). El kit no tiene barra sin etiqueta. La etiqueta queda en el DOM con el patrón de
+  `VisuallyHidden` (ADR-0046): sigue siendo el nombre del destino (en el rail, `NavigationRail` la deja transparente
+  porque se expande; la suite no). Los juegos de variables de la barra sin etiqueta pesan (0,3,0) y ganan a los de la
+  barra horizontal sin depender del orden. `NavigationBar` y `ModalNavigationRail` no cambian (el hallazgo es de la
+  suite; queda como pregunta). Pruebas: 5 en `NavigationSuite.test.tsx` (el rail mide como el `NavigationRail` sin
+  etiquetas; la barra compact, la baja y `layout="bar"` a 400 y 900; los nombres accesibles; el HTML del servidor),
+  falsificadas quitando el juego de la barra de `auto` (fallan 2).
+- Actualización (2026-11-30, M6 y M14 de mk-mail): lo que flota con la suite (su forma en `:root`, la parte
+  `NavigationSuiteBarFab` y el snackbar encima) se decidió en el [ADR-0045](0045-lo-que-flota-con-la-navigation-suite-forma-en-root-fab-de-la-barra-y-snackbar-encima.md).
+  `NavigationSuiteHeader` sigue siendo solo del rail; el JSDoc ya no dice que Compose no pone la acción con la barra
+  (sí la pone, encima, y eso es `NavigationSuiteBarFab`).

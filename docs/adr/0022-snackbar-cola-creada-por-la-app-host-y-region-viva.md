@@ -107,3 +107,7 @@
   elemento del host); aparece un caso de mensajes urgentes en snackbar (evaluar `alert` como opción);
   un lector de pantalla probado a mano no anuncia el texto de la región (revisar el retraso de un
   cuadro); F6 molesta en un producto real (evaluar una tecla configurable).
+- Actualización (2026-11-30, M14 de mk-mail, `0.2.0`): sin `--mk-snackbar-offset` de la app, el snackbar sube por
+  `--mk-navigation-suite-bottom-inset` (la barra de una `NavigationSuite` y su `NavigationSuiteBarFab`), así queda
+  encima del FAB como en el `Scaffold` de Compose, que no mueve el FAB. Decidido en el
+  [ADR-0045](0045-lo-que-flota-con-la-navigation-suite-forma-en-root-fab-de-la-barra-y-snackbar-encima.md).

@@ -133,10 +133,12 @@ export {
 } from './NavigationRail/ModalNavigationRail.tsx'
 export {
   NavigationSuite,
+  NavigationSuiteBarFab,
   NavigationSuiteHeader,
   NavigationSuiteItem,
   NavigationSuiteItemIcon,
   NavigationSuiteItemLabel,
+  type NavigationSuiteBarFabProps,
   type NavigationSuiteHeaderProps,
   type NavigationSuiteItemButtonProps,
   type NavigationSuiteItemIconProps,
@@ -144,6 +146,7 @@ export {
   type NavigationSuiteItemLinkProps,
   type NavigationSuiteItemProps,
   type NavigationSuiteItemRenderProps,
+  type NavigationSuiteLabels,
   type NavigationSuiteLayout,
   type NavigationSuiteProps,
 } from './NavigationSuite/NavigationSuite.tsx'
@@ -151,6 +154,7 @@ export {
   List,
   ListItem,
   ListItemAction,
+  ListItemCheckbox,
   ListItemDetails,
   ListItemHeadline,
   ListItemLeading,
@@ -160,6 +164,7 @@ export {
   ListItemTrailing,
   type ListItemActionProps,
   type ListItemAlign,
+  type ListItemCheckboxProps,
   type ListItemDetailsProps,
   type ListItemLeadingProps,
   type ListItemLeadingVariant,

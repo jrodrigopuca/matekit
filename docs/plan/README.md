@@ -67,6 +67,10 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
 | Search: orden del DOM de las partes (M1, hallado por mk-mail, para `0.1.1`) | organismo | Actualización del ADR-0026 (2026-11-30): `SearchBar` reparte sus hijos y dibuja inicio, `<input>`, borrar y `SearchBarTrailing` en ese orden en el DOM (antes las partes iban todas antes del input y la grilla las ubicaba: Tab llegaba al botón del final antes que al campo, WCAG 2.4.3), escritas en cualquier orden y dentro de fragmentos; una parte envuelta en un componente propio queda antes, como en la 0.1.0 (JSDoc). Igual docked, a pantalla completa y con `view="auto"`, dentro del `TopAppBar`, en RTL y en el HTML del servidor. 8 pruebas nuevas en `Search.test.tsx` ("orden del DOM y de Tab"); las 7 primeras fallaban antes del arreglo (la de fragmentos se sumó después). Libera el rodeo de mk-mail: ninguno (lo había dejado visible) |
 | PaneScaffold: solo los paneles que existen ocupan pista (M2, hallado por mk-mail, para `0.1.1`) | organismo | Actualización del ADR-0030 (2026-11-30): las plantillas de dos y tres pistas piden con `:has()` sus paneles (antes solo el `extra`): un solo `Pane` llena el ancho desde 840 (antes quedaba una franja vacía de 360/412 en `supporting` con solo `main` y en `list-detail` con un panel), detalle o principal con extra y sin el secundario dan esos dos, lista y extra sin detalle quedan en una columna con el actual. 16 pruebas nuevas ("solo los paneles que existen"; 15 fallaban antes, la de paneles completos es la guarda de lo que no cambia) a 840, 1000, 1300 y 1600, los dos casos, con y sin extra, y por container query. Libera el rodeo `.single-pane` de mk-mail |
 | PaneScaffold: landmarks, un `main` visible en todo ancho (M3, hallado por mk-mail, para `0.1.1`) | organismo | Actualización del ADR-0030 (2026-11-30): receta nueva, sin cambio de componente: cada panel es un `<section>` con nombre y el que es `pane` lleva `role="main"` (atributo, no otro elemento: no vuelve a montar el panel); la `NavigationSuite` queda fuera del `main`. Descartados `<main>` en la raíz (la suite y un `<aside>` quedarían adentro) y que el componente ponga el rol (universal, y con el App Router los paneles llegan como `children` opacos). JSDoc de `PaneScaffold` y `Pane`, página del playground (Anatomy con la receta y Accessibility). 6 pruebas nuevas ("landmarks"): la receta vieja deja al teléfono sin `main` y la nueva da exactamente un `main` visible, el panel actual, a 400, 700, 900 y 1300, y lo mueve sin volver a montar |
+| List: selección de filas que son enlaces (M4, hallado por mk-mail, para `0.2.0`) | organismo | Actualización del ADR-0018 (2026-11-30): parte universal `ListItemCheckbox` dentro de `ListItemLeading` (un `<input type="checkbox">` nativo transparente sobre el inicio, 40 × 40 como mínimo, con nombre obligatorio y el contenido `aria-hidden`; marcada, círculo `primary` con check de 20 en `on-primary`, el avatar de Reply y el check del kit) y la fila seleccionada con la casilla del inicio marcada (también un `Checkbox` común ahí). Sin prop `selected` ni `aria-selected` (no existe en `listitem`; `listbox` volvería inerte el enlace); el lector lo sabe por la casilla marcada. Anillo hacia afuera en el color del anillo de la fila. 15 pruebas en `ListItemCheckbox.test.tsx` (fallaban todas antes: la parte no existía), contraste (4 paletas × 3 niveles × 2 temas), alto contraste y axe. Libera los rodeos de mk-mail `.email-item[data-selected]` (`app/app.css`) y `SelectAvatar` (`components/inbox/SelectAvatar.tsx`) |
+| NavigationSuite: sin etiquetas (M5, hallado por mk-mail, para `0.2.0`) | organismo | Actualización del ADR-0029 (2026-11-30): `labels="hidden"` (`NavigationSuiteLabels`): rail con el indicador de 56 × 56 del kit (igual a `NavigationRail collapsedLabels="hidden"`), barra con el de 56 × 32 centrado de Compose (`label == null`), también en una ventana baja; la etiqueta queda oculta a la vista como nombre accesible. 5 pruebas en `NavigationSuite.test.tsx`. Libera: mk-mail puede pasar `labels="hidden"` (hoy deja las etiquetas visibles, truncadas) |
+| Lo que flota con la suite (M6 y M14, hallados por mk-mail, para `0.2.0`) | organismo | ADR-0045 (2026-11-30): `:root` recibe `--mk-navigation-suite-layout` (`bar`/`rail`) y `--mk-navigation-suite-bottom-inset` con `:has()` y las mismas media queries (sin JavaScript; style queries comprobadas en los tres motores); parte `NavigationSuiteBarFab` (el `primaryActionContent` de Compose: 16 sobre la barra, al final, solo con la barra); el snackbar del host sube por ese inset si la app no fija `--mk-snackbar-offset` (encima del FAB, que no se mueve: `Scaffold.kt` de Compose). 21 pruebas en `NavigationSuiteBarFab.test.tsx`. Libera los rodeos de mk-mail `.compose-fab-slot` y su media query y el bloque `--mk-snackbar-offset: 64px` (`app/app.css`) |
+| VisuallyHidden (M10, hallado por mk-mail, para `0.2.0`) | átomo | ADR-0046 (2026-11-30): componente universal con `render` (`<span>` por defecto; `layoutElement` suma `span`), en el árbol de accesibilidad y sin paradas de Tab, con `revealOnFocus` para un enlace para saltar (sin ella, un `h1` que enfoca el enrutador no aparece). Página `#visually-hidden`. 7 pruebas en `VisuallyHidden.test.tsx`. Libera la clase `.visually-hidden` de mk-mail (`app/app.css`, `InboxListPane.tsx`, `ComingSoon.tsx`) |
 | Search: pantalla completa en un teléfono acostado (M13, hallado por el autor en Android, para `0.1.1`) | organismo | Actualización del ADR-0026 (2026-11-30): `view="auto"` pasa a docked solo con `(min-width: 37.5rem) and (min-height: 30rem)`; bajo 480 de alto (844 × 390, con el teclado en pantalla) es pantalla completa, el mismo corte que `Dialog view="auto"` y `NavigationSuite`. JSDoc, página del sitio y CHANGELOG. Prueba nueva a 844 × 390 (fallaba antes: `docked`) y 844 × 480; Search en los tres motores (WebKit: solo las fallas conocidas de Tab de macOS) |
 
 ## Orden y motivo
@@ -786,17 +790,41 @@ Errores (para un `0.1.1`):
 
 API y faltantes (para un `0.2.0`; en 0.x una minor puede romper):
 
-- **M4. `ListItem` seleccionado** para selección múltiple (Reply: tocar el avatar), con los colores del kit, sin pisar
+- **M4. `ListItem` seleccionado** (hecho el 2026-11-30 para `0.2.0`, ver "Hecho": `ListItemCheckbox`) para selección múltiple (Reply: tocar el avatar), con los colores del kit, sin pisar
   variables privadas.
-- **M5. `NavigationSuite` sin etiquetas** (lo que `NavigationRail` ya tiene con `collapsedLabels="hidden"`).
-- **M6. Saber si la suite es barra o rail desde CSS** sin repetir su media query (Reply muestra el FAB solo con la barra).
+- **M5. `NavigationSuite` sin etiquetas** (hecho el 2026-11-30 para `0.2.0`, ver "Hecho": `labels="hidden"`) (lo que `NavigationRail` ya tiene con `collapsedLabels="hidden"`).
+- **M6. Saber si la suite es barra o rail desde CSS** (hecho el 2026-11-30 para `0.2.0` con M14, ver "Hecho") sin repetir su media query (Reply muestra el FAB solo con la barra).
 - **M7. Iconos de una app de correo** (inbox, article, chat, group, send, schedule, attach) o `filled` para iconos propios
   dentro de `Icon` (ADR-0006).
 - **M8. Chip sin acción** (adjuntos de solo lectura).
 - **M9. `Card` con `render`** (por ejemplo `<article>`).
-- **M10. Utilidad para ocultar visualmente** (un título que solo lee el lector).
+- **M10. Utilidad para ocultar visualmente** (hecho el 2026-11-30 para `0.2.0`, ver "Hecho": `VisuallyHidden`) (un título que solo lee el lector).
 - **M11. Avatar de 32** en `ListItemLeading` (sugerencias de búsqueda).
 - **M12. Snackbar con acción al navegar:** documentar cómo cancelarlo con `signal`.
+- **M14. El snackbar tapa el FAB** (hallado en mk-mail el 2026-11-30, 0.1.1; hecho ese día para `0.2.0` con M6, ver "Hecho"; el `Scaffold` de Compose M3 no sube el FAB: pone el snackbar encima): en un teléfono, "Draft saved" queda encima
+  del `ExtendedFab` de Compose. En Compose el `Scaffold` sube el FAB mientras hay un snackbar; en matekit `SnackbarHost`
+  y el FAB no se conocen y la app no sabe desde CSS si hay uno visible. Va con M6 (coordinar lo que flota con la barra
+  de la suite): decidir si `SnackbarHost` publica su alto (una variable CSS en un ancestro, un atributo) o si hace falta
+  una pieza de layout que reúna FAB y snackbar.
+
+Hallados al armar Direct Messages en mk-mail (2026-11-30, con 0.1.1; hallazgos 14–19 de
+`mk-mail/docs/matekit-findings.md`). Van en la **segunda tanda del `0.2.0`**, con M7–M9, M11 y M12
+(decidido con el autor el 2026-11-30):
+
+- **M15. `Toolbar` con un campo de texto: el foco itinerante esconde las acciones** (el más importante). Desde el
+  campo, Tab sale de la toolbar; Enviar y "More send options" quedan con `tabindex=-1` y solo se llega con Mayús+Tab
+  hasta Adjuntar y después flechas. Revisar el patrón APG de toolbar con un control de texto (las flechas no pueden
+  mover el foco fuera de un campo que las usa) y decidir: sacar los campos del foco itinerante, o que un campo corte la
+  toolbar en paradas de Tab.
+- **M16. `NavigationSuite` sin forma de ocultarse** (Compose tiene `NavigationSuiteType.None`): en el teléfono con el
+  teclado abierto, la barra queda bajo el composer y deja unos 200 px de mensajes (390 × 500).
+- **M17. `Toolbar` docked:** sin lugar para contenido encima (sugerencias, "New messages"; mk-mail usa un `div`
+  sticky), y suma la zona segura de abajo aunque la barra de navegación ya la toma (posible hueco doble en iPhone, sin
+  verificar).
+- **M18. `TextFieldTextarea` que crece con el texto** hasta N líneas (mk-mail mide con JS; evaluar `field-sizing:
+  content` con respaldo) y un ejemplo de campo con solo placeholder y `aria-label`.
+- **M19. `LoadingIndicator` sin tamaño:** 48 es grande al lado de un avatar de 32 (el "escribiendo…" de un chat).
+- **M20. Receta de chat en la doc:** `role="log"` y cómo anunciar los mensajes entrantes sin repetir los propios.
 
 Diferencias con Compose que son decisión de matekit: sin navigation drawer ni rail expandido permanente en la suite
 (ADR-0029). Se vuelve a charlar si mk-mail lo necesita.

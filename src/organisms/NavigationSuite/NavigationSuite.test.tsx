@@ -22,6 +22,7 @@ import {
   NavigationSuiteItem,
   NavigationSuiteItemIcon,
   NavigationSuiteItemLabel,
+  type NavigationSuiteLabels,
   type NavigationSuiteLayout,
 } from './NavigationSuite.tsx'
 
@@ -62,9 +63,9 @@ const DESTINATIONS = [
   { id: 'search', label: 'Buscar', Icon: SearchIcon, badge: true },
 ] as const
 
-function Suite({ layout, header = false }: { layout?: NavigationSuiteLayout; header?: boolean }) {
+function Suite({ layout, header = false, labels }: { layout?: NavigationSuiteLayout; header?: boolean; labels?: NavigationSuiteLabels }) {
   return (
-    <NavigationSuite aria-label="Principal" layout={layout}>
+    <NavigationSuite aria-label="Principal" layout={layout} labels={labels}>
       {header && (
         <NavigationSuiteHeader>
           <IconButton label="Menú" size="md" shape="square" className="menu"><MenuIcon /></IconButton>
@@ -96,9 +97,9 @@ function Bar({ layout }: { layout: NavigationBarLayout }) {
   )
 }
 
-function Rail() {
+function Rail({ collapsedLabels }: { collapsedLabels?: 'visible' | 'hidden' } = {}) {
   return (
-    <NavigationRail aria-label="Rail" className="real">
+    <NavigationRail aria-label="Rail" className="real" collapsedLabels={collapsedLabels}>
       <NavigationRailHeader>
         <IconButton label="Menú" size="md" shape="square" className="menu"><MenuIcon /></IconButton>
         <Fab label="Redactar" className="fab"><EditIcon /></Fab>
@@ -449,5 +450,90 @@ describe('NavigationSuite: props nativas y ref', () => {
     expect(q(c, '.ic').getAttribute('aria-hidden')).toBe('true')
     expect(q(c, '.ic').classList.contains('mk-navigation-bar-item-icon')).toBe(true)
     expect(q(c, '.lb').classList.contains('mk-navigation-bar-item-label')).toBe(true)
+  })
+})
+
+describe('NavigationSuite: sin etiquetas (labels="hidden", M5)', () => {
+  // Cajas del destino sin la etiqueta: destino, indicador (la capa de estado lo cubre) e icono.
+  const boxes = (nav: HTMLElement) =>
+    layoutOf(nav).items.map(({ item, pill, icon }) => ({ item, pill, icon }))
+
+  // La etiqueta oculta a la vista sigue siendo el nombre del destino.
+  function expectNamesKept(nav: HTMLElement) {
+    for (const label of qa(nav, '.mk-navigation-bar-item-label')) {
+      const r = rect(label)
+      expect(r.width).toBeLessThanOrEqual(1)
+      expect(r.height).toBeLessThanOrEqual(1)
+      expect(style(label).clipPath).toBe('inset(50%)')
+    }
+    for (const d of DESTINATIONS) {
+      const name = 'badge' in d ? `${d.label} 3 resultados nuevos` : d.label
+      expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name, exact: true }).element()).toBe(q(nav, `.${d.id}`))
+    }
+  }
+
+  test('rail: mide como NavigationRail collapsedLabels="hidden" (indicador de 56 × 56)', async () => {
+    await viewport(900, 800)
+    const c = await render(
+      <div style={{ display: 'flex', height: 600 }}>
+        <Suite header labels="hidden" />
+        <Rail collapsedLabels="hidden" />
+      </div>,
+    )
+    const own = boxes(suite(c))
+    const real = boxes(q(c, '.real'))
+    own.forEach((o, i) => {
+      for (const part of ['item', 'pill', 'icon'] as const) {
+        for (const k of ['x', 'y', 'w', 'h'] as const) expect(o[part][k], `${i} ${part}.${k}`).toBeCloseTo(real[i]![part][k], 1)
+      }
+    })
+    expect(own[0]!.item.h).toBe(64)
+    expect(own[0]!.pill).toMatchObject({ w: 56, h: 56 })
+    expect(style(q(suite(c), '.favs > .mk-state-layer')).borderTopLeftRadius).toBe('28px')
+    expectNamesKept(suite(c))
+  })
+
+  // Compose, ShortNavigationBarItem con label == null: indicador de 56 × 32 centrado en el alto.
+  function expectIconOnlyBar(nav: HTMLElement) {
+    expect(rect(nav).height).toBe(64)
+    for (const { item, pill, icon } of boxes(nav)) {
+      expect(item.h).toBe(64)
+      expect(pill.w).toBeCloseTo(56, 1)
+      expect(pill.h).toBeCloseTo(32, 1)
+      expect(pill.y).toBeCloseTo(16, 1)
+      expect(pill.x - item.x).toBeCloseTo((item.w - 56) / 2, 1)
+      expect(icon.y).toBeCloseTo(20, 1)
+      expect(icon.x - pill.x).toBeCloseTo(16, 1)
+    }
+    expect(style(q(nav, '.favs > .mk-state-layer')).borderTopLeftRadius).toBe('16px')
+    expectNamesKept(nav)
+  }
+
+  test('barra de una ventana compact: indicador de 56 × 32 centrado, sin etiqueta debajo', async () => {
+    await viewport(400, 800)
+    const c = await render(<div style={{ width: 360 }}><Suite header labels="hidden" /></div>)
+    expect(presentation(suite(c))).toBe('bar-vertical')
+    expectIconOnlyBar(suite(c))
+  })
+
+  test('barra de una ventana baja: el mismo destino de solo icono, no el horizontal', async () => {
+    await viewport(800, 400)
+    const c = await render(<div style={{ width: 700 }}><Suite labels="hidden" /></div>)
+    expectIconOnlyBar(suite(c))
+  })
+
+  test('layout="bar" (la copia de bar de los juegos de variables), a 400 y a 900 de ancho', async () => {
+    await viewport(900, 800)
+    let c = await render(<div style={{ width: 700 }}><Suite layout="bar" labels="hidden" /></div>)
+    expectIconOnlyBar(suite(c))
+    await viewport(400, 800)
+    c = await render(<div style={{ width: 360 }}><Suite layout="bar" labels="hidden" /></div>)
+    expectIconOnlyBar(suite(c))
+  })
+
+  test('visible es el valor por defecto y no pone atributo; hidden sale en el HTML del servidor', async () => {
+    const c = await render(<Suite />)
+    expect(suite(c).hasAttribute('data-labels')).toBe(false)
+    expect(renderToString(<Suite labels="hidden" />)).toContain('data-labels="hidden"')
   })
 })

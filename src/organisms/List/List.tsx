@@ -17,24 +17,29 @@
 //   (`<Checkbox><ListItemHeadline>…</ListItemHeadline></Checkbox>`): su `<label>` es la etiqueta,
 //   así que el nombre accesible es ese texto, y la lista ubica el control al final y extiende la
 //   etiqueta a toda la fila. El estado lo da el control (marcado), no `aria-selected`.
+// - Selección múltiple con la fila como enlace (M4, actualización del ADR-0018): `ListItemCheckbox`
+//   dentro de `ListItemLeading` (el avatar que alterna del Reply de Compose), o un `Checkbox` común
+//   ahí. Es un `<input type="checkbox">` con nombre propio que no envuelve el texto; la fila sigue
+//   siendo de su `ListItemAction`, y marcada se ve seleccionada. Tampoco `aria-selected`.
 // - Acordeón: `ListItemDetails` y `ListItemSummary` (`<details>` y `<summary>` nativos).
 //
 // Partes (ADR-0002): ListItemLeading, ListItemOverline, ListItemHeadline, ListItemSupporting y
 // ListItemTrailing son `<span>` (contenido de frase), así que valen dentro de un `<label>` y de un
 // `<summary>`.
 
-import type { DetailsHTMLAttributes, HTMLAttributes, LiHTMLAttributes, ReactNode, Ref } from 'react'
+import type { DetailsHTMLAttributes, HTMLAttributes, InputHTMLAttributes, LiHTMLAttributes, ReactNode, Ref } from 'react'
 import { FocusRing } from '../../atoms/FocusRing/FocusRing.tsx'
 import { Group } from '../../atoms/Group/Group.tsx'
 import { Ripple } from '../../atoms/Ripple/Ripple.tsx'
 import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
-import { ExpandMoreIcon } from '../../icons/icons.tsx'
+import { CheckIcon, ExpandMoreIcon } from '../../icons/icons.tsx'
 import {
   Interactive,
   type ButtonElementProps,
   type LinkElementProps,
   type RenderElementProps,
 } from '../../atoms/Interactive/Interactive.tsx'
+import type { AccessibleNameProps } from '../../internal/accessible-name.ts'
 import { assertRenderElement, cx, type LinkModeExclusions } from '../../internal/interactive.tsx'
 
 /**
@@ -135,8 +140,14 @@ export interface ListItemProps extends LiHTMLAttributes<HTMLLIElement> {
  *   looks selected.
  * - **Accordion**: `ListItemDetails` with `ListItemSummary`.
  *
+ * **Multi-selection of links** (an inbox): a `ListItemCheckbox` (or a `Checkbox`) inside
+ * `ListItemLeading` selects the item while its `ListItemAction` still opens it; checked, the item
+ * looks selected. See `ListItemCheckbox`.
+ *
  * The selected and disabled states come from those controls (`aria-current`, `:checked`,
- * `disabled`), not from props of the item: a content item is neither selected nor disabled.
+ * `disabled`), not from props of the item: a content item is neither selected nor disabled, and a
+ * screen reader learns that an item is selected from its checked checkbox (a list item has no
+ * `aria-selected`).
  *
  * **Dragged:** matekit does not reorder items, but it draws the state. While your app drags an
  * item (with its own drag and drop and keyboard reordering), set `data-dragged` on it: it takes
@@ -176,6 +187,69 @@ export interface ListItemLeadingProps extends HTMLAttributes<HTMLSpanElement> {
 /** The item's leading content: an icon, avatar, image, video or an `IconButton`. */
 export function ListItemLeading({ variant = 'icon', className, ...props }: ListItemLeadingProps) {
   return <span {...props} className={cx('mk-list-item-leading', className)} data-variant={variant} />
+}
+
+/**
+ * `ListItemCheckbox` props: those of the native `<input type="checkbox">` (`checked`,
+ * `defaultChecked`, `onChange`, `name`, `value`, `disabled`…) and a required accessible name
+ * (`label`, `aria-label` or `aria-labelledby`).
+ */
+export type ListItemCheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children' | 'aria-label' | 'aria-labelledby'> &
+  AccessibleNameProps & {
+    /**
+     * What the leading content shows while unchecked: initials, an `<img>` or an icon. Decorative
+     * (hidden from screen readers): the checkbox is named by `label`.
+     */
+    children?: ReactNode
+    /** Ref to the native `<input>`. */
+    ref?: Ref<HTMLInputElement> | undefined
+  }
+
+/**
+ * A checkbox drawn as the item's leading content, for selecting several items whose row is a link
+ * (Reply's avatar that turns into a check). It goes inside `ListItemLeading` (`avatar`, `image` or
+ * `icon`): unchecked it shows its children; checked, a `primary` circle with a 20 px check in
+ * `on-primary`, and the whole item looks selected (the kit's `secondary-container`). The item's
+ * `ListItemAction` still covers the rest of the row.
+ *
+ * It is a native `<input type="checkbox">` over the leading content (at least 40 × 40), so Space,
+ * forms and screen readers work with no extra code; name it per item, since the avatar is not read.
+ * `className` and `style` go to the container; the other props, to the `<input>`.
+ *
+ * ```tsx
+ * <ListItem>
+ *   <ListItemLeading variant="avatar">
+ *     <ListItemCheckbox label={`Select "${subject}"`} checked={selected} onChange={() => toggle(id)}>
+ *       <img src={photo} alt="" />
+ *     </ListItemCheckbox>
+ *   </ListItemLeading>
+ *   <ListItemHeadline><ListItemAction href={`/inbox/${id}`}>{subject}</ListItemAction></ListItemHeadline>
+ * </ListItem>
+ * ```
+ *
+ * To tell how many are selected, show it as text (a live `role="status"` with "2 selected").
+ */
+export function ListItemCheckbox({ label, children, className, style, ref, ...inputProps }: ListItemCheckboxProps) {
+  return (
+    <span className={cx('mk-list-item-checkbox', className)} style={style}>
+      <span className="mk-list-item-checkbox-content" aria-hidden="true">
+        {children}
+      </span>
+      <span className="mk-list-item-checkbox-check" aria-hidden="true">
+        <CheckIcon />
+      </span>
+      <input
+        aria-label={label}
+        {...inputProps}
+        ref={ref}
+        type="checkbox"
+        className="mk-list-item-checkbox-input"
+      />
+      <StateLayer />
+      <Ripple />
+      <FocusRing />
+    </span>
+  )
 }
 
 export interface ListItemTextProps extends HTMLAttributes<HTMLSpanElement> {

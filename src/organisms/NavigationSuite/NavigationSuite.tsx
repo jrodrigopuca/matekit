@@ -39,9 +39,21 @@ import { warnTooManyDestinations } from '../../internal/navigation-count.ts'
  */
 export type NavigationSuiteLayout = 'auto' | 'bar' | 'rail'
 
+/** Whether the destinations show their labels. */
+export type NavigationSuiteLabels = 'visible' | 'hidden'
+
 export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
   /** Presentation: `auto` (by the window), `bar` or `rail`. See `NavigationSuiteLayout`. Defaults to `auto`. */
   layout?: NavigationSuiteLayout | undefined
+  /**
+   * Destination labels: `visible` (the default) or `hidden`, icons only in the bar and the rail
+   * (Compose's `NavigationSuiteItem` with `label = null`; `NavigationRail collapsedLabels="hidden"`).
+   * Hidden, the rail draws a 56 × 56 indicator and the bar the 56 × 32 one centered in its 64 (also in
+   * a short window, where labeled destinations go beside the icon). Each `NavigationSuiteItemLabel`
+   * stays in the DOM, out of sight, as the destination's accessible name: keep writing it. Labels
+   * help people recognize the destinations; hide them only when the icons are unmistakable.
+   */
+  labels?: NavigationSuiteLabels | undefined
   /** Ref to the `<nav>`. */
   ref?: Ref<HTMLElement> | undefined
 }
@@ -74,6 +86,13 @@ export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
  * - **Placement:** the app places it in its layout (at the bottom for the bar, at the start for the
  *   rail) with the same media queries (`(width < 37.5rem), (height < 30rem)`), or puts it inside a
  *   `PaneScaffold`, which places it.
+ * - **What floats with it, without repeating the media query:** while a suite is on the page, the
+ *   root (`:root`) gets `--mk-navigation-suite-layout` (`bar` or `rail`, resolved) and
+ *   `--mk-navigation-suite-bottom-inset` (what the bar takes at the bottom, without the device's safe
+ *   area: 64 px, plus the `NavigationSuiteBarFab` and its 16 px gap; `0px` as a rail). The
+ *   `SnackbarHost` snackbar rises by it; an app rule can use it in `calc()` or react to the form with
+ *   a style query: `@container style(--mk-navigation-suite-layout: bar) { … }`. It assumes one suite
+ *   per page, at the bottom of the window.
  * - **Expanded rail:** there is none. To expand, the menu button in the header opens a
  *   `ModalNavigationRail` with the same destinations (like Compose's `ModalWideNavigationRail`), or
  *   the app uses `NavigationRail` with `expanded`.
@@ -89,9 +108,16 @@ export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
  * arrays, fragments or wrapped one by one, as in a `Tooltip`); it does not see those rendered by
  * another component.
  */
-export function NavigationSuite({ layout = 'auto', className, ...props }: NavigationSuiteProps) {
+export function NavigationSuite({ layout = 'auto', labels = 'visible', className, ...props }: NavigationSuiteProps) {
   warnTooManyDestinations(layout === 'rail' ? 'NavigationSuiteRail' : 'NavigationSuite', props.children, NavigationSuiteItem)
-  return <nav {...props} className={cx('mk-navigation-suite', className)} data-layout={layout} />
+  return (
+    <nav
+      {...props}
+      className={cx('mk-navigation-suite', className)}
+      data-layout={layout}
+      data-labels={labels === 'hidden' ? 'hidden' : undefined}
+    />
+  )
 }
 
 export interface NavigationSuiteHeaderProps extends HTMLAttributes<HTMLDivElement> {
@@ -101,11 +127,38 @@ export interface NavigationSuiteHeaderProps extends HTMLAttributes<HTMLDivElemen
 /**
  * The rail's header (Compose's `primaryActionContent`): the menu button and the `Fab`, one below
  * the other with 4 between them and 40 to the destinations, like `NavigationRailHeader`. It is not
- * shown in the bar (Compose does not put it in the bar either): if the action must always be
- * available, the app also places it outside the bar.
+ * shown in the bar: there, Compose puts the primary action above the bar, which is
+ * `NavigationSuiteBarFab`.
  */
 export function NavigationSuiteHeader({ className, ...props }: NavigationSuiteHeaderProps) {
   return <div {...props} className={cx('mk-navigation-rail-header mk-navigation-suite-header', className)} />
+}
+
+export interface NavigationSuiteBarFabProps extends HTMLAttributes<HTMLDivElement> {
+  /** Ref to the `<div>`. */
+  ref?: Ref<HTMLDivElement> | undefined
+}
+
+/**
+ * The screen's FAB while the suite is a bar (Compose's `primaryActionContent` with a horizontal
+ * navigation component): it floats at the bottom end, 16 px above the bar and 16 px from the edge.
+ * As a rail it is not shown: put that FAB in `NavigationSuiteHeader` (it can be another one, as in
+ * Reply: a `Fab` in the rail, an `ExtendedFab` with the bar). Write it before the destinations.
+ *
+ * ```tsx
+ * <NavigationSuite aria-label="Main">
+ *   <NavigationSuiteHeader><Fab label="Compose"><EditIcon /></Fab></NavigationSuiteHeader>
+ *   <NavigationSuiteBarFab><ExtendedFab><EditIcon />Compose</ExtendedFab></NavigationSuiteBarFab>
+ *   …
+ * </NavigationSuite>
+ * ```
+ *
+ * While it is shown, `--mk-navigation-suite-bottom-inset` adds its height and the 16 px gap, so a
+ * `SnackbarHost` snackbar appears above it instead of covering it, as in Compose's `Scaffold`.
+ * Measured with the matekit FAB sizes (`Fab` and `ExtendedFab`, `sm` to `lg`).
+ */
+export function NavigationSuiteBarFab({ className, ...props }: NavigationSuiteBarFabProps) {
+  return <div {...props} className={cx('mk-navigation-suite-bar-fab', className)} />
 }
 
 /** With `href`, the element is an `<a>`. */

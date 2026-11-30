@@ -306,6 +306,16 @@ export const snackbarDoc: ComponentDoc = {
       },
       { title: 'Focus', body: 'It does not move when the snackbar appears. When it goes away with focus inside, focus returns to where it was.' },
       { title: 'Timer', body: 'Pauses with the pointer over it, focus inside it or the tab hidden.' },
+      {
+        title: 'Position',
+        body: (
+          <>
+            12 px above the bottom of the window, or above a <a href="#navigation-suite">NavigationSuite</a> bar and its{' '}
+            <code>NavigationSuiteBarFab</code> when the page has them, so it never covers the FAB (Compose's Scaffold does
+            the same; the FAB does not move). <code>--mk-snackbar-offset</code> on the host overrides it.
+          </>
+        ),
+      },
     ],
   },
   diagnostics: ['MK_SNACKBAR_HOST_MISSING', 'MK_SNACKBAR_DURATION_INVALID'],
@@ -316,6 +326,7 @@ export const snackbarDoc: ComponentDoc = {
     },
     { text: <>The parts are universal; only <code>SnackbarHost</code> is a client component.</>, adrs: [3] },
     { text: 'The close button text is a default string with a prop to change it.', adrs: [28] },
+    { text: 'Above the NavigationSuite bar and its FAB without JavaScript, by what the suite publishes on :root.', adrs: [45] },
   ],
   testBench: TestBench,
   testBenchNote: (

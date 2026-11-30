@@ -92,6 +92,7 @@ import {
   CardPrimaryAction,
   CardSubhead,
   List,
+  ListItemCheckbox,
   ListItem,
   ListItemAction,
   ListItemDetails,
@@ -505,6 +506,44 @@ for (const scheme of SCHEMES) {
         expect(contrastRatio(cs(exp).color, effectiveBackground(exp)), `${acc} icono`).toBeGreaterThanOrEqual(NON_TEXT)
       }
       expect(textContrast(q(c, '.acc-open p'))).toBeGreaterThanOrEqual(TEXT)
+    })
+
+    // Casilla del inicio (ListItemCheckbox, M4): la fila marcada con el texto en On Secondary
+    // Container, el check (On Primary sobre Primary) a 3:1 y el anillo de la casilla, que sale por
+    // fuera sobre el fondo de la fila, a 3:1 marcada y sin marcar (también en la segmentada).
+    test('List con ListItemCheckbox: fila marcada, check y anillo de la casilla', async () => {
+      const row = (cls: string, checked: boolean) => (
+        <ListItem className={cls}>
+          <ListItemLeading variant="avatar">
+            <ListItemCheckbox label={`Select ${cls}`} defaultChecked={checked}>AB</ListItemCheckbox>
+          </ListItemLeading>
+          <ListItemOverline>Ali</ListItemOverline>
+          <ListItemHeadline><ListItemAction href="#">Asunto</ListItemAction></ListItemHeadline>
+          <ListItemSupporting>Vista previa</ListItemSupporting>
+        </ListItem>
+      )
+      const c = await render(
+        <Themed scheme={scheme}>
+          <List className="std">{row('off', false)}{row('on', true)}</List>
+          <div style={{ background: 'var(--md-sys-color-surface-container)', padding: 8 }}>
+            <List variant="segmented" className="seg">{row('off', false)}{row('on', true)}</List>
+          </div>
+        </Themed>,
+      )
+      for (const li of ['.std .off', '.std .on', '.seg .off', '.seg .on']) {
+        for (const part of ['overline', 'headline', 'supporting']) {
+          expect(textContrast(q(c, `${li} .mk-list-item-${part}`)), `${li} ${part}`).toBeGreaterThanOrEqual(TEXT)
+        }
+        const ring = q(c, `${li} .mk-list-item-checkbox > .mk-focus-ring`)
+        expect(contrastRatio(cs(ring).outlineColor, effectiveBackground(q(c, li))), `${li} anillo`).toBeGreaterThanOrEqual(NON_TEXT)
+      }
+      for (const li of ['.std .on', '.seg .on']) {
+        const check = q(c, `${li} .mk-list-item-checkbox-check`)
+        expect(contrastRatio(cs(check).color, effectiveBackground(check)), `${li} check`).toBeGreaterThanOrEqual(NON_TEXT)
+      }
+      for (const li of ['.std .off', '.seg .off']) {
+        expect(textContrast(q(c, `${li} .mk-list-item-checkbox-content`)), `${li} iniciales`).toBeGreaterThanOrEqual(TEXT)
+      }
     })
 
     // Arrastrado ([data-dragged], Compose ReorderListTokens): todo el contenido en On Tertiary

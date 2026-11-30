@@ -121,7 +121,13 @@
     /* El popover del navegador ya es position: fixed con inset: 0 y margin: auto. */
     inset: auto;
     inset-inline: var(--_margin);
-    inset-block-end: calc(var(--_margin) + var(--mk-snackbar-offset, 0px) + env(safe-area-inset-bottom, 0px));
+    /* Sin --mk-snackbar-offset, lo que ocupa abajo la barra de una NavigationSuite y su FAB (M14;
+       navigation-suite.css): Compose Scaffold.kt, snackbarOffsetFromBottom = alto del snackbar +
+       fabOffsetFromBottom (o el alto de la barra), es decir encima del FAB, que no se mueve. */
+    inset-block-end: calc(
+      var(--_margin) + var(--mk-snackbar-offset, var(--mk-navigation-suite-bottom-inset, 0px)) +
+        env(safe-area-inset-bottom, 0px)
+    );
     min-inline-size: min(344px, 100% - 2 * var(--_margin));
     margin-inline: auto;
     overflow: visible;

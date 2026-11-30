@@ -31,6 +31,8 @@
     --_rail-padding: calc(var(--md-sys-space-500) + var(--md-sys-space-50) + env(safe-area-inset-top, 0px)) 0
       calc(var(--md-sys-space-700) + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
 
+    /* Referencia del FAB de la barra (NavigationSuiteBarFab), que se ubica encima. */
+    position: relative;
     display: flex;
     flex-direction: var(--_direction, column);
     align-items: var(--_align, flex-start);
@@ -54,6 +56,21 @@
   /* Bloque superior: el de NavigationRailHeader (navigation-rail.css); solo en el rail. */
   .mk-navigation-suite > .mk-navigation-suite-header {
     display: var(--_header-display, flex);
+  }
+
+  /* FAB de la barra (NavigationSuiteBarFab, M6): el primaryActionContent de Compose con una
+     navegación horizontal (NavigationSuiteScaffoldLayout: abajo al final, PrimaryActionContentPadding
+     16 sobre la barra y del borde). Solo en la barra; en el rail, el FAB va en el bloque superior.
+     Sale del flujo de la fila: no le quita ancho a los destinos. */
+  .mk-navigation-suite > .mk-navigation-suite-bar-fab {
+    display: var(--_bar-fab-display, none);
+    position: absolute;
+    inset-block-end: calc(100% + var(--md-sys-space-200));
+    inset-inline-end: calc(var(--md-sys-space-200) + env(safe-area-inset-right, 0px));
+    z-index: 1;
+  }
+  .mk-navigation-suite > .mk-navigation-suite-bar-fab:dir(rtl) {
+    inset-inline-end: calc(var(--md-sys-space-200) + env(safe-area-inset-left, 0px));
   }
 
   /* --- Destinos: los de la barra (navigation-bar.css), con la columna de 96 del rail por defecto
@@ -101,6 +118,7 @@
       --_overflow-y: visible;
       --_background: var(--md-sys-color-surface-container);
       --_header-display: none;
+      --_bar-fab-display: flex;
       --_item-flex: 1 1 0;
       --_item-inline-size: auto;
       --_item-gap: 0;
@@ -120,6 +138,7 @@
     --_overflow-y: visible;
     --_background: var(--md-sys-color-surface-container);
     --_header-display: none;
+    --_bar-fab-display: flex;
     --_item-flex: 1 1 0;
     --_item-inline-size: auto;
     --_item-gap: 0;
@@ -159,6 +178,95 @@
       --_active-label: var(--md-sys-color-on-secondary-container);
       --_forced-active-label: HighlightText;
     }
+  }
+
+  /* --- Sin etiquetas (labels="hidden", M5) ---
+     Rail: el destino del rail contraído sin etiqueta (kit "Show label" = False, el mismo de
+     NavigationRail collapsedLabels="hidden"): indicador de 56 × 56 con radio 28 (la mitad) y 4 de
+     relleno, 64 de alto. Barra: el destino sin etiqueta de ShortNavigationBarItem (Compose,
+     NavigationItem.kt, label == null → TopIconOrIconOnlyMeasurePolicy con noLabelCentered, y
+     ShortNavigationBar.kt, topIconItemPadding 0 sin etiqueta): el indicador vertical de 56 × 32
+     centrado en los 64 de la barra, también en la barra de una ventana baja (sin etiqueta no hay
+     destino horizontal). El kit no trae barra sin etiqueta. La etiqueta queda en el DOM, oculta a la
+     vista como VisuallyHidden: es el nombre accesible del destino. Los juegos de la barra pesan
+     (0,3,0) y ganan a los de la barra horizontal sin depender del orden. */
+  .mk-navigation-suite[data-labels='hidden'] {
+    --_item-radius: var(--md-sys-shape-corner-extra-large);
+    --_item-rows: 16px 24px 16px 0px 0px;
+    --_item-padding: var(--md-sys-space-50) 0;
+  }
+  @media (width < 37.5rem), (height < 30rem) {
+    .mk-navigation-suite[data-layout='auto'][data-labels='hidden'] {
+      --_item-radius: var(--md-sys-shape-corner-large);
+      --_item-columns: minmax(0, 1fr) minmax(0, 16px) 24px minmax(0, 16px) minmax(0, 1fr);
+      --_item-rows: 4px 24px 4px 0px 0px;
+      --_item-padding: 0;
+      --_item-indicator-columns: 2 / 5;
+      --_label-column: 1 / -1;
+      --_label-row: 5;
+      --_label-align: auto;
+    }
+  }
+  .mk-navigation-suite[data-layout='bar'][data-labels='hidden'] {
+    --_item-radius: var(--md-sys-shape-corner-large);
+    --_item-columns: minmax(0, 1fr) minmax(0, 16px) 24px minmax(0, 16px) minmax(0, 1fr);
+    --_item-rows: 4px 24px 4px 0px 0px;
+    --_item-padding: 0;
+    --_item-indicator-columns: 2 / 5;
+    --_label-column: 1 / -1;
+    --_label-row: 5;
+    --_label-align: auto;
+  }
+  .mk-navigation-suite[data-labels='hidden'] > .mk-navigation-bar-item > .mk-navigation-bar-item-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px; /* lint-css-allow: el píxel del recorte, como VisuallyHidden */
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* --- La forma resuelta en :root (M6 y M14, ADR-0045) ---
+     Para lo que flota fuera de la suite (el snackbar del host, un FAB propio, un relleno): la forma
+     (`bar` o `rail`) y lo que la barra ocupa abajo, sin la zona segura del dispositivo (la barra la
+     suma en su relleno y quien flota la suma una vez: el snackbar ya lo hace). :root y no la suite:
+     el snackbar es hermano de la app (SnackbarHost), no descendiente de la suite, y las variables se
+     heredan. Una app la lee con var() o con una style query (`@container style(--mk-navigation-
+     suite-layout: bar)`; sondas del 2026-11-30 en los tres motores de Playwright). Supone una suite
+     por página, abajo de la ventana. Especificidad de :has(): la del argumento más complejo, así que
+     cada regla le gana a la anterior sin depender del orden: con suite (0,2,0) < con forma fija o
+     por ventana (0,3,0) < con el FAB de la barra (0,4,0); el alto del FAB, por tamaño, en
+     --_mk-navigation-suite-fab (privada, en :root). */
+  :root:has(.mk-navigation-suite) {
+    --mk-navigation-suite-layout: rail;
+    --mk-navigation-suite-bottom-inset: 0px;
+  }
+  :root:has(.mk-navigation-suite > .mk-navigation-suite-bar-fab) {
+    --_mk-navigation-suite-fab: 56px;
+  }
+  :root:has(.mk-navigation-suite > .mk-navigation-suite-bar-fab :is(.mk-fab, .mk-extended-fab)[data-size='md']) {
+    --_mk-navigation-suite-fab: 80px;
+  }
+  :root:has(.mk-navigation-suite > .mk-navigation-suite-bar-fab :is(.mk-fab, .mk-extended-fab)[data-size='lg']) {
+    --_mk-navigation-suite-fab: 96px;
+  }
+  @media (width < 37.5rem), (height < 30rem) {
+    :root:has(.mk-navigation-suite[data-layout='auto']) {
+      --mk-navigation-suite-layout: bar;
+      --mk-navigation-suite-bottom-inset: 64px;
+    }
+    :root:has(.mk-navigation-suite[data-layout='auto'] > .mk-navigation-suite-bar-fab) {
+      --mk-navigation-suite-bottom-inset: calc(64px + var(--md-sys-space-200) + var(--_mk-navigation-suite-fab));
+    }
+  }
+  :root:has(.mk-navigation-suite[data-layout='bar']) {
+    --mk-navigation-suite-layout: bar;
+    --mk-navigation-suite-bottom-inset: 64px;
+  }
+  :root:has(.mk-navigation-suite[data-layout='bar'] > .mk-navigation-suite-bar-fab) {
+    --mk-navigation-suite-bottom-inset: calc(64px + var(--md-sys-space-200) + var(--_mk-navigation-suite-fab));
   }
 
   /* --- Alto contraste (forced-colors) ---

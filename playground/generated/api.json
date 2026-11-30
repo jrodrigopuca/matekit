@@ -478,6 +478,42 @@
         }
       ]
     },
+    "VisuallyHidden": {
+      "name": "VisuallyHidden",
+      "summary": "Content that screen readers read but that is not shown: a heading of a screen whose visible title is something else (a search bar), extra context for a link or a button, a skip link.",
+      "description": "Content that screen readers read but that is not shown: a heading of a screen whose visible\ntitle is something else (a search bar), extra context for a link or a button, a skip link.\n\nIt stays in the accessibility tree (it is clipped to 1 × 1 px out of the flow, not\n`display: none`, `visibility: hidden` or `aria-hidden`) and adds no Tab stop of its own: only\nfocusable content inside it is focusable. A `<span>` by default; `render` gives it its semantics.\n\n```tsx\n<VisuallyHidden render={<h1 id=\"inbox-title\" />}>Inbox</VisuallyHidden>\n<a href=\"/report.pdf\">Download<VisuallyHidden> the 2026 report (PDF)</VisuallyHidden></a>\n<VisuallyHidden revealOnFocus><a href=\"#main\">Skip to content</a></VisuallyHidden>\n```\n\nDo not hide interactive controls with it (a sighted keyboard user would not see where focus\nis), except a skip link with `revealOnFocus`.",
+      "client": false,
+      "layer": "atom",
+      "file": "src/atoms/VisuallyHidden/VisuallyHidden.tsx",
+      "element": null,
+      "props": [
+        {
+          "name": "ref",
+          "type": "LayoutElementProps['ref']",
+          "required": false,
+          "description": "Ref to the element (the `<span>`, or the `render` element if it does not bring its own)."
+        },
+        {
+          "name": "render",
+          "type": "LayoutElementProps['render']",
+          "required": false,
+          "description": "The element rendered instead of the `<span>`: `render={<h1 id=\"…\" />}`. It is cloned with the\ncomponent's class added (its own is kept), the other props and the children; its own props win."
+        },
+        {
+          "name": "revealOnFocus",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the content while focus is inside it, and hides it again when focus leaves: for a skip\nlink (`<a href=\"#main\">Skip to content</a>`), which must be visible when it is focused (WCAG\n2.4.7). Without it, the content stays hidden even when focused, as a heading with\n`tabIndex={-1}` that a router focuses after navigating should.",
+          "default": "false"
+        }
+      ],
+      "inherits": {
+        "element": null,
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
     "Button": {
       "name": "Button",
       "summary": "Material 3 Expressive button.",
@@ -5028,7 +5064,7 @@
     "NavigationSuite": {
       "name": "NavigationSuite",
       "summary": "Adaptive navigation: the destinations are written once and shown as a `NavigationBar` or as a collapsed `NavigationRail` depending on the window, like Compose's `NavigationSuiteScaffold`.",
-      "description": "Adaptive navigation: the destinations are written once and shown as a `NavigationBar` or as a\ncollapsed `NavigationRail` depending on the window, like Compose's `NavigationSuiteScaffold`. To\nchoose by hand, use `NavigationBar` and `NavigationRail` directly.\n\n```tsx\n<NavigationSuite aria-label=\"Main\">\n  <NavigationSuiteHeader>\n    <Fab label=\"Write\"><EditIcon /></Fab>\n  </NavigationSuiteHeader>\n  <NavigationSuiteItem href=\"/\" current>\n    <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>\n    <NavigationSuiteItemLabel>Home</NavigationSuiteItemLabel>\n  </NavigationSuiteItem>\n  …\n</NavigationSuite>\n```\n\n- **No JavaScript:** the choice is CSS (media queries with the `WINDOW_WIDTH` and\n  `WINDOW_HEIGHT` breakpoints), so it works from a Server Component and does not change on\n  hydration.\n- **Bar:** 64 tall on `surface-container`, destinations spread out, safe area at the bottom and\n  the sides. **Rail:** 96 wide, no background, as tall as its container (scrolls if it does not\n  fit), 44 at the top and 56 at the bottom, 4 between destinations, safe area at the top, bottom\n  and start.\n- **Placement:** the app places it in its layout (at the bottom for the bar, at the start for the\n  rail) with the same media queries (`(width < 37.5rem), (height < 30rem)`), or puts it inside a\n  `PaneScaffold`, which places it.\n- **Expanded rail:** there is none. To expand, the menu button in the header opens a\n  `ModalNavigationRail` with the same destinations (like Compose's `ModalWideNavigationRail`), or\n  the app uses `NavigationRail` with `expanded`.\n\nNative props and `ref` reach the `<nav>`. If the page has more than one `<nav>`, name it with\n`aria-label`.\n\n**Destinations: 3 to 5** in any window, because in a compact (or short) one it is shown as a bar\n(Material guidance); with `layout=\"rail\"`, which is never a bar, **3 to 7**. As a bar, the\ndestinations share the width and shrink down to 24 px without overflowing (like `NavigationBar`);\nas a rail, it scrolls vertically if they do not fit. Above the limit it warns in development\n(`MK_NAVIGATION_TOO_MANY_DESTINATIONS`). It counts the child `NavigationSuiteItem`s (also in\narrays, fragments or wrapped one by one, as in a `Tooltip`); it does not see those rendered by\nanother component.",
+      "description": "Adaptive navigation: the destinations are written once and shown as a `NavigationBar` or as a\ncollapsed `NavigationRail` depending on the window, like Compose's `NavigationSuiteScaffold`. To\nchoose by hand, use `NavigationBar` and `NavigationRail` directly.\n\n```tsx\n<NavigationSuite aria-label=\"Main\">\n  <NavigationSuiteHeader>\n    <Fab label=\"Write\"><EditIcon /></Fab>\n  </NavigationSuiteHeader>\n  <NavigationSuiteItem href=\"/\" current>\n    <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>\n    <NavigationSuiteItemLabel>Home</NavigationSuiteItemLabel>\n  </NavigationSuiteItem>\n  …\n</NavigationSuite>\n```\n\n- **No JavaScript:** the choice is CSS (media queries with the `WINDOW_WIDTH` and\n  `WINDOW_HEIGHT` breakpoints), so it works from a Server Component and does not change on\n  hydration.\n- **Bar:** 64 tall on `surface-container`, destinations spread out, safe area at the bottom and\n  the sides. **Rail:** 96 wide, no background, as tall as its container (scrolls if it does not\n  fit), 44 at the top and 56 at the bottom, 4 between destinations, safe area at the top, bottom\n  and start.\n- **Placement:** the app places it in its layout (at the bottom for the bar, at the start for the\n  rail) with the same media queries (`(width < 37.5rem), (height < 30rem)`), or puts it inside a\n  `PaneScaffold`, which places it.\n- **What floats with it, without repeating the media query:** while a suite is on the page, the\n  root (`:root`) gets `--mk-navigation-suite-layout` (`bar` or `rail`, resolved) and\n  `--mk-navigation-suite-bottom-inset` (what the bar takes at the bottom, without the device's safe\n  area: 64 px, plus the `NavigationSuiteBarFab` and its 16 px gap; `0px` as a rail). The\n  `SnackbarHost` snackbar rises by it; an app rule can use it in `calc()` or react to the form with\n  a style query: `@container style(--mk-navigation-suite-layout: bar) { … }`. It assumes one suite\n  per page, at the bottom of the window.\n- **Expanded rail:** there is none. To expand, the menu button in the header opens a\n  `ModalNavigationRail` with the same destinations (like Compose's `ModalWideNavigationRail`), or\n  the app uses `NavigationRail` with `expanded`.\n\nNative props and `ref` reach the `<nav>`. If the page has more than one `<nav>`, name it with\n`aria-label`.\n\n**Destinations: 3 to 5** in any window, because in a compact (or short) one it is shown as a bar\n(Material guidance); with `layout=\"rail\"`, which is never a bar, **3 to 7**. As a bar, the\ndestinations share the width and shrink down to 24 px without overflowing (like `NavigationBar`);\nas a rail, it scrolls vertically if they do not fit. Above the limit it warns in development\n(`MK_NAVIGATION_TOO_MANY_DESTINATIONS`). It counts the child `NavigationSuiteItem`s (also in\narrays, fragments or wrapped one by one, as in a `Tooltip`); it does not see those rendered by\nanother component.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/NavigationSuite/NavigationSuite.tsx",
@@ -5048,6 +5084,17 @@
           "alias": "NavigationSuiteLayout"
         },
         {
+          "name": "labels",
+          "type": "NavigationSuiteLabels",
+          "required": false,
+          "description": "Destination labels: `visible` (the default) or `hidden`, icons only in the bar and the rail\n(Compose's `NavigationSuiteItem` with `label = null`; `NavigationRail collapsedLabels=\"hidden\"`).\nHidden, the rail draws a 56 × 56 indicator and the bar the 56 × 32 one centered in its 64 (also in\na short window, where labeled destinations go beside the icon). Each `NavigationSuiteItemLabel`\nstays in the DOM, out of sight, as the destination's accessible name: keep writing it. Labels\nhelp people recognize the destinations; hide them only when the icons are unmistakable.",
+          "values": [
+            "'visible'",
+            "'hidden'"
+          ],
+          "alias": "NavigationSuiteLabels"
+        },
+        {
           "name": "ref",
           "type": "Ref<HTMLElement>",
           "required": false,
@@ -5059,12 +5106,44 @@
         "attributes": "HTMLAttributes",
         "omit": []
       },
+      "cssVariables": [
+        {
+          "name": "--mk-navigation-suite-layout",
+          "description": "**What floats with it, without repeating the media query:** while a suite is on the page, the root (`:root`) gets `--mk-navigation-suite-layout` (`bar` or `rail`, resolved) and `--mk-navigation-suite-bottom-inset` (what the bar takes at the bottom, without the device's safe area: 64 px, plus the `NavigationSuiteBarFab` and its 16 px gap; `0px` as a rail)."
+        },
+        {
+          "name": "--mk-navigation-suite-bottom-inset",
+          "description": "**What floats with it, without repeating the media query:** while a suite is on the page, the root (`:root`) gets `--mk-navigation-suite-layout` (`bar` or `rail`, resolved) and `--mk-navigation-suite-bottom-inset` (what the bar takes at the bottom, without the device's safe area: 64 px, plus the `NavigationSuiteBarFab` and its 16 px gap; `0px` as a rail)."
+        }
+      ]
+    },
+    "NavigationSuiteBarFab": {
+      "name": "NavigationSuiteBarFab",
+      "summary": "The screen's FAB while the suite is a bar (Compose's `primaryActionContent` with a horizontal navigation component): it floats at the bottom end, 16 px above the bar and 16 px from the edge.",
+      "description": "The screen's FAB while the suite is a bar (Compose's `primaryActionContent` with a horizontal\nnavigation component): it floats at the bottom end, 16 px above the bar and 16 px from the edge.\nAs a rail it is not shown: put that FAB in `NavigationSuiteHeader` (it can be another one, as in\nReply: a `Fab` in the rail, an `ExtendedFab` with the bar). Write it before the destinations.\n\n```tsx\n<NavigationSuite aria-label=\"Main\">\n  <NavigationSuiteHeader><Fab label=\"Compose\"><EditIcon /></Fab></NavigationSuiteHeader>\n  <NavigationSuiteBarFab><ExtendedFab><EditIcon />Compose</ExtendedFab></NavigationSuiteBarFab>\n  …\n</NavigationSuite>\n```\n\nWhile it is shown, `--mk-navigation-suite-bottom-inset` adds its height and the 16 px gap, so a\n`SnackbarHost` snackbar appears above it instead of covering it, as in Compose's `Scaffold`.\nMeasured with the matekit FAB sizes (`Fab` and `ExtendedFab`, `sm` to `lg`).",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/NavigationSuite/NavigationSuite.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the `<div>`."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
       "cssVariables": []
     },
     "NavigationSuiteHeader": {
       "name": "NavigationSuiteHeader",
       "summary": "The rail's header (Compose's `primaryActionContent`): the menu button and the `Fab`, one below the other with 4 between them and 40 to the destinations, like `NavigationRailHeader`.",
-      "description": "The rail's header (Compose's `primaryActionContent`): the menu button and the `Fab`, one below\nthe other with 4 between them and 40 to the destinations, like `NavigationRailHeader`. It is not\nshown in the bar (Compose does not put it in the bar either): if the action must always be\navailable, the app also places it outside the bar.",
+      "description": "The rail's header (Compose's `primaryActionContent`): the menu button and the `Fab`, one below\nthe other with 4 between them and 40 to the destinations, like `NavigationRailHeader`. It is not\nshown in the bar: there, Compose puts the primary action above the bar, which is\n`NavigationSuiteBarFab`.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/NavigationSuite/NavigationSuite.tsx",
@@ -5248,7 +5327,7 @@
     "ListItem": {
       "name": "ListItem",
       "summary": "List item (`<li>`).",
-      "description": "List item (`<li>`). It takes the parts as children, in this order: `ListItemLeading`,\n`ListItemOverline`, `ListItemHeadline`, `ListItemSupporting` and `ListItemTrailing` (all optional\nexcept the headline). The height comes from the content: at least 52 with one line, 64 with two\nand 80 with three (kit).\n\nInteractive in three ways, one per item:\n- **Link or button**: `ListItemAction` inside the headline; it covers the whole item. With\n  `current`, the open item (for example in the detail pane) looks selected.\n- **Selection**: a `Checkbox`, `RadioButton` or `Switch` as a child, with the text inside it; the\n  whole row activates it and the text is its name. When checked (checkbox or radio), the item\n  looks selected.\n- **Accordion**: `ListItemDetails` with `ListItemSummary`.\n\nThe selected and disabled states come from those controls (`aria-current`, `:checked`,\n`disabled`), not from props of the item: a content item is neither selected nor disabled.\n\n**Dragged:** matekit does not reorder items, but it draws the state. While your app drags an\nitem (with its own drag and drop and keyboard reordering), set `data-dragged` on it: it takes\nCompose's reorder look (`tertiary-container` with `on-tertiary-container` content, 16 px corners,\nelevation level 4, a 16 % state layer), over the selected look. Announce the moves yourself, for\nexample in a live region.",
+      "description": "List item (`<li>`). It takes the parts as children, in this order: `ListItemLeading`,\n`ListItemOverline`, `ListItemHeadline`, `ListItemSupporting` and `ListItemTrailing` (all optional\nexcept the headline). The height comes from the content: at least 52 with one line, 64 with two\nand 80 with three (kit).\n\nInteractive in three ways, one per item:\n- **Link or button**: `ListItemAction` inside the headline; it covers the whole item. With\n  `current`, the open item (for example in the detail pane) looks selected.\n- **Selection**: a `Checkbox`, `RadioButton` or `Switch` as a child, with the text inside it; the\n  whole row activates it and the text is its name. When checked (checkbox or radio), the item\n  looks selected.\n- **Accordion**: `ListItemDetails` with `ListItemSummary`.\n\n**Multi-selection of links** (an inbox): a `ListItemCheckbox` (or a `Checkbox`) inside\n`ListItemLeading` selects the item while its `ListItemAction` still opens it; checked, the item\nlooks selected. See `ListItemCheckbox`.\n\nThe selected and disabled states come from those controls (`aria-current`, `:checked`,\n`disabled`), not from props of the item: a content item is neither selected nor disabled, and a\nscreen reader learns that an item is selected from its checked checkbox (a list item has no\n`aria-selected`).\n\n**Dragged:** matekit does not reorder items, but it draws the state. While your app drags an\nitem (with its own drag and drop and keyboard reordering), set `data-dragged` on it: it takes\nCompose's reorder look (`tertiary-container` with `on-tertiary-container` content, 16 px corners,\nelevation level 4, a 16 % state layer), over the selected look. Announce the moves yourself, for\nexample in a live region.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/List/List.tsx",
@@ -5363,6 +5442,55 @@
         }
       ],
       "inherits": null,
+      "cssVariables": []
+    },
+    "ListItemCheckbox": {
+      "name": "ListItemCheckbox",
+      "summary": "A checkbox drawn as the item's leading content, for selecting several items whose row is a link (Reply's avatar that turns into a check).",
+      "description": "A checkbox drawn as the item's leading content, for selecting several items whose row is a link\n(Reply's avatar that turns into a check). It goes inside `ListItemLeading` (`avatar`, `image` or\n`icon`): unchecked it shows its children; checked, a `primary` circle with a 20 px check in\n`on-primary`, and the whole item looks selected (the kit's `secondary-container`). The item's\n`ListItemAction` still covers the rest of the row.\n\nIt is a native `<input type=\"checkbox\">` over the leading content (at least 40 × 40), so Space,\nforms and screen readers work with no extra code; name it per item, since the avatar is not read.\n`className` and `style` go to the container; the other props, to the `<input>`.\n\n```tsx\n<ListItem>\n  <ListItemLeading variant=\"avatar\">\n    <ListItemCheckbox label={`Select \"${subject}\"`} checked={selected} onChange={() => toggle(id)}>\n      <img src={photo} alt=\"\" />\n    </ListItemCheckbox>\n  </ListItemLeading>\n  <ListItemHeadline><ListItemAction href={`/inbox/${id}`}>{subject}</ListItemAction></ListItemHeadline>\n</ListItem>\n```\n\nTo tell how many are selected, show it as text (a live `role=\"status\"` with \"2 selected\").",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/List/List.tsx",
+      "element": "input",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name as text (becomes `aria-label`)."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What the leading content shows while unchecked: initials, an `<img>` or an icon. Decorative\n(hidden from screen readers): the checkbox is named by `label`."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
+          "required": false,
+          "description": "Ref to the native `<input>`."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": {
+        "element": "input",
+        "attributes": "InputHTMLAttributes",
+        "omit": [
+          "type"
+        ]
+      },
       "cssVariables": []
     },
     "ListItemDetails": {
@@ -5901,7 +6029,7 @@
     "SnackbarHost": {
       "name": "SnackbarHost",
       "summary": "Shows the snackbars of a queue, one at a time, in the top layer (Popover), at the bottom of the window.",
-      "description": "Shows the snackbars of a queue, one at a time, in the top layer (Popover), at the bottom of the\nwindow. Mount it once (for example in the layout, wrapping the app); the components inside show\nmessages with `useSnackbar().show(…)`, which returns a promise with the result.\n\n```tsx\n<SnackbarHost>\n  <App />\n</SnackbarHost>\n```\n\n- **Announcement:** a live region (`role=\"status\"`) that always exists in the host receives the\n  text when the snackbar appears, so it is announced once in every screen reader.\n- **Focus:** it doesn't move when the snackbar appears. F6 moves focus to the action (or the close\n  button) and F6 again moves it back; Tab also reaches it, because the snackbar sits in document\n  order where the host is. When it goes away with focus inside, focus returns to where it was.\n- **Timer:** pauses with the pointer over it, focus inside it or the tab hidden. Escape dismisses\n  it when focus is inside.\n- **Position:** `--mk-snackbar-offset` raises it (for example, by the height of a NavigationBar\n  or a FAB).",
+      "description": "Shows the snackbars of a queue, one at a time, in the top layer (Popover), at the bottom of the\nwindow. Mount it once (for example in the layout, wrapping the app); the components inside show\nmessages with `useSnackbar().show(…)`, which returns a promise with the result.\n\n```tsx\n<SnackbarHost>\n  <App />\n</SnackbarHost>\n```\n\n- **Announcement:** a live region (`role=\"status\"`) that always exists in the host receives the\n  text when the snackbar appears, so it is announced once in every screen reader.\n- **Focus:** it doesn't move when the snackbar appears. F6 moves focus to the action (or the close\n  button) and F6 again moves it back; Tab also reaches it, because the snackbar sits in document\n  order where the host is. When it goes away with focus inside, focus returns to where it was.\n- **Timer:** pauses with the pointer over it, focus inside it or the tab hidden. Escape dismisses\n  it when focus is inside.\n- **Position:** 12 px above the bottom of the window. With a `NavigationSuite` shown as a bar, above\n  the bar and its `NavigationSuiteBarFab` (it reads `--mk-navigation-suite-bottom-inset`), as in\n  Compose's `Scaffold`: the FAB does not move. `--mk-snackbar-offset` replaces that offset (for\n  example, by the height of a `NavigationBar` or a FAB placed by the app).",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Snackbar/SnackbarHost.tsx",
@@ -5953,7 +6081,7 @@
       "cssVariables": [
         {
           "name": "--mk-snackbar-offset",
-          "description": "**Position:** `--mk-snackbar-offset` raises it (for example, by the height of a NavigationBar or a FAB)."
+          "description": "`--mk-snackbar-offset` replaces that offset (for example, by the height of a `NavigationBar` or a FAB placed by the app)."
         }
       ]
     },
@@ -8293,6 +8421,14 @@
     "0044": {
       "file": "0044-paquete-publicado-tsc-por-archivo-css-unido-por-vite-y-prueba-de-humo.md",
       "title": "Paquete publicado: módulos compilados archivo por archivo con `tsc`, hojas unidas por Vite, `exports` acotado y una prueba de humo del tarball"
+    },
+    "0045": {
+      "file": "0045-lo-que-flota-con-la-navigation-suite-forma-en-root-fab-de-la-barra-y-snackbar-encima.md",
+      "title": "Lo que flota con la `NavigationSuite`: su forma resuelta en `:root`, el FAB de la barra como parte y el snackbar por encima de los dos"
+    },
+    "0046": {
+      "file": "0046-visually-hidden-componente-con-render-y-revelar-al-enfocar-a-pedido.md",
+      "title": "`VisuallyHidden` como componente universal con `render`, y mostrar al enfocar solo a pedido"
     }
   }
 }

@@ -5,6 +5,45 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.2.0] - Unreleased
+
+API additions found by building an app with 0.1.1 (a port of Compose's Reply). One behavior change, listed
+under Changed: snackbars now rise above a `NavigationSuite` bar by themselves.
+
+### Added
+
+- **`ListItemCheckbox`: select list items whose row is a link.** Inside `ListItemLeading`, a native
+  checkbox drawn as the leading content (initials, a photo or an icon) that turns into a check when
+  checked, like Reply's avatar; the item's `ListItemAction` still opens it. A checked item takes the
+  kit's selected look (`secondary-container`, 16 px corners). It needs a name per item (`label`,
+  `aria-label` or `aria-labelledby`). A plain `Checkbox` in `ListItemLeading` also selects the item.
+  There is no `selected` prop and no `aria-selected`: a list item cannot carry it, and screen readers
+  learn the state from the checked checkbox.
+- **`NavigationSuite labels="hidden"`** (type `NavigationSuiteLabels`): icons only, like
+  `NavigationRail collapsedLabels="hidden"`. The rail draws a 56 × 56 indicator and the bar the 56 × 32
+  one centered, also in a short window. Each `NavigationSuiteItemLabel` stays in the page as the
+  destination's accessible name.
+- **`NavigationSuiteBarFab`:** the screen's FAB while the suite is a bar, 16 px above it at the end
+  (Compose's `primaryActionContent`); hidden as a rail, where `NavigationSuiteHeader` holds it.
+- **The suite's resolved form in CSS, without repeating its media query.** While a `NavigationSuite` is on
+  the page, `:root` has `--mk-navigation-suite-layout` (`bar` or `rail`) and
+  `--mk-navigation-suite-bottom-inset` (64 px for the bar, plus the `NavigationSuiteBarFab` and its 16 px
+  gap; `0px` as a rail). Use them with `calc()` or a style query:
+  `@container style(--mk-navigation-suite-layout: bar) { … }`.
+- **`VisuallyHidden`:** content that screen readers read but that is not shown (a heading when a search bar
+  replaces the title, the rest of a short link's name). A `<span>` by default, any element with `render`;
+  `revealOnFocus` shows a skip link while it has focus.
+
+### Changed
+
+- **Snackbars rise above a `NavigationSuite` bar and its `NavigationSuiteBarFab`.** Without
+  `--mk-snackbar-offset`, the `SnackbarHost` snackbar now sits 12 px above the bar (or above the bar's
+  FAB, which does not move, as in Compose's `Scaffold`) instead of covering them. If you set
+  `--mk-snackbar-offset` to the bar's height under the suite's media query, you can remove that rule; if
+  you set it unconditionally, it still wins.
+- `NavigationSuiteHeader` JSDoc no longer says Compose leaves the primary action out of the bar: it puts it
+  above the bar, which is `NavigationSuiteBarFab`.
+
 ## [0.1.1] - Unreleased
 
 Fixes for four problems found by building an app with 0.1.0 and testing it on a phone. No API changes.

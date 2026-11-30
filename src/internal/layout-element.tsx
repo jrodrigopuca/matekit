@@ -44,14 +44,15 @@ export interface LayoutElementProps extends HTMLAttributes<HTMLElement> {
 // style: estilo del componente (ya combinado con el `style` del uso), o undefined.
 // props: el resto de las props (incluidas `render` y `ref`) y los atributos `data-*` que
 //   agregue el componente.
-// tag: el elemento sin `render`: `div` (Stack y Group) o `header` (TopAppBar).
+// tag: el elemento sin `render`: `div` (Stack y Group), `header` (TopAppBar) o `span`
+//   (VisuallyHidden, que vale dentro de un texto).
 export function layoutElement(
   name: string,
   className: string,
   style: CSSProperties | undefined,
   props: Omit<LayoutElementProps, 'className' | 'style'> & Record<`data-${string}`, string | undefined>,
   children: ReactNode,
-  tag: 'div' | 'header' = 'div',
+  tag: 'div' | 'header' | 'span' = 'div',
 ): ReactElement {
   const { render, ...rest } = props
   if (render === undefined) {

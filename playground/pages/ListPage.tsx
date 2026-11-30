@@ -259,6 +259,7 @@ export const listDoc: ComponentDoc = {
     'List',
     'ListItem',
     'ListItemLeading',
+    'ListItemCheckbox',
     'ListItemOverline',
     'ListItemHeadline',
     'ListItemAction',
@@ -304,7 +305,7 @@ export const listDoc: ComponentDoc = {
           name: 'ListItem',
           required: true,
           children: [
-            { name: 'ListItemLeading', note: 'icon, avatar, image, video' },
+            { name: 'ListItemLeading', note: 'icon, avatar, image, video', children: [{ name: 'ListItemCheckbox', note: 'selects a link row' }] },
             { name: 'ListItemOverline' },
             { name: 'ListItemHeadline', required: true, children: [{ name: 'ListItemAction', note: 'link or button' }] },
             { name: 'ListItemSupporting', note: 'truncated to 2 lines' },
@@ -323,7 +324,9 @@ export const listDoc: ComponentDoc = {
         <p>
           Each item is interactive in one way at most: a <code>ListItemAction</code> inside the headline (it covers the item),
           a <code>Checkbox</code>, <code>RadioButton</code> or <code>Switch</code> wrapping the item's text (the control goes
-          at the end and its label covers the row), or a <code>ListItemDetails</code>. Never one inside another.
+          at the end and its label covers the row), or a <code>ListItemDetails</code>. Never one inside another. The one
+          extra control a link row takes is a checkbox in the leading slot, to select it (an inbox): a{' '}
+          <code>ListItemCheckbox</code> or a <code>Checkbox</code>.
         </p>
         <p>
           The text parts are <code>&lt;span&gt;</code>, so they are valid inside a <code>&lt;label&gt;</code> and a{' '}
@@ -338,6 +341,17 @@ export const listDoc: ComponentDoc = {
     { id: 'content', title: 'Content', description: <p>A list that is only content; <code>dividers</code> draws a line between items (standard list only).</p>, file: ex.Content! },
     { id: 'actions', title: 'Buttons and secondary actions', file: ex.Actions! },
     { id: 'selection', title: 'Selection', description: <p>The segmented list separates the items into blocks 2 px apart.</p>, file: ex.Selection! },
+    {
+      id: 'multi-select',
+      title: 'Selecting rows that are links',
+      description: (
+        <p>
+          A <code>ListItemCheckbox</code> in the leading slot selects the item while its <code>ListItemAction</code> still
+          opens it: the avatar turns into a check and the row takes the selected look.
+        </p>
+      ),
+      file: ex.MultiSelect!,
+    },
     { id: 'radios', title: 'Radios', file: ex.Radios! },
     { id: 'accordion', title: 'Accordion', description: <p>Enter and Space open and close an item.</p>, file: ex.Accordion! },
     {
@@ -359,7 +373,7 @@ export const listDoc: ComponentDoc = {
       rows: [
         { keys: ['Tab'], actions: ['Moves through each action and control: the item\'s link or button, a trailing IconButton, a checkbox or switch, a summary'] },
         { keys: ['Enter'], actions: ['Follows a link, activates a button, opens or closes an accordion item'] },
-        { keys: ['Space'], actions: ['Activates a button, toggles a checkbox or switch, opens or closes an accordion item'] },
+        { keys: ['Space'], actions: ['Activates a button, toggles a checkbox (also a ListItemCheckbox) or switch, opens or closes an accordion item'] },
         { keys: ['↑', '↓'], actions: ['Inside a RadioGroup, moves to the previous or next radio and checks it'] },
       ],
     },
@@ -385,6 +399,17 @@ export const listDoc: ComponentDoc = {
       },
       { title: 'Avatars', body: <>Initials in an avatar repeat the name next to them: mark them <code>aria-hidden</code>.</> },
       {
+        title: 'Selected rows',
+        body: (
+          <>
+            A list item has no <code>aria-selected</code> (only options, rows, grid cells and tabs do), and turning the list
+            into a listbox would make each link inert. A screen reader learns that a row is selected from its checked{' '}
+            <code>ListItemCheckbox</code>, named per row (<code>label={'{`Select "${subject}"`}'}</code>); show the count as
+            text in a <code>role="status"</code>.
+          </>
+        ),
+      },
+      {
         title: 'Reordering',
         body: (
           <>
@@ -402,6 +427,7 @@ export const listDoc: ComponentDoc = {
     { text: 'Semantics by case (content, links or buttons with an extended area, selection with the control wrapping the text, accordion with details), phrasing parts and states derived from the controls.', adrs: [18] },
     { text: 'The item action extends its area like the card\'s primary action, and the items adapt to the list\'s own width with container queries.', adrs: [15] },
     { text: 'The segmented list is built on Group, which gives each item its corners by position.', adrs: [17] },
+    { text: 'Multi-selection of link rows with a checkbox in the leading slot (Reply\'s avatar), no aria-selected and no selected prop.', adrs: [18] },
     { text: <>The action is an <code>&lt;a&gt;</code>, a <code>&lt;button&gt;</code> or your router's link through <code>render</code>.</>, adrs: [10, 20] },
   ],
   testBench: TestBench,

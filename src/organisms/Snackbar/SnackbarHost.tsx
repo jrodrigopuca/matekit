@@ -98,8 +98,10 @@ const holds = (el: HTMLElement | null, node: EventTarget | Node | null) =>
  *   order where the host is. When it goes away with focus inside, focus returns to where it was.
  * - **Timer:** pauses with the pointer over it, focus inside it or the tab hidden. Escape dismisses
  *   it when focus is inside.
- * - **Position:** `--mk-snackbar-offset` raises it (for example, by the height of a NavigationBar
- *   or a FAB).
+ * - **Position:** 12 px above the bottom of the window. With a `NavigationSuite` shown as a bar, above
+ *   the bar and its `NavigationSuiteBarFab` (it reads `--mk-navigation-suite-bottom-inset`), as in
+ *   Compose's `Scaffold`: the FAB does not move. `--mk-snackbar-offset` replaces that offset (for
+ *   example, by the height of a `NavigationBar` or a FAB placed by the app).
  */
 export function SnackbarHost({
   queue: given,

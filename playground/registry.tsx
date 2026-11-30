@@ -25,6 +25,7 @@ import { FabMenuPage, fabMenuDoc } from './pages/FabMenuPage.tsx'
 import { IconButtonPage, iconButtonDoc } from './pages/IconButtonPage.tsx'
 import { IconsPage, iconsDoc } from './pages/IconsPage.tsx'
 import { InteractivePage, interactiveDoc } from './pages/InteractivePage.tsx'
+import { VisuallyHiddenPage, visuallyHiddenDoc } from './pages/VisuallyHiddenPage.tsx'
 import { LayoutPage, layoutDoc } from './pages/LayoutPage.tsx'
 import { ListPage, listDoc } from './pages/ListPage.tsx'
 import { LoadingIndicatorPage, loadingIndicatorDoc } from './pages/LoadingIndicatorPage.tsx'
@@ -106,6 +107,7 @@ export const PAGES: PageEntry[] = [
   component('shapes', 'Shapes', 'foundations', ShapesPage, shapesDoc, ['SHAPES', 'avatar', 'mask', 'expressive shapes', 'shapes.css']),
   component('icons', 'Icons', 'foundations', IconsPage, iconsDoc, ['ICONS', 'material symbols', 'svg', 'filled']),
   component('interactive', 'Interactive', 'foundations', InteractivePage, interactiveDoc, ['link', 'render', 'router', 'StateLayer', 'Ripple', 'FocusRing', 'custom control']),
+  component('visually-hidden', 'VisuallyHidden', 'foundations', VisuallyHiddenPage, visuallyHiddenDoc, ['screen reader only', 'sr-only', 'visually hidden', 'skip link', 'hidden heading', 'accessibility']),
 
   component('button', 'Button', 'actions', ButtonPage, buttonDoc, ['action', 'link']),
   component('icon-button', 'IconButton', 'actions', IconButtonPage, iconButtonDoc, ['icon', 'toggle', 'link']),
