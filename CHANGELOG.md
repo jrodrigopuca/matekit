@@ -5,7 +5,7 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [0.1.0] - 30/11/2027
+## [0.1.0] - 2026-11-30
 
 First public release: React 19 components for Material 3 Expressive, as an ESM package with
 TypeScript declarations, plain CSS and a self-hosted font.
