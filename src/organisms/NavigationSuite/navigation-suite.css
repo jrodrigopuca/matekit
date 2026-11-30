@@ -188,6 +188,12 @@
   .mk-navigation-suite[data-layout='none'] {
     display: none;
   }
+  /* El atributo nativo `hidden` oculta igual que layout="none", con cualquier layout: sin esta regla,
+     el display: flex de la base (0,1,0) le gana al [hidden] { display: none } del navegador (que está
+     en la hoja del agente de usuario, fuera de las capas). */
+  .mk-navigation-suite[hidden] {
+    display: none;
+  }
   @media (width < 37.5rem), (height < 30rem) {
     .mk-navigation-suite[data-layout='auto'][data-compact-layout='none'] {
       display: none;
@@ -294,6 +300,13 @@
       --mk-navigation-suite-layout: none;
       --mk-navigation-suite-bottom-inset: 0px;
     }
+  }
+  /* Con el atributo hidden, igual que layout="none" en toda ventana. `[hidden]` repetido a propósito:
+     (0,5,1) le gana a todas las anteriores (la más alta, compactLayout, es (0,4,1)) sin depender del
+     orden. */
+  :root:has(nav.mk-navigation-suite[data-layout][hidden][hidden]) {
+    --mk-navigation-suite-layout: none;
+    --mk-navigation-suite-bottom-inset: 0px;
   }
 
   /* --- Alto contraste (forced-colors) ---

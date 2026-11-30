@@ -310,3 +310,19 @@ revisa si Material publica secciones para el rail expandido.
     antes del cambio.
   - Revisit if: una app necesita la animación de Compose (`hide()`/`show()`); o el teclado en pantalla se puede
     consultar desde CSS en los tres motores (ocultar solo con el teclado abierto).
+- Actualización (2026-11-30, tanda 3 del 0.2.0, extras de la tanda 1):
+  - **`NavigationBar labels="hidden"`** (`NavigationBarLabels`: `visible` por defecto, sin atributo, o `hidden`, con
+    `data-labels`): solo iconos, por coherencia con `NavigationSuite labels="hidden"` (M5) y `NavigationRail
+    collapsedLabels="hidden"`. Mismo destino que la barra de la suite sin etiquetas: el indicador vertical de 56 × 32
+    centrado en los 64 (Compose, `ShortNavigationBarItem` con `label == null`, `NavigationItem.kt`
+    `noLabelCentered`), en las dos disposiciones (`layout="horizontal"` sin etiqueta no tiene destino horizontal). La
+    etiqueta queda en el DOM, oculta a la vista como `VisuallyHidden`, y es el nombre accesible. El kit no trae barra
+    sin etiqueta. Pruebas: 3 en `NavigationBar.test.tsx` (las 3 fallaban antes), un caso en
+    `navigation-fit.test.tsx` (1 a 8 destinos, 320 a 1300, sin desbordes) y la galería de axe.
+  - **El atributo nativo `hidden` en la `NavigationSuite`** oculta como `layout="none"`, con cualquier `layout`: el
+    `display: flex` de la base le ganaba al `[hidden] { display: none }` de la hoja del navegador (que está fuera de
+    las capas y pierde contra cualquier regla de autor), así que la suite seguía a la vista y su forma en `:root`.
+    Ahora `.mk-navigation-suite[hidden] { display: none }`, `:root` con `none` y `0px` (ADR-0045) y el
+    `PaneScaffold` como sin suite. 4 pruebas en `NavigationSuiteHidden.test.tsx` (`auto` a 400 y 900, `bar`, `rail`;
+    fallaban las 4). El mismo problema existe en cualquier componente de matekit que fije `display` en su raíz (casi
+    todos); no se generaliza acá.

@@ -272,7 +272,8 @@ export const navigationSuiteDoc: ComponentDoc = {
         <p>
           <code>compactLayout="none"</code> hides the suite only where <code>layout="auto"</code> would show the bar
           (under 600 px wide or 480 px tall), for a screen that needs the whole height on a phone; <code>layout="none"</code>{' '}
-          hides it in every window, like Compose's <code>NavigationSuiteType.None</code>. Hidden, <code>:root</code> has{' '}
+          hides it in every window, like Compose's <code>NavigationSuiteType.None</code>; the native{' '}
+          <code>hidden</code> attribute does the same with any <code>layout</code>. Hidden, <code>:root</code> has{' '}
           <code>--mk-navigation-suite-layout: none</code> and a bottom inset of <code>0px</code>, and a PaneScaffold gives
           the bottom safe area back to its panes.
         </p>

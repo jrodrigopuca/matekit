@@ -187,3 +187,38 @@ describe('compactLayout="none": sin barra en una ventana compacta, rail en las d
     expect(renderToString(<Suite />)).not.toContain('data-compact-layout')
   })
 })
+
+// El atributo nativo `hidden` (hallado en la tanda 1, extra de la tanda 3): `display: flex` de la base le
+// ganaba a `[hidden] { display: none }` del navegador y la suite seguía a la vista, con su forma en :root.
+// Ahora oculta como `layout="none"`, con cualquier `layout` y en toda ventana.
+describe('atributo hidden: oculta como layout="none"', () => {
+  for (const [width, height, layout] of [
+    [400, 800, 'auto'],
+    [900, 800, 'auto'],
+    [400, 800, 'bar'],
+    [1300, 900, 'rail'],
+  ] as const) {
+    test(`${width} × ${height}, layout="${layout}": oculta, :root con none y 0px, y el panel como sin suite`, async () => {
+      await viewport(width, height)
+      const alone = await paneWithoutSuite()
+      const c = await render(
+        <App>
+          <NavigationSuite aria-label="Main" layout={layout} hidden>
+            <NavigationSuiteBarFab>
+              <Fab label="Compose" className="bar-fab"><EditIcon /></Fab>
+            </NavigationSuiteBarFab>
+            <NavigationSuiteItem href="#a" current>
+              <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
+              <NavigationSuiteItemLabel>Inbox</NavigationSuiteItemLabel>
+            </NavigationSuiteItem>
+          </NavigationSuite>
+        </App>,
+      )
+      await expectHidden(c)
+      const main = rect(q(c, '.main'))
+      expect(main.left).toBeCloseTo(alone.left, 1)
+      expect(main.right).toBeCloseTo(alone.right, 1)
+      expect(main.bottom).toBeCloseTo(alone.bottom, 1)
+    })
+  }
+})

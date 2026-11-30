@@ -277,22 +277,23 @@
       grid-row: 2;
     }
   }
-  /* Junto al rail, los paneles se pegan a él (kit), y el rail ya toma la zona segura del costado. */
-  .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='rail']) {
+  /* Junto al rail, los paneles se pegan a él (kit), y el rail ya toma la zona segura del costado. Una
+     suite con el atributo hidden no cuenta (como layout="none"). */
+  .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='rail']:not([hidden])) {
     --_lead: 0px;
   }
   @media (width >= 37.5rem) and (height >= 30rem) {
-    .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='auto']) {
+    .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='auto']:not([hidden])) {
       --_lead: 0px;
     }
   }
   /* Sobre la barra, los paneles no tocan el borde de abajo: la zona segura es de la barra. */
-  .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='bar']) {
+  .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='bar']:not([hidden])) {
     --_bottom: 0px;
   }
   @media (width < 37.5rem), (height < 30rem) {
     /* Sin la barra (compactLayout="none", M16), la zona segura de abajo vuelve a los paneles. */
-    .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='auto']:not([data-compact-layout='none'])) {
+    .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='auto']:not([data-compact-layout='none'], [hidden])) {
       --_bottom: 0px;
     }
   }

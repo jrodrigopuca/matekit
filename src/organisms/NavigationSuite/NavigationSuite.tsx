@@ -37,7 +37,8 @@ import { warnTooManyDestinations } from '../../internal/navigation-count.ts'
  * `bar` always uses the bar (vertical destinations at compact width, horizontal from 600) and
  * `rail` the collapsed rail, in any window. `none` shows nothing in any window (Compose's
  * `NavigationSuiteType.None`): a full-screen task. To hide it only where it would be a bar, use
- * `compactLayout="none"` with `auto`.
+ * `compactLayout="none"` with `auto`. The native `hidden` attribute hides it the same way as `none`,
+ * with any `layout`.
  */
 export type NavigationSuiteLayout = 'auto' | 'bar' | 'rail' | 'none'
 
