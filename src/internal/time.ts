@@ -1,6 +1,6 @@
-// Ayudas de hora compartidas por los modos del time picker (ítem 28b, ADR-0042): hoy la entrada por
-// teclado (TimeInput); después la rueda (TimeScroll sobre ScrollField), que usa el mismo valor, el
-// mismo ciclo de 12 o 24 horas y las mismas etiquetas AM/PM. Universal: sin React ni `window` al
+// Ayudas de hora compartidas por los modos del time picker (ítem 28b, ADR-0042 y ADR-0043): la entrada
+// por teclado (TimeInput) y la rueda (TimeScroll sobre ScrollField), con el mismo valor, el mismo ciclo
+// de 12 o 24 horas y las mismas etiquetas AM/PM. Universal: sin React ni `window` al
 // cargar (Intl se llama recién al pedir un dato, y se guarda por idioma).
 //
 // El valor es el de `<input type="time">` sin segundos: "HH:mm" en 24 horas, con ceros a la

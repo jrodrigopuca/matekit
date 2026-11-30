@@ -25,4 +25,5 @@ export const es: MatekitStrings = {
   snackbar: { closeLabel: 'Cerrar' },
   splitButton: { label: 'Más opciones' },
   timeInput: { hourLabel: 'Hora', minuteLabel: 'Minuto', periodLabel: 'a. m. o p. m.', amLabel: 'a. m.', pmLabel: 'p. m.' },
+  timeScroll: { hourLabel: 'Hora', minuteLabel: 'Minuto', periodLabel: 'a. m. o p. m.', amLabel: 'a. m.', pmLabel: 'p. m.' },
 }

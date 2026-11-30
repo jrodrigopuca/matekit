@@ -30,7 +30,7 @@ way around.
 
 | Code | Kind | Components |
 |---|---|---|
-| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, Select, TimeInput, SideSheet, BottomSheet, ModalNavigationRail, NavigationRail, RichTooltip, RangeSlider and ButtonGroup |
+| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, Select, TimeInput, TimeScroll, SideSheet, BottomSheet, ModalNavigationRail, NavigationRail, RichTooltip, RangeSlider and ButtonGroup |
 | [`MK_RENDER_NOT_ELEMENT`](#mk_render_not_element) | error | every component with `render` |
 | [`MK_TRIGGER_NOT_ELEMENT`](#mk_trigger_not_element) | error | Tooltip, RichTooltipTrigger, MenuTrigger |
 | [`MK_TOOLTIP_NO_TEXT`](#mk_tooltip_no_text) | error | Tooltip |
@@ -47,7 +47,7 @@ way around.
 | [`MK_TAB_LABEL_TRUNCATED`](#mk_tab_label_truncated) | warning | TabList, TabNav (`layout="fixed"`) |
 | [`MK_OPTION_TEXT_UNRESOLVED`](#mk_option_text_unresolved) | warning | Select |
 | [`MK_MENU_ITEM_OUTSIDE_GROUP`](#mk_menu_item_outside_group) | warning | MenuContent |
-| [`MK_TIME_VALUE_INVALID`](#mk_time_value_invalid) | warning | TimeInput |
+| [`MK_TIME_VALUE_INVALID`](#mk_time_value_invalid) | warning | TimeInput, TimeScroll |
 
 ## MK_PART_OUTSIDE_PARENT
 
@@ -55,7 +55,7 @@ way around.
 - **Components:** the parts that read their component state from context: `DialogHeadline` and
   `DialogSupporting` (Dialog); `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup` and `MenuSub` (Menu), `MenuSub` (outside a `MenuContent` or `MenuSubContent`), `MenuGroupLabel` (outside a `MenuGroup`), `MenuItemSupporting` (outside a `MenuItem`), and `MenuSubTrigger` and `MenuSubContent` (outside a `MenuSub`; inside a `MenuSubContent`, a nested trigger needs its own `MenuSub`); `TabList`, `Tab` and
   `TabPanel` (Tabs); `TextFieldInput`, `TextFieldLabel` and `TextFieldSupporting` (TextField);
-  `SearchBar`, `SearchView` and `SearchSuggestion` (Search), `SearchSuggestionGroupLabel` (outside a `SearchSuggestionGroup`); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select), `SelectGroupLabel` (outside a `SelectGroup`); `TimeInputLabel` and `TimeInputSupporting` (TimeInput); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`; `NavigationRailSectionLabel` (outside a `NavigationRailSection`);
+  `SearchBar`, `SearchView` and `SearchSuggestion` (Search), `SearchSuggestionGroupLabel` (outside a `SearchSuggestionGroup`); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select), `SelectGroupLabel` (outside a `SelectGroup`); `TimeInputLabel` and `TimeInputSupporting` (TimeInput); `TimeScrollLabel` and `TimeScrollSupporting` (TimeScroll); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`; `NavigationRailSectionLabel` (outside a `NavigationRailSection`);
   `BottomSheetTitle` and `BottomSheetHandle`; `RichTooltipTrigger`, `RichTooltipContent`,
   `RichTooltipSubhead`, `RichTooltipSupporting` and `RichTooltipActions`; `RangeSliderStart` and
   `RangeSliderEnd`; `ButtonGroupItem` and `ButtonGroupIconItem`.
@@ -531,17 +531,17 @@ queue.show({ message: 'Saved', duration: 'short' })
 
 ## MK_TIME_VALUE_INVALID
 
-- **Kind:** warning (development only, once per mounted time input).
-- **Components:** `TimeInput`.
+- **Kind:** warning (development only, once per mounted time input or time scroll).
+- **Components:** `TimeInput` and `TimeScroll` (they share the value).
 - **Details:** `value`, the text that was passed.
-- **Cause:** the `value` (or `defaultValue`) of a `TimeInput` is the value of a native
+- **Cause:** the `value` (or `defaultValue`) of a `TimeInput` or `TimeScroll` is the value of a native
   `<input type="time">` without seconds: `"HH:mm"` on the 24-hour clock, with two-digit hours and
   minutes, or `''` for no time. The text passed is something else (`"7:05"`, `"19:30:00"`, `"7 PM"`,
-  `"24:00"`), so the fields show no time and the form submits an empty value.
+  `"24:00"`), so the fields (or wheels) show no time and the form submits an empty value.
 - **Fix:** pass the time as `"HH:mm"` (`value="07:05"`, `value="19:30"`), whatever the `hourCycle`:
   the 12-hour clock is only how it is shown. Build it with `` `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}` ``
   or take it from a native `<input type="time">`.
-- **Related:** [ADR-0042](adr/0042-time-picker-entrada-por-teclado-valor-hh-mm-spinbuttons-de-texto-e-input-oculto.md) and the JSDoc of `value`.
+- **Related:** [ADR-0042](adr/0042-time-picker-entrada-por-teclado-valor-hh-mm-spinbuttons-de-texto-e-input-oculto.md), [ADR-0043](adr/0043-time-picker-rueda-scrollfield-spinbutton-con-scroll-snapping-y-timescroll-con-el-valor-de-timeinput.md) and the JSDoc of `value`.
 
 ```tsx
 // Warns: [matekit] TimeInput: the value is not a time on the 24-hour clock in "HH:mm" format, … (MK_TIME_VALUE_INVALID)

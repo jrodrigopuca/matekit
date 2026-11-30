@@ -1473,10 +1473,75 @@ para el teclado.
   matekit no deja escribir un número fuera de rango (empieza de nuevo con la tecla, como React Aria), así que no
   hay ese error. El estado `error` es de la app.
 - **Botón de modo** (`modeToggleButton`, el icono `schedule` del kit): se omite hasta que exista otro modo (la
-  rueda).
-- Rueda (`TimeScroll` sobre `ScrollField`, commits `4f86826719` y `ab1c0f3800`): leída solo para la forma de la
-  API (mismo estado, `itemCount` 12 o 24, el índice de la hora en 12 horas como `(hour % 12) − 1`); se
-  implementa en la fase 2.
+  rueda). Con la rueda (fase 2) lo compone la app: ver § Time picker, rueda.
+- Rueda (`TimeScroll` sobre `ScrollField`, commits `4f86826719` y `ab1c0f3800`): leída en la fase 1 solo para la
+  forma de la API; implementada en la fase 2 (abajo).
+
+## Time picker, rueda (`ScrollField` y `TimeScroll`)
+
+Leído el 2026-11-30 (ítem 28b, fase 2; ADR-0043). El kit no tiene la rueda (solo `Dial picker` y `Keyboard
+picker`, revisado el 2026-11-29 y el 2026-11-30): la fuente es Compose. `ScrollField.kt` en su último cambio,
+`a7db202ce7` del 2026-10-23 ("Reduce item gap to 16dp and default height to 120dp"); historia desde
+`4f86826719` (2026-04-10, el componente) y `ab1c0f3800` (2026-06-30, la variante de rueda del `TimePicker`), con
+`5be5282a83` (accesibilidad), `143f42f284` (semántica), `125e367ae7` (deshabilitado), `56216725c9` y
+`bd41a9e8d5` (foco con la forma), `7514c1785d` (sin indicación en los números). `TimePicker.kt`
+(`TimeScrollImpl`, `VerticalPeriodToggle`, constantes `Vibrant*`) y `TimePickerDialog.kt`
+(`ScrollDisplayModeToggle`, `TimePickerDisplayMode.Scroll`) en `5e7904ae97`; muestra
+`VibrantTimePickerScrollSample` en `samples/TimePickerSamples.kt`; textos de `strings.xml`.
+
+### Datos (el kit no los trae)
+
+- **ScrollField:** contenedor `ScrollFieldHeight` 120 (el ancho lo pone quien la usa: 100 en `TimeScroll`), forma
+  `ShapeDefaults.Large` (16), `surfaceContainerLowest`; cada número en un lugar de 52 (`ItemHeight`, "16dp
+  visual gap") con `SnapPosition.Center`; el número sin elegir en `displayMedium` `outline`, el elegido en
+  `displayLargeEmphasized` `onSurface`, con `lerp` del estilo y del color animado con `fastSpatialSpec`.
+  Deshabilitado: contenedor `surfaceContainerLowest` al 38 %, números `onSurface` al 38 %. Sin degradé en los
+  bordes, sin banda de selección, sin indicación en los números (`7514c1785d`); el foco, con la forma del
+  contenedor (`ripple(focusRingShape = shape)`).
+- **Teclado:** solo flecha abajo (+1) y arriba (−1) (`onKeyEvent`, `animateScrollToPage`), con vuelta infinita.
+  **Accesibilidad:** `clearAndSetSemantics` con `contentDescription` ("Select hour", "Select minutes"),
+  `stateDescription` ("7 o'clock", "7 hours", "5 minutes"), un `progressBarRangeInfo` sobre las 100 000 páginas
+  del pager infinito y `setProgress`; el KDoc avisa que, por la vuelta infinita, la descripción es lo único que
+  dice el rango.
+- **Clic** en un número que no está en el medio: `animateScrollToOption(index)`.
+- **TimeScroll:** dos ScrollField de 100 × 120 (`VibrantTimeFieldHeight`; 136 con el botón de modo al costado,
+  `UncontainedTimeFieldHeight`, y lugares de 60), separador de 16 × 120 (`VibrantSeparatorWidth`) con ":" en el
+  estilo del campo (Display Large) `onSurface`, subido 4; la fila siempre de izquierda a derecha; en 12 horas la
+  hora va de 1 a 12 (índice + 1) y el período es el `VerticalPeriodToggle` vibrant: 56 × 120 a 8, dos mitades
+  separadas por 8 con forma `CornerFull` arriba y abajo, elegida `primaryContainer`/`onPrimaryContainer`, sin
+  elegir `surfaceContainerLowest`.
+- **Diálogo:** `TimePickerDialog(modeToggleButton = …)` con `TimePickerDialogDefaults.ScrollDisplayModeToggle`
+  (IconButton con `Icons.Filled.Keyboard` en modo rueda y `Icons.Filled.SwipeVertical` en modo texto, tooltip y
+  `contentDescription` "Switch to text input mode" / "Switch to scroll mode"), título "Select Time"
+  (`m3c_time_scroll_dialog_title`); la muestra cambia entre `TimeInput` y `TimeScroll` sobre el mismo
+  `TimePickerState`. Compose no tiene hápticos propios en la rueda (el `VerticalPager` no los pide); la web
+  tampoco: nada que imitar.
+
+### Diferencias y cómo se resolvieron
+
+- **Vuelta infinita** (pager de 100 000 páginas): no por ahora (decidido con el autor, plan ítem 28b; mejora de
+  prioridad baja). La rueda va de `min` a `max`; con `wrap`, el teclado da la vuelta con un salto sin animar
+  (`TimeScroll` lo usa, como los campos de TimeInput).
+- **Flechas:** Compose suma con flecha **abajo**; matekit sigue al spinbutton de APG (flecha **arriba** suma), como
+  TimeInput: el rol manda y una app que cambia de modo no cambia de teclas. Se suman Re Pág/Av Pág (2 h, 15 min),
+  Inicio, Fin y los dígitos.
+- **Rango y valor anunciados:** Compose anuncia la página del pager infinito y depende de la descripción para el
+  rango; matekit tiene rango real (`aria-valuemin`/`max`) y el valor (`aria-valuenow`), con "7 PM" en la hora de
+  12 horas como TimeInput, y nombres "Hour"/"Minute" (los de TimeInput) en lugar de "Select hour"/"Select
+  minutes".
+- **Interlineado del elegido:** el número va en un lugar de 52 con el interlineado del lugar (52) en los dos
+  estilos; el de la escala (64 en Display Large) desbordaba el lugar sin cambiar el centrado. Tamaño, peso y
+  color, los de Compose.
+- **Período:** el de TimeInput (kit: borde `Outline`, elegido `TertiaryContainer`) con el alto de la rueda (52 ×
+  120 a 12), no el vibrant de Compose (56 × 120 a 8, `PrimaryContainer`): es de la familia vibrant que ADR-0042
+  dejó fuera, y así los dos modos se ven iguales salvo los números.
+- **Números vecinos en `outline`:** sobre `surfaceContainerLowest` dan 4,46 a 4,47:1 en contraste estándar y tema
+  claro (paletas green, blue y orange; medido en `contrast.test.tsx` el 2026-11-30), por debajo de 4,5. Se sigue a
+  Compose y se miden con 3:1: no son el valor (el lector anuncia el del medio) y se ven cortados por el borde.
+  Pregunta abierta para el autor en ADR-0043 (`on-surface-variant` daría 4,5 en todas).
+- **Sin botón de modo dentro de `TimeScroll`** (la variante `toggle` "uncontained" de Compose, con lugares de 60
+  y la columna AM/PM/botón de 140): el botón lo compone la app en las acciones del `TimePickerDialog`, con los
+  iconos `keyboard` y `swipe_vertical` sumados al juego de iconos.
 
 ## No revisado
 

@@ -31,7 +31,12 @@
 @import './molecules/Slider/slider.css';
 /* Después de icon-button.css: ajusta el color de un IconButton dentro del icono final. */
 @import './molecules/TextField/text-field.css';
+/* El período de AM/PM, común a TimeInput y TimeScroll. */
+@import './internal/time-period.css';
 @import './molecules/TimeInput/time-input.css';
+@import './molecules/ScrollField/scroll-field.css';
+/* Después de scroll-field.css: el borde de error de las ruedas le gana por orden. */
+@import './molecules/TimeScroll/time-scroll.css';
 @import './molecules/Badge/badge.css';
 @import './molecules/LoadingIndicator/loading-indicator.css';
 @import './molecules/ProgressIndicator/linear-progress-indicator.css';

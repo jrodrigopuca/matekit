@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { TimeInput, TimeInputLabel, TimeInputSupporting, type TimeHourCycle } from '@matekit/react'
+import { TimeInput, TimeInputLabel, TimeInputSupporting, TimeScroll, TimeScrollLabel, TimeScrollSupporting, type TimeHourCycle } from '@matekit/react'
 import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
 import { exampleFiles } from '../site/Example.tsx'
 import { BoolKnob, EnumKnob, Knobs, TryItStage } from '../site/Knobs.tsx'
@@ -10,24 +10,27 @@ const ex = exampleFiles(
 )
 
 const CYCLES = ['12', '24'] as const
+const MODES = ['TimeInput', 'TimeScroll'] as const
 
 function TryIt() {
+  const [mode, setMode] = useState<(typeof MODES)[number]>('TimeInput')
   const [cycle, setCycle] = useState<(typeof CYCLES)[number]>('12')
   const [error, setError] = useState(false)
   const [disabled, setDisabled] = useState(false)
   const [time, setTime] = useState('07:30')
   const [log, setLog] = useState<string[]>([])
   const code = [
-    `<TimeInput value={time} onValueChange={setTime} hourCycle={${cycle}}`,
+    `<${mode} value={time} onValueChange={setTime} hourCycle={${cycle}}`,
     error && ' error',
     disabled && ' disabled',
-    '>\n  <TimeInputLabel>Alarm</TimeInputLabel>\n</TimeInput>',
+    `>\n  <${mode}Label>Alarm</${mode}Label>\n</${mode}>`,
   ]
     .filter(Boolean)
     .join('')
   return (
     <>
       <Knobs>
+        <EnumKnob label="Mode" value={mode} options={[...MODES]} onChange={setMode} />
         <EnumKnob label="hourCycle" value={cycle} options={[...CYCLES]} onChange={setCycle} />
         <BoolKnob label="Error" value={error} onChange={setError} />
         <BoolKnob label="Disabled" value={disabled} onChange={setDisabled} />
@@ -40,19 +43,35 @@ function TryIt() {
           </pre>
         }
       >
-        <TimeInput
-          value={time}
-          hourCycle={Number(cycle) as TimeHourCycle}
-          error={error}
-          disabled={disabled}
-          onValueChange={(v, e) => {
-            setTime(v)
-            setLog((l) => [`onValueChange("${v}", ${e.type})`, ...l].slice(0, 4))
-          }}
-        >
-          <TimeInputLabel>Alarm</TimeInputLabel>
-          {error && <TimeInputSupporting>Choose another time</TimeInputSupporting>}
-        </TimeInput>
+        {mode === 'TimeInput' ? (
+          <TimeInput
+            value={time}
+            hourCycle={Number(cycle) as TimeHourCycle}
+            error={error}
+            disabled={disabled}
+            onValueChange={(v, e) => {
+              setTime(v)
+              setLog((l) => [`onValueChange("${v}", ${e.type})`, ...l].slice(0, 4))
+            }}
+          >
+            <TimeInputLabel>Alarm</TimeInputLabel>
+            {error && <TimeInputSupporting>Choose another time</TimeInputSupporting>}
+          </TimeInput>
+        ) : (
+          <TimeScroll
+            value={time}
+            hourCycle={Number(cycle) as TimeHourCycle}
+            error={error}
+            disabled={disabled}
+            onValueChange={(v, e) => {
+              setTime(v)
+              setLog((l) => [`onValueChange("${v}", ${e.type})`, ...l].slice(0, 4))
+            }}
+          >
+            <TimeScrollLabel>Alarm</TimeScrollLabel>
+            {error && <TimeScrollSupporting>Choose another time</TimeScrollSupporting>}
+          </TimeScroll>
+        )}
       </TryItStage>
     </>
   )
@@ -93,23 +112,48 @@ function TestBench() {
         ))}
       </div>
 
+      <h3>Wheel states</h3>
+      <div id="pg-time-scroll-matrix" className="pg-grid" style={{ gridTemplateColumns: 'max-content repeat(2, max-content)', alignItems: 'start' }}>
+        <span />
+        <span className="pg-col-head">24 h</span>
+        <span className="pg-col-head">12 h</span>
+        {[
+          { name: 'Empty' },
+          { name: 'With a value', defaultValue: '19:05' },
+          { name: 'Error', defaultValue: '19:05', error: true },
+          { name: 'Disabled', defaultValue: '19:05', disabled: true },
+        ].map((s) => (
+          <Cell key={s.name} name={s.name}>
+            {([24, 12] as const).map((cycle) => (
+              <TimeScroll key={cycle} aria-label={`${s.name}, ${cycle} h (wheel)`} hourCycle={cycle} defaultValue={s.defaultValue} error={s.error} disabled={s.disabled}>
+                {s.error && <TimeScrollSupporting>Error message</TimeScrollSupporting>}
+              </TimeScroll>
+            ))}
+          </Cell>
+        ))}
+      </div>
+
       <h3>Right to left</h3>
       <div dir="rtl" className="pg-stage" style={{ placeItems: 'center start', padding: 24 }}>
         <TimeInput defaultValue="19:05" locale="ar-EG" hourCycle={12} hourLabel="الساعة" minuteLabel="الدقيقة">
           <TimeInputLabel>المنبه</TimeInputLabel>
         </TimeInput>
+        <TimeScroll defaultValue="19:05" locale="ar-EG" hourCycle={12} hourLabel="الساعة" minuteLabel="الدقيقة">
+          <TimeScrollLabel>المنبه</TimeScrollLabel>
+        </TimeScroll>
       </div>
     </>
   )
 }
 
 export const timePickerDoc: ComponentDoc = {
-  components: ['TimeInput', 'TimeInputLabel', 'TimeInputSupporting', 'TimePickerDialog'],
+  components: ['TimeInput', 'TimeInputLabel', 'TimeInputSupporting', 'TimeScroll', 'TimeScrollLabel', 'TimeScrollSupporting', 'ScrollField', 'TimePickerDialog'],
   summary: (
     <p>
-      Lets people enter a time with the keyboard: an hour field, a minute field and, on the 12-hour clock, an AM/PM
-      selector. Inline in a form, or in a <code>TimePickerDialog</code> with Cancel and OK. The scroll wheel comes later
-      as another mode with the same value.
+      Lets people pick a time in two modes with the same value and props: <code>TimeInput</code> types it (an hour
+      field, a minute field) and <code>TimeScroll</code> scrolls it (an hour wheel and a minute wheel); on the 12-hour
+      clock both add an AM/PM selector. Inline in a form, or in a <code>TimePickerDialog</code> with Cancel and OK and a
+      button that switches modes.
     </p>
   ),
   specUrl: 'https://m3.material.io/components/time-pickers/overview',
@@ -120,6 +164,7 @@ export const timePickerDoc: ComponentDoc = {
       'Entering a known time quickly (an alarm, a meeting, a pickup slot).',
       'A time that submits with a form as "HH:mm" and takes part in native validation.',
       'Confirming a time in a dialog, with Cancel and OK.',
+      'TimeScroll when people browse rather than type (touch screens, a time near the current one); TimeInput when they know the time.',
     ],
     instead: [
       <><a href="#select">Select</a> for a few fixed slots (09:00, 12:00, 15:00).</>,
@@ -142,6 +187,10 @@ export const timePickerDoc: ComponentDoc = {
           and placed by the component. A part outside its <code>TimeInput</code> throws <code>MK_PART_OUTSIDE_PARENT</code>.
         </p>
         <p>
+          <code>TimeScroll</code> has the same shape with <code>TimeScrollLabel</code> and <code>TimeScrollSupporting</code>;
+          its two wheels are <code>ScrollField</code>s, which also work on their own for any range of numbers.
+        </p>
+        <p>
           <code>TimePickerDialog</code> takes the <a href="#dialog">Dialog</a> parts: <code>DialogHeadline</code> (shown
           small, as the kit's "Enter time"), <code>DialogContent</code> and <code>DialogActions</code>.
         </p>
@@ -150,12 +199,17 @@ export const timePickerDoc: ComponentDoc = {
   },
   examples: [
     { id: 'hour-cycle', title: '12 and 24 hours', description: <p>The clock and the AM/PM names follow <code>hourCycle</code> and <code>locale</code>.</p>, file: ex.HourCycle!, stage: 'start' },
+    { id: 'scroll', title: 'Scroll wheel', description: <p><code>TimeScroll</code> takes the same value and props as <code>TimeInput</code>: the number that stops in the middle of a wheel is chosen.</p>, file: ex.Scroll!, stage: 'start' },
+    { id: 'scroll-hour-cycle', title: 'Wheel: 12 and 24 hours', file: ex.ScrollHourCycle!, stage: 'start' },
     { id: 'in-a-dialog', title: 'In a dialog', description: <p>The time picker dialog of Material 3: the dialog edits a draft and OK commits it.</p>, file: ex.InADialog! },
+    { id: 'dialog-with-modes', title: 'Dialog with both modes', description: <p>One draft for both modes and an icon button in the actions that switches between them, as in Compose. The app composes it: <code>TimePickerDialog</code> has no mode prop.</p>, file: ex.DialogWithModes! },
     { id: 'in-a-form', title: 'In a form', description: <p>Submitting without a time is stopped by the browser and focus returns to the hour.</p>, file: ex.InAForm!, stage: 'start' },
+    { id: 'scroll-in-a-form', title: 'Wheel in a form', file: ex.ScrollInAForm!, stage: 'start' },
     { id: 'error-and-disabled', title: 'Error and disabled', file: ex.ErrorAndDisabled!, stage: 'start' },
+    { id: 'scroll-field', title: 'ScrollField on its own', file: ex.ScrollFieldNumber!, stage: 'start' },
   ],
   tryIt: TryIt,
-  strings: ['timeInput'],
+  strings: ['timeInput', 'timeScroll'],
   accessibility: {
     keyboard: {
       columns: ['Hour or minute', 'AM/PM'],
@@ -170,11 +224,13 @@ export const timePickerDoc: ComponentDoc = {
         { keys: ['Tab'], actions: ['Hour, minute, then the chosen period', 'Moves on'] },
       ],
     },
+    // La rueda tiene su propia tabla abajo, en las notas: la tabla de teclado admite un solo juego de columnas.
     notes: [
       { title: 'Pattern', body: 'Each field is a text input with role="spinbutton" (WAI-ARIA APG), named by its visible label ("Hour", "Minute"), with aria-valuemin, aria-valuemax and aria-valuenow. The AM/PM selector is a radio group with a single Tab stop.' },
       { title: 'Name', body: 'TimeInputLabel names the group (role="group"); without it, pass aria-label. In TimePickerDialog, the DialogHeadline names the dialog.' },
       { title: 'Description and errors', body: 'TimeInputSupporting describes both fields; with error, both set aria-invalid and the text takes the error color.' },
       { title: 'Forms', body: 'A hidden native <input> carries name, required and reset: FormData gets "HH:mm" and the browser validates as with a native time field.' },
+      { title: 'Wheel (TimeScroll, ScrollField)', body: 'Each wheel is one element with role="spinbutton" and a single Tab stop, named "Hour" or "Minute", with aria-valuenow (and "7 PM" as aria-valuetext for the 12-hour hour); the list of numbers is hidden from screen readers, which announce the value, not 60 options. Arrow Up and Down add or take 1 (wrapping in TimeScroll), Page Up and Down 2 hours or 15 minutes, Home and End the first or last, digits pick a number, and A or P the period. A scroll changes the value once it stops on a number; with reduced motion, keys and clicks jump without animating.' },
       { title: 'Direction', body: 'The digits always read left to right (hour, then minute), also in right-to-left pages, like Compose and <input type="time">; the AM/PM selector follows the page direction.' },
     ],
   },
@@ -183,6 +239,7 @@ export const timePickerDoc: ComponentDoc = {
     { text: <>The value is <code>"HH:mm"</code> on the 24-hour clock, the same text as <code>&lt;input type="time"&gt;</code>, shared with the future wheel mode.</>, adrs: [42] },
     { text: 'Text fields with the spin button role, a hidden native time input for forms, and the clock and AM/PM names from Intl after hydration.', adrs: [42, 36] },
     { text: 'TimePickerDialog is a Dialog with the kit measures and the Dialog parts.', adrs: [42, 25] },
+    { text: 'The wheel is ScrollField, a spin button drawn with CSS scroll snapping; TimeScroll composes two with the TimeInput value and props, and the app composes the mode switch in the dialog.', adrs: [43, 42] },
   ],
   testBench: TestBench,
 }

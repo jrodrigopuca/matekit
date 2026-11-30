@@ -118,7 +118,7 @@ export const PAGES: PageEntry[] = [
 
   component('text-field', 'TextField', 'inputs', TextFieldPage, textFieldDoc, ['input', 'textarea', 'form', 'password', 'text input']),
   component('select', 'Select', 'inputs', SelectPage, selectDoc, ['dropdown', 'combobox', 'listbox', 'exposed dropdown menu']),
-  component('time-picker', 'Time picker', 'inputs', TimePickerPage, timePickerDoc, ['TimeInput', 'TimePickerDialog', 'time', 'clock', 'hour', 'minute', 'AM PM', 'input type time']),
+  component('time-picker', 'Time picker', 'inputs', TimePickerPage, timePickerDoc, ['TimeInput', 'TimeScroll', 'ScrollField', 'TimePickerDialog', 'time', 'clock', 'hour', 'minute', 'AM PM', 'wheel', 'scroll', 'picker', 'input type time']),
   component('checkbox', 'Checkbox', 'inputs', CheckboxPage, checkboxDoc, ['check box', 'indeterminate', 'select all', 'form']),
   component('radio-button', 'RadioButton', 'inputs', RadioButtonPage, radioButtonDoc, ['radio', 'RadioGroup', 'useRadioGroup', 'option', 'choice']),
   component('switch', 'Switch', 'inputs', SwitchPage, switchDoc, ['toggle', 'on off', 'setting']),

@@ -23,6 +23,8 @@ declare module 'vitest/browser' {
     moveTo(selector: string, x: number, y: number): Promise<void>
     /** Aprieta en el primer punto del elemento y pasa por los demás sin soltar (luego, pressUp). */
     dragThrough(selector: string, points: Array<[x: number, y: number]>): Promise<void>
+    /** Mueve el mouse al centro del elemento y gira la rueda `deltaY` píxeles (positivo: hacia abajo). */
+    wheel(selector: string, deltaY: number): Promise<void>
     /** Emula `prefers-reduced-motion: reduce` (true) o la quita (false). */
     reduceMotion(on: boolean): Promise<void>
     /** Emula el modo de alto contraste, `forced-colors: active` (true), o lo quita (false). */

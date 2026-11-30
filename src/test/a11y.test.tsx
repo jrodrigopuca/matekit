@@ -164,6 +164,10 @@ import {
   TimeInput,
   TimeInputLabel,
   TimeInputSupporting,
+  TimeScroll,
+  TimeScrollLabel,
+  TimeScrollSupporting,
+  ScrollField,
   TimePickerDialog,
   ArrowBackIcon,
   BottomSheet,
@@ -1402,6 +1406,64 @@ describe('Accesibilidad automática (axe-core): TimeInput y TimePickerDialog', (
             <DialogHeadline>Ingresá la hora</DialogHeadline>
             <DialogContent>
               <TimeInput hourCycle={12} locale="en-US" defaultValue="08:15" />
+            </DialogContent>
+            <DialogActions>
+              <Button variant="text">Cancelar</Button>
+              <Button variant="text">Aceptar</Button>
+            </DialogActions>
+          </TimePickerDialog>
+        </Themed>,
+      )
+      await expect.poll(() => (c.querySelector('dialog') as HTMLDialogElement).open).toBe(true)
+      expect(await a11yViolations(c)).toEqual([])
+    })
+  }
+})
+
+describe('Accesibilidad automática (axe-core): TimeScroll y ScrollField', () => {
+  for (const theme of THEMES) {
+    const themeName = theme === 'light' ? 'claro' : 'oscuro'
+    test(`24 y 12 horas: con valor, vacío, con foco y error, y una ScrollField sola, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          {([24, 12] as const).map((cycle) => (
+            <div key={cycle}>
+              <TimeScroll hourCycle={cycle} locale="en-US" defaultValue="19:05" name={`t${cycle}`} required>
+                <TimeScrollLabel>{`Alarma ${cycle}`}</TimeScrollLabel>
+                <TimeScrollSupporting>Suena los días hábiles</TimeScrollSupporting>
+              </TimeScroll>
+              <TimeScroll hourCycle={cycle} locale="en-US" aria-label={`Vacío ${cycle}`} />
+              <TimeScroll hourCycle={cycle} locale="en-US" defaultValue="03:00" error>
+                <TimeScrollLabel>{`Error ${cycle}`}</TimeScrollLabel>
+                <TimeScrollSupporting>Fuera de horario</TimeScrollSupporting>
+              </TimeScroll>
+            </div>
+          ))}
+          <ScrollField label="Invitados" min={1} max={12} defaultValue={2} formatValueText={(n) => `${n} invitados`} />
+        </Themed>,
+      )
+      await userEvent.tab()
+      expect(document.activeElement?.getAttribute('role')).toBe('spinbutton')
+      expect(await a11yViolations(c)).toEqual([])
+    })
+    // Deshabilitado, sin color-contrast: WCAG 1.4.3 exime el texto de un componente inactivo (como TimeInput).
+    test(`deshabilitado, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <TimeScroll hourCycle={12} locale="en-US" defaultValue="19:05" disabled>
+            <TimeScrollLabel>Deshabilitado</TimeScrollLabel>
+          </TimeScroll>
+        </Themed>,
+      )
+      expect(await a11yViolations(c, { disable: ['color-contrast'] })).toEqual([])
+    })
+    test(`TimePickerDialog abierto con la rueda, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <TimePickerDialog open>
+            <DialogHeadline>Elegí la hora</DialogHeadline>
+            <DialogContent>
+              <TimeScroll hourCycle={12} locale="en-US" defaultValue="08:15" />
             </DialogContent>
             <DialogActions>
               <Button variant="text">Cancelar</Button>

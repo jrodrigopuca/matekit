@@ -1,0 +1,93 @@
+/* El selector de AM/PM de los modos del time picker (src/internal/time-period.tsx), común a TimeInput
+   (ADR-0042) y TimeScroll (ADR-0043).
+
+   Fuentes: kit de Figma (docs/research/05-medidas.md § "Time picker (entrada por teclado)"): 52 × 80,
+   radio 8, borde de 1 Outline, mitades en Title Medium, la elegida en Tertiary Container / On Tertiary
+   Container, la otra en On Surface Variant. Junto a la rueda mide lo que la rueda (120, como el período
+   de TimeScroll en Compose): lo pone time-scroll.css con --_period-height. */
+
+@layer matekit.components {
+  /* --- Período (12 horas): dos mitades de 40 con borde de 1 y la línea entre ellas --- */
+  .mk-time-input-period {
+    display: grid;
+    flex: none;
+    grid-template-rows: 1fr 1fr;
+    box-sizing: border-box;
+    inline-size: 52px;
+    block-size: var(--_period-height, 80px);
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-small);
+  }
+
+  .mk-time-input-period-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    border: none;
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-title-medium-font);
+    font-size: var(--md-sys-typescale-title-medium-size);
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+    font-weight: var(--md-sys-typescale-title-medium-weight);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Radio interior: el de la caja menos el borde. */
+  .mk-time-input-period-option:first-child {
+    border-start-start-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+    border-start-end-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+  }
+  .mk-time-input-period-option:last-child {
+    border-block-start: 1px solid var(--md-sys-color-outline);
+    border-end-start-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+    border-end-end-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+  }
+  .mk-time-input-period-option[aria-checked='true'] {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+  .mk-time-input-period-option:focus-visible {
+    outline: none;
+  }
+
+
+  /* --- Deshabilitado: borde y elegida en on-surface 12 %, texto al 38 % (como el TextField) --- */
+  .mk-time-input-period[data-disabled] {
+    border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+  .mk-time-input-period[data-disabled] .mk-time-input-period-option {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    cursor: default;
+  }
+  .mk-time-input-period[data-disabled] .mk-time-input-period-option:last-child {
+    border-block-start-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+  .mk-time-input-period[data-disabled] .mk-time-input-period-option[aria-checked='true'] {
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+
+  /* --- Alto contraste: la elegida en Highlight/HighlightText, lo deshabilitado en GrayText --- */
+  @media (forced-colors: active) {
+    .mk-time-input-period-option[aria-checked='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .mk-time-input-period[data-disabled],
+    .mk-time-input-period[data-disabled] .mk-time-input-period-option:last-child {
+      border-color: GrayText;
+    }
+    .mk-time-input-period[data-disabled] .mk-time-input-period-option {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      color: GrayText;
+    }
+  }
+}

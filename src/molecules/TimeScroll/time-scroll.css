@@ -1,0 +1,123 @@
+/* TimeScroll: la rueda del time picker de Material 3 Expressive (ADR-0043).
+
+   El kit no la tiene: la fuente es Compose, TimePicker.kt (TimeScrollImpl, commit 5e7904ae97 del
+   2026-11-19): dos ScrollField de 100 × 120 (VibrantTimeFieldHeight) y entre ellas el separador ":" de
+   16 × 120 (VibrantSeparatorWidth) en Display Large On Surface, subido 4 (`offset(y = -4.dp)`); la fila
+   siempre de izquierda a derecha. El período de 12 horas es el de TimeInput (src/internal/time-period.css)
+   con el alto de la rueda (120) y a 12, como en TimeInput: el de Compose para la rueda es el "vibrant"
+   (56 × 120, dos píldoras separadas por 8, Primary Container), de la familia vibrant que ADR-0042 dejó
+   fuera; ver docs/research/07-jetpack-compose.md § Time picker, rueda. El título y la ayuda, como
+   TimeInput. */
+
+@layer matekit.components {
+  .mk-time-scroll {
+    --_supporting-color: var(--md-sys-color-on-surface-variant);
+
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto);
+    max-inline-size: 100%;
+    isolation: isolate;
+    vertical-align: top;
+  }
+
+  .mk-time-scroll-label {
+    grid-row: 1;
+    margin-block-end: var(--md-sys-space-250);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-label-medium-font);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    font-weight: var(--md-sys-typescale-label-medium-weight);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  }
+
+  .mk-time-scroll-row {
+    --_period-height: 120px;
+
+    grid-row: 2;
+    grid-column: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-sys-space-150);
+    min-inline-size: 0;
+  }
+
+  .mk-time-scroll-clock {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: flex-start;
+    min-inline-size: 0;
+  }
+
+  .mk-time-scroll-separator {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 16px;
+    block-size: 120px;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-display-large-font);
+    font-size: var(--md-sys-typescale-display-large-size);
+    line-height: var(--md-sys-typescale-display-large-line-height);
+    font-weight: var(--md-sys-typescale-display-large-weight);
+    translate: 0 -4px;
+    user-select: none;
+  }
+
+  /* El <input> del formulario, como el de TimeInput: invisible, bajo las ruedas, sin puntero. */
+  .mk-time-scroll-native {
+    grid-row: 2;
+    grid-column: 1;
+    z-index: -1;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 120px;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    border: none;
+    opacity: 0;
+    pointer-events: none;
+    appearance: none;
+  }
+
+  .mk-time-scroll-supporting {
+    grid-row: 3;
+    padding-block-start: var(--md-sys-space-50);
+    color: var(--_supporting-color);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  }
+
+  /* --- Error: borde de 2 en Error en las dos ruedas y la ayuda en Error, como TimeInput (el de la caja con
+     foco en el color del TextField en error: ni el kit ni Compose dibujan el error de la rueda). --- */
+  .mk-time-scroll[data-error] {
+    --_supporting-color: var(--md-sys-color-error);
+  }
+  .mk-time-scroll[data-error] .mk-time-scroll-wheel {
+    outline: 2px solid var(--md-sys-color-error);
+    outline-offset: -2px;
+  }
+
+  .mk-time-scroll[data-disabled] {
+    --_supporting-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  }
+  .mk-time-scroll[data-disabled] .mk-time-scroll-separator {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  }
+
+  @media (forced-colors: active) {
+    .mk-time-scroll[data-error] .mk-time-scroll-wheel {
+      outline: 2px solid CanvasText;
+      outline-offset: -2px;
+    }
+    .mk-time-scroll[data-disabled] :is(.mk-time-scroll-separator, .mk-time-scroll-supporting) {
+      forced-color-adjust: none;
+      color: GrayText;
+    }
+  }
+}

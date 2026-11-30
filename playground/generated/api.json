@@ -1593,6 +1593,301 @@
       },
       "cssVariables": []
     },
+    "ScrollField": {
+      "name": "ScrollField",
+      "summary": "Material 3 Expressive scroll field (Compose `ScrollField`): a wheel of numbers that scrolls with a finger, mouse wheel or trackpad and always stops on a number, which becomes the value.",
+      "description": "Material 3 Expressive scroll field (Compose `ScrollField`): a wheel of numbers that scrolls with a\nfinger, mouse wheel or trackpad and always stops on a number, which becomes the value. The\n`TimeScroll` wheels are built on it.\n\n```tsx\nconst [guests, setGuests] = useState(2)\n\n<ScrollField label=\"Guests\" min={1} max={12} value={guests} onValueChange={setGuests} />\n```\n\n- **Keyboard:** it is a spin button. Arrow Up and Arrow Down add or take 1, Page Up and Page Down\n  `pageStep`, Home and End go to `min` and `max`, and typing digits picks that number.\n- **Pointer:** scrolling picks the number that ends in the middle; clicking a number scrolls to it.\n- It needs an accessible name: `label`, `aria-labelledby` or `aria-label`. Screen readers announce\n  the value (or `formatValueText`), not the list.\n- Native props and `ref` go to the spin button; `className` and `style` to the container.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/ScrollField/ScrollField.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": false,
+          "description": "The selected number, controlled, or `null` for none: the wheel then rests on `min` without\nhighlighting it and without `aria-valuenow`, and any scroll, key or click picks a number."
+        },
+        {
+          "name": "defaultValue",
+          "type": "number | null",
+          "required": false,
+          "description": "The initial number when uncontrolled.",
+          "default": "min"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number, event: ScrollFieldChangeEvent) => void",
+          "required": false,
+          "description": "A number was picked: when a scroll ends on it, on a key, or on a click on a number. Not called\nwhile the wheel is still moving, nor when the value changes from outside."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "description": "The first number (integer).",
+          "default": "0"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "description": "The last number (integer)."
+        },
+        {
+          "name": "pageStep",
+          "type": "number",
+          "required": false,
+          "description": "How far Page Up and Page Down move.",
+          "default": "10"
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "required": false,
+          "description": "Arrow and page keys wrap from the last number to the first and back (the wheel jumps there; it\ndoes not loop visually).",
+          "default": "false"
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "The text of each number on the wheel.",
+          "default": "two digits (`\"07\"`)"
+        },
+        {
+          "name": "formatValueText",
+          "type": "(value: number) => string | undefined",
+          "required": false,
+          "description": "The text a screen reader announces for a number (`aria-valuetext`), for example `\"7 PM\"`. Without\nit, the number itself."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disabled: not focusable, does not scroll, and its numbers are dimmed."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the `role=\"spinbutton\"` element (the scrolling list)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name as text (becomes `aria-label`)."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": [
+          "color",
+          "onChange",
+          "role",
+          "children"
+        ]
+      },
+      "cssVariables": []
+    },
+    "TimeScroll": {
+      "name": "TimeScroll",
+      "summary": "Material 3 Expressive time scroll: the time picker's wheel mode (Compose `TimeScroll`), with an hour wheel and a minute wheel (`ScrollField`) and, on the 12-hour clock, an AM/PM selector.",
+      "description": "Material 3 Expressive time scroll: the time picker's wheel mode (Compose `TimeScroll`), with an hour\nwheel and a minute wheel (`ScrollField`) and, on the 12-hour clock, an AM/PM selector. It takes the\nsame value and props as `TimeInput`, so an app can offer both modes with one state, inline or inside a\n`TimePickerDialog`. It submits with `name` in a `<form>` as `\"HH:mm\"`, like `<input type=\"time\">`.\n\n```tsx\nconst [time, setTime] = useState('07:30')\n\n<TimeScroll value={time} onValueChange={setTime} hourCycle={12} name=\"alarm\" required>\n  <TimeScrollLabel>Alarm</TimeScrollLabel>\n</TimeScroll>\n```\n\n- **Pointer:** scroll a wheel (finger, mouse wheel, trackpad) and the number that stops in the middle\n  is chosen; clicking a number scrolls to it.\n- **Keyboard:** each wheel is a spin button. Arrow Up and Arrow Down add or take 1 (wrapping), Page Up\n  and Page Down 2 hours or 15 minutes, Home and End go to the first or last value, and digits pick a\n  number. On the 12-hour clock, typing the first letter of AM or PM chooses it; the selector itself is\n  a radio group (arrows switch).\n- The clock and the AM/PM names follow `hourCycle` and `locale` (see each prop). Digits always read\n  left to right, also in right-to-left pages.\n- Native props, `className`, `style` and `ref` go to the container (`role=\"group\"`, named by\n  `TimeScrollLabel` or `aria-label`).",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/TimeScroll/TimeScroll.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The time, controlled: `\"HH:mm\"` on the 24-hour clock (`\"07:05\"`, `\"19:30\"`), the same text as the\nvalue of `<input type=\"time\">`, or `''` for no time (the wheels rest on their first number, not\nhighlighted). Any other text counts as `''` and warns in development (`MK_TIME_VALUE_INVALID`)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The initial time when uncontrolled, and the one `form.reset()` restores.",
+          "default": "''"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string, event: TimeScrollChangeEvent) => void",
+          "required": false,
+          "description": "The time changed: the new value (`\"HH:mm\"`) and the event (`TimeScrollChangeEvent`). Called when a\nwheel stops on a new number (not while it moves), on a key or a click; not called by\n`form.reset()`. Without a time, moving either wheel gives a full time with what the other shows."
+        },
+        {
+          "name": "hourCycle",
+          "type": "TimeHourCycle",
+          "required": false,
+          "description": "The clock: `12` (hours 1–12 and an AM/PM selector) or `24` (hours 0–23). Without it, the clock of\n`locale`, or of the browser's language once the page has hydrated (server HTML uses `24`): pass it\non server-rendered pages so the first paint already has the right clock.",
+          "values": [
+            "12",
+            "24"
+          ],
+          "alias": "TimeHourCycle"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 language tag (`\"en-US\"`, `\"es-AR\"`) for the default clock and the AM/PM names (`Intl`).\nWithout it, the browser's language once the page has hydrated. Digits are always `0`–`9`."
+        },
+        {
+          "name": "error",
+          "type": "boolean",
+          "required": false,
+          "description": "Error state: error colors and `aria-invalid` on both wheels. Put the message in `TimeScrollSupporting`."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disabled: the wheels do not scroll or take focus; not submitted and not validated."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "A time is required to submit the form (native validation, `aria-required` on both wheels)."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the value (`\"HH:mm\"`) is submitted under."
+        },
+        {
+          "name": "form",
+          "type": "string",
+          "required": false,
+          "description": "The `id` of the `<form>` the value belongs to, when the time scroll is outside it."
+        },
+        {
+          "name": "onInvalid",
+          "type": "(event: FormEvent<HTMLInputElement>) => void",
+          "required": false,
+          "description": "The hidden native `<input>` failed validation (the form was submitted without a time)."
+        },
+        {
+          "name": "inputRef",
+          "type": "Ref<HTMLInputElement>",
+          "required": false,
+          "description": "Ref to the hidden native `<input>` that takes part in the form (its value is the `\"HH:mm\"` text), for its validity API\n(`setCustomValidity`, `validity`, `reportValidity`)."
+        },
+        {
+          "name": "hourRef",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the hour wheel (the first `role=\"spinbutton\"`), for example to focus it."
+        },
+        {
+          "name": "hourLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the hour wheel.",
+          "default": "\"Hour\""
+        },
+        {
+          "name": "minuteLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the minute wheel.",
+          "default": "\"Minute\""
+        },
+        {
+          "name": "periodLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the AM/PM selector.",
+          "default": "\"AM or PM\""
+        },
+        {
+          "name": "amLabel",
+          "type": "string",
+          "required": false,
+          "description": "The morning option.",
+          "default": "the locale's name (`Intl`), or `\"AM\"` until the locale is known"
+        },
+        {
+          "name": "pmLabel",
+          "type": "string",
+          "required": false,
+          "description": "The afternoon option.",
+          "default": "the locale's name (`Intl`), or `\"PM\"` until the locale is known"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the container (`role=\"group\"`)."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The optional parts: `TimeScrollLabel` and `TimeScrollSupporting`."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": [
+          "color",
+          "onChange",
+          "role"
+        ]
+      },
+      "cssVariables": []
+    },
+    "TimeScrollLabel": {
+      "name": "TimeScrollLabel",
+      "summary": "Title above the wheels (Label Medium, `on-surface-variant`), like `TimeInputLabel`.",
+      "description": "Title above the wheels (Label Medium, `on-surface-variant`), like `TimeInputLabel`. It names the group\n(`aria-labelledby`). Inside a `TimePickerDialog`, the `DialogHeadline` plays this role instead.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/TimeScroll/TimeScroll.tsx",
+      "element": "span",
+      "props": [],
+      "inherits": {
+        "element": "span",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "TimeScrollSupporting": {
+      "name": "TimeScrollSupporting",
+      "summary": "Supporting text below the wheels (Body Small).",
+      "description": "Supporting text below the wheels (Body Small). It becomes the description of both wheels\n(`aria-describedby`). In error it takes the error color: to show the error message, change its\ncontent.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/TimeScroll/TimeScroll.tsx",
+      "element": "div",
+      "props": [],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
     "Badge": {
       "name": "Badge",
       "summary": "Material 3 badge: without children it is the small one, a 6 px dot; with children (a short number, \"99+\") it is the large one, 16 px tall.",
@@ -7027,7 +7322,7 @@
     "TimePickerDialog": {
       "name": "TimePickerDialog",
       "summary": "The time picker dialog of Material 3 (the kit's \"Keyboard picker\", Compose `TimePickerDialog`): a `Dialog` as wide as its time input, with a small title.",
-      "description": "The time picker dialog of Material 3 (the kit's \"Keyboard picker\", Compose `TimePickerDialog`): a\n`Dialog` as wide as its time input, with a small title. It takes the `Dialog` parts and props (`open`,\n`onClose(reason)`); keep the chosen time in your own state and commit it on OK.\n\n```tsx\n<TimePickerDialog open={open} onClose={() => setOpen(false)}>\n  <DialogHeadline>Enter time</DialogHeadline>\n  <DialogContent>\n    <TimeInput value={draft} onValueChange={setDraft} />\n  </DialogContent>\n  <DialogActions>\n    <Button variant=\"text\" onClick={() => setOpen(false)}>Cancel</Button>\n    <Button variant=\"text\" onClick={() => { setTime(draft); setOpen(false) }}>OK</Button>\n  </DialogActions>\n</TimePickerDialog>\n```\n\nThe `DialogHeadline` takes the kit's header style (Label Medium, `on-surface-variant`) and names the\ndialog. Focus starts on the hour field.",
+      "description": "The time picker dialog of Material 3 (the kit's \"Keyboard picker\", Compose `TimePickerDialog`): a\n`Dialog` as wide as its time input, with a small title. It takes the `Dialog` parts and props (`open`,\n`onClose(reason)`); keep the chosen time in your own state and commit it on OK.\n\n```tsx\n<TimePickerDialog open={open} onClose={() => setOpen(false)}>\n  <DialogHeadline>Enter time</DialogHeadline>\n  <DialogContent>\n    <TimeInput value={draft} onValueChange={setDraft} />\n  </DialogContent>\n  <DialogActions>\n    <Button variant=\"text\" onClick={() => setOpen(false)}>Cancel</Button>\n    <Button variant=\"text\" onClick={() => { setTime(draft); setOpen(false) }}>OK</Button>\n  </DialogActions>\n</TimePickerDialog>\n```\n\nThe `DialogHeadline` takes the kit's header style (Label Medium, `on-surface-variant`) and names the\ndialog. Focus starts on the hour field. It takes a `TimeScroll` (the wheel) the same way; to offer both\nmodes, keep one draft and put an `IconButton` that switches them at the start of `DialogActions`.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/TimePickerDialog/TimePickerDialog.tsx",
@@ -7990,6 +8285,10 @@
     "0042": {
       "file": "0042-time-picker-entrada-por-teclado-valor-hh-mm-spinbuttons-de-texto-e-input-oculto.md",
       "title": "Time picker, fase 1 (entrada por teclado): `TimeInput` con valor `\"HH:mm\"`, campos de texto con rol `spinbutton`, un `<input>` de texto oculto para el formulario, reloj e idioma después de hidratar, y `TimePickerDialog` sobre el Dialog"
+    },
+    "0043": {
+      "file": "0043-time-picker-rueda-scrollfield-spinbutton-con-scroll-snapping-y-timescroll-con-el-valor-de-timeinput.md",
+      "title": "Time picker, fase 2 (la rueda): `ScrollField` como `spinbutton` dibujado con scroll snapping de CSS, y `TimeScroll` con el valor y las props de `TimeInput`"
     }
   }
 }

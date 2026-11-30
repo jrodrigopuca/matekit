@@ -36,6 +36,12 @@ const dragThrough: BrowserCommand<[selector: string, points: Array<[x: number, y
   await ctx.page.mouse.down()
   for (const [x, y] of rest) await ctx.page.mouse.move(box.x + x, box.y + y)
 }
+// Rueda del mouse sobre el centro del elemento (ScrollField): un desplazamiento real del navegador,
+// con su scroll snapping y su `scrollend`.
+const wheel: BrowserCommand<[selector: string, deltaY: number]> = async (ctx, selector, deltaY) => {
+  await ctx.iframe.locator(selector).hover({ force: true })
+  await ctx.page.mouse.wheel(0, deltaY)
+}
 // Emular prefers-reduced-motion (true) o volver a la preferencia sin emular (false).
 const reduceMotion: BrowserCommand<[on: boolean]> = async (ctx, on) => {
   await ctx.page.emulateMedia({ reducedMotion: on ? 'reduce' : null })
@@ -90,7 +96,7 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       instances: requested.map((name) => ({ ...ENGINES[name as Engine] })),
-      commands: { pressDown, pressUp, pressAt, moveTo, dragThrough, reduceMotion, forcedColors, prefersContrast },
+      commands: { pressDown, pressUp, pressAt, moveTo, dragThrough, wheel, reduceMotion, forcedColors, prefersContrast },
     },
   },
 })

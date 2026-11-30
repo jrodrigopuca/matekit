@@ -188,6 +188,30 @@ export function RefreshIcon({ filled: _filled, ...props }: FillableIconProps) {
   )
 }
 
+/** Material Symbols "keyboard". With `filled`, the filled version (active or selected state). */
+export function KeyboardIcon({ filled = false, ...props }: FillableIconProps) {
+  return (
+    <Icon {...props}>
+      <svg viewBox={VIEWBOX} focusable="false">
+        <path className="mk-icon-grade-0" d={filled ? 'M160-200q-33 0-56.5-23.5T80-280v-400q0-33 23.5-56.5T160-760h640q33 0 56.5 23.5T880-680v400q0 33-23.5 56.5T800-200H160Zm160-120h320v-80H320v80ZM200-440h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80ZM200-560h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Z' : 'M160-200q-33 0-56.5-23.5T80-280v-400q0-33 23.5-56.5T160-760h640q33 0 56.5 23.5T880-680v400q0 33-23.5 56.5T800-200H160Zm0-80h640v-400H160v400Zm160-40h320v-80H320v80ZM200-440h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80ZM200-560h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80ZM160-280v-400 400Z'} />
+        <path className="mk-icon-grade-n25" d={filled ? 'M158-205q-30.94 0-52.97-22.03Q83-249.06 83-280v-405q0-30.94 22.03-52.97Q127.06-760 158-760h645q30.94 0 52.97 22.03Q878-715.94 878-685v405q0 30.94-22.03 52.97Q833.94-205 803-205H158Zm163-120h318v-75H321v75ZM203-445h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75ZM203-565h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75Z' : 'M158-205q-30.94 0-52.97-22.03Q83-249.06 83-280v-405q0-30.94 22.03-52.97Q127.06-760 158-760h645q30.94 0 52.97 22.03Q878-715.94 878-685v405q0 30.94-22.03 52.97Q833.94-205 803-205H158Zm0-75h645v-405H158v405Zm163-45h318v-75H321v75ZM203-445h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75ZM203-565h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75Zm120 0h75v-75h-75v75ZM158-280v-405 405Z'} />
+      </svg>
+    </Icon>
+  )
+}
+
+/** Material Symbols "swipe_vertical". With `filled`, the filled version (active or selected state). */
+export function SwipeVerticalIcon({ filled = false, ...props }: FillableIconProps) {
+  return (
+    <Icon {...props}>
+      <svg viewBox={VIEWBOX} focusable="false">
+        <path className="mk-icon-grade-0" d={filled ? 'M658-127q-23 8-46.5 7.5T566-131L304-253l18-40q10-20 28-32.5t40-14.5l68-5-112-307q-6-16 1-30.5t23-20.5q16-6 30.5 1t20.5 23l96 263 38-14-37-103q-6-16-1-35.5t21-25.5q16-6 30.5 1t20.5 23l41 113 37-14-27-75q-6-16 1-30.5t23-20.5q16-6 30.5 1t20.5 23l27 75 38-14q-6-16 1-30.5t23-20.5q16-6 30.5 1t20.5 23l55 150q23 63-4.5 122.5T815-184l-157 57ZM80-80v-60h81q-59-72-90-159T40-480q0-94 31-181t90-159H80v-60h200v200h-60v-116q-58 66-89 147t-31 169q0 88 31 169t89 147v-116h60v200H80Z' : 'M80-80v-60h81q-59-72-90-159T40-480q0-94 31-181t90-159H80v-60h200v200h-60v-116q-58 66-89 147t-31 169q0 88 31 169t89 147v-116h60v200H80Zm578-47q-23 8-46.5 7.5T566-131L304-253l18-40q10-20 28-32.5t40-14.5l68-5-112-307q-6-16 1-30.5t23-20.5q16-6 30.5 1t20.5 23l148 407-100 7 131 61q7 3 15 3.5t15-1.5l157-57q31-11 45-41.5t3-61.5l-55-150q-6-16 1-30.5t23-20.5q16-6 30.5 1t20.5 23l55 150q23 63-4.5 122.5T815-184l-157 57Zm-90-265-54-151q-6-16 1-30.5t23-20.5q16-6 30.5 1t20.5 23l55 150-76 28Zm113-41-41-113q-6-16 1-30.5t23-20.5q16-6 30.5 1t20.5 23l41 112-75 28Zm8 88Z'} />
+        <path className="mk-icon-grade-n25" d={filled ? 'M650.5-137q-22 8-45 7.25T561-141L293.5-266l13.5-35q8.5-21.5 27-34.5t41-13.5l80-1.5-109-300q-5.5-15 1-28.5t21.5-19q15-5.5 28.75.75T416.5-676L512-412.5l40.5-15-40.5-112q-5.5-15-1-33.75t19.5-24.25q15-5.5 28.75 1T578.5-575L623-452.5l39.5-15L632-552q-5.5-15 1-28.75T654.5-600q15-5.5 28.5 1t19 21.5l31 84.5 40-14.5-3.5-9.5q-5.5-15 1-28.75T792-565q15-5.5 28.75 1T840-542.5l54.5 149q22.5 62-4.75 120.75T800.5-191.5l-150 54.5ZM90-90v-55h81q-58-71.5-89-157T51-480q0-92.5 31.25-178t89.25-157H90v-55h192.5v192.5h-55v-118q-57.5 66-89.5 146.75T106-480q0 88 32 168.5T227.5-165v-117h55v192H90Z' : 'M90-90v-55h81q-58-71.5-89-157T51-480q0-92.5 31.25-178t89.25-157H90v-55h192.5v192.5h-55v-118q-57.5 66-89.5 146.75T106-480q0 88 32 168.5T227.5-165v-117h55v192H90Zm560.5-47q-22 8-45 7.25T561-141L293.5-266l13.5-35q8.5-21.5 27-34.5t41-13.5l80-1.5-109-300q-5.5-15 1-28.5t21.5-19q15-5.5 28.75.75T416.5-676l143 393.5-118 3 151 70.5q7.5 3.5 16 3.75t16-2.25l150-54.5q32-11.5 46.5-42.75t3-63.25l-54.5-149q-5.5-15 1-28.75T792-565q15-5.5 28.75 1T840-542.5l54.5 149q22.5 62-4.75 120.75T800.5-191.5l-150 54.5ZM561-402.5l-53-147q-5.5-15 1-28.75t21.5-19.25q15-5.5 28.75 1T578.5-575L632-428.5l-71 26Zm110.5-40L632-552q-5.5-15 1-28.75T654.5-600q15-5.5 28.5 1t19 21.5l40 109-70.5 26Zm13.5 92Z'} />
+      </svg>
+    </Icon>
+  )
+}
+
 /** Material Symbols "arrow_back". It has no distinct filled version: `filled` does not change it. */
 export function ArrowBackIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
@@ -449,6 +473,8 @@ export const ICONS: ReadonlyArray<{
   { name: 'share', component: ShareIcon, group: 'Actions', fillable: true },
   { name: 'download', component: DownloadIcon, group: 'Actions', fillable: false },
   { name: 'refresh', component: RefreshIcon, group: 'Actions', fillable: false },
+  { name: 'keyboard', component: KeyboardIcon, group: 'Actions', fillable: true },
+  { name: 'swipe_vertical', component: SwipeVerticalIcon, group: 'Actions', fillable: true },
   { name: 'arrow_back', component: ArrowBackIcon, group: 'Navigation', fillable: false },
   { name: 'arrow_forward', component: ArrowForwardIcon, group: 'Navigation', fillable: false },
   { name: 'chevron_left', component: ChevronLeftIcon, group: 'Navigation', fillable: false },

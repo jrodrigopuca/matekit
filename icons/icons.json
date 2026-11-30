@@ -17,7 +17,9 @@
       "menu_open",
       "share",
       "download",
-      "refresh"
+      "refresh",
+      "keyboard",
+      "swipe_vertical"
     ],
     "Navigation": [
       "arrow_back",

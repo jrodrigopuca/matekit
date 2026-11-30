@@ -67,6 +67,9 @@ import {
   TimeInput,
   TimeInputLabel,
   TimeInputSupporting,
+  TimeScroll,
+  TimeScrollLabel,
+  TimeScrollSupporting,
   TimePickerDialog,
   EditIcon,
   ExtendedFab,
@@ -1308,6 +1311,51 @@ for (const scheme of SCHEMES) {
         expect(textContrast(q(bad, '.mk-time-input-supporting')), 'ayuda de error').toBeGreaterThanOrEqual(TEXT)
         expect(textContrast(q(bad, '.mk-time-input-field-label')), 'etiqueta de error').toBeGreaterThanOrEqual(TEXT)
         if (where === 'diálogo') expect(textContrast(q(c, '.mk-dialog-headline')), 'título del diálogo').toBeGreaterThanOrEqual(TEXT)
+      })
+    }
+    // TimeScroll: el número elegido (On Surface) sobre la rueda (Surface Container Lowest), el título, el
+    // separador, la ayuda y el período, en la página y en el diálogo; el borde de error identifica el control.
+    // Los números vecinos (Outline, como Compose) se miden con 3:1: no son el valor (el lector no los lee, el
+    // valor es el del medio) y se ven cortados por el borde; ver ADR-0043.
+    for (const where of ['página', 'diálogo'] as const) {
+      test(`TimeScroll (${where}): número elegido y vecinos, título, separador, período y borde de error`, async () => {
+        const wheel = (
+          <>
+            <TimeScroll hourCycle={12} locale="en-US" defaultValue="19:05" className="ok">
+              <TimeScrollLabel>Alarma</TimeScrollLabel>
+              <TimeScrollSupporting>Ayuda</TimeScrollSupporting>
+            </TimeScroll>
+            <TimeScroll hourCycle={24} locale="en-US" defaultValue="03:00" error className="bad">
+              <TimeScrollSupporting>Fuera de horario</TimeScrollSupporting>
+            </TimeScroll>
+          </>
+        )
+        const c = await render(
+          <Themed scheme={scheme}>
+            {where === 'diálogo' ? (
+              <TimePickerDialog open>
+                <DialogHeadline>Hora</DialogHeadline>
+                <DialogContent>{wheel}</DialogContent>
+              </TimePickerDialog>
+            ) : (
+              wheel
+            )}
+          </Themed>,
+        )
+        const ok = q(c, '.ok')
+        const around = effectiveBackground(ok)
+        const chosen = q(ok, '.mk-scroll-field-item[data-selected]')
+        const neighbor = q(ok, '.mk-scroll-field-item:not([data-selected])')
+        expect(contrastRatio(cs(chosen).color, effectiveBackground(chosen)), 'número elegido').toBeGreaterThanOrEqual(TEXT)
+        expect(contrastRatio(cs(neighbor).color, effectiveBackground(neighbor)), 'número vecino').toBeGreaterThanOrEqual(NON_TEXT)
+        expect(textContrast(q(ok, '.mk-time-scroll-label')), 'título').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '.mk-time-scroll-separator')), 'separador').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '.mk-time-scroll-supporting')), 'ayuda').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '[aria-checked="true"]')), 'período elegido').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '[aria-checked="false"]')), 'período sin elegir').toBeGreaterThanOrEqual(TEXT)
+        const bad = q(c, '.bad')
+        expect(contrastRatio(cs(q(bad, '.mk-scroll-field')).outlineColor, around), 'borde de error').toBeGreaterThanOrEqual(NON_TEXT)
+        expect(textContrast(q(bad, '.mk-time-scroll-supporting')), 'ayuda de error').toBeGreaterThanOrEqual(TEXT)
       })
     }
   })

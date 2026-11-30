@@ -10,10 +10,10 @@
 //   APG. La lógica de lo que se escribe sale del segmento de React Aria (`useDateSegment`): un número
 //   fuera de rango vuelve a empezar con la tecla nueva, y la hora pasa sola al minuto cuando ya no
 //   admite otro dígito; los saltos de página son los suyos (2 horas, 15 minutos).
-// - Período (12 horas): un radiogroup de dos `<button role="radio">` con foco itinerante (como el
+// - Período (12 horas): el radiogroup de src/internal/time-period.tsx, común con TimeScroll (como el
 //   `selectableGroup` de Compose). En los campos, la inicial de AM o PM también lo elige.
-// - Valor: "HH:mm" en 24 horas o '' (el de `<input type="time">`), compartido con la rueda futura
-//   (src/internal/time.ts). Lo escrito vive en `draft` y se vuelve a leer del valor cuando el valor
+// - Valor: "HH:mm" en 24 horas o '' (el de `<input type="time">`), compartido con la rueda (TimeScroll,
+//   src/internal/time.ts). Lo escrito vive en `draft` y se vuelve a leer del valor cuando el valor
 //   cambia desde afuera, como `hourInput` y `hour` del TimePickerState de Compose.
 // - Ciclo e idioma: `hourCycle` y `locale` mandan; sin ellos, el idioma del navegador se lee con
 //   useSyncExternalStore, que al hidratar usa el del servidor (sin idioma: 24 horas, "AM"/"PM" de
@@ -48,12 +48,10 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
-import { FocusRing } from '../../atoms/FocusRing/FocusRing.tsx'
-import { Ripple } from '../../atoms/Ripple/Ripple.tsx'
-import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
 import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn, partOutsideParent } from '../../internal/diagnostics.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts'
+import { TimePeriod } from '../../internal/time-period.tsx'
 import {
   clientLocale,
   displayHour,
@@ -414,17 +412,6 @@ export function TimeInput({
     justFocused.current = false
   }
 
-  const handlePeriodKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (disabled || e.altKey || e.ctrlKey || e.metaKey) return
-    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
-    // Dos opciones: cualquier flecha elige la otra (radio de APG) y le pasa el foco.
-    e.preventDefault()
-    const group = e.currentTarget.parentElement
-    const other = group?.querySelector<HTMLButtonElement>(`[role="radio"]:not([aria-checked="true"])`)
-    setPeriod(!shown.pm, e)
-    other?.focus()
-  }
-
   // form.reset(): el evento llega antes del reinicio; se espera a que el navegador termine (Select).
   const latest = useRef({ controlled, defaultValue, formValue })
   latest.current = { controlled, defaultValue, formValue }
@@ -512,27 +499,6 @@ export function TimeInput({
     )
   }
 
-  const period = (isPm: boolean, label: string) => {
-    const checked = shown.pm === isPm
-    return (
-      <button
-        type="button"
-        role="radio"
-        className="mk-time-input-period-option"
-        aria-checked={checked}
-        tabIndex={checked ? 0 : -1}
-        disabled={disabled}
-        onClick={(e) => setPeriod(isPm, e)}
-        onKeyDown={handlePeriodKeyDown}
-      >
-        <StateLayer />
-        <Ripple />
-        <FocusRing />
-        {label}
-      </button>
-    )
-  }
-
   return (
     <TimeInputContext value={ctx}>
       <div
@@ -554,10 +520,7 @@ export function TimeInput({
             {field('minute', minuteLabel)}
           </div>
           {cycle === 12 && (
-            <div className="mk-time-input-period" role="radiogroup" aria-label={periodLabel}>
-              {period(false, am)}
-              {period(true, pm)}
-            </div>
+            <TimePeriod pm={shown.pm} amLabel={am} pmLabel={pm} label={periodLabel} disabled={disabled} onChange={setPeriod} />
           )}
         </div>
         {/* El valor en el formulario y la validación nativa (ver arriba). */}

@@ -1,0 +1,135 @@
+/* ScrollField: la rueda de selección de Material 3 Expressive (ADR-0043).
+
+   El kit de Figma no la tiene (solo Dial picker y Keyboard picker, revisado el 2026-11-29 y el
+   2026-11-30): la fuente es Jetpack Compose (ADR-0004), ScrollField.kt (commit a7db202ce7 del
+   2026-10-23, "Reduce item gap to 16dp and default height to 120dp") y TimePicker.kt (5e7904ae97):
+   - contenedor de 100 × 120 (ScrollFieldHeight 120; el ancho, el de TimeScroll), forma Large (16),
+     Surface Container Lowest; deshabilitado, ese color al 38 % (DisabledAlpha);
+   - cada número ocupa 52 de alto (ItemHeight: "16dp visual gap between the default items") y
+     el del medio es el elegido (SnapPosition.Center); los vecinos se ven cortados por el borde;
+   - el número sin elegir en Display Medium Outline; el elegido en Display Large Emphasized On Surface,
+     con la transición fastSpatial de tamaño y color (ScrollFieldDefaults.Item); deshabilitados, On
+     Surface al 38 %;
+   - sin degradé en los bordes, sin banda de selección y sin capa de estado en los números ("Remove item
+     indication", 7514c1785d); el foco se dibuja con la forma del contenedor ("Clip focus indication to
+     shape", bd41a9e8d5).
+   El ancho se achica sin mínimo (como los campos de TimeInput) para que el reloj de 12 horas entre en un
+   diálogo a 320 px de ventana. */
+
+@layer matekit.components {
+  .mk-scroll-field {
+    --_height: 120px;
+    --_item-height: 52px;
+    --_container-color: var(--md-sys-color-surface-container-lowest);
+    --_content-color: var(--md-sys-color-outline);
+    --_selected-color: var(--md-sys-color-on-surface);
+
+    display: inline-block;
+    flex: 0 1 auto;
+    box-sizing: border-box;
+    inline-size: 100px;
+    min-inline-size: 0;
+    block-size: var(--_height);
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--_container-color);
+    vertical-align: top;
+  }
+
+  /* El contenedor que se desplaza es el spinbutton. Sin barra: la rueda se ve como una rueda. */
+  .mk-scroll-field-scroller {
+    box-sizing: border-box;
+    block-size: 100%;
+    border-radius: inherit;
+    /* Relleno de media rueda menos medio número arriba y abajo: el primero y el último llegan al medio. */
+    padding-block: calc((var(--_height) - var(--_item-height)) / 2);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    /* Sin anclaje de desplazamiento: al cambiar el elegido, el texto del anterior se achica y Chrome
+       corría la lista 7 px para mantener su ancla, fuera del punto de ajuste (comprobado el 2026-11-30;
+       en Firefox y WebKit no se probó sin ella). */
+    overflow-anchor: none;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    outline: none;
+    cursor: default;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mk-scroll-field-scroller::-webkit-scrollbar {
+    display: none;
+  }
+  .mk-scroll-field-scroller[data-ready] {
+    overflow-y: auto;
+  }
+  /* Hasta montar (y oculta): la lista corrida por el valor, para que el HTML del servidor ya lo muestre en el medio. */
+  .mk-scroll-field-scroller:not([data-ready]) > .mk-scroll-field-items {
+    translate: 0 calc(var(--_index, 0) * var(--_item-height) * -1);
+  }
+
+  .mk-scroll-field:has(> .mk-scroll-field-scroller:focus-visible) {
+    --mk-focus-ring-visible: 1;
+  }
+
+  .mk-scroll-field-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--_item-height);
+    scroll-snap-align: center;
+    color: var(--_content-color);
+    font-family: var(--md-sys-typescale-display-medium-font);
+    font-size: var(--md-sys-typescale-display-medium-size);
+    /* Interlineado del alto del lugar, no el de la escala (52 en Display Medium, 64 en Display Large): el
+       número queda igual de centrado y no desborda su lugar. */
+    line-height: var(--_item-height);
+    font-weight: var(--md-sys-typescale-display-medium-weight);
+    letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .mk-scroll-field-item[data-selected] {
+    color: var(--_selected-color);
+    font-family: var(--md-sys-typescale-display-large-font);
+    font-size: var(--md-sys-typescale-display-large-size);
+    font-weight: var(--md-sys-typescale-display-large-weight-emphasized);
+    letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mk-scroll-field-item {
+      transition-property: font-size, font-weight, color;
+      transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+      transition-timing-function: var(--md-sys-motion-spring-fast-spatial-easing);
+    }
+  }
+
+  /* --- Deshabilitado (Compose: contenedor al 38 %, números On Surface al 38 %) --- */
+  .mk-scroll-field[data-disabled] {
+    --_container-color: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 38%, transparent);
+    --_content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --_selected-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  }
+  .mk-scroll-field[data-disabled] .mk-scroll-field-scroller {
+    overflow: hidden;
+  }
+
+  /* --- Alto contraste (forced-colors) ---
+     El navegador quita el fondo: la forma se dibuja con un contorno CanvasText; los números en
+     CanvasText (el elegido se distingue por el tamaño) y lo deshabilitado en GrayText. */
+  @media (forced-colors: active) {
+    .mk-scroll-field {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .mk-scroll-field-item,
+    .mk-scroll-field-item[data-selected] {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+    .mk-scroll-field[data-disabled] {
+      outline-color: GrayText;
+    }
+    .mk-scroll-field[data-disabled] .mk-scroll-field-item {
+      color: GrayText;
+    }
+  }
+}

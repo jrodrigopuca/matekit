@@ -71,6 +71,7 @@ import {
   RangeSliderEnd,
   TextField,
   TimeInput,
+  TimeScroll,
   TextFieldInput,
   TextFieldLabel,
   Card,
@@ -440,6 +441,34 @@ describe('TimeInput', () => {
     expect(style(q(c, '.off .mk-time-input-input')).outlineColor).toBe(systemColor('GrayText'))
     expect(style(q(c, '.off [role="radio"]')).color).toBe(systemColor('GrayText'))
     expect(style(q(c, '.off .mk-time-input-period')).borderTopColor).toBe(systemColor('GrayText'))
+  })
+})
+
+describe('TimeScroll y ScrollField', () => {
+  test('rueda con contorno CanvasText y números en CanvasText; período elegido en Highlight', async () => {
+    const c = await render(<TimeScroll aria-label="Hora" hourCycle={12} locale="en-US" defaultValue="19:05" />)
+    const box = q(c, '.mk-scroll-field')
+    expect(style(box).outlineColor).toBe(systemColor('CanvasText'))
+    expect(style(box).outlineWidth).toBe('1px')
+    expect(style(q(c, '.mk-scroll-field-item[data-selected]')).color).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.mk-scroll-field-item:not([data-selected])')).color).toBe(systemColor('CanvasText'))
+    const on = q(c, '[aria-checked="true"]')
+    expect(style(on).backgroundColor).toBe(systemColor('Highlight'))
+  })
+
+  test('error: contorno de 2 en CanvasText; deshabilitado: rueda, números, separador y período en GrayText', async () => {
+    const c = await render(
+      <>
+        <TimeScroll aria-label="Error" className="bad" hourCycle={24} error />
+        <TimeScroll aria-label="Off" className="off" hourCycle={12} locale="en-US" defaultValue="10:00" disabled />
+      </>,
+    )
+    expect(style(q(c, '.bad .mk-scroll-field')).outlineWidth).toBe('2px')
+    expect(style(q(c, '.bad .mk-scroll-field')).outlineColor).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.off .mk-scroll-field')).outlineColor).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off .mk-scroll-field-item')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off .mk-time-scroll-separator')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off [role="radio"]')).color).toBe(systemColor('GrayText'))
   })
 })
 
