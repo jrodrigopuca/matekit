@@ -79,8 +79,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  aria-labelledby o aria-label de los indicadores, y hasAccessibleName, la
                  comprobación en el DOM de los avisos de nombre (ADR-0035); activity-pulse.css: el latido
                  de los indicadores indeterminados con movimiento reducido; layout-element.tsx:
-                 el `<div>` (o `<header>`) o el elemento de `render` de Stack, Group y
-                 TopAppBar; anchored-drag.ts: computeTarget y VelocityTracker, la decisión al soltar un
+                 el `<div>` (o `<header>`, o el `<span>` de VisuallyHidden) o el elemento de `render`
+                 de Stack, Group, TopAppBar y VisuallyHidden; anchored-drag.ts: computeTarget y VelocityTracker, la decisión al soltar un
                  arrastre entre anclas portada de Compose, de BottomSheet y ModalNavigationRail; anchor-position.ts: la posición de una capa junto a su ancla, respaldo sin anchor positioning, de Menu y
                  Tooltip, ADR-0007 y ADR-0021, y al costado del ancla con JavaScript (placeBeside, el submenú, ADR-0040); roving-focus.ts: useRovingFocus, el foco
                  itinerante de una sola parada de Tab de ChipGroup, Tabs y Toolbar, ADR-0023 y
@@ -134,6 +134,8 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
 - **Partes ubicadas por la grilla:** el orden del DOM sigue al visual (es el de Tab y el del lector,
   WCAG 2.4.3). Si el uso puede escribir las partes en cualquier orden, el componente las reparte por
   tipo, como `SearchBar` (M1, ADR-0026).
+- **Lo que flota con la suite (ADR-0045):** una pieza que deba evitar la barra de la `NavigationSuite` lee
+  `--mk-navigation-suite-bottom-inset` o `--mk-navigation-suite-layout` de `:root`; no repetir la media query.
 - **Props:** se extienden los atributos del elemento nativo principal; `ref` como prop
   (React 19). Props opcionales tipadas como `T | undefined` (por `exactOptionalPropertyTypes`).
 - **Nombres de la API (ADR-0034):**
@@ -286,208 +288,10 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     el motivo comprobado en un comentario, nunca en silencio.
   - WebKit en macOS no lleva el foco a los botones con Tab ni con clic (ajuste del sistema):
     en local, esas pruebas fallan; la referencia es el WebKit de Linux del CI.
-  - WebKit con `<input type="radio">` nativos (comprobado el 2026-11-25, también en Linux): las
-    flechas no dan la vuelta en los extremos (en el último, flecha abajo no hace nada; en el
-    primero, flecha arriba tampoco), y el radio al que se llega con flechas pierde
-    `:focus-visible`. `RadioButton` corrige lo segundo con `data-focus-visible`; lo primero es la
-    conducta de Safari y se saltea en las pruebas.
-  - WebKit en macOS tampoco lleva el foco con Tab a los `<input>` de casillas, radios y switches;
-    a un `<summary>` sí (comprobado el 2026-11-25). Para probar el estado de foco de teclado en
-    WebKit sin Tab: `el.focus({ focusVisible: true })` (un `.focus()` común no aplica
-    `:focus-visible` en WebKit); el recorrido con Tab se prueba aparte y en local falla.
-  - Grilla con filas `1fr` para centrar (List, comprobado el 2026-11-25): un `min-block-size` en un
-    hijo que cruza esas filas hace que Chrome las agrande de más; usar el alto o nada.
-  - `<details>`/`<summary>` (List): `display: grid` en el `<summary>`, Enter, Espacio y `name` (uno
-    abierto a la vez) iguales en los tres motores.
-  - Firefox: un segundo `commands.pressDown` en la misma prueba no activa `:active`
-    (comprobado el 2026-11-25); una prueba por presionado.
-  - `<input type="range">` (Slider, comprobado el 2026-11-25): en RTL, WebKit invierte las
-    flechas izquierda y derecha; en vertical (`writing-mode: vertical-lr`), Firefox invierte la
-    flecha derecha. El Slider resuelve las flechas en esos dos casos. WebKit no enfoca un
-    `range` con el clic: el Slider lo enfoca al soltar el puntero.
-  - Firefox, arrastres del Slider: pasan con los archivos de prueba de a uno y fallan cuando
-    otros archivos corren en paralelo (ni el primer movimiento llega; el clic sí funciona; causa
-    sin encontrar). En la corrida normal se saltean en Firefox; `MK_SERIAL=1` corre los
-    archivos de a uno y los habilita (`inject('serial')`), y el CI los corre así en un paso
-    aparte: `MK_BROWSERS=firefox MK_SERIAL=1 pnpm test:browser src/molecules/Slider`.
-  - Una animación que sigue corriendo (por ejemplo el latido de movimiento reducido de los
-    indicadores) cambia los píxeles según el instante: congelarla (`pause()` y `currentTime`)
-    antes de leer píxeles o colores calculados. El circular fallaba de vez en cuando en Firefox
-    por eso.
-  - Animación SVG nativa (SMIL, LoadingIndicator): `begin` negativo, `accumulate="sum"` en
-    `<animateTransform>`, `calcMode="spline"` en `d` y `visibility` discreta funcionan igual en
-    los tres. Para probarla, congelar el reloj del `<svg>` con `pauseAnimations()` y
-    `setCurrentTime(s)` y esperar el valor con `expect.poll` (`getBBox()`, `transform.animVal`,
-    `getComputedStyle().visibility`).
-  - CSS en SVG (indicadores de progreso, comprobado el 2026-11-25): `stroke-dasharray` con `calc()`
-    sobre `cqw`, `pathLength`, `@property` animada o transicionada y `vector-effect:
-    non-scaling-stroke` (mide los guiones en pantalla) andan igual en los tres; la propiedad CSS
-    `d` no existe en WebKit. Firefox descarta un `calc()` sin unidades en `stroke-dasharray` (usar
-    px). Dentro de un `@keyframes`, `var()` no se resuelve en `animation-timing-function`
-    (comprobado en Chrome) ni en el valor de una propiedad registrada (Firefox). Para probar animaciones CSS:
-    `el.getAnimations()`, `pause()` y `currentTime`. En WebKit, mover `currentTime` de una
-    *transición* de una propiedad registrada no cambia el estilo calculado, y una captura de
-    Playwright da la transición por terminada: probar las transiciones por su declaración.
-  - CSS anchor positioning (Tooltip, comprobado el 2026-11-26): `position-area: top` con
-    `flip-block` centra la capa sobre el ancla y la corre para quedar dentro de la ventana igual en
-    los tres, salvo Firefox con el ancla en un contexto RTL, que la corre casi 300 px
-    (`anchor-center` mal resuelto). `placeNextTo` lo detecta y corrige (ADR-0021).
-    `popover="hint"` existe en los tres.
-  - Indicador de Tabs (comprobado el 2026-11-26): con anchor positioning, cambiar `anchor-name` de un
-    elemento a otro con `transition` en `left`/`right` anima en Chrome y WebKit y salta en Firefox. La
-    Web Animations API con `translate` y `width`, un keyframe con `offset: 0` (final implícito) y un
-    `linear()` de los tokens como `easing` da lo mismo en los tres; para probarla, `getAnimations()`,
-    `pause()` y `currentTime`. El global `transition: none` de `render.tsx` no la afecta.
-    `hidden="until-found"` (`onbeforematch`) existe en los tres (comprobado otra vez el 2026-11-29 con una sonda:
-    un fragmento de texto `#:~:text=` al cargar revela el elemento en los tres, con `beforematch` que burbujea y
-    llega con el atributo puesto, y el navegador lo saca después; `window.find()` no revela en ninguno; React 19.3
-    escribe `hidden` como booleano, `hidden=""` también en el servidor: el `until-found` del `TabPanel` `findable`
-    se pone en un efecto). Para simularlo en una prueba: despachar `beforematch` y después sacar el atributo. La
-    ventana de las pruebas mide unos
-    414 px: un componente más ancho hace que el clic desplace la página y corre las medidas.
-  - Animaciones por desplazamiento (TopAppBar, comprobado el 2026-11-26): `animation-timeline:
-    scroll()` y `view()`, `scroll-timeline` con nombre, `timeline-scope` y `animation-range` en px
-    existen en los tres de Playwright y dan los mismos valores (el Firefox es un Nightly: Firefox
-    estable sin verificar); `container-type: scroll-state` solo en Chrome. Para probarlas, fijar
-    `scrollTop` y esperar dos o tres cuadros (`requestAnimationFrame`), sin pausarlas. Pasar una
-    animación con el mismo nombre de una línea de tiempo de desplazamiento a una detenida
-    (`paused` y `animation-delay` negativo) deja un tiempo actual cualquiera: usar otro nombre de
-    `@keyframes`. En Chrome, una animación de `background-color` con `var()` de un token
-    `light-dark()` no se recalcula al cambiar el tema: registrar el color con `@property` y sintaxis
-    `<color>`. Una animación de `opacity` vuelve al elemento un contexto de apilado que, por orden en
-    el árbol, tapa a un hermano posicionado anterior (`z-index` en los ítems de grilla lo ordena).
-    Entre hermanos (Dialog a pantalla completa, comprobado el 2026-11-30 en los tres): `timeline-scope`
-    en el padre y `scroll-timeline` con nombre en el hermano que se desplaza (`DialogContent`) tiñen la
-    cabecera, que no es su ancestro.
-  - Grilla con filas `auto` e ítems que las abarcan (TopAppBar, comprobado en Chrome el 2026-11-26):
-    un ítem de 48 sobre dos filas `auto` (28 y 0) las dejó en 28 y 24; con filas `minmax(0, 1fr)`
-    arriba y abajo y `min-block-size`, el centrado da lo esperado. Un ítem que abarca columnas
-    `minmax(max-content, 1fr) auto minmax(max-content, 1fr)` aporta su ancho máximo y le quita lugar
-    a la columna `auto` (de 204 libres le dejó 72, o 0): `contain: inline-size` en ese ítem lo evita.
-  - Capa anclada del ancho del ancla (Search, comprobado el 2026-11-26): un `popover` trae `width:
-    fit-content` del navegador; `position-area` con un solo valor (`bottom`, `block-end`) abarca todo el
-    otro eje (`span-all`). `position-area: block-end center` con `justify-self: stretch` e
-    `inline-size: auto` la deja del ancho del ancla y alineada con sus dos bordes igual en los tres,
-    también en RTL (con `span-inline-end` y el ancho escrito, Firefox la corría unos 114 px en RTL).
-    `<search>` tiene rol `search` en los tres (árbol de Playwright), pero los localizadores de Vitest
-    (`getByRole('search')`) no lo encuentran. En un `<input type="search">` con texto, Chrome usa Escape
-    para borrarlo y, dentro de un `<dialog>` modal, el diálogo no recibe el `cancel` (en los otros dos
-    no se aisló: Search cancela ese Escape en todos).
-    `aria-disabled` hace que el `click` de Playwright espere (usar `{ force: true }`).
-  - Corrimientos dentro de un contenedor que se desplaza (Toolbar, comprobado el 2026-11-26): un
-    elemento corrido hacia abajo o hacia el final de la línea con `translate` o con márgenes negativos
-    agranda `scrollHeight`/`scrollWidth` en Chrome y Firefox (WebKit no); cambiar el `bottom` de un
-    `position: sticky` a un valor negativo lo saca por el borde sin agrandar nada en los tres. Un
-    `float` con `position: sticky; top: 50%` y un margen inferior negativo mayor que su alto queda
-    centrado en lo visible y el texto no lo rodea, igual en los tres. Firefox, al enfocar un botón que
-    está fuera de lo visible (una barra escondida), desplaza el contenedor antes del `focusin` (Chrome
-    no).
-  - Presentación por la ventana (NavigationSuite, comprobado el 2026-11-27): `page.viewport(w, h)`
-    cambia el iframe y las media queries de ancho y de alto (`(width < 37.5rem), (height < 30rem)`)
-    responden igual en los tres; esperar el tamaño nuevo con `expect.poll` sobre `innerWidth` e
-    `innerHeight` y devolver la ventana a 414 × 896 al terminar. Una etiqueta centrada con
-    `translate(-50%)` queda 0,08 px corrida en WebKit (redondeo de subpíxeles). Para probar el HTML
-    del servidor, `renderToString` y `hydrate(host, ui)` de `src/test/hydrate.tsx` (`react-dom/server` está en
-    `optimizeDeps` de `vitest.config.ts`: si Vite lo descubre a mitad de la corrida, recarga y deja
-    dos copias de React). `hydrate` espera a que la hidratación termine y junta los errores recuperables:
-    con `hydrateRoot` solo, una actualización temprana de la raíz salió una vez como error sin manejar en
-    el CI de WebKit (2026-11-29) y hizo fallar la corrida con todas las pruebas en verde.
-  - Paneles ocultos (PaneScaffold, comprobado el 2026-11-28): un contenedor que se desplaza conserva
-    lo desplazado al pasar por `display: none` en los tres motores, **salvo en WebKit si su contenido usa
-    container queries** (la `List`): vuelve a 0. Con `visibility: hidden` se conserva en los tres. Con
-    `content-visibility: hidden` en el propio contenedor, Chrome lo pierde. En un hijo con
-    `position: absolute` de una grilla, una línea `auto` (`grid-row: 1`) es el borde de la grilla, no la
-    línea siguiente: escribir las dos (`1 / 2`). El reparto de pistas `minmax(0, X)` antes que las `fr`
-    (agrandar por igual hasta el tope) da lo mismo en los tres.
-  - Arrastres que sueltan con `commands.pressUp()` (sheet standard, comprobado el 2026-11-28): en Firefox
-    con otros archivos en paralelo, entre el último movimiento y el soltar pasan más de 40 ms y la
-    velocidad da 0, así que decide la distancia; un arrastre que solo llega por velocidad pasa solo o en
-    Chrome y falla en la corrida completa. Llevarlo más allá de la mitad del recorrido hasta el ancla.
-    Container queries con nombre (`@container mk-pane-scaffold (…)`) y anidadas en
-    `@media (forced-colors: active)` responden igual en los tres al cambiar el ancho del contenedor sin
-    cambiar la ventana.
-  - Foco itinerante en WebKit de macOS (ButtonGroup, comprobado el 2026-11-28): Tab sí entra a un botón
-    con `tabindex="0"` escrito (la parada de `useRovingFocus`), aunque no a uno sin él; las pruebas que
-    solo entran al grupo pasan en local y falla la que sale con Tab a un `<button>` común. Un ensanche que
-    se anima con relleno y margen compensado (ButtonGroup, standard) mide igual en los tres; Espacio
-    mantenido con `userEvent.keyboard('[Space>]')` llega como un `keydown` y el `keyup` con `[/Space]`.
-  - Rellenos fraccionarios (SplitButton, comprobado el 2026-11-28): un `padding` calculado de 11,24 px se
-    lee como 11,24 en Chrome y como 11,2333 en Firefox (redondea a 1/60 px), y el ancho del elemento queda en
-    47,984 en Chrome (1/64 px): comparar esos valores con `toBeCloseTo(x, 1)`.
-  - Capa anclada al borde final (FabMenu, comprobado el 2026-11-28): `position-area: top span-right` con el
-    ancla en un contexto RTL deja la capa corrida unos 106 px en Firefox (Chrome bien, WebKit sin comprobar); `right:
-    anchor(right)` / `left: anchor(left)` elegidos con `:dir(rtl)` y `bottom: anchor(top)` la ubican igual en
-    los tres. `:dir()` en un popover de la capa superior sigue la dirección de sus ancestros del DOM.
-    `@starting-style` sobre los hijos de un popover que se abre dispara sus transiciones en los tres, y
-    `getAnimations({ subtree: true })` las devuelve desde el contenedor.
-  - Submenús (Menu, comprobado el 2026-11-29 con sondas en los tres): un `popover="auto"` dentro de un
-    `popover="manual"` cierra al abrirse los demás `auto` de la página, se cierra con cualquier clic en el
-    `manual` y no se cierra al ocultar el `manual` (queda `:popover-open` sin dibujarse; lo mismo un `manual`
-    dentro de otro): la cascada del navegador es solo entre `auto`. En la capa superior, los valores lógicos de
-    `position-area` (`inline-end`) siguen la escritura de la ventana, no la del elemento (en RTL quedaba del
-    lado LTR, Chrome). Una capa anclada a un elemento de **otra capa anclada** (el submenú) falla distinto en
-    cada motor: `position-area: left span-bottom` en RTL la corre unos 92 px en Firefox; con `top: anchor(top)`
-    WebKit la deja 26 a 48 px más abajo si la capa de afuera se dio vuelta con `position-try`; en Chrome, el
-    corrimiento por desplazamiento la dejaba lejos de su ancla en el sitio. Por eso el submenú se ubica con
-    JavaScript (`placeBeside`, ADR-0040). El corrimiento de una capa anclada al desplazar un contenedor llega
-    en el cuadro siguiente al evento `scroll` (Chrome y Firefox): medir después de `requestAnimationFrame`.
-    Un popover hijo que se muestra antes que su popover padre (los efectos de React van de los
-    hijos a los padres) queda debajo en la capa superior y sin ancla válida: esperar al padre.
-  - Formularios con un control propio (Select, comprobado el 2026-11-29 con una sonda en los tres): un
-    `<input type="hidden">` no participa de la validación (`willValidate` falso, `setCustomValidity` sin
-    efecto, el formulario se envía vacío). Un `<select>` o un `<input>` de texto invisibles (`opacity: 0`,
-    sin puntero, `aria-hidden`, `tabindex="-1"`) con `required` sí: `:invalid`, `checkValidity()` falso,
-    `invalid`, envío frenado, `FormData`, fuera si están deshabilitados; el envío fallido los enfoca y un
-    `onFocus` que pasa el foco a otro elemento lo deja ahí. Mensaje del `<select>`: "Please select an item
-    in the list." (Chrome, Firefox), "Select an item in the list" (WebKit); el del input, "Please fill out
-    this field." / "Fill out this field". `form.reset()` lleva cada control a su valor por defecto
-    después del evento `reset` (el evento llega antes: esperar con `setTimeout`).
-    Con un `<input type="time">` oculto (TimeInput, comprobado el 2026-11-30 en macOS), WebKit no deja
-    pasar el foco con `onFocus` después del envío fallido (Chrome y Firefox sí); con `<input type="text">`
-    oculto pasa en los tres.
-  - Campos de texto chicos (TimeInput, comprobado el 2026-11-30): WebKit pone el cursor donde se suelta el
-    clic y deshace un `select()` hecho en `focus`: cancelar el primer `mouseup` después del foco. Con un
-    `<input>` cuyo ancho sale de `flex-basis`, Firefox y WebKit miden el contenedor por el ancho propio del
-    input (dejaba un hueco): escribir `inline-size`. El WebKit de Playwright resuelve otro idioma que el
-    Chrome del sistema (`Intl` da "am"/"pm"): fijar `locale` en las pruebas que leen nombres del idioma.
-  - Scroll snapping y `scrollend` (ScrollField, comprobado el 2026-11-30 con sondas y pruebas en los tres):
-    `scrollend` existe en los tres y llega también para desplazamientos por script; un `scrollTop` o un
-    `scrollTo` (también con `overflow: hidden`) terminan en un punto de ajuste de `scroll-snap-type: y
-    mandatory` en el mismo cuadro. La rueda del mouse (60 px) avanza un número en Chrome y Firefox y dos en
-    WebKit. Chrome ancla el desplazamiento (`overflow-anchor`) al cambiar el tamaño de letra de un elemento
-    de la lista y deja la posición 7 px fuera del punto de ajuste: `overflow-anchor: none`. Un `scrollTo`
-    suave que se redirige antes de moverse falla distinto en cada motor: Chrome corta el anterior a mitad de
-    camino sin ajustar ni mandar `scrollend` si se pide de nuevo la posición actual; WebKit a veces manda un
-    `scrollend` antes de que arranque y después sigue; Firefox lo abandona si la lista se achica en el mismo
-    cuadro. ScrollField espera a que la rueda quede quieta (200 ms) y la lleva al valor. En Firefox, el clic
-    de Playwright desplaza un elemento a medias visible dentro de un contenedor antes de hacer clic (el
-    valor llega por `scrollend`).
-  - `position-try-order: most-block-size` (Select, comprobado el 2026-11-29): Chrome y Firefox eligen el
-    lado con más lugar; WebKit dice soportarlo (`CSS.supports`) y no lo aplica (queda abajo aunque arriba
-    haya más). Un `max-height` en porcentaje dentro de `position-area` se mide contra el área elegida en
-    los tres; con un mínimo que no entra abajo, `flip-block` sube la capa igual en los tres.
-  - `:hover` desde un popover abierto (Select, comprobado el 2026-11-29): Firefox lo pasa a los ancestros
-    del DOM del popover aunque esté en la capa superior (el campo que contiene la lista toma su hover);
-    Chrome y WebKit no. Un `:has([popover]:hover)` en la exclusión lo resuelve en los tres.
-- Roboto Flex (F1, comprobado el 2026-11-29): WebKit en Linux (el del CI) no aplica
-  `font-optical-sizing: auto` con el eje `opsz` (el ancho a 57 px da igual con y sin él); el de macOS sí.
-  `src/test/fonts.test.tsx` saltea esa comprobación solo en WebKit sobre Linux.
-- axe en Firefox (Select, comprobado el 2026-11-29): `axe.commons.text.accessibleText` (la regla
-  `aria-input-field-name`) sobre un combobox **abierto** nombrado por `aria-labelledby` deja a Firefox sin
-  memoria y tira abajo la página entera de pruebas: la corrida se corta con "The firefox page crashed" y
-  todas las pruebas en verde. Cerrado, sin `aria-labelledby`, o en Chrome y WebKit, no pasa. La galería
-  de `a11y.test.tsx` saltea esa regla solo en Firefox y solo con el Select abierto.
-- Snackbar (comprobado el 2026-11-26): un `popover` dentro de un `<dialog>` modal abierto se puede
-  usar en los tres motores (fuera del diálogo queda inerte). Un F6 real que la página no atrapa
-  saca el foco del documento en Firefox: para probar que un componente no atrapa una tecla, despachar
-  el evento a mano y mirar `defaultPrevented`. Para disparar `onPointerEnter`/`onPointerLeave` de
-  React a mano, despachar `pointerover`/`pointerout` (React no escucha `pointerenter`).
-- Relojes falsos (`vi.useFakeTimers`) con demoras propias (Tooltip, comprobado el 2026-11-26):
-  `expect.poll` avanza el reloj falso en cada intento (el código de Vitest 5.1 llama a
-  `vi.advanceTimersByTime(interval)`), y las acciones de `userEvent` también lo avanzan (tras un
-  `hover`, una demora de 500 ms se cumplía con 499 ms de avance; el mecanismo no se buscó). Una
-  demora medida a través de ellos sale más corta y varía. Para medir demoras: eventos despachados a
-  mano y esperas cuadro a cuadro (`requestAnimationFrame`), como en `Tooltip.test.tsx`.
+  - El resto de lo comprobado por motor (foco y teclado, medidas y grilla, capas ancladas y popovers,
+    animaciones, controles nativos y formularios, servidor e hidratación, CSS nuevo, herramientas de prueba)
+    está en `docs/motores.md`, por tema: leer la sección antes de tocar ese tema y sumar ahí lo nuevo, con
+    fecha y componente.
 - **Fuente en las pruebas (ADR-0038):** `src/test/render.tsx` importa `styles.css`, carga cada cara de Roboto Flex
   antes de la primera prueba (si una no carga, fallan todas con el motivo) y cada prueba espera
   `document.fonts.ready`: Linux y macOS miden el texto con los mismos glifos. Medir texto vale, con la
