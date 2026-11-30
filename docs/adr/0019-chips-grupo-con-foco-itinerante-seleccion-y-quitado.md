@@ -91,3 +91,18 @@
     `contrast.test.tsx`.
   - Revisión visual en el playground (`#chips`) a 320, 600 y 1200 px, claro y oscuro, sin desborde
     horizontal.
+- Actualización (2026-11-30, M8 del plan, hallado por mk-mail): **no se suma un chip sin acción** (pedido para
+  adjuntos de solo lectura). Fuentes: el kit no tiene estado ni conjunto no interactivo (página Chips: los cuatro
+  conjuntos con Enabled, Hovered, Focused, Pressed, Dragged y Disabled, `docs/research/05-medidas.md` § Chips);
+  en Compose los cuatro chips piden `onClick: () -> Unit` obligatorio (`Chip.kt`, `AssistChip`, `SuggestionChip`,
+  `FilterChip` e `InputChip`, todas las sobrecargas) y su KDoc dice "Chips help people enter information, make
+  selections, filter content, or trigger actions"; `@material/web` (`docs/components/chip.md`): "chips should appear
+  dynamically as a group of multiple interactive elements". Un chip que no hace nada se ve presionable (borde, forma
+  y lugar de un control) y sería inventar fuera de la especificación. Descartados también que `AssistChip` sin
+  `onClick` ni `href` dibuje un `<span>` (un `<button>` sin `onClick` puede ser interactivo igual: `type="submit"`,
+  `popovertarget`, `commandfor`, o el `onClick` que pone un `Tooltip` o un `MenuTrigger` al envolverlo; adivinarlo
+  rompería esos usos) y una parte nueva. Receta en el sitio (`#chips`, ejemplo "Attachments" y "When not to use"): un
+  adjunto real abre o baja su archivo, `AssistChip href={url} download`; un valor sin acción es texto o una `List`.
+  Prueba guarda nueva en `Chip.test.tsx` ("assist como adjunto"). En mk-mail, la lista de adjuntos
+  (`components/detail/EmailDetailPane.tsx:92`, CSS `.attachments` y `.attachment` en `app/app.css:209`) ya es la
+  receta para un adjunto sin nada que abrir; con un archivo de verdad, el chip enlace.

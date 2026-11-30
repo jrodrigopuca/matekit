@@ -64,6 +64,22 @@ describe('Chips: roles y nombres', () => {
     await expect.element(page.getByRole('link', { name: 'Ver mapa' })).toBeInTheDocument()
   })
 
+  // M8 (hallado por mk-mail): no hay chip sin acción (Material y Compose no lo tienen); la receta de
+  // un adjunto es un assist chip enlace con `download`. Guarda de la receta del sitio.
+  test('assist como adjunto: un <a> con href y download, nombrado por su texto', async () => {
+    const c = await render(
+      <AssistChip className="f" href="/files/itinerary.pdf" download>
+        <StarIcon />
+        Itinerary.pdf
+      </AssistChip>,
+    )
+    const a = q(c, '.f')
+    expect(a.tagName).toBe('A')
+    expect(a.getAttribute('download')).toBe('')
+    expect(a.getAttribute('href')).toBe('/files/itinerary.pdf')
+    await expect.element(page.getByRole('link', { name: 'Itinerary.pdf' })).toBeInTheDocument()
+  })
+
   test('suggestion: botón, enlace y toggle con aria-pressed', async () => {
     const c = await render(
       <div>

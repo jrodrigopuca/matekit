@@ -230,6 +230,10 @@ export const chipsDoc: ComponentDoc = {
       <><a href="#button-group">ButtonGroup</a> for a segmented control of related options.</>,
       <><a href="#button">Button</a> for the main actions of a screen.</>,
       <><a href="#checkbox">Checkbox</a> for several options in a form.</>,
+      <>
+        Plain text or a <a href="#list">List</a> for a read-only value (a tag, an attachment with nothing to open): Material
+        chips are always interactive, and a chip that does nothing looks pressable.
+      </>,
     ],
   },
   anatomy: {
@@ -285,6 +289,18 @@ export const chipsDoc: ComponentDoc = {
     },
     { id: 'scrolling-row', title: 'Scrolling row', description: <p>A single row that scrolls horizontally, for many filters on a small screen.</p>, file: ex.ScrollingRow!, stage: 'start' },
     { id: 'links', title: 'As links', description: <p>Assist and suggestion chips accept <code>href</code> or <code>render</code>, like Button.</p>, file: ex.Links!, stage: 'start' },
+    {
+      id: 'attachments',
+      title: 'Attachments',
+      description: (
+        <p>
+          An attachment chip opens or downloads its file: an <code>AssistChip</code> with <code>href</code> and{' '}
+          <code>download</code>. There is no chip without an action (Material and Compose have none).
+        </p>
+      ),
+      file: ex.Attachments!,
+      stage: 'start',
+    },
   ],
   tryIt: TryIt,
   strings: ['inputChip'],
