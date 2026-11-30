@@ -32,6 +32,8 @@ Antes de decidir algo que cueste revertir, leer `docs/adr/README.md` y aplicar l
 | `pnpm docs:api` | Regenera `playground/generated/api.json`, los datos de API del sitio, desde los `.d.ts` que emite tsc (ADR-0037); `tests/api.test.ts` falla si quedó viejo |
 | `pnpm docs:build` | Construye el sitio en `dist/docs` con la base `/matekit/` (GitHub Pages, `.github/workflows/pages.yml`) |
 | `pnpm typecheck` | Verificación de tipos |
+| `pnpm build` | Compila el paquete en `dist/` (ADR-0044): `tsc` con `tsconfig.build.json` (un `.js` y un `.d.ts` por módulo, `'use client'` primero) y las hojas públicas unidas por Vite con Roboto Flex y su OFL; no borra `dist/docs` |
+| `pnpm check-package` | Prueba de humo del paquete (después de `pnpm build`): `pnpm pack`, instala el tarball fuera del repositorio y comprueba archivos, `exports`, directivas, el grafo de un Server Component, Node, tipos y una app de Vite; corre en `prepublishOnly` y en el CI. Publicar: `docs/publishing.md`, siempre con `pnpm publish` (no `npm`: solo pnpm aplica `publishConfig.engines`); la 0.1.0 salió el 2026-11-30 |
 | `pnpm lint:css` | Revisa que el CSS de componentes use tokens para color, movimiento, tipografía y espaciado (este último salvo en los archivos de `SPACING_PENDING`, ADR-0016) |
 | `pnpm test` | Pruebas de tokens, diagnósticos, textos por defecto e idioma del JSDoc público (Node) y de componentes (Vitest en Chrome) |
 | `pnpm test:browser` | Solo las pruebas de componentes, en el Chrome del sistema; `MK_BROWSERS=firefox` o `webkit` (separados por coma) los corre en esos motores, que el CI prueba en cada push |
@@ -108,6 +110,7 @@ src/strings/     índice de los textos por defecto de los componentes (defaultSt
 src/styles.css   hoja que importa la app: la fuente (src/fonts.css, generada) y styles-no-fonts.css
 src/styles-no-fonts.css  tokens, átomos y el CSS de cada componente, sin la fuente (para la app que
                  pone otra familia; ADR-0038)
+dist/            paquete compilado (`pnpm build`, no versionado) y el sitio en `dist/docs`
 playground/      sitio de documentación en borrador y banco de pruebas manual (ver § Playground)
 docs/research/   datos extraídos del kit de Figma y de Jetpack Compose
 docs/diagnostics.md  catálogo de avisos y errores por código (en inglés: es salida de la librería)
