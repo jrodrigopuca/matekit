@@ -69,7 +69,7 @@
    `hourCycle` (el período aparece después de hidratar): el JSDoc pide pasarlo. Los nombres de AM y PM salen de
    `Intl.DateTimeFormat(locale, { hourCycle: 'h12', timeZone: 'UTC' }).formatToParts` ("a. m." en español), con
    `amLabel`/`pmLabel` encima y los de `strings.ts` mientras no hay idioma. Los dígitos son siempre `0`–`9`
-   (Compose usa los del idioma; queda abierto).
+   (Compose usa los del idioma; el autor decidió el 2026-11-30 quedarse con los actuales).
 7. **Formulario:** un `<input type="text">` oculto (`aria-hidden`, `tabindex="-1"`, sin puntero) bajo los campos,
    con el valor `"HH:mm"`, lleva `name`, `form`, `required` y `disabled`: FormData, validación nativa
    (`:invalid`, el globo del navegador, `invalid`) y `form.reset()` a `defaultValue`, como el `<select>` del
@@ -103,8 +103,13 @@
   `<input type="time">` son el mismo.
 - iOS VoiceOver: React Aria cambia `spinbutton` por `textbox` en iOS porque VoiceOver no enfoca spinbuttons; con
   un `<input>` de texto no se verificó (sin dispositivo). Queda para la prueba en dispositivos del ítem 24a.
-- `aria-valuetext` no se usa: el lector lee el texto del input ("07"). La hora en 12 horas se anuncia sin el
-  período; el radiogroup lo dice aparte.
+- `aria-valuetext` solo en la hora de 12 horas (decidido con el autor el 2026-11-30): el número y el período
+  ("7 PM"), porque "07" solo es ambiguo; el radiogroup lo sigue diciendo aparte. En 24 horas y en el minuto el
+  lector lee el número.
+- Caja sin foco sin borde, como el kit (decidido con el autor el 2026-11-30): solo el fondo Surface Container
+  Highest; la etiqueta visible debajo identifica cada campo.
+- El minuto no pasa solo al período (como Compose; el `<input type="time">` de Chrome sí lo hace): el período
+  se elige con Tab, con las flechas o con la inicial.
 - Revisar si: aparece la rueda (que use `src/internal/time.ts` y estas props), alguien pide `min`/`max`/`step` o
   segundos, los dígitos del idioma (árabe, persa) se piden, o la prueba en iOS muestra que VoiceOver no llega a
   los campos.

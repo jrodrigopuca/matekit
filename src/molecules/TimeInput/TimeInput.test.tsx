@@ -55,6 +55,8 @@ describe('estructura y accesibilidad', () => {
     expect(m.getAttribute('aria-describedby')).toBe(supporting.id)
     expect(h.inputMode).toBe('numeric')
     expect(c.querySelector('[role="radiogroup"]')).toBeNull()
+    // En 24 h el número alcanza: sin aria-valuetext.
+    expect(h.hasAttribute('aria-valuetext')).toBe(false)
     // El separador no se anuncia.
     expect(q(c, '.mk-time-input-separator').getAttribute('aria-hidden')).toBe('true')
   })
@@ -69,8 +71,14 @@ describe('estructura y accesibilidad', () => {
     expect(checked(c)).toBe('AM')
     // Foco itinerante: solo la elegida está en el orden de Tab.
     expect(radios(c).map((r) => r.tabIndex)).toEqual([0, -1])
+    // La hora de 12 h se anuncia con su período ("12 AM"); el minuto, solo con su número.
+    expect(hour(c).getAttribute('aria-valuetext')).toBe('12 AM')
+    expect(minute(c).hasAttribute('aria-valuetext')).toBe(false)
+    const pmTime = await render(<Alarm defaultValue="19:05" hourCycle={12} />)
+    expect(hour(pmTime).getAttribute('aria-valuetext')).toBe('7 PM')
     const empty = await render(<TimeInput aria-label="Empty" hourCycle={12} locale="en-US" />)
     expect(hour(empty).hasAttribute('aria-valuenow')).toBe(false)
+    expect(hour(empty).hasAttribute('aria-valuetext')).toBe(false)
     expect(hour(empty).value).toBe('')
     expect(q(empty, '[role="group"]').getAttribute('aria-label')).toBe('Empty')
   })

@@ -488,6 +488,9 @@ export function TimeInput({
           aria-valuemin={range.min}
           aria-valuemax={range.max}
           aria-valuenow={n ?? undefined}
+          // En 12 h, la hora sola ("7") es ambigua: el lector dice también el período ("7 PM"),
+          // que el radiogroup anuncia aparte (decidido con el autor el 2026-11-30, ADR-0042).
+          aria-valuetext={which === 'hour' && cycle === 12 && n != null ? `${n} ${shown.pm ? pm : am}` : undefined}
           aria-required={required || undefined}
           aria-invalid={error || undefined}
           aria-describedby={supportingId ?? undefined}

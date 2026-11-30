@@ -433,6 +433,14 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     in the list." (Chrome, Firefox), "Select an item in the list" (WebKit); el del input, "Please fill out
     this field." / "Fill out this field". `form.reset()` lleva cada control a su valor por defecto
     después del evento `reset` (el evento llega antes: esperar con `setTimeout`).
+    Con un `<input type="time">` oculto (TimeInput, comprobado el 2026-11-30 en macOS), WebKit no deja
+    pasar el foco con `onFocus` después del envío fallido (Chrome y Firefox sí); con `<input type="text">`
+    oculto pasa en los tres.
+  - Campos de texto chicos (TimeInput, comprobado el 2026-11-30): WebKit pone el cursor donde se suelta el
+    clic y deshace un `select()` hecho en `focus`: cancelar el primer `mouseup` después del foco. Con un
+    `<input>` cuyo ancho sale de `flex-basis`, Firefox y WebKit miden el contenedor por el ancho propio del
+    input (dejaba un hueco): escribir `inline-size`. El WebKit de Playwright resuelve otro idioma que el
+    Chrome del sistema (`Intl` da "am"/"pm"): fijar `locale` en las pruebas que leen nombres del idioma.
   - `position-try-order: most-block-size` (Select, comprobado el 2026-11-29): Chrome y Firefox eligen el
     lado con más lugar; WebKit dice soportarlo (`CSS.supports`) y no lo aplica (queda abajo aunque arriba
     haya más). Un `max-height` en porcentaje dentro de `position-area` se mide contra el área elegida en
