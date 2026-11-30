@@ -783,7 +783,7 @@ y el dial solo si alguien lo pide. La rueda se hace como componente propio (`Scr
 como mejora futura de prioridad baja (el autor: "lo importante es tener la rueda de selección"); hoy solo el teclado da
 la vuelta, con un salto (ADR-0043). El kit no tiene la
 rueda (solo `Dial picker` e `Input`, revisado el 2026-11-29): la fuente es Compose (ADR-0004). Riesgo medio a alto.
-**29. Carousel**. Riesgo alto; se planifica en detalle cuando lleguemos. **28a y 29 pasan a la próxima iteración**
+**29. Carousel**. Riesgo alto; se planifica en detalle cuando lleguemos (los requisitos que dejó mk-mail están en M35). **28a y 29 pasan a la próxima iteración**
 (decidido con el autor el 2026-11-30: los dos son de riesgo alto; primero publicar y probar la librería en una app).
 
 ### Lo que encontró mk-mail (anotado con el autor el 2026-11-30)
@@ -888,6 +888,39 @@ en la revisión de las capturas). Para la próxima iteración, con M28 y M29:
 - **M33. El `TextField` no se estira dentro de una `Toolbar`:** en el composer de mk-mail (390 × 500) el campo ocupa
   menos de la mitad del ancho y deja un hueco entre el campo y Enviar. Revisar el `flex` de un campo dentro de la toolbar
   (que tome el espacio libre) y el ejemplo "With a text field".
+
+Hallado por el autor en Chrome de Android, con el teléfono acostado y el teclado abierto (2026-11-30, captura): de unos
+1080 px de alto, la barra de Chrome toma ~160, la cabecera de "New message" ~150 y el campo queda en ~25 (solo se ven
+sus bordes).
+
+- **M34. Diálogo a pantalla completa en una ventana muy baja** (decidido con el autor el 2026-11-30):
+  - La cabecera usa el comportamiento `enter-always` de la `TopAppBar` (ADR-0024: se esconde al desplazar hacia abajo y
+    vuelve al subir; Compose `TopAppBarDefaults.enterAlwaysScrollBehavior`, de memoria) **solo por debajo de ~15rem de
+    alto**. Ni el kit ni Compose tienen un diálogo a pantalla completa, y los tokens `md.comp.full-screen-dialog`
+    suponen una cabecera fija: aplicarlo al diálogo en ventanas bajas es decisión de matekit, a documentar en el ADR-0041.
+    Con `interactive-widget=resizes-content` la ventana se achica con el teclado y la media query lo ve.
+  - `scroll-padding` en `DialogContent` (y revisar otros contenedores que se desplazan) del alto que sobresale la
+    etiqueta de un campo delineado: al llevar el campo al borde, la etiqueta queda cortada bajo la cabecera
+    (reproducido a 844 × 170).
+  - En mk-mail (no es de matekit): el campo del mensaje con `maxRows` en lugar de 224 px fijos.
+
+Hallados al armar Articles en mk-mail (2026-11-30, con 0.2.0; hallazgos 30–33 de `mk-mail/docs/matekit-findings.md`):
+
+- **M35. Carousel** (el ítem 29, ver arriba): los requisitos que dejó mk-mail, para planificarlo:
+  - los cuatro tipos de Material 3 (multi-browse, uncontained, hero, full-screen) y sus keylines: ítems que cambian de
+    tamaño y recorte al desplazar (no se logra solo con CSS), radio 28, texto que se oculta en los ítems chicos;
+  - teclado: una parada de Tab, flechas, Inicio/Fin, el foco desplaza hasta mostrar el ítem;
+  - lector de pantalla: `aria-roledescription` "carousel"/"slide", "n of N" traducible (strings), los ítems recortados
+    no quedan ocultos;
+  - botones anterior/siguiente que se deshabilitan en los extremos y respetan RTL; arrastre con el mouse; rueda o
+    trackpad sin capturar el desplazamiento vertical; `prefers-reduced-motion`;
+  - una parte cliente aislada, como la `TopAppBar`. mk-mail lo aproxima con una fila con scroll snapping y botones.
+- **M36. Altura colapsada de la `TopAppBar` en una variable** (64 px): mk-mail la escribe a mano para dejar sticky debajo
+  la barra de progreso de lectura.
+- **M37. `LinearProgressIndicator` que siga el desplazamiento solo con CSS** (`animation-timeline: scroll()`): hoy el
+  progreso de lectura vuelve a renderizar en cada scroll.
+- **M38. `CardHeadline` dentro de `CardContent`** es Body Large: en una grilla editorial el título pesa igual que el
+  resumen. Revisar contra el kit qué título corresponde a cada variante de tarjeta.
 
 **Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
 
