@@ -8718,6 +8718,10 @@
     "0048": {
       "file": "0048-checkbox-group-fieldset-con-titulo-ayuda-y-error-sin-guardar-los-valores.md",
       "title": "`CheckboxGroup` como `<fieldset>` con título, ayuda y error, sin guardar los valores"
+    },
+    "0049": {
+      "file": "0049-textfield-textarea-que-crece-con-field-sizing-y-campo-sin-etiqueta-visible.md",
+      "title": "`TextFieldTextarea` que crece con el texto (`maxRows`, con `field-sizing`) y campo sin etiqueta visible"
     }
   }
 }
