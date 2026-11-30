@@ -5,7 +5,7 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [0.2.0] - Unreleased
+## [0.2.0] - 2026-11-30
 
 API additions and accessibility fixes found by building an app with 0.1.1 (a port of Compose's Reply). Behavior
 changes, listed under Changed: snackbars now rise above a `NavigationSuite` bar by themselves; a text field inside
@@ -225,5 +225,6 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.2.0]: https://github.com/jrodrigopuca/matekit/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/jrodrigopuca/matekit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/jrodrigopuca/matekit/releases/tag/v0.1.0
