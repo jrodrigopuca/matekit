@@ -1,4 +1,4 @@
-import { createRef, type CSSProperties, type ReactNode } from 'react'
+import { createRef, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 import { Snackbar, SnackbarAction, SnackbarClose, SnackbarMessage } from './Snackbar.tsx'
@@ -372,6 +372,53 @@ describe('SnackbarHost', () => {
     await advance(SNACKBAR_DURATION_MS.short)
     await until(() => c.result, 'timeout')
     await until(() => shown(el), false)
+  })
+
+  // M12 (hallado por mk-mail): un snackbar con acción es indefinido y cruzaba la navegación. La receta de
+  // la doc (playground/examples/snackbar/DismissOnNavigation.tsx, copiada acá: el ejemplo importa de
+  // @matekit/react, que en Vitest resolvería al dist/): un AbortController por visita a la ruta, abortado
+  // al cambiarla; `signal` lo saca de la pantalla y la promesa da `cancel`.
+  test('la receta de la doc: cambiar de ruta aborta el snackbar con acción y lo saca de la pantalla', async () => {
+    function useRouteSignal(route: string) {
+      const signal = useRef<AbortSignal | undefined>(undefined)
+      useEffect(() => {
+        const controller = new AbortController()
+        signal.current = controller.signal
+        return () => controller.abort()
+      }, [route])
+      return signal
+    }
+    let result: Promise<SnackbarResult> | undefined
+    function Screen({ route }: { route: string }) {
+      const snackbar = useSnackbar()
+      const signal = useRouteSignal(route)
+      const archive = () => {
+        result = snackbar.show({ message: 'Conversation archived', action: 'Undo', signal: signal.current })
+      }
+      return <button type="button" onClick={archive}>{`Archive on ${route}`}</button>
+    }
+    function App() {
+      const [route, setRoute] = useState('/inbox')
+      return (
+        <SnackbarHost>
+          <button type="button" onClick={() => setRoute('/groups')}>Go</button>
+          <Screen route={route} />
+        </SnackbarHost>
+      )
+    }
+    const c = await render(<App />)
+    const el = q(c, '.mk-snackbar[popover]')
+    button(c, 'Archive on /inbox').click()
+    await until(() => shown(el), true)
+    expect(q(el, '.mk-snackbar-message').textContent).toBe('Conversation archived')
+    const first = track(result!)
+    button(c, 'Go').click()
+    await until(() => first.result, 'cancel')
+    await until(() => shown(el), false)
+    expect(el.querySelector('.mk-snackbar-message')).toBeNull()
+    // En la ruta nueva, otro snackbar se muestra con su propia señal.
+    button(c, 'Archive on /groups').click()
+    await until(() => shown(el), true)
   })
 
   test('duraciones: corta 4 s, larga 10 s, en milisegundos, e indefinida no se va sola', async () => {

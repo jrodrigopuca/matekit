@@ -41,7 +41,12 @@ export interface SnackbarOptions {
   actionOnNewLine?: boolean | undefined
   /** Name of the close button. Defaults to the host's `closeLabel` ("Close"). */
   closeLabel?: string | undefined
-  /** When aborted, removes it from the screen or the queue; the promise resolves to `'cancel'`. */
+  /**
+   * When aborted, removes it from the screen or the queue; the promise resolves to `'cancel'`. A
+   * snackbar with an action does not go away by itself: in an app with routes, pass a signal that
+   * aborts when the route changes (one `AbortController` per visit to the route, aborted in the
+   * cleanup of an effect keyed on the pathname), so it does not follow the user to the next screen.
+   */
   signal?: AbortSignal | undefined
 }
 

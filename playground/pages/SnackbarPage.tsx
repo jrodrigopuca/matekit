@@ -282,6 +282,19 @@ export const snackbarDoc: ComponentDoc = {
       description: <p>Messages wait in line: each one shows when the previous one has gone.</p>,
       file: ex.OwnQueue!,
     },
+    {
+      id: 'dismiss-on-navigation',
+      title: 'Dismiss on navigation',
+      description: (
+        <p>
+          A snackbar with an action does not go away by itself, so in an app with routes it would follow the user to
+          the next screen. Pass <code>show()</code> a <code>signal</code> that aborts when the route changes (one{' '}
+          <code>AbortController</code> per visit, keyed on the router's pathname): the snackbar leaves the screen, or
+          the queue, and its promise resolves to <code>'cancel'</code>.
+        </p>
+      ),
+      file: ex.DismissOnNavigation!,
+    },
     { id: 'static', title: 'Drawn without a host', file: ex.Static!, stage: 'start' },
   ],
   tryIt: TryIt,

@@ -111,3 +111,11 @@
   `--mk-navigation-suite-bottom-inset` (la barra de una `NavigationSuite` y su `NavigationSuiteBarFab`), así queda
   encima del FAB como en el `Scaffold` de Compose, que no mueve el FAB. Decidido en el
   [ADR-0045](0045-lo-que-flota-con-la-navigation-suite-forma-en-root-fab-de-la-barra-y-snackbar-encima.md).
+- Actualización (2026-11-30, M12 de mk-mail, `0.2.0`): **receta para quitar un snackbar con acción al navegar.** Un
+  snackbar con acción es `indefinite` por defecto (WCAG 2.2.1) y en una app con rutas cruzaba la navegación. Sin cambio
+  de API: `show({ signal })` ya lo quitaba de la pantalla o de la cola con el resultado `'cancel'`. La receta (ejemplo
+  "Dismiss on navigation" de la página Snackbar y JSDoc de `signal`): un `AbortController` por visita a la ruta, creado
+  en un efecto con el pathname del enrutador como dependencia y abortado en su limpieza. Descartado que el host
+  escuche la navegación (matekit no conoce el enrutador, ADR-0010) o que el snackbar con acción se vaya solo (va contra
+  WCAG 2.2.1). Prueba nueva en `Snackbar.test.tsx` con la receta (cambiar de ruta da `'cancel'` y lo saca de la
+  pantalla); pasó al escribirla, porque el comportamiento ya existía; falsificada quitando el `abort()` de la limpieza.
