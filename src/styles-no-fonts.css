@@ -31,6 +31,7 @@
 @import './molecules/Slider/slider.css';
 /* Después de icon-button.css: ajusta el color de un IconButton dentro del icono final. */
 @import './molecules/TextField/text-field.css';
+@import './molecules/TimeInput/time-input.css';
 @import './molecules/Badge/badge.css';
 @import './molecules/LoadingIndicator/loading-indicator.css';
 @import './molecules/ProgressIndicator/linear-progress-indicator.css';
@@ -38,6 +39,8 @@
 @import './molecules/Card/card.css';
 @import './molecules/Chip/chip.css';
 @import './organisms/Dialog/dialog.css';
+/* Después de dialog.css: el diálogo del time picker ajusta sus medidas. */
+@import './organisms/TimePickerDialog/time-picker-dialog.css';
 @import './organisms/BottomSheet/bottom-sheet.css';
 /* Después de icon-button.css: los márgenes de volver y cerrar le ganan por orden. */
 @import './organisms/SideSheet/side-sheet.css';

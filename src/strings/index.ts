@@ -14,6 +14,7 @@ import { searchStrings, type SearchStrings } from '../organisms/Search/strings.t
 import { sideSheetStrings, type SideSheetStrings } from '../organisms/SideSheet/strings.ts'
 import { snackbarStrings, type SnackbarStrings } from '../organisms/Snackbar/strings.ts'
 import { splitButtonStrings, type SplitButtonStrings } from '../organisms/SplitButton/strings.ts'
+import { timeInputStrings, type TimeInputStrings } from '../molecules/TimeInput/strings.ts'
 
 /** The texts of every component, grouped by component; each key is named after the prop that changes it. */
 export interface MatekitStrings {
@@ -26,6 +27,7 @@ export interface MatekitStrings {
   sideSheet: SideSheetStrings
   snackbar: SnackbarStrings
   splitButton: SplitButtonStrings
+  timeInput: TimeInputStrings
 }
 
 /**
@@ -47,4 +49,5 @@ export const defaultStrings: MatekitStrings = {
   sideSheet: sideSheetStrings,
   snackbar: snackbarStrings,
   splitButton: splitButtonStrings,
+  timeInput: timeInputStrings,
 }

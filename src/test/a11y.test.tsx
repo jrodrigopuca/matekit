@@ -161,6 +161,10 @@ import {
   SelectLeading,
   SelectOption,
   SelectSupporting,
+  TimeInput,
+  TimeInputLabel,
+  TimeInputSupporting,
+  TimePickerDialog,
   ArrowBackIcon,
   BottomSheet,
   BottomSheetContent,
@@ -1350,6 +1354,64 @@ describe('Accesibilidad automática (axe-core): Select', () => {
       // de esta galería y Select.test.tsx.
       const disable = server.browser === 'firefox' ? ['aria-input-field-name'] : []
       expect(await a11yViolations(c, { disable })).toEqual([])
+    })
+  }
+})
+
+describe('Accesibilidad automática (axe-core): TimeInput y TimePickerDialog', () => {
+  for (const theme of THEMES) {
+    const themeName = theme === 'light' ? 'claro' : 'oscuro'
+    test(`24 y 12 horas: con valor, vacío, con foco y error, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          {([24, 12] as const).map((cycle) => (
+            <div key={cycle}>
+              <TimeInput hourCycle={cycle} locale="en-US" defaultValue="19:05" name={`t${cycle}`} required>
+                <TimeInputLabel>{`Alarma ${cycle}`}</TimeInputLabel>
+                <TimeInputSupporting>Suena los días hábiles</TimeInputSupporting>
+              </TimeInput>
+              <TimeInput hourCycle={cycle} locale="en-US" aria-label={`Vacío ${cycle}`} />
+              <TimeInput hourCycle={cycle} locale="en-US" defaultValue="03:00" error>
+                <TimeInputLabel>{`Error ${cycle}`}</TimeInputLabel>
+                <TimeInputSupporting>Fuera de horario</TimeInputSupporting>
+              </TimeInput>
+            </div>
+          ))}
+        </Themed>,
+      )
+      // Con foco en un campo (Primary Container y borde Primary).
+      await userEvent.click(c.querySelector('.mk-time-input-input') as HTMLElement)
+      expect(await a11yViolations(c)).toEqual([])
+    })
+    // Deshabilitado, sin color-contrast: WCAG 1.4.3 exime el texto de un componente inactivo, y axe no
+    // exime los botones del período ni las etiquetas (como en el Select deshabilitado).
+    test(`deshabilitado, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <TimeInput hourCycle={12} locale="en-US" defaultValue="19:05" disabled>
+            <TimeInputLabel>Deshabilitado</TimeInputLabel>
+          </TimeInput>
+        </Themed>,
+      )
+      expect(await a11yViolations(c, { disable: ['color-contrast'] })).toEqual([])
+    })
+    test(`TimePickerDialog abierto, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <TimePickerDialog open>
+            <DialogHeadline>Ingresá la hora</DialogHeadline>
+            <DialogContent>
+              <TimeInput hourCycle={12} locale="en-US" defaultValue="08:15" />
+            </DialogContent>
+            <DialogActions>
+              <Button variant="text">Cancelar</Button>
+              <Button variant="text">Aceptar</Button>
+            </DialogActions>
+          </TimePickerDialog>
+        </Themed>,
+      )
+      await expect.poll(() => (c.querySelector('dialog') as HTMLDialogElement).open).toBe(true)
+      expect(await a11yViolations(c)).toEqual([])
     })
   }
 })

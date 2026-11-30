@@ -47,6 +47,16 @@ export {
   type TextFieldVariant,
 } from './TextField/TextField.tsx'
 export { TextFieldLeading, TextFieldTrailing, type TextFieldSlotProps } from './TextField/TextFieldSlots.tsx'
+export {
+  TimeInput,
+  TimeInputLabel,
+  TimeInputSupporting,
+  type TimeHourCycle,
+  type TimeInputChangeEvent,
+  type TimeInputLabelProps,
+  type TimeInputProps,
+  type TimeInputSupportingProps,
+} from './TimeInput/TimeInput.tsx'
 export { Badge, type BadgeProps } from './Badge/Badge.tsx'
 export { LoadingIndicator, type LoadingIndicatorProps } from './LoadingIndicator/LoadingIndicator.tsx'
 export {

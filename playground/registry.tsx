@@ -12,6 +12,7 @@ import { IntroductionPage, introductionToc } from './pages/IntroductionPage.tsx'
 import { LocalizationPage, localizationToc } from './pages/LocalizationPage.tsx'
 import { ButtonPage, buttonDoc } from './pages/ButtonPage.tsx'
 import { SelectPage, selectDoc } from './pages/SelectPage.tsx'
+import { TimePickerPage, timePickerDoc } from './pages/TimePickerPage.tsx'
 import { DialogPage, dialogDoc } from './pages/DialogPage.tsx'
 import { CardPage, cardDoc } from './pages/CardPage.tsx'
 import { CheckboxPage, checkboxDoc } from './pages/CheckboxPage.tsx'
@@ -117,6 +118,7 @@ export const PAGES: PageEntry[] = [
 
   component('text-field', 'TextField', 'inputs', TextFieldPage, textFieldDoc, ['input', 'textarea', 'form', 'password', 'text input']),
   component('select', 'Select', 'inputs', SelectPage, selectDoc, ['dropdown', 'combobox', 'listbox', 'exposed dropdown menu']),
+  component('time-picker', 'Time picker', 'inputs', TimePickerPage, timePickerDoc, ['TimeInput', 'TimePickerDialog', 'time', 'clock', 'hour', 'minute', 'AM PM', 'input type time']),
   component('checkbox', 'Checkbox', 'inputs', CheckboxPage, checkboxDoc, ['check box', 'indeterminate', 'select all', 'form']),
   component('radio-button', 'RadioButton', 'inputs', RadioButtonPage, radioButtonDoc, ['radio', 'RadioGroup', 'useRadioGroup', 'option', 'choice']),
   component('switch', 'Switch', 'inputs', SwitchPage, switchDoc, ['toggle', 'on off', 'setting']),

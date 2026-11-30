@@ -1409,6 +1409,190 @@
       },
       "cssVariables": []
     },
+    "TimeInput": {
+      "name": "TimeInput",
+      "summary": "Material 3 time input: the time picker's keyboard mode (Compose `TimeInput`), with an hour field and a minute field and, on the 12-hour clock, an AM/PM selector.",
+      "description": "Material 3 time input: the time picker's keyboard mode (Compose `TimeInput`), with an hour field\nand a minute field and, on the 12-hour clock, an AM/PM selector. Inline in a form, or inside a\n`TimePickerDialog` with Cancel and OK. It submits with `name` in a `<form>` as `\"HH:mm\"`, like\n`<input type=\"time\">`.\n\n```tsx\nconst [time, setTime] = useState('07:30')\n\n<TimeInput value={time} onValueChange={setTime} hourCycle={12} name=\"alarm\" required>\n  <TimeInputLabel>Alarm</TimeInputLabel>\n  <TimeInputSupporting>Rings every weekday</TimeInputSupporting>\n</TimeInput>\n```\n\n- **Keyboard:** each field is a spin button. Digits replace the number; the hour moves on to the\n  minute once it cannot take another digit. Arrow Up and Arrow Down add or take 1 (wrapping), Page\n  Up and Page Down 2 hours or 15 minutes, Home and End go to the first or last value. Arrow Right at\n  the end of the hour and Arrow Left at the start of the minute move between fields, and Backspace on\n  an empty minute goes back to the hour. On the 12-hour clock, typing the first letter of AM or PM\n  chooses it; the selector itself is a radio group (arrows switch).\n- The clock and the AM/PM names follow `hourCycle` and `locale` (see each prop). Digits always read\n  left to right, also in right-to-left pages.\n- Native props, `className`, `style` and `ref` go to the container (`role=\"group\"`, named by\n  `TimeInputLabel` or `aria-label`).",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/TimeInput/TimeInput.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The time, controlled: `\"HH:mm\"` on the 24-hour clock (`\"07:05\"`, `\"19:30\"`), the same text as the\nvalue of `<input type=\"time\">`, or `''` for no time. Any other text counts as `''` and warns in\ndevelopment (`MK_TIME_VALUE_INVALID`)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The initial time when uncontrolled, and the one `form.reset()` restores.",
+          "default": "''"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string, event: TimeInputChangeEvent) => void",
+          "required": false,
+          "description": "The time changed: the new value (`\"HH:mm\"`, or `''` while a field is empty or out of range) and the\nevent (`TimeInputChangeEvent`). Called on every change, as with a native `<input type=\"time\">`;\nnot called by `form.reset()`."
+        },
+        {
+          "name": "hourCycle",
+          "type": "TimeHourCycle",
+          "required": false,
+          "description": "The clock: `12` (hours 1–12 and an AM/PM selector) or `24` (hours 0–23). Without it, the clock of\n`locale`, or of the browser's language once the page has hydrated (server HTML uses `24`): pass it\non server-rendered pages so the first paint already has the right clock.",
+          "values": [
+            "12",
+            "24"
+          ],
+          "alias": "TimeHourCycle"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 language tag (`\"en-US\"`, `\"es-AR\"`) for the default clock and the AM/PM names (`Intl`).\nWithout it, the browser's language once the page has hydrated. Digits are always `0`–`9`."
+        },
+        {
+          "name": "error",
+          "type": "boolean",
+          "required": false,
+          "description": "Error state: error colors and `aria-invalid` on both fields. Put the message in `TimeInputSupporting`."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disabled: not focusable, not submitted and not validated, like a disabled `<input type=\"time\">`."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "A time is required to submit the form (native validation, `aria-required` on both fields)."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the value (`\"HH:mm\"`) is submitted under."
+        },
+        {
+          "name": "form",
+          "type": "string",
+          "required": false,
+          "description": "The `id` of the `<form>` the value belongs to, when the time input is outside it."
+        },
+        {
+          "name": "onInvalid",
+          "type": "(event: FormEvent<HTMLInputElement>) => void",
+          "required": false,
+          "description": "The hidden native `<input>` failed validation (the form was submitted without a time)."
+        },
+        {
+          "name": "inputRef",
+          "type": "Ref<HTMLInputElement>",
+          "required": false,
+          "description": "Ref to the hidden native `<input>` that takes part in the form (its value is the `\"HH:mm\"` text), for its validity API\n(`setCustomValidity`, `validity`, `reportValidity`)."
+        },
+        {
+          "name": "hourRef",
+          "type": "Ref<HTMLInputElement>",
+          "required": false,
+          "description": "Ref to the hour field (the first `role=\"spinbutton\"`), for example to focus it."
+        },
+        {
+          "name": "hourLabel",
+          "type": "string",
+          "required": false,
+          "description": "Label below the hour field, which names it.",
+          "default": "\"Hour\""
+        },
+        {
+          "name": "minuteLabel",
+          "type": "string",
+          "required": false,
+          "description": "Label below the minute field, which names it.",
+          "default": "\"Minute\""
+        },
+        {
+          "name": "periodLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the AM/PM selector.",
+          "default": "\"AM or PM\""
+        },
+        {
+          "name": "amLabel",
+          "type": "string",
+          "required": false,
+          "description": "The morning option.",
+          "default": "the locale's name (`Intl`), or `\"AM\"` until the locale is known"
+        },
+        {
+          "name": "pmLabel",
+          "type": "string",
+          "required": false,
+          "description": "The afternoon option.",
+          "default": "the locale's name (`Intl`), or `\"PM\"` until the locale is known"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the container (`role=\"group\"`)."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The optional parts: `TimeInputLabel` and `TimeInputSupporting`."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": [
+          "color",
+          "onChange",
+          "role"
+        ]
+      },
+      "cssVariables": []
+    },
+    "TimeInputLabel": {
+      "name": "TimeInputLabel",
+      "summary": "Title above the fields (Label Medium, `on-surface-variant`), like the kit's \"Enter time\" header.",
+      "description": "Title above the fields (Label Medium, `on-surface-variant`), like the kit's \"Enter time\" header. It\nnames the group (`aria-labelledby`). Inside a `TimePickerDialog`, the `DialogHeadline` plays this\nrole instead.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/TimeInput/TimeInput.tsx",
+      "element": "span",
+      "props": [],
+      "inherits": {
+        "element": "span",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "TimeInputSupporting": {
+      "name": "TimeInputSupporting",
+      "summary": "Supporting text below the fields (Body Small).",
+      "description": "Supporting text below the fields (Body Small). It becomes the description of both fields\n(`aria-describedby`). In error it takes the error color: to show the error message, change its\ncontent.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/TimeInput/TimeInput.tsx",
+      "element": "div",
+      "props": [],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
     "Badge": {
       "name": "Badge",
       "summary": "Material 3 badge: without children it is the small one, a 6 px dot; with children (a short number, \"99+\") it is the large one, 16 px tall.",
@@ -6840,6 +7024,62 @@
       },
       "cssVariables": []
     },
+    "TimePickerDialog": {
+      "name": "TimePickerDialog",
+      "summary": "The time picker dialog of Material 3 (the kit's \"Keyboard picker\", Compose `TimePickerDialog`): a `Dialog` as wide as its time input, with a small title.",
+      "description": "The time picker dialog of Material 3 (the kit's \"Keyboard picker\", Compose `TimePickerDialog`): a\n`Dialog` as wide as its time input, with a small title. It takes the `Dialog` parts and props (`open`,\n`onClose(reason)`); keep the chosen time in your own state and commit it on OK.\n\n```tsx\n<TimePickerDialog open={open} onClose={() => setOpen(false)}>\n  <DialogHeadline>Enter time</DialogHeadline>\n  <DialogContent>\n    <TimeInput value={draft} onValueChange={setDraft} />\n  </DialogContent>\n  <DialogActions>\n    <Button variant=\"text\" onClick={() => setOpen(false)}>Cancel</Button>\n    <Button variant=\"text\" onClick={() => { setTime(draft); setOpen(false) }}>OK</Button>\n  </DialogActions>\n</TimePickerDialog>\n```\n\nThe `DialogHeadline` takes the kit's header style (Label Medium, `on-surface-variant`) and names the\ndialog. Focus starts on the hour field.",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/TimePickerDialog/TimePickerDialog.tsx",
+      "element": "dialog",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Open (modal) or closed. Controlled: the app opens the dialog (it has no trigger of its own) and\nthe dialog only changes when `open` changes."
+        },
+        {
+          "name": "onClose",
+          "type": "(reason: DialogCloseReason) => void",
+          "required": false,
+          "description": "A **close request**, with the reason (`DialogCloseReason`): `DialogClose`, Escape, the scrim or a\nnative close.\nThe dialog does not close by itself: the app decides by passing `open={false}`, or refuses by\nkeeping `open` (the dialog stays open and modal), for example to confirm before discarding a\nform only when the reason is `'scrim'`.",
+          "refs": [
+            {
+              "name": "DialogCloseReason",
+              "values": [
+                "'close-button'",
+                "'escape'",
+                "'scrim'",
+                "'native'"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "closeOnScrimClick",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether a click on the scrim asks to close (`onClose('scrim')`). As in Compose (`DialogProperties.dismissOnClickOutside`) and `@material/web`. With `false`, only\nEscape or the actions close it; useful for alerts that demand an answer.",
+          "default": "true"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDialogElement>",
+          "required": false,
+          "description": "Ref to the native `<dialog>`."
+        }
+      ],
+      "inherits": {
+        "element": "dialog",
+        "attributes": "DialogHTMLAttributes",
+        "omit": [
+          "view",
+          "alert"
+        ]
+      },
+      "cssVariables": []
+    },
     "Pane": {
       "name": "Pane",
       "summary": "A pane of the `PaneScaffold`: a `<div>` that scrolls on its own (or the `render` element: `<main />` for the detail, `<nav aria-label=\"…\" />` or `<section aria-label=\"…\" />` for the list).",
@@ -7746,6 +7986,10 @@
     "0041": {
       "file": "0041-dialog-a-pantalla-completa-prop-view-con-auto-por-media-query-y-cabecera-propia.md",
       "title": "Dialog a pantalla completa como prop `view` del mismo Dialog (`basic`, `full-screen`, `auto`), con `auto` por media query y una cabecera propia (`DialogHeader`, `DialogClose`)"
+    },
+    "0042": {
+      "file": "0042-time-picker-entrada-por-teclado-valor-hh-mm-spinbuttons-de-texto-e-input-oculto.md",
+      "title": "Time picker, fase 1 (entrada por teclado): `TimeInput` con valor `\"HH:mm\"`, campos de texto con rol `spinbutton`, un `<input>` de texto oculto para el formulario, reloj e idioma después de hidratar, y `TimePickerDialog` sobre el Dialog"
     }
   }
 }

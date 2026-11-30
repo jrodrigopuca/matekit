@@ -1,0 +1,285 @@
+/* TimeInput: la entrada de hora por teclado del time picker de Material 3 (ADR-0042).
+
+   Fuentes:
+   - Kit de Figma (docs/research/05-medidas.md § "Time picker (entrada por teclado)", leído el
+     2026-11-30): campos de 96 × 72, radio 8, Surface Container Highest, número en Display Medium
+     On Surface; con foco Primary Container, borde de 2 Primary y número On Primary Container; la
+     etiqueta ("Hour", "Minute") 7 debajo, en Body Small On Surface Variant; separador ":" de 24 × 72
+     en Display Large On Surface; período (12 horas) de 52 × 80 a 12 de los campos, radio 8, borde de
+     1 Outline, mitades de 40 en Title Medium, la elegida en Tertiary Container / On Tertiary
+     Container, la otra en On Surface Variant; capa de estado 8 % al pasar y 10 % con foco. El
+     encabezado ("Enter time") en Label Medium On Surface Variant, 20 arriba de los campos.
+   - Jetpack Compose, tokens/TimeInputTokens.kt y TimePicker.kt (commit 5e7904ae97, 2026-11-19): los
+     mismos colores, forma (CornerSmall), tipografías y medidas del campo; el período mide 52 × 72 en
+     los tokens y 80 en el kit: se sigue al kit (ADR-0004; Material Components Android también usa 80
+     de alto en material_clock_display_height). Ver docs/research/07-jetpack-compose.md § Time picker.
+     El `TimeInput` "vibrant" de Expressive (con `shapes`: campos de 100 × 120 en Display Large) no
+     está en el kit: queda fuera.
+
+   Ancho angosto: los campos se achican (flex-shrink, sin mínimo) para que el reloj de 12 horas entre
+   en un diálogo a 320 px de ventana (328 de kit > 272 disponibles); el número va centrado sin relleno
+   lateral, así que a 96 se ve igual que el relleno 16 del kit. */
+
+@layer matekit.components {
+  .mk-time-input {
+    --_box-color: var(--md-sys-color-surface-container-highest);
+    --_digit-color: var(--md-sys-color-on-surface);
+    --_box-outline: transparent;
+    --_box-outline-width: 0px;
+    --_label-color: var(--md-sys-color-on-surface-variant);
+    --_supporting-color: var(--md-sys-color-on-surface-variant);
+
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto);
+    max-inline-size: 100%;
+    isolation: isolate;
+    vertical-align: top;
+  }
+
+  .mk-time-input-label {
+    grid-row: 1;
+    margin-block-end: var(--md-sys-space-250);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-label-medium-font);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    font-weight: var(--md-sys-typescale-label-medium-weight);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  }
+
+  .mk-time-input-row {
+    grid-row: 2;
+    grid-column: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-sys-space-150);
+    min-inline-size: 0;
+  }
+
+  .mk-time-input-clock {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: flex-start;
+    min-inline-size: 0;
+  }
+
+  .mk-time-input-field {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    /* Ancho escrito (no la base del flex): Firefox y WebKit miden el reloj con el ancho propio del
+       <input>, y la base sola dejaba un hueco antes del período. */
+    inline-size: 96px;
+    gap: 7px; /* lint-css-allow: separación del kit entre la caja y la etiqueta, sin token (SupportLabelTop de Compose) */
+    min-inline-size: 0;
+  }
+
+  .mk-time-input-input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 72px;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-small);
+    outline: var(--_box-outline-width) solid var(--_box-outline);
+    outline-offset: calc(-1 * var(--_box-outline-width));
+    background-color: var(--_box-color);
+    color: var(--_digit-color);
+    caret-color: var(--md-sys-color-primary);
+    font-family: var(--md-sys-typescale-display-medium-font);
+    font-size: var(--md-sys-typescale-display-medium-size);
+    line-height: var(--md-sys-typescale-display-medium-line-height);
+    font-weight: var(--md-sys-typescale-display-medium-weight);
+    letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    appearance: none;
+  }
+  .mk-time-input-input:focus {
+    --_box-color: var(--md-sys-color-primary-container);
+    --_digit-color: var(--md-sys-color-on-primary-container);
+    --_box-outline: var(--md-sys-color-primary);
+    --_box-outline-width: 2px;
+  }
+
+  /* Debajo de la caja, al inicio del texto: `plaintext` alinea la etiqueta según su propio idioma
+     aunque la fila de la hora sea `dir="ltr"` (en árabe queda a la derecha). */
+  .mk-time-input-field-label {
+    color: var(--_label-color);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+    text-align: start;
+    unicode-bidi: plaintext;
+  }
+
+  .mk-time-input-separator {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 72px;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-display-large-font);
+    font-size: var(--md-sys-typescale-display-large-size);
+    line-height: var(--md-sys-typescale-display-large-line-height);
+    font-weight: var(--md-sys-typescale-display-large-weight);
+    user-select: none;
+  }
+
+  /* --- Período (12 horas): dos mitades de 40 con borde de 1 y la línea entre ellas --- */
+  .mk-time-input-period {
+    display: grid;
+    flex: none;
+    grid-template-rows: 1fr 1fr;
+    box-sizing: border-box;
+    inline-size: 52px;
+    block-size: 80px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-small);
+  }
+
+  .mk-time-input-period-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    border: none;
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-title-medium-font);
+    font-size: var(--md-sys-typescale-title-medium-size);
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+    font-weight: var(--md-sys-typescale-title-medium-weight);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Radio interior: el de la caja menos el borde. */
+  .mk-time-input-period-option:first-child {
+    border-start-start-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+    border-start-end-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+  }
+  .mk-time-input-period-option:last-child {
+    border-block-start: 1px solid var(--md-sys-color-outline);
+    border-end-start-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+    border-end-end-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+  }
+  .mk-time-input-period-option[aria-checked='true'] {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+  .mk-time-input-period-option:focus-visible {
+    outline: none;
+  }
+
+  /* --- El <input> del formulario (de texto: ver TimeInput.tsx): invisible, bajo los campos (el globo de validación del
+     navegador apunta a la fila), sin recibir el puntero. --- */
+  .mk-time-input-native {
+    grid-row: 2;
+    grid-column: 1;
+    z-index: -1;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 72px;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    border: none;
+    opacity: 0;
+    pointer-events: none;
+    appearance: none;
+  }
+
+  .mk-time-input-supporting {
+    grid-row: 3;
+    padding-block-start: var(--md-sys-space-50);
+    color: var(--_supporting-color);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  }
+
+  /* --- Error: borde de 2 en Error (con y sin foco), etiquetas y ayuda en Error. El kit no dibuja el
+     error; es el de la caja con foco en el color del TextField en error. --- */
+  .mk-time-input[data-error] {
+    --_label-color: var(--md-sys-color-error);
+    --_supporting-color: var(--md-sys-color-error);
+  }
+  .mk-time-input[data-error] .mk-time-input-input {
+    --_box-outline: var(--md-sys-color-error);
+    --_box-outline-width: 2px;
+  }
+
+  /* --- Deshabilitado: contenedor on-surface 4 % y contenido al 38 %, como el TextField --- */
+  .mk-time-input[data-disabled] {
+    --_disabled-content: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --_label-color: var(--_disabled-content);
+    --_supporting-color: var(--_disabled-content);
+  }
+  .mk-time-input[data-disabled] .mk-time-input-input {
+    --_box-color: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);
+    --_digit-color: var(--_disabled-content);
+  }
+  .mk-time-input[data-disabled] :is(.mk-time-input-separator, .mk-time-input-period-option) {
+    color: var(--_disabled-content);
+    cursor: default;
+  }
+  .mk-time-input[data-disabled] .mk-time-input-period {
+    border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+  .mk-time-input[data-disabled] .mk-time-input-period-option:last-child {
+    border-block-start-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+  .mk-time-input[data-disabled] .mk-time-input-period-option[aria-checked='true'] {
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+
+  /* --- Alto contraste (forced-colors) ---
+     El navegador quita los fondos: la caja se dibuja con un contorno CanvasText (2 en Highlight con
+     foco), el período elegido en Highlight/HighlightText y lo deshabilitado en GrayText. */
+  @media (forced-colors: active) {
+    .mk-time-input-input {
+      forced-color-adjust: none;
+      background-color: Field;
+      color: FieldText;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .mk-time-input[data-error] .mk-time-input-input {
+      outline: 2px solid CanvasText;
+      outline-offset: -2px;
+    }
+    .mk-time-input .mk-time-input-input:focus {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    .mk-time-input-period-option[aria-checked='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .mk-time-input[data-disabled] .mk-time-input-input {
+      color: GrayText;
+      outline-color: GrayText;
+    }
+    .mk-time-input[data-disabled] :is(.mk-time-input-period, .mk-time-input-period-option:last-child) {
+      border-color: GrayText;
+    }
+    .mk-time-input[data-disabled] :is(.mk-time-input-period-option, .mk-time-input-separator, .mk-time-input-field-label, .mk-time-input-supporting) {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      color: GrayText;
+    }
+  }
+}

@@ -24,7 +24,7 @@ Los identificadores sirven para volver a consultar cada página con el conector 
 | Carousel | 55141:14172 | no |
 | Checkboxes | 55141:14173 | sí |
 | Chips | 55141:14174 | sí |
-| Date & time pickers | 55141:14175 | no |
+| Date & time pickers | 55141:14175 | sí (time picker de teclado) |
 | Dialogs | 55141:14176 | sí |
 | Dividers | 55141:14177 | sí |
 | Lists | 55141:14249 | sí |

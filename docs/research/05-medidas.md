@@ -818,6 +818,31 @@ Bottom sheet standard (no modal), de `BottomSheetScaffold` (`BottomSheetScaffold
   Conflicto ya anotado en `07-jetpack-compose.md` (Sheets); por ADR-0004 manda el kit (nivel 3).
 - El scaffold de Compose también recibe `topBar` y `snackbarHost`.
 
+## Time picker (entrada por teclado)
+
+Leído el 2026-11-30 de la página Date & time pickers (`55141:14175`). El kit lo llama `Keyboard picker`
+(`52949:28053`, variantes `Format=24 hour` y `Format=12 hour`); también trae el `Dial picker`
+(`52949:27916`) y **no trae la rueda** (`Scroll` de Compose).
+
+- Contenedor: 264 × 243 (24 h) o 328 × 243 (12 h), radio 28, `Surface Container High`, columna con
+  separación 20, sin relleno propio (cada bloque lleva el suyo).
+- Encabezado: relleno 24 arriba y a los lados; texto "Enter time" en Label Medium, `On Surface Variant`.
+- Fila de hora y minuto: relleno 24 a los lados. Cada campo (`Direct Input (keyboard) input`,
+  `52949:28121`) es una columna de 96 de ancho con separación 7: la caja de 96 × 72, radio 8, relleno
+  9 y 16, y debajo la etiqueta ("Hour", "Minute") en Body Small, `On Surface Variant`.
+  - Caja sin foco: `Surface Container Highest`, número en Display Medium (45) `On Surface`.
+  - Caja con foco: `Primary Container`, borde de 2 `Primary`, número `On Primary Container`, cursor de
+    2 × 42 en `Primary`.
+  - Separador ":" de 24 × 72, 57 px (Display Large), `On Surface`.
+- Selector de período (12 h, `Period Selector`, `52949:28132`): 52 × 80, radio 8, borde de 1
+  `Outline`, dos mitades de 40 (AM arriba, PM abajo), Title Medium. Elegido: fondo `Tertiary Container`
+  y texto `On Tertiary Container`; sin elegir: `On Surface Variant` sobre el contenedor. Capa de estado
+  8 % al pasar el puntero y 10 % con foco (en `On Tertiary Container` sobre el elegido). Queda a 12 de
+  los campos (328 − 48 de relleno − 216 de campos − 52). Existe también una versión horizontal
+  (`Period Selector - Horizontal`, `52949:28175`) para el dial apaisado.
+- Acciones: relleno 0, 24, 20, 12; a la izquierda un icon button estándar con `schedule` (cambia al
+  dial), a la derecha "Cancel" y "OK", botones de texto Small, separación 8.
+
 ## Diferencias con la especificación a revisar
 
 - El indicador con foco del campo de texto mide 3 en el kit. Confirmar en m3.material.io.

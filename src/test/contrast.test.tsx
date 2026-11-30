@@ -64,6 +64,10 @@ import {
   SelectLabel,
   SelectOption,
   SelectSupporting,
+  TimeInput,
+  TimeInputLabel,
+  TimeInputSupporting,
+  TimePickerDialog,
   EditIcon,
   ExtendedFab,
   Fab,
@@ -1254,6 +1258,56 @@ for (const scheme of SCHEMES) {
         for (const sel of ['.plain', '.on']) {
           expect(textContrast(q(c, sel)), `opción ${sel}`).toBeGreaterThanOrEqual(TEXT)
         }
+      })
+    }
+    // TimeInput: los números sobre la caja (en reposo y con foco), las etiquetas, el separador y el período
+    // (elegido y no) sobre la página y dentro del TimePickerDialog (surface-container-high); el borde del
+    // período, el de foco y el de error identifican el control (3:1 contra lo que lo rodea).
+    for (const where of ['página', 'diálogo'] as const) {
+      test(`TimeInput (${where}): números, etiquetas, separador, período y bordes de foco y error`, async () => {
+        const input = (
+          <>
+            <TimeInput hourCycle={12} locale="en-US" defaultValue="19:05" className="ok">
+              <TimeInputLabel>Alarma</TimeInputLabel>
+              <TimeInputSupporting>Ayuda</TimeInputSupporting>
+            </TimeInput>
+            <TimeInput hourCycle={24} locale="en-US" defaultValue="03:00" error className="bad">
+              <TimeInputSupporting>Fuera de horario</TimeInputSupporting>
+            </TimeInput>
+          </>
+        )
+        const c = await render(
+          <Themed scheme={scheme}>
+            {where === 'diálogo' ? (
+              <TimePickerDialog open>
+                <DialogHeadline>Hora</DialogHeadline>
+                <DialogContent>{input}</DialogContent>
+              </TimePickerDialog>
+            ) : (
+              input
+            )}
+          </Themed>,
+        )
+        const ok = q(c, '.ok')
+        const around = effectiveBackground(ok)
+        const [hourField, minuteField] = [...ok.querySelectorAll<HTMLElement>('.mk-time-input-input')]
+        expect(contrastRatio(cs(hourField!).color, effectiveBackground(hourField!)), 'número').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '.mk-time-input-label')), 'título').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '.mk-time-input-field-label')), 'etiqueta').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '.mk-time-input-separator')), 'separador').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '.mk-time-input-supporting')), 'ayuda').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '[aria-checked="true"]')), 'período elegido').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(ok, '[aria-checked="false"]')), 'período sin elegir').toBeGreaterThanOrEqual(TEXT)
+        expect(contrastRatio(cs(q(ok, '.mk-time-input-period')).borderTopColor, around), 'borde del período').toBeGreaterThanOrEqual(NON_TEXT)
+        minuteField!.focus()
+        await expect.poll(() => cs(minuteField!).outlineWidth).toBe('2px')
+        expect(contrastRatio(cs(minuteField!).color, effectiveBackground(minuteField!)), 'número con foco').toBeGreaterThanOrEqual(TEXT)
+        expect(contrastRatio(cs(minuteField!).outlineColor, around), 'borde de foco').toBeGreaterThanOrEqual(NON_TEXT)
+        const bad = q(c, '.bad')
+        expect(contrastRatio(cs(q(bad, '.mk-time-input-input')).outlineColor, around), 'borde de error').toBeGreaterThanOrEqual(NON_TEXT)
+        expect(textContrast(q(bad, '.mk-time-input-supporting')), 'ayuda de error').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(bad, '.mk-time-input-field-label')), 'etiqueta de error').toBeGreaterThanOrEqual(TEXT)
+        if (where === 'diálogo') expect(textContrast(q(c, '.mk-dialog-headline')), 'título del diálogo').toBeGreaterThanOrEqual(TEXT)
       })
     }
   })

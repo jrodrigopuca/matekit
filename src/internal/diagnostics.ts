@@ -41,6 +41,7 @@ export const MATEKIT_WARNING_CODES = [
   'MK_TAB_LABEL_TRUNCATED',
   'MK_OPTION_TEXT_UNRESOLVED',
   'MK_MENU_ITEM_OUTSIDE_GROUP',
+  'MK_TIME_VALUE_INVALID',
 ] as const
 
 /** Code of a `MatekitError`: stable, to tell the error apart with `error.code`. */

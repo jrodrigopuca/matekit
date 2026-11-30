@@ -1431,6 +1431,53 @@ así que no hay tercera fuente para lo que difiere.
   con opacidad (FastEffects) en vez de cambiar de golpe a la mitad.
 - Sin desplazamiento de la columna: matekit la deja crecer (recomendado hasta seis acciones).
 
+## Time picker (entrada por teclado)
+
+Leído el 2026-11-30 (ítem 28b, fase 1; ADR-0042). Compose: `TimePicker.kt` (`TimeInput`, `TimeScroll`,
+`TimePickerState`, `TimeInputImpl`, `VerticalPeriodToggle`), `TimePickerDialog.kt` (`TimePickerDialog`,
+`TimePickerDialogDefaults.Title`, `TimePickerDisplayMode` con `Picker`, `Input` y `Scroll`) y
+`tokens/TimeInputTokens.kt`, `tokens/TimePickerTokens.kt` (commit `5e7904ae97`, del 2026-11-19); textos de
+`material3/src/androidMain/res/values/strings.xml`. Tercera fuente: Material Components Android
+(`timepicker/res/values/dimens.xml`) para medidas, y React Aria (`useDateSegment.ts`, `useDateFieldState.ts`)
+para el teclado.
+
+### Lo que confirma
+
+- Campo de 96 × 72 (`TimeFieldContainerWidth`/`Height`), `CornerSmall` (8), `SurfaceContainerHighest`, número en
+  Display Medium `OnSurface`; con foco `PrimaryContainer`, borde de 2 `Primary` y número `OnPrimaryContainer`;
+  etiqueta Body Small `OnSurfaceVariant` 7 debajo (`SupportLabelTop`); separador de 24 de ancho
+  (`DisplaySeparatorWidth`) en Display Large `OnSurface`. Período de 52 de ancho, `CornerSmall`, borde de 1
+  `Outline`, Title Medium, elegido `TertiaryContainer`/`OnTertiaryContainer`, sin elegir `OnSurfaceVariant`.
+  Igual que el kit.
+- Título del diálogo en Label Medium con 20 debajo (`TimePickerDialogDefaults.Title`); relleno 24
+  (`TimePickerCustomLayout`); contenedor `SurfaceContainerHigh`, `CornerExtraLarge` (los del Dialog).
+- La fila de la hora siempre de izquierda a derecha (`LocalLayoutDirection provides LayoutDirection.Ltr`); el
+  período fuera de esa fila (en RTL, al inicio).
+- La hora pasa sola al minuto con dos dígitos válidos (`shouldSwitchFocusToMinute`).
+
+### Diferencias y cómo se resolvieron
+
+- **Alto del período: 80 en el kit, 72 en los tokens** (`PeriodSelectorContainerHeight = 72`; Compose también
+  usa 72 para el alto del separador). Tercera fuente: Material Components Android dibuja la pantalla del reloj
+  con `material_clock_display_height = 80dp` (y `material_clock_period_toggle_width = 52dp`), así que 80 no es
+  un error evidente del kit. **Se sigue al kit (80)**, por ADR-0004.
+- **`TimeInput` "vibrant"** (Expressive, con `shapes`): campos de 100 × 120 (`VibrantTimeFieldWidth`/`Height`),
+  número en Display Large, separador de 16, período de 56 × 120 a 8. El kit solo dibuja el estándar: queda fuera
+  (sin tercera fuente que lo prefiera).
+- **Dígitos del idioma**: Compose muestra los números con `toLocalString` (dígitos del idioma); matekit usa
+  siempre `0`–`9`, el valor de `<input type="time">`. Pregunta abierta en ADR-0042.
+- **Estado compartido**: Compose comparte un `TimePickerState` entre `TimeInput`, `TimeScroll` y el dial, con
+  `hourInput`/`minuteInput` para lo que se está escribiendo; matekit comparte el valor `"HH:mm"` y las props
+  (`hourCycle`, `locale`), y lo escrito vive en el componente.
+- **Errores**: Compose anuncia "Hour must be 0–23" cuando lo escrito no es válido (`TimeInputErrorHandler`);
+  matekit no deja escribir un número fuera de rango (empieza de nuevo con la tecla, como React Aria), así que no
+  hay ese error. El estado `error` es de la app.
+- **Botón de modo** (`modeToggleButton`, el icono `schedule` del kit): se omite hasta que exista otro modo (la
+  rueda).
+- Rueda (`TimeScroll` sobre `ScrollField`, commits `4f86826719` y `ab1c0f3800`): leída solo para la forma de la
+  API (mismo estado, `itemCount` 12 o 24, el índice de la hora en 12 horas como `(hour % 12) − 1`); se
+  implementa en la fase 2.
+
 ## No revisado
 
 La tipografía (`TypeScaleTokens.kt`, descargado pero sin comparar).

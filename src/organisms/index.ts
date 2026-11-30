@@ -285,6 +285,7 @@ export {
   type SelectVariant,
 } from './Select/Select.tsx'
 export { SelectLeading, type SelectLeadingProps } from './Select/SelectSlots.tsx'
+export { TimePickerDialog, type TimePickerDialogProps } from './TimePickerDialog/TimePickerDialog.tsx'
 export {
   Pane,
   PaneScaffold,

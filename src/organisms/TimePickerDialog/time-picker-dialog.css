@@ -1,0 +1,41 @@
+/* TimePickerDialog: el Dialog con las medidas del "Keyboard picker" del kit (ADR-0042).
+
+   Fuentes:
+   - Kit de Figma (docs/research/05-medidas.md § "Time picker (entrada por teclado)"): contenedor de
+     264 × 243 (24 h) o 328 × 243 (12 h), radio 28, Surface Container High (los del Dialog); encabezado
+     con relleno 24 arriba y a los lados, "Enter time" en Label Medium On Surface Variant; 20 entre los
+     bloques; acciones con relleno 0, 24, 20, 12 y botones de texto de 48 de área (40 dibujados: el
+     relleno de arriba y de abajo suma 4 y queda 24, 24, como en dialog.css).
+   - Compose, TimePickerDialog.kt (TimePickerDialogDefaults.Title: labelMedium y 20 abajo;
+     TimePickerCustomLayout: 24 de relleno).
+   El ancho es el del contenido (sin el mínimo de 280 del Dialog: el reloj de 24 horas mide 264), con
+   el máximo del Dialog; a 320 px de ventana los campos se achican (time-input.css). */
+
+@layer matekit.components {
+  .mk-dialog.mk-time-picker-dialog {
+    width: fit-content;
+    min-width: 0;
+  }
+
+  .mk-time-picker-dialog > .mk-dialog-headline {
+    margin-block-end: var(--md-sys-space-250);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-label-medium-font);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    font-weight: var(--md-sys-typescale-label-medium-weight);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  }
+
+  /* Sin barra de desplazamiento lateral: el reloj se achica antes de desbordar. */
+  .mk-time-picker-dialog > .mk-dialog-content {
+    overflow-x: hidden;
+  }
+  .mk-time-picker-dialog .mk-time-input {
+    display: grid;
+  }
+
+  .mk-time-picker-dialog > .mk-dialog-actions {
+    padding-inline-start: var(--md-sys-space-150);
+  }
+}

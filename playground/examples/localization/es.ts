@@ -24,4 +24,5 @@ export const es: MatekitStrings = {
   sideSheet: { closeLabel: 'Cerrar', backLabel: 'Volver' },
   snackbar: { closeLabel: 'Cerrar' },
   splitButton: { label: 'Más opciones' },
+  timeInput: { hourLabel: 'Hora', minuteLabel: 'Minuto', periodLabel: 'a. m. o p. m.', amLabel: 'a. m.', pmLabel: 'p. m.' },
 }

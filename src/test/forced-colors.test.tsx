@@ -70,6 +70,7 @@ import {
   RangeSliderStart,
   RangeSliderEnd,
   TextField,
+  TimeInput,
   TextFieldInput,
   TextFieldLabel,
   Card,
@@ -404,6 +405,41 @@ describe('TextField', () => {
     const c = await render(field({ disabled: true }))
     expect(style(q(c, '.mk-text-field-container')).outlineColor).toBe(systemColor('GrayText'))
     expect(style(q(c, '.mk-text-field-label')).color).toBe(systemColor('GrayText'))
+  })
+})
+
+describe('TimeInput', () => {
+  test('caja con contorno CanvasText (2 en Highlight con foco), período elegido en Highlight', async () => {
+    const c = await render(<TimeInput aria-label="Hora" hourCycle={12} locale="en-US" defaultValue="19:05" />)
+    const [hour, minute] = [...c.querySelectorAll<HTMLElement>('.mk-time-input-input')]
+    expect(style(hour!).outlineColor).toBe(systemColor('CanvasText'))
+    expect(style(hour!).outlineWidth).toBe('1px')
+    await userEvent.click(minute!)
+    expect(style(minute!).outlineColor).toBe(systemColor('Highlight'))
+    expect(style(minute!).outlineWidth).toBe('2px')
+    const on = q(c, '[aria-checked="true"]')
+    expect(style(on).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(on).color).toBe(systemColor('HighlightText'))
+  })
+
+  test.skipIf(!autoForced)('el borde del período lo fuerza el navegador a un color del sistema', async () => {
+    const c = await render(<TimeInput aria-label="Hora" hourCycle={12} locale="en-US" />)
+    expect(style(q(c, '.mk-time-input-period')).borderTopColor).toBe(systemColor('CanvasText'))
+  })
+
+  test('error: contorno de 2 en CanvasText; deshabilitado: todo en GrayText', async () => {
+    const c = await render(
+      <>
+        <TimeInput aria-label="Error" className="bad" hourCycle={24} error />
+        <TimeInput aria-label="Off" className="off" hourCycle={12} locale="en-US" defaultValue="10:00" disabled />
+      </>,
+    )
+    expect(style(q(c, '.bad .mk-time-input-input')).outlineWidth).toBe('2px')
+    expect(style(q(c, '.bad .mk-time-input-input')).outlineColor).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.off .mk-time-input-input')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off .mk-time-input-input')).outlineColor).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off [role="radio"]')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off .mk-time-input-period')).borderTopColor).toBe(systemColor('GrayText'))
   })
 })
 
