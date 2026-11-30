@@ -97,3 +97,5 @@
   destino cuenta como sin nombre, el título montado al abrir sí cuenta) y en `src/test/unnamed.test.tsx`
   (los sheets, el rail y los campos, que avisan y que no avisan con el uso correcto), en Chrome, Firefox
   y WebKit.
+- Actualización (2026-11-30): el textarea que crece con el texto (`TextFieldTextarea maxRows`, M18) y el campo sin
+  etiqueta visible pasaron a su propio ADR, [ADR-0049](0049-textfield-textarea-que-crece-con-field-sizing-y-campo-sin-etiqueta-visible.md).

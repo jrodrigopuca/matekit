@@ -239,6 +239,21 @@ export const textFieldDoc: ComponentDoc = {
       stage: 'start',
     },
     { id: 'multiline', title: 'Multiline', description: <p>A <code>TextFieldTextarea</code> in place of the input, with the same label and description rules.</p>, file: ex.Multiline!, stage: 'start' },
+    {
+      id: 'growing-and-unlabelled',
+      title: 'Growing text area, and a field without a label',
+      description: (
+        <p>
+          <code>maxRows</code> makes a <code>TextFieldTextarea</code> grow with its content from <code>rows</code> lines up
+          to that many, then scroll. It is CSS (<code>field-sizing: content</code>), so the server HTML already has the
+          right height; a browser without it keeps <code>rows</code> and scrolls. A field without{' '}
+          <code>TextFieldLabel</code> needs <code>aria-label</code> or <code>aria-labelledby</code>; its placeholder then
+          shows at rest.
+        </p>
+      ),
+      file: ex.GrowingAndUnlabelled!,
+      stage: 'start',
+    },
     { id: 'error-and-disabled', title: 'Error and disabled', file: ex.ErrorAndDisabled!, stage: 'start' },
     {
       id: 'sign-up-form',

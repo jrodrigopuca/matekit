@@ -1,6 +1,6 @@
 import { TextField, TextFieldLabel, TextFieldSupporting, TextFieldTextarea } from '@matekit/react'
 
-// A native <textarea> in place of the input; it grows with `rows` (2 by default).
+// A native <textarea> in place of the input, `rows` lines tall (2 by default).
 export default function Multiline() {
   return (
     <TextField variant="outlined">

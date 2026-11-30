@@ -17,6 +17,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type HTMLAttributes,
   type InputHTMLAttributes,
   type LabelHTMLAttributes,
@@ -233,16 +234,28 @@ export function TextFieldInput({ id, className, placeholder, ref, ...props }: Te
 }
 
 export interface TextFieldTextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'children'> {
+  /**
+   * Grows with its content from `rows` lines up to this many, then scrolls (CSS
+   * `field-sizing: content`, no script: also right in the server HTML). In a browser without
+   * `field-sizing`, it keeps the height of `rows` and scrolls.
+   */
+  maxRows?: number | undefined
   /** Ref to the native `<textarea>`. */
   ref?: Ref<HTMLTextAreaElement> | undefined
 }
 
 /**
- * Multi-line variant: a native `<textarea>` instead of the input. The field grows with `rows`
- * (defaults to 2) or with CSS (`field-sizing: content`, `resize`). Same label, placeholder and
- * accessible association rules as `TextFieldInput`.
+ * Multi-line variant: a native `<textarea>` instead of the input. Its height is `rows` lines
+ * (defaults to 2); with `maxRows` it grows with the text up to that many lines. Same label,
+ * placeholder and accessible association rules as `TextFieldInput`.
+ *
+ * ```tsx
+ * <TextField>
+ *   <TextFieldTextarea aria-label="Message" placeholder="Message" rows={1} maxRows={5} />
+ * </TextField>
+ * ```
  */
-export function TextFieldTextarea({ id, className, placeholder, ref, ...props }: TextFieldTextareaProps) {
+export function TextFieldTextarea({ id, className, placeholder, maxRows, style, ref, ...props }: TextFieldTextareaProps) {
   const ctx = useInputId(id, 'TextFieldTextarea')
   const setRef = useFieldName('TextFieldTextarea', ref)
   return (
@@ -251,6 +264,12 @@ export function TextFieldTextarea({ id, className, placeholder, ref, ...props }:
       ref={setRef}
       id={id ?? ctx.inputId}
       className={cx('mk-text-field-input mk-text-field-textarea', className)}
+      data-max-rows={maxRows}
+      style={
+        maxRows === undefined
+          ? style
+          : ({ ...style, '--_min-rows': props.rows ?? 2, '--_max-rows': Math.max(maxRows, props.rows ?? 2) } as CSSProperties)
+      }
       placeholder={placeholder || ' '}
       disabled={ctx.disabled || props.disabled}
       aria-invalid={ctx.error || props['aria-invalid'] || undefined}

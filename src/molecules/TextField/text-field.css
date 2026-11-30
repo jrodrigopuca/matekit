@@ -282,6 +282,15 @@
   .mk-text-field-textarea {
     resize: none;
   }
+  /* Con maxRows (M18): crece con el texto entre --_min-rows y --_max-rows líneas (1lh, el alto de
+     línea del texto) más los rellenos, sin script. field-sizing: content está en los tres motores
+     del CI (comprobado el 2026-11-30, docs/motores.md); sin él, el textarea queda en `rows` y se
+     desplaza. */
+  .mk-text-field-textarea[data-max-rows] {
+    field-sizing: content;
+    min-block-size: calc(var(--_min-rows) * 1lh + var(--_input-pad-top) + var(--_input-pad-bottom));
+    max-block-size: calc(var(--_max-rows) * 1lh + var(--_input-pad-top) + var(--_input-pad-bottom));
+  }
 
   /* --- Iconos: área de 48 centrada en los 56 (arriba en el multilínea) --- */
   .mk-text-field-leading,
