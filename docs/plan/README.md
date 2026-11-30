@@ -873,6 +873,22 @@ Hallados al armar Settings en mk-mail (2026-11-30, con 0.1.1; hallazgos 20–26 
   igual que `CheckboxGroup` (ADR-0048): `error` por contexto a los radios y una parte `RadioGroupSupporting` como
   `aria-describedby` del grupo, que toma el color de error. Para la próxima iteración.
 
+Hallados al actualizar mk-mail a `0.2.0` (2026-11-30; hallazgos 27–29 de `mk-mail/docs/matekit-findings.md` y uno visto
+en la revisión de las capturas). Para la próxima iteración, con M28 y M29:
+
+- **M30. `ListItemCheckbox`: un hijo posicionado tapa la marca.** Con un avatar que usa `position`, al marcar la fila
+  toma el aspecto de elegida pero sigue mostrando la foto (mk-mail apila el avatar con grid). Darle a la marca un
+  `z-index` propio, con una prueba con un hijo posicionado.
+- **M31. Elegido y actual se ven igual** (los dos `secondary-container`): con dos paneles, el correo abierto solo se
+  distingue de los elegidos por la marca del avatar. Reply usa `primaryContainer` para los elegidos; revisar contra el
+  kit y Compose qué par corresponde a cada estado y el caso en que una fila es las dos cosas.
+- **M32. `Toolbar` y `SplitButton`:** con un campo, la toolbar da una parada de Tab por tramo (M15), así que el
+  disparador del `SplitButton` se alcanza con flechas desde Enviar. Es lo decidido, pero documentarlo en la página del
+  `SplitButton` y en la receta del composer.
+- **M33. El `TextField` no se estira dentro de una `Toolbar`:** en el composer de mk-mail (390 × 500) el campo ocupa
+  menos de la mitad del ancho y deja un hueco entre el campo y Enviar. Revisar el `flex` de un campo dentro de la toolbar
+  (que tome el espacio libre) y el ejemplo "With a text field".
+
 **Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
 
 - **Tanda 2 del `0.2.0`, teclado y accesibilidad primero** (hecha el 2026-11-30): M15 (`Toolbar` que esconde acciones al teclado), M21
