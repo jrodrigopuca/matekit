@@ -90,8 +90,9 @@ export function IntroductionPage() {
             keyboard and screen reader support from the WAI-ARIA patterns, and plain CSS themed with design tokens.
           </p>
           <p className="site-note" role="note">
-            Draft: not on npm yet. The API is settling and the packaging (entry points, stylesheet path) is not decided, so
-            the install steps below are provisional.
+            On npm as <a href="https://www.npmjs.com/package/@matekit/react">@matekit/react</a>, version {__MK_VERSION__}.
+            While in 0.x, a minor version may include breaking changes; each one is listed in the{' '}
+            <a href="https://github.com/jrodrigopuca/matekit/blob/main/CHANGELOG.md">changelog</a>.
           </p>
         </>
       }

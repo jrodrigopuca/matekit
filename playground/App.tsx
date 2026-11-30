@@ -142,7 +142,7 @@ export function App() {
           </span>
           <a className="site-brand" href="#">
             <MateMark className="site-brand-mark" />
-            matekit <span className="site-brand-version">0.0.0 · draft</span>
+            matekit <span className="site-brand-version">{__MK_VERSION__}</span>
           </a>
         </TopAppBarLeading>
         <SiteSearch ref={searchRef} entries={entries} onNavigate={navigate} />
