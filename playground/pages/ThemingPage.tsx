@@ -18,6 +18,7 @@ export const themingToc: TocEntry[] = [
   { id: 'palettes', title: 'Palettes', level: 2 },
   { id: 'contrast', title: 'Contrast levels', level: 2 },
   { id: 'motion', title: 'Motion scheme', level: 2 },
+  { id: 'saved-theme', title: 'Restore a saved theme before the first paint', level: 2 },
   { id: 'overrides', title: 'Override tokens and variables', level: 2 },
   { id: 'component-variables', title: 'Component variables', level: 3 },
   { id: 'typeface', title: 'Typeface', level: 2 },
@@ -25,6 +26,30 @@ export const themingToc: TocEntry[] = [
 ]
 
 const PALETTES = Object.entries(palettes.palettes)
+
+// La receta del tema guardado (M22): el layout raíz de Next.js con el script en línea del <head>.
+const SAVED_THEME_LAYOUT = `// app/layout.tsx
+const THEME_SCRIPT = \`(function () {
+  try {
+    var s = JSON.parse(localStorage.getItem('my-app:appearance') || '{}')
+    var html = document.documentElement
+    if (s.theme === 'light' || s.theme === 'dark') html.setAttribute('data-theme', s.theme)
+    if (s.contrast === 'standard' || s.contrast === 'medium' || s.contrast === 'high') html.setAttribute('data-contrast', s.contrast)
+    if (s.palette === 'blue' || s.palette === 'green' || s.palette === 'orange') html.setAttribute('data-palette', s.palette)
+  } catch (e) {}
+})()\`
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    // The script changes <html>'s attributes before hydration, on purpose.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  )
+}`
 // Las variables --mk-* públicas, leídas de los datos de API (el JSDoc de cada componente).
 const VARIABLES = Object.values(API.components).flatMap((c) => c.cssVariables.map((v) => ({ name: v.name, component: c.name })))
 
@@ -158,7 +183,17 @@ export function ThemingPage() {
             <code>primary</code>, <code>outline</code>) over the surfaces. Another pair, such as <code>tertiary</code> over{' '}
             <code>tertiary-container</code>, can pass at standard and fail at medium or high.
           </p>
+          <p>
+            Every scheme also sets <code>--mk-contrast-level</code> (<code>standard</code>, <code>medium</code> or{' '}
+            <code>high</code>), resolved with the same attributes and media query as the colors. Read it, don’t set it: when a
+            pair of your own needs other roles at a higher level, use a style query, as the tonal toggle button does{' '}
+            <Adr n={31} />.
+          </p>
         </div>
+        <CodeLine
+          code={'@container style(--mk-contrast-level: high) {\n  .my-chip { background: var(--md-sys-color-surface-container-highest); }\n}'}
+          label="Copy: style query on the contrast level"
+        />
       </Section>
 
       <Section id="motion" title="Motion scheme">
@@ -168,6 +203,49 @@ export function ThemingPage() {
             default (it overshoots a little); <code>data-motion="standard"</code> switches to the calmer one. With{' '}
             <code>prefers-reduced-motion: reduce</code>, the spatial springs (movement, shape) take 0 ms and the effects ones
             (color, opacity) stay, whatever the scheme.
+          </p>
+        </div>
+      </Section>
+
+      <Section id="saved-theme" title="Restore a saved theme before the first paint">
+        <div className="site-prose">
+          <p>
+            When your app lets people choose the theme, palette or contrast and stores the choice, apply it before the page
+            paints. Setting the attributes in an effect is too late: the browser paints the system theme first and then
+            switches (a flash of the wrong theme). With HTML from the server or a static export, put a small inline script
+            in <code>&lt;head&gt;</code>: it runs before the <code>&lt;body&gt;</code> is parsed, so the first paint already has
+            the stored theme.
+          </p>
+          <ul>
+            <li>
+              It is your script, with your storage key and your values: matekit only reads the attributes. Validate what you
+              read (an old or edited value must not reach the attribute) and catch errors (storage can be blocked).
+            </li>
+            <li>
+              “System” is no attribute at all: without <code>data-theme</code> and <code>data-contrast</code>, the CSS follows{' '}
+              <code>prefers-color-scheme</code> and <code>prefers-contrast</code> by itself.
+            </li>
+            <li>
+              React would warn that the attributes of <code>&lt;html&gt;</code> differ from the server’s:{' '}
+              <code>suppressHydrationWarning</code> on <code>&lt;html&gt;</code> silences only that element’s own attributes,
+              not its children.
+            </li>
+            <li>
+              A settings form that shows the stored values reads them after hydration (for example with{' '}
+              <code>useSyncExternalStore</code>, whose server snapshot is the defaults), and sets the attributes again when
+              they change.
+            </li>
+            <li>
+              With a Content Security Policy, give the script a nonce or allow its hash. If a server renders every request,
+              a cookie lets it write the attributes in the HTML instead, with no script.
+            </li>
+          </ul>
+        </div>
+        <CodeLine code={SAVED_THEME_LAYOUT} label="Copy: Next.js root layout with the theme script" />
+        <div className="site-prose">
+          <p>
+            Without React on the server (a Vite single-page app), the same script goes inline in the{' '}
+            <code>&lt;head&gt;</code> of <code>index.html</code>, before the module script. This site does that.
           </p>
         </div>
       </Section>

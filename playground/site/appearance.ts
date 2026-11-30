@@ -1,7 +1,10 @@
 // Ajustes de "Appearance" (D10): tema, contraste, paleta, esquema de movimiento y dirección. Se
 // aplican sobre <html> (así el cuerpo, la capa superior y el desplazamiento de más siguen el tema) y
-// se guardan en localStorage con try/catch: sin almacenamiento, vuelven a los del sistema.
+// se guardan en localStorage con try/catch: sin almacenamiento, vuelven a los del sistema. Antes de la
+// primera pintura los pone el script en línea del <head> (appearance-script.ts, M22); el efecto de acá
+// los mantiene al día cuando cambian.
 import { useEffect, useState } from 'react'
+import { APPEARANCE_KEY } from './appearance-script.ts'
 
 export type Theme = 'system' | 'light' | 'dark'
 export type Contrast = 'system' | 'standard' | 'medium' | 'high'
@@ -18,7 +21,7 @@ export interface Appearance {
 
 export const DEFAULT_APPEARANCE: Appearance = { theme: 'system', contrast: 'system', palette: 'baseline', motion: 'expressive', dir: 'ltr' }
 
-const KEY = 'matekit-docs-appearance'
+const KEY = APPEARANCE_KEY
 const pick = <T extends string>(value: unknown, options: readonly T[], fallback: T): T =>
   options.includes(value as T) ? (value as T) : fallback
 

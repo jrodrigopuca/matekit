@@ -72,6 +72,10 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
 | Lo que flota con la suite (M6 y M14, hallados por mk-mail, para `0.2.0`) | organismo | ADR-0045 (2026-11-30): `:root` recibe `--mk-navigation-suite-layout` (`bar`/`rail`) y `--mk-navigation-suite-bottom-inset` con `:has()` y las mismas media queries (sin JavaScript; style queries comprobadas en los tres motores); parte `NavigationSuiteBarFab` (el `primaryActionContent` de Compose: 16 sobre la barra, al final, solo con la barra); el snackbar del host sube por ese inset si la app no fija `--mk-snackbar-offset` (encima del FAB, que no se mueve: `Scaffold.kt` de Compose). 21 pruebas en `NavigationSuiteBarFab.test.tsx`. Libera los rodeos de mk-mail `.compose-fab-slot` y su media query y el bloque `--mk-snackbar-offset: 64px` (`app/app.css`) |
 | VisuallyHidden (M10, hallado por mk-mail, para `0.2.0`) | átomo | ADR-0046 (2026-11-30): componente universal con `render` (`<span>` por defecto; `layoutElement` suma `span`), en el árbol de accesibilidad y sin paradas de Tab, con `revealOnFocus` para un enlace para saltar (sin ella, un `h1` que enfoca el enrutador no aparece). Página `#visually-hidden`. 7 pruebas en `VisuallyHidden.test.tsx`. Libera la clase `.visually-hidden` de mk-mail (`app/app.css`, `InboxListPane.tsx`, `ComingSoon.tsx`) |
 | Search: pantalla completa en un teléfono acostado (M13, hallado por el autor en Android, para `0.1.1`) | organismo | Actualización del ADR-0026 (2026-11-30): `view="auto"` pasa a docked solo con `(min-width: 37.5rem) and (min-height: 30rem)`; bajo 480 de alto (844 × 390, con el teclado en pantalla) es pantalla completa, el mismo corte que `Dialog view="auto"` y `NavigationSuite`. JSDoc, página del sitio y CHANGELOG. Prueba nueva a 844 × 390 (fallaba antes: `docked`) y 844 × 480; Search en los tres motores (WebKit: solo las fallas conocidas de Tab de macOS) |
+| Toolbar: un campo de texto corta la barra en tramos (M15, hallado por mk-mail, para `0.2.0`) | organismo | Actualización del ADR-0027 (2026-11-30): los botones antes y después de un campo (o de otro control que usa las flechas: `Select`, slider, `contenteditable`, roles `textbox`/`combobox`/`spinbutton`/`slider`) tienen una parada de Tab por tramo; las flechas recorren todos los botones salteando el campo, que conserva las suyas. Opción `boundary` de `useRovingFocus` (sin límites, un tramo: ChipGroup, Tabs y ButtonGroup no cambian); los botones de dentro de un campo (`.mk-text-field`, `.mk-search-bar`) dejan de ser paradas y conservan su Tab. APG admite un solo control así y último; React Aria le roba el cursor al campo, Radix no lo contempla, MUI no tiene teclado. 4 pruebas nuevas en `Toolbar.test.tsx` (3 fallaban antes; la del campo deshabilitado es la guarda); ejemplo "With a text field" y notas de teclado en `#toolbar`. Libera: mk-mail no tenía rodeo (hallazgo 14: Enviar y "More send options" quedan en el Tab sin cambiar su código, `components/messages/ChatPane.tsx:289`) |
+| ButtonGroup connected y toggle Tonal en contraste medio y alto (M21, hallado por mk-mail, para `0.2.0`) | molécula | Actualizaciones del ADR-0031 y del ADR-0008 (2026-11-30): el toggle Tonal sin elegir pasa a Surface Container Highest con On Surface Variant en contraste medio y alto (el kit y `FilledTonalButtonTokens` de Compose usan Secondary Container, que en esos niveles queda a 1,4–2,5:1 de Secondary); el elegido queda a 7,2:1 o más del resto y el estándar no cambia. Cada esquema publica `--mk-contrast-level` y `button.css` lo lee con una style query. Prueba nueva en `contrast.test.tsx` (24 combinaciones: 3:1 entre los contenedores del elegido y del resto, texto e iconos; fallaban las 16 de medio y alto). Libera: mk-mail no tenía rodeo (hallazgo 21; con la paleta naranja clara en alto, el no elegido pasa de `rgb(94, 67, 51)` a `rgb(211, 195, 188)`) |
+| NavigationSuite oculta (M16, hallado por mk-mail, para `0.2.0`) | organismo | Actualizaciones del ADR-0029 y del ADR-0045 (2026-11-30): `layout="none"` (`NavigationSuiteType.None` de Compose, toda ventana) y `compactLayout="none"` (`NavigationSuiteCompactLayout`: con `auto`, oculta solo donde sería la barra; universal, por media query). `display: none` (fuera del árbol de accesibilidad y del Tab, sin transición), `:root` con `none` y `0px`, el `PaneScaffold` como sin suite (la zona segura de abajo vuelve a los paneles). 13 pruebas en `NavigationSuiteHidden.test.tsx` (8 fallaban antes). Ejemplo "Hiding it" en `#navigation-suite`. Libera: mk-mail no tenía rodeo (hallazgo 15); puede pasar `compactLayout={enConversación ? 'none' : 'bar'}` en `components/AppShell.tsx:119` |
+| Recetas de tema guardado y de chat (M22 y M20, hallados por mk-mail, para `0.2.0`) | documentación | Sin componente nuevo (decidido: solo receta; el almacenamiento y los valores son de la app). Theming: "Restore a saved theme before the first paint" (script en línea del `<head>`, `suppressHydrationWarning`, `useSyncExternalStore`, CSP, cookie) y `--mk-contrast-level`. El sitio aplica la apariencia guardada antes de pintar: `playground/site/appearance-script.ts` inyectado por `vite.config.ts` (`transformIndexHtml`), probado en `tests/site.test.ts`; con Playwright, al empezar el `<body>` el `<html>` ya tiene `data-theme`, `data-palette` y `data-contrast` guardados (sin el script, ninguno). Sample screens: "Chat" (`role="log"` con `aria-live="off"`, `VisuallyHidden role="status"` que anuncia solo lo entrante, composer en `Toolbar`). Libera: mk-mail puede seguir con su `APPEARANCE_SCRIPT` (`lib/settings.ts:124`, `app/layout.tsx:36` y `:39`), que es la receta; el log de `ChatPane.tsx:208` y `:264` ya es la receta de chat |
 
 ## Orden y motivo
 
@@ -808,15 +812,15 @@ API y faltantes (para un `0.2.0`; en 0.x una minor puede romper):
   una pieza de layout que reúna FAB y snackbar.
 
 Hallados al armar Direct Messages en mk-mail (2026-11-30, con 0.1.1; hallazgos 14–19 de
-`mk-mail/docs/matekit-findings.md`). Van en la **segunda tanda del `0.2.0`**, con M7–M9, M11 y M12
+`mk-mail/docs/matekit-findings.md`). Van en el `0.2.0` (el orden de las tandas está abajo, después de M27), con M7–M9, M11 y M12
 (decidido con el autor el 2026-11-30):
 
-- **M15. `Toolbar` con un campo de texto: el foco itinerante esconde las acciones** (el más importante). Desde el
+- **M15. `Toolbar` con un campo de texto: el foco itinerante esconde las acciones** (el más importante; hecho el 2026-11-30 para `0.2.0`, ver "Hecho": el campo corta la barra en tramos). Desde el
   campo, Tab sale de la toolbar; Enviar y "More send options" quedan con `tabindex=-1` y solo se llega con Mayús+Tab
   hasta Adjuntar y después flechas. Revisar el patrón APG de toolbar con un control de texto (las flechas no pueden
   mover el foco fuera de un campo que las usa) y decidir: sacar los campos del foco itinerante, o que un campo corte la
   toolbar en paradas de Tab.
-- **M16. `NavigationSuite` sin forma de ocultarse** (Compose tiene `NavigationSuiteType.None`): en el teléfono con el
+- **M16. `NavigationSuite` sin forma de ocultarse** (hecho el 2026-11-30 para `0.2.0`, ver "Hecho": `layout="none"` y `compactLayout="none"`) (Compose tiene `NavigationSuiteType.None`): en el teléfono con el
   teclado abierto, la barra queda bajo el composer y deja unos 200 px de mensajes (390 × 500).
 - **M17. `Toolbar` docked:** sin lugar para contenido encima (sugerencias, "New messages"; mk-mail usa un `div`
   sticky), y suma la zona segura de abajo aunque la barra de navegación ya la toma (posible hueco doble en iPhone, sin
@@ -824,7 +828,34 @@ Hallados al armar Direct Messages en mk-mail (2026-11-30, con 0.1.1; hallazgos 1
 - **M18. `TextFieldTextarea` que crece con el texto** hasta N líneas (mk-mail mide con JS; evaluar `field-sizing:
   content` con respaldo) y un ejemplo de campo con solo placeholder y `aria-label`.
 - **M19. `LoadingIndicator` sin tamaño:** 48 es grande al lado de un avatar de 32 (el "escribiendo…" de un chat).
-- **M20. Receta de chat en la doc:** `role="log"` y cómo anunciar los mensajes entrantes sin repetir los propios.
+- **M20. Receta de chat en la doc** (hecho el 2026-11-30 para `0.2.0`, ver "Hecho": pantalla "Chat" de Sample screens): `role="log"` y cómo anunciar los mensajes entrantes sin repetir los propios.
+
+Hallados al armar Settings en mk-mail (2026-11-30, con 0.1.1; hallazgos 20–26 de `mk-mail/docs/matekit-findings.md`):
+
+- **M21. `ButtonGroup` conectado en contraste alto** (hecho el 2026-11-30 para `0.2.0`, ver "Hecho"): el elegido y los demás casi no se distinguen (`rgb(62,39,24)` contra
+  `rgb(94,67,51)`, los dos con texto blanco, unos 1,4:1 entre sí); en contraste estándar se distinguen. Error de
+  accesibilidad justo en el modo pensado para ver mejor: revisar los roles del conectado en alto contraste contra el kit
+  y Compose, y probar en las 24 combinaciones que el elegido se distinga (no solo el texto contra su fondo).
+- **M22. Tema guardado antes de pintar** (hecho el 2026-11-30 para `0.2.0`, ver "Hecho"): no hay receta para aplicar `data-theme`/`data-palette`/`data-contrast`
+  guardados antes de la primera pintura con HTML del servidor o exportación estática (mk-mail usa un script en el
+  `<head>` y `suppressHydrationWarning`). **El sitio de documentación tiene el problema** (`playground/site/appearance.ts`
+  lo aplica en un `useEffect`: pinta el tema del sistema y después cambia). Documentar la receta y usarla en el sitio.
+- **M23. `Button` destructivo:** sin color de error ni variables públicas de color (mk-mail pisa las privadas para
+  "Sign out").
+- **M24. `Slider` con etiqueta visible**, como `TextField`, `Select` y `TimeInput` (mk-mail: un `span` y
+  `aria-labelledby`).
+- **M25. Grupo de casillas** con título, ayuda y error, como `RadioGroupLabel` (mk-mail usa `fieldset`/`legend`).
+- **M26. `TimeInput` compacto:** solo existe el formato grande del kit; dos juntos ocupan unos 330 px en un teléfono.
+- **M27. Pruebas con Playwright sobre `Switch`:** `click()` en el input no se resuelve (opacidad 0 debajo de la
+  etiqueta); documentar `click({ force: true })` o hacer que el input reciba el puntero.
+
+**Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
+
+- **Tanda 2 del `0.2.0`, teclado y accesibilidad primero** (hecha el 2026-11-30): M15 (`Toolbar` que esconde acciones al teclado), M21
+  (`ButtonGroup` en contraste alto), M16 (ocultar la suite; el inset de ADR-0045 vuelve a `0px`) y M22 con M20 (las
+  recetas de tema sin parpadeo y de chat, y el sitio con la primera).
+- **Tanda 3 del `0.2.0`, API que suma:** M7, M8, M9, M11, M12, M17, M18, M19, M23, M24, M25, M26, M27, y
+  `labels="hidden"` también en `NavigationBar` (pregunta de la tanda 1).
 
 Diferencias con Compose que son decisión de matekit: sin navigation drawer ni rail expandido permanente en la suite
 (ADR-0029). Se vuelve a charlar si mk-mail lo necesita.

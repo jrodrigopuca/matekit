@@ -219,6 +219,11 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   `@container style(--x: v)` responde en los tres de Playwright (Firefox Nightly 159; estable sin verificar);
   `if()` no existe en Firefox. Una variable sin registrar en `:root` devuelve su texto (`calc(…)`) en
   `getPropertyValue`: medir el largo resuelto con un elemento de prueba.
+- La misma style query desde el CSS de un componente (Button, toggle Tonal, M21, comprobado el 2026-11-30):
+  `@container style(--mk-contrast-level: high)` sobre la variable que escribe cada esquema de color responde en
+  Chrome, Firefox y WebKit de Playwright (la prueba de contraste de las 24 combinaciones pasa en los tres) y Vite la
+  deja intacta en `dist/styles.css`. Como la consulta mira al padre, un botón que lleva `data-contrast` propio no
+  se ve a sí mismo (caso sin uso conocido).
 
 ## Herramientas de prueba
 

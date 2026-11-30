@@ -122,7 +122,7 @@
   - **Formulario con un `<select>` nativo oculto**: dentro de la caja, invisible (`opacity: 0`, sin
     puntero, debajo de todo), `aria-hidden` y `tabindex="-1"`, con `name`, `form`, `required`,
     `disabled` y dos opciones (vacía y el valor). Sonda del 2026-11-29 en Chrome, Firefox y WebKit
-    (CLAUDE.md, "Motores"), con tres candidatos:
+    (CLAUDE.md, "Motores"; desde el 2026-11-30, `docs/motores.md`), con tres candidatos:
     - `<input type="hidden">` + `setCustomValidity`: `willValidate` falso y el formulario se envía
       vacío en los tres (un `hidden` no participa de la validación). Descartado.
     - `<select>` y `<input>` de texto invisibles con `required`: los dos validan (`:invalid`,

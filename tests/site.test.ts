@@ -1,5 +1,5 @@
-// Lógica pura del sitio de documentación (playground/site/): rutas por hash, índice de búsqueda y
-// lectura del catálogo de diagnósticos. Lo que dibuja cada página se revisa a mano (capturas).
+// Lógica pura del sitio de documentación (playground/site/): rutas por hash, índice de búsqueda,
+// lectura del catálogo de diagnósticos y el script de la apariencia guardada (M22). Lo que dibuja cada página se revisa a mano (capturas).
 // Uso: pnpm test
 
 import { test } from 'node:test'
@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { hashOf, parseHash } from '../playground/site/router.ts'
 import { search, score, words, type SearchEntry } from '../playground/site/search-index.ts'
 import { CATALOG_URL, parseCatalog } from '../playground/site/diagnostics-catalog.ts'
+import { APPEARANCE_KEY, appearanceScript } from '../playground/site/appearance-script.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -79,4 +80,30 @@ test('catálogo: cada código del catálogo con nivel, causa y arreglo', () => {
 test('catálogo: el enlace del sitio es el mismo que ponen los mensajes (CATALOG_URL)', () => {
   const source = readFileSync(join(root, 'src/internal/diagnostics.ts'), 'utf8')
   assert.ok(source.includes(`const CATALOG_URL = '${CATALOG_URL}'`))
+})
+
+// M22: el script del <head> corre con un localStorage y un <html> falsos.
+function runAppearance(stored: string | null | Error): Record<string, string> {
+  const attrs: Record<string, string> = {}
+  const localStorage = {
+    getItem: (key: string) => {
+      if (stored instanceof Error) throw stored
+      return key === APPEARANCE_KEY ? stored : null
+    },
+  }
+  const document = { documentElement: { setAttribute: (n: string, v: string) => (attrs[n] = v) } }
+  new Function('localStorage', 'document', appearanceScript(['baseline', 'green']))(localStorage, document)
+  return attrs
+}
+
+test('apariencia guardada: el script pone los atributos válidos y nada con "system", valores inválidos o sin almacenamiento', () => {
+  assert.deepEqual(
+    runAppearance(JSON.stringify({ theme: 'dark', contrast: 'high', palette: 'green', motion: 'standard', dir: 'rtl' })),
+    { 'data-theme': 'dark', 'data-contrast': 'high', 'data-palette': 'green', 'data-motion': 'standard', dir: 'rtl' },
+  )
+  assert.deepEqual(runAppearance(JSON.stringify({ theme: 'system', contrast: 'system' })), {})
+  assert.deepEqual(runAppearance(JSON.stringify({ theme: 'sepia', palette: 'orange', dir: 1 })), {})
+  assert.deepEqual(runAppearance(null), {})
+  assert.deepEqual(runAppearance('{no es json'), {})
+  assert.deepEqual(runAppearance(new Error('SecurityError')), {})
 })

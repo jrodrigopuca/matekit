@@ -7,8 +7,14 @@ changes, always listed here).
 
 ## [0.2.0] - Unreleased
 
-API additions found by building an app with 0.1.1 (a port of Compose's Reply). One behavior change, listed
-under Changed: snackbars now rise above a `NavigationSuite` bar by themselves.
+API additions and accessibility fixes found by building an app with 0.1.1 (a port of Compose's Reply). Behavior
+changes, listed under Changed: snackbars now rise above a `NavigationSuite` bar by themselves; a text field inside
+a `Toolbar` now splits its Tab stops; and the unselected tonal toggle button changes color at medium and high
+contrast.
+
+**Breaking (small):** `NavigationSuiteLayout` gains `'none'` and `--mk-navigation-suite-layout` can be `none`, so an
+exhaustive `switch` over the type, or CSS that treats anything but `bar` as the rail, needs the new case. In a
+`Toolbar` with a text field there are now several Tab stops (see Changed).
 
 ### Added
 
@@ -30,6 +36,21 @@ under Changed: snackbars now rise above a `NavigationSuite` bar by themselves.
   `--mk-navigation-suite-bottom-inset` (64 px for the bar, plus the `NavigationSuiteBarFab` and its 16 px
   gap; `0px` as a rail). Use them with `calc()` or a style query:
   `@container style(--mk-navigation-suite-layout: bar) { … }`.
+- **Hiding the `NavigationSuite`.** `layout="none"` hides it in every window (Compose's
+  `NavigationSuiteType.None`); `compactLayout="none"` (type `NavigationSuiteCompactLayout`) hides it only where
+  `layout="auto"` would show the bar (under 600 px wide or 480 px tall) and keeps the rail in wider windows, for a
+  screen that needs the whole height on a phone, such as a conversation with the on-screen keyboard open. Still CSS
+  only. Hidden, it leaves the accessibility tree and the Tab order, `:root` gets `--mk-navigation-suite-layout: none`
+  and `--mk-navigation-suite-bottom-inset: 0px`, and a `PaneScaffold` gives the bottom safe area back to its panes.
+  It changes at once, without a transition.
+- **`--mk-contrast-level`:** every color scheme (the baseline and each palette) now also sets the contrast level it
+  resolved (`standard`, `medium` or `high`), with the same attributes and media query as the colors. Read it with a
+  style query, `@container style(--mk-contrast-level: high) { … }`, when a pair of your own needs other roles at a
+  higher level; don't set it.
+- **Docs:** a Theming recipe to restore a saved theme before the first paint with server HTML or a static export
+  (an inline `<head>` script and `suppressHydrationWarning`), and a Chat sample screen with the `role="log"` pattern
+  that announces incoming messages without reading back your own. The docs site now applies the stored appearance
+  before the first paint (it used to flash the system theme).
 - **`VisuallyHidden`:** content that screen readers read but that is not shown (a heading when a search bar
   replaces the title, the rest of a short link's name). A `<span>` by default, any element with `render`;
   `revealOnFocus` shows a skip link while it has focus.
@@ -41,6 +62,17 @@ under Changed: snackbars now rise above a `NavigationSuite` bar by themselves.
   FAB, which does not move, as in Compose's `Scaffold`) instead of covering them. If you set
   `--mk-snackbar-offset` to the bar's height under the suite's media query, you can remove that rule; if
   you set it unconditionally, it still wins.
+- **`Toolbar`: a text field splits the Tab stops.** The buttons before and after a text field (or another control
+  that uses the arrow keys: a `Select`, a slider) now get one Tab stop each, so Tab reaches every action of a chat
+  composer: attach, the field, send. Before, from the field Tab left the toolbar and the buttons after it were
+  reachable only with Shift+Tab and the arrow keys. The arrow keys still move among all the buttons and skip the
+  field, which keeps them for its caret. Buttons inside a field (a clear button in `TextFieldTrailing`) now belong to
+  the field: they keep their own Tab stop and the arrows skip them.
+- **Tonal toggle buttons at medium and high contrast.** Unselected, a tonal toggle `Button` or `IconButton` (the
+  default in a connected `ButtonGroup`) now uses `surface-container-highest` with `on-surface-variant` at medium and
+  high contrast, instead of `secondary-container`: at those levels it was 1.4–2.5:1 from the selected one
+  (`secondary`), with the same white text, so the selected segment was hard to tell apart. Now it is at least 7:1.
+  Standard contrast keeps the kit's colors.
 - `NavigationSuiteHeader` JSDoc no longer says Compose leaves the primary action out of the bar: it puts it
   above the bar, which is `NavigationSuiteBarFab`.
 

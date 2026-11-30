@@ -147,7 +147,7 @@ export const PAGES: PageEntry[] = [
   component('loading-indicator', 'LoadingIndicator', 'feedback', LoadingIndicatorPage, loadingIndicatorDoc, ['spinner', 'loading', 'busy']),
   component('badge', 'Badge', 'feedback', BadgePage, badgeDoc, ['count', 'notification dot', 'unread']),
 
-  guide('examples', 'Sample screens', 'examples', ExamplesPage, examplesToc, ['examples', 'form', 'sample app', 'contact form']),
+  guide('examples', 'Sample screens', 'examples', ExamplesPage, examplesToc, ['examples', 'form', 'sample app', 'contact form', 'chat', 'log', 'live region', 'announce messages']),
 ]
 
 /** El `href` de una página: Introduction es la raíz (`#`). */
