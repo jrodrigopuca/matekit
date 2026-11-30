@@ -10,6 +10,7 @@ import {
   SearchIcon,
   SettingsIcon,
   StarIcon,
+  type NavigationBarLabels,
   type NavigationBarLayout,
 } from '@matekit/react'
 import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
@@ -33,23 +34,26 @@ const DESTINATIONS: { id: string; label: string; icon: string; render: (active: 
 type Badges = 'none' | 'small' | 'large' | 'both'
 const BADGES: Badges[] = ['none', 'small', 'large', 'both']
 const LAYOUTS: NavigationBarLayout[] = ['vertical', 'horizontal']
+const LABELS: NavigationBarLabels[] = ['visible', 'hidden']
 const COUNTS = ['3', '4', '5'] as const
 
 function Bar({
   layout,
+  labels = 'visible',
   count,
   badges,
   active,
   onSelect,
 }: {
   layout: NavigationBarLayout
+  labels?: NavigationBarLabels
   count: number
   badges: Badges
   active: string
   onSelect?: (id: string) => void
 }) {
   return (
-    <NavigationBar layout={layout} aria-label="Main">
+    <NavigationBar layout={layout} labels={labels} aria-label="Main">
       {DESTINATIONS.slice(0, count).map((d, i) => {
         const on = d.id === active
         const small = (badges === 'small' || badges === 'both') && i === 0
@@ -81,13 +85,14 @@ function Phone({ children, width = 400, label }: { children: ReactNode; width?: 
 
 function TryIt() {
   const [layout, setLayout] = useState<NavigationBarLayout>('vertical')
+  const [labels, setLabels] = useState<NavigationBarLabels>('visible')
   const [count, setCount] = useState<(typeof COUNTS)[number]>('4')
   const [badges, setBadges] = useState<Badges>('both')
   const [active, setActive] = useState('home')
   const visible = DESTINATIONS.slice(0, Number(count))
   const current = visible.some((d) => d.id === active) ? active : (visible[0]?.id ?? '')
   const code = [
-    layout === 'vertical' ? '<NavigationBar aria-label="Main">' : `<NavigationBar aria-label="Main" layout="${layout}">`,
+    `<NavigationBar aria-label="Main"${layout === 'vertical' ? '' : ` layout="${layout}"`}${labels === 'hidden' ? ' labels="hidden"' : ''}>`,
     ...visible.flatMap((d, i) => {
       const on = d.id === current
       const small = (badges === 'small' || badges === 'both') && i === 0
@@ -107,12 +112,13 @@ function TryIt() {
     <>
       <Knobs>
         <EnumKnob label="Layout" value={layout} options={LAYOUTS} onChange={setLayout} />
+        <EnumKnob label="Labels" value={labels} options={LABELS} onChange={setLabels} />
         <EnumKnob label="Destinations" value={count} options={COUNTS} onChange={setCount} />
         <EnumKnob label="Badges" value={badges} options={BADGES} onChange={setBadges} />
       </Knobs>
       <TryItStage code={code}>
         <Phone width={layout === 'horizontal' ? 640 : 400} label={visible.find((d) => d.id === current)?.label}>
-          <Bar layout={layout} count={Number(count)} badges={badges} active={current} onSelect={setActive} />
+          <Bar layout={layout} labels={labels} count={Number(count)} badges={badges} active={current} onSelect={setActive} />
         </Phone>
       </TryItStage>
     </>
@@ -207,6 +213,17 @@ export const navigationBarDoc: ComponentDoc = {
     },
     { id: 'horizontal', title: 'Horizontal layout', file: ex.Horizontal! },
     {
+      id: 'icons-only',
+      title: 'Icons only',
+      description: (
+        <p>
+          <code>labels="hidden"</code> draws each destination as its 56 × 32 indicator centered in the bar, with
+          either layout. The labels stay as the accessible names; hide them only when the icons are unmistakable.
+        </p>
+      ),
+      file: ex.IconsOnly!,
+    },
+    {
       id: 'links',
       title: 'Links and routers',
       description: (
@@ -235,7 +252,8 @@ export const navigationBarDoc: ComponentDoc = {
         body: (
           <>
             The label and then the badge's <code>label</code> ("Saved 3 new"). The icon is decorative. A destination
-            without a visible label needs <code>aria-label</code>.
+            without a visible label needs <code>aria-label</code>; with <code>labels="hidden"</code> the
+            label is still written and stays, out of sight, as the name.
           </>
         ),
       },

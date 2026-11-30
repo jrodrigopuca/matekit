@@ -82,6 +82,20 @@ const CASES: Case[] = [
       </NavigationBar>
     ),
   },
+  {
+    name: 'NavigationBar sin etiquetas',
+    gap: 'bar',
+    ui: (n) => (
+      <NavigationBar aria-label="Nav" labels="hidden">
+        {range(n).map((i) => (
+          <NavigationBarItem key={i} href={`#${i}`} current={i === 0}>
+            <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
+            <NavigationBarItemLabel>{label(i)}</NavigationBarItemLabel>
+          </NavigationBarItem>
+        ))}
+      </NavigationBar>
+    ),
+  },
   ...[false, true].map<Case>((expanded) => ({
     name: `NavigationRail ${expanded ? 'expandido' : 'contraído'}`,
     gap: expanded ? 0 : 4,

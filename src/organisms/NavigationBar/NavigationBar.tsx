@@ -37,12 +37,24 @@ import { warnTooManyDestinations } from '../../internal/navigation-count.ts'
 
 export type NavigationBarLayout = 'vertical' | 'horizontal'
 
+/** Whether the destinations show their labels. */
+export type NavigationBarLabels = 'visible' | 'hidden'
+
 export interface NavigationBarProps extends HTMLAttributes<HTMLElement> {
   /**
    * Item layout: `vertical` (icon above the label, for phones in portrait) or `horizontal` (icon
    * next to the label, for medium screens). Defaults to `vertical`.
    */
   layout?: NavigationBarLayout | undefined
+  /**
+   * Destination labels: `visible` (the default) or `hidden`, icons only (Compose's
+   * `ShortNavigationBarItem` with `label = null`; the same as `NavigationSuite labels="hidden"` and
+   * `NavigationRail collapsedLabels="hidden"`). Hidden, every destination draws the 56 × 32 indicator
+   * centered in the 64 px bar, with either `layout`. Each `NavigationBarItemLabel` stays in the DOM,
+   * out of sight, as the destination's accessible name: keep writing it. Labels help people recognize
+   * the destinations; hide them only when the icons are unmistakable.
+   */
+  labels?: NavigationBarLabels | undefined
   /** Ref to the `<nav>`. */
   ref?: Ref<HTMLElement> | undefined
 }
@@ -78,9 +90,16 @@ export interface NavigationBarProps extends HTMLAttributes<HTMLElement> {
  * </NavigationBar>
  * ```
  */
-export function NavigationBar({ layout = 'vertical', className, ...props }: NavigationBarProps) {
+export function NavigationBar({ layout = 'vertical', labels = 'visible', className, ...props }: NavigationBarProps) {
   warnTooManyDestinations('NavigationBar', props.children, NavigationBarItem)
-  return <nav {...props} className={cx('mk-navigation-bar', className)} data-layout={layout} />
+  return (
+    <nav
+      {...props}
+      className={cx('mk-navigation-bar', className)}
+      data-layout={layout}
+      data-labels={labels === 'hidden' ? 'hidden' : undefined}
+    />
+  )
 }
 
 /** `current` and the children: icon (`NavigationBarItemIcon`), label (`NavigationBarItemLabel`) and `Badge`. */

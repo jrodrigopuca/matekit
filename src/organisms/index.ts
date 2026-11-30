@@ -97,6 +97,7 @@ export {
   type NavigationBarItemLinkProps,
   type NavigationBarItemProps,
   type NavigationBarItemRenderProps,
+  type NavigationBarLabels,
   type NavigationBarLayout,
   type NavigationBarProps,
 } from './NavigationBar/NavigationBar.tsx'

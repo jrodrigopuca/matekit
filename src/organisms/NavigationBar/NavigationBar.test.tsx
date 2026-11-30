@@ -1,3 +1,4 @@
+import { renderToString } from 'react-dom/server'
 import { createRef, type AnchorHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { describe, expect, test } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
@@ -9,6 +10,7 @@ import {
   NavigationBarItem,
   NavigationBarItemIcon,
   NavigationBarItemLabel,
+  type NavigationBarLabels,
   type NavigationBarLayout,
 } from './NavigationBar.tsx'
 
@@ -23,10 +25,10 @@ const icon = (item: Element) => q(item, ':scope > .mk-navigation-bar-item-icon')
 const label = (item: Element) => q(item, ':scope > .mk-navigation-bar-item-label')
 
 /** Barra de tres destinos, con el segundo activo y una insignia grande en el tercero. */
-function Bar({ layout, width = 400 }: { layout?: NavigationBarLayout; width?: number }) {
+function Bar({ layout, labels, width = 400 }: { layout?: NavigationBarLayout; labels?: NavigationBarLabels; width?: number }) {
   return (
     <div style={{ width }}>
-      <NavigationBar aria-label="Principal" layout={layout}>
+      <NavigationBar aria-label="Principal" layout={layout} labels={labels}>
         <NavigationBarItem href="#inicio" className="home">
           <NavigationBarItemIcon><HomeIcon /></NavigationBarItemIcon>
           <NavigationBarItemLabel>Inicio</NavigationBarItemLabel>
@@ -537,5 +539,45 @@ describe('NavigationBar: props nativas y ref', () => {
     expect(q(c, '.i').dataset['p']).toBe('i')
     expect(q(c, '.l').className).toBe('mk-navigation-bar-item-label l')
     expect(q(c, '.l').id).toBe('lbl')
+  })
+})
+
+// Sin etiquetas (labels="hidden", extra de la tanda 3 del 0.2.0), como NavigationSuite labels="hidden" (M5)
+// en la barra: Compose, ShortNavigationBarItem con label == null (NavigationItem.kt, noLabelCentered):
+// el indicador de 56 × 32 centrado en los 64, en las dos disposiciones. La etiqueta queda como nombre.
+describe('NavigationBar: sin etiquetas (labels="hidden")', () => {
+  for (const layout of ['vertical', 'horizontal'] as const) {
+    test(`${layout}: indicador de 56 × 32 centrado en los 64, icono en su centro, etiqueta como nombre`, async () => {
+      const c = await render(<Bar layout={layout} labels="hidden" width={600} />)
+      const nav = q(c, '.mk-navigation-bar')
+      expect(rect(nav).height).toBe(64)
+      for (const sel of ['.home', '.favs', '.search']) {
+        const item = q(c, sel)
+        const r = rect(item)
+        const pill = rect(q(item, ':scope > .mk-state-layer'))
+        const ic = rect(icon(item))
+        expect(r.height).toBe(64)
+        expect(pill.width).toBeCloseTo(56, 1)
+        expect(pill.height).toBeCloseTo(32, 1)
+        expect(pill.top - r.top).toBeCloseTo(16, 1)
+        expect(pill.left - r.left).toBeCloseTo((r.width - 56) / 2, 1)
+        expect(ic.top - pill.top).toBeCloseTo(4, 1)
+        expect(ic.left - pill.left).toBeCloseTo(16, 1)
+        const l = rect(label(item))
+        expect(l.width).toBeLessThanOrEqual(1)
+        expect(l.height).toBeLessThanOrEqual(1)
+        expect(style(label(item)).clipPath).toBe('inset(50%)')
+      }
+      expect(style(q(c, '.favs > .mk-state-layer')).borderTopLeftRadius).toBe('16px')
+      expect(rect(indicator(q(c, '.favs'))).width).toBeCloseTo(56, 1)
+      await expect.element(page.getByRole('link', { name: 'Favoritos', exact: true })).toBeInTheDocument()
+      await expect.element(page.getByRole('link', { name: 'Buscar 3 resultados nuevos' })).toBeInTheDocument()
+    })
+  }
+
+  test('visible es el valor por defecto y no pone atributo; hidden sale en el HTML del servidor', async () => {
+    const c = await render(<Bar />)
+    expect(q(c, '.mk-navigation-bar').hasAttribute('data-labels')).toBe(false)
+    expect(renderToString(<Bar labels="hidden" />)).toContain('data-labels="hidden"')
   })
 })
