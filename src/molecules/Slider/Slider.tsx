@@ -12,8 +12,23 @@
 // (slider-shared.tsx), y reenfocar el input al soltar el puntero, porque WebKit no lo enfoca con
 // un clic (como hace @material/web).
 
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type InputHTMLAttributes, type Ref } from 'react'
+import {
+  createContext,
+  use,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type CSSProperties,
+  type InputHTMLAttributes,
+  type LabelHTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import type { AccessibleNameProps } from '../../internal/accessible-name.ts'
+import { partOutsideParent } from '../../internal/diagnostics.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts'
 import {
   formatValue,
@@ -62,22 +77,43 @@ export interface SliderOwnProps {
    * announces the number).
    */
   format?: SliderFormat | undefined
+  /**
+   * A `SliderLabel`: the visible label above the control, which names it. With it, `className` and
+   * `style` go to the outer element that holds the label and the control.
+   */
+  children?: ReactNode
   /** Ref to the native `<input type="range">`. */
   ref?: Ref<HTMLInputElement> | undefined
 }
 
-export type SliderProps = NativeInputProps & SliderOwnProps & AccessibleNameProps
+/** Name of a slider: `label`, `aria-labelledby` or `aria-label`, or a `SliderLabel` child. */
+export type SliderNameProps =
+  | AccessibleNameProps
+  | {
+      label?: undefined
+      'aria-labelledby'?: string | undefined
+      'aria-label'?: string | undefined
+      /** A `SliderLabel`, which names the slider. */
+      children: ReactNode
+    }
+
+export type SliderProps = NativeInputProps & SliderOwnProps & SliderNameProps
+
+// El id del input, para el `<label htmlFor>` de SliderLabel.
+const SliderContext = createContext<{ inputId: string } | null>(null)
 
 /**
  * Material 3 Expressive slider on a native, invisible `<input type="range">` that covers the drawn
  * control: keyboard, dragging, forms and screen readers are the browser's.
  *
- * It needs an accessible name: `label`, `aria-labelledby` or `aria-label`. The input props
- * (`name`, `disabled`, `onChange`, `onInput`, `id`, `form`…) pass through as they are; `className`
- * and `style` go to the container.
+ * It needs an accessible name: a visible `SliderLabel` child, or `label`, `aria-labelledby` or
+ * `aria-label`. The input props (`name`, `disabled`, `onChange`, `onInput`, `id`, `form`…) pass
+ * through as they are; `className` and `style` go to the container (with a `SliderLabel`, to the
+ * element that holds the label and the control).
  *
  * ```tsx
  * <Slider label="Volume" defaultValue={40} />
+ * <Slider defaultValue={40}><SliderLabel>Volume</SliderLabel></Slider>
  * <Slider label="Brightness" value={v} onValueChange={setV} size="md" />
  * <Slider label="Balance" min={-50} max={50} defaultValue={0} centered />
  * <Slider label="Price" step={10} ticks format={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} />
@@ -99,6 +135,7 @@ export function Slider({
   label,
   className,
   style,
+  children,
   ref,
   onChange,
   onKeyDown,
@@ -112,6 +149,9 @@ export function Slider({
   const inputRef = useRef<HTMLInputElement | null>(null)
   const setInputRef = useMemo(() => mergeRefs(inputRef, ref), [ref])
   const vertical = orientation === 'vertical'
+  const generatedId = useId()
+  const inputId = inputProps.id ?? generatedId
+  const labelled = children !== undefined && children !== null && children !== false
 
   // No controlado: el input es el dueño del valor. Se lee al montar (por si el saneamiento del
   // navegador difiere del calculado) y después de reiniciar el formulario, que no dispara `input`.
@@ -129,10 +169,11 @@ export function Slider({
   const text = formatValue(current, format)
   const ariaValueText = inputProps['aria-valuetext'] ?? (format ? text : undefined)
 
-  return (
+  const outer = className ? `${labelled ? 'mk-slider-field' : 'mk-slider'} ${className}` : undefined
+  const control = (
     <div
-      className={className ? `mk-slider ${className}` : 'mk-slider'}
-      style={{ ...style, '--_v2': toFraction(current, min, max) } as CSSProperties}
+      className={labelled ? 'mk-slider' : (outer ?? 'mk-slider')}
+      style={{ ...(labelled ? undefined : style), '--_v2': toFraction(current, min, max) } as CSSProperties}
       data-size={size}
       data-orientation={orientation}
       data-variant={centered ? 'centered' : 'standard'}
@@ -143,6 +184,7 @@ export function Slider({
       />
       <input
         {...inputProps}
+        id={labelled ? inputId : inputProps.id}
         ref={setInputRef}
         type="range"
         className="mk-slider-input"
@@ -174,5 +216,35 @@ export function Slider({
       />
       <SliderHandle label={text} indicator={valueIndicator} />
     </div>
+  )
+  if (!labelled) return control
+  // Con etiqueta, un elemento de afuera la apila sobre el control: dentro del control la cubriría
+  // el input invisible (inset: 0) y correría el centro de la pista y el handle.
+  return (
+    <SliderContext value={{ inputId }}>
+      <div className={outer ?? 'mk-slider-field'} style={style} data-orientation={orientation}>
+        {children}
+        {control}
+      </div>
+    </SliderContext>
+  )
+}
+
+export interface SliderLabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
+  /** Ref to the `<label>`. */
+  ref?: Ref<HTMLLabelElement> | undefined
+}
+
+/**
+ * Visible label of a `Slider`, above the control (Body Medium, `on-surface-variant`, like
+ * `RadioGroupLabel`): a `<label>` associated with the native input, so it names the slider (and a
+ * click on it focuses the slider, except in Safari, which does not focus a range on click). Goes as the
+ * child of `Slider`.
+ */
+export function SliderLabel({ className, htmlFor, ...props }: SliderLabelProps) {
+  const ctx = use(SliderContext)
+  if (!ctx) throw partOutsideParent('SliderLabel', 'Slider')
+  return (
+    <label {...props} htmlFor={htmlFor ?? ctx.inputId} className={className ? `mk-slider-label ${className}` : 'mk-slider-label'} />
   )
 }

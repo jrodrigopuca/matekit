@@ -116,6 +116,40 @@
     inline-size: 200px;
   }
 
+  /* --- Etiqueta visible (SliderLabel, RangeSliderLabel; M24) ---
+     El kit no dibuja etiqueta en el slider: la de matekit va en un elemento de afuera, arriba del
+     control y alineada a su inicio, con el aspecto del título de RadioGroupLabel (Body Medium,
+     on-surface-variant). Dentro del control la cubriría el input invisible. En vertical el control
+     conserva su modo de escritura y la etiqueta queda horizontal, arriba; el largo del control
+     (200 por defecto) se cambia con su alto, en el elemento de afuera. */
+  .mk-slider-field {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .mk-slider-field[data-orientation='vertical'] {
+    display: inline-flex;
+    vertical-align: middle;
+    align-items: flex-start;
+  }
+  .mk-slider-field[data-orientation='vertical'] > .mk-slider {
+    flex: 1 1 200px;
+    inline-size: auto;
+  }
+  .mk-slider-label {
+    align-self: flex-start;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    font-weight: var(--md-sys-typescale-body-medium-weight);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  }
+  .mk-slider-field:not(:has(.mk-slider-input:enabled)) > .mk-slider-label {
+    color: var(--md-sys-color-on-surface);
+    opacity: var(--md-sys-state-disabled-content-opacity);
+  }
+
   /* --- Input nativo: invisible, cubre el control y recibe puntero, teclado y foco --- */
   .mk-slider-input {
     position: absolute;
@@ -446,6 +480,10 @@
     }
     .mk-slider-input:disabled + .mk-slider-handle {
       --_handle-color: GrayText;
+    }
+    .mk-slider-field:not(:has(.mk-slider-input:enabled)) > .mk-slider-label {
+      color: GrayText;
+      opacity: 1;
     }
     .mk-slider:not(:has(> .mk-slider-input:enabled)) {
       --_active: GrayText;

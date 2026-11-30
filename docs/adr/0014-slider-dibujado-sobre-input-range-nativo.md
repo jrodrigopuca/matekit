@@ -77,3 +77,26 @@
   (como `::-moz-range-progress`) o CSS puede leer el valor de un input (`attr()` tipado sobre la
   propiedad `value`, no el atributo): entonces un Slider simple podría volver a ser universal. Si
   los motores unifican las flechas en vertical y RTL, quitar la ayuda de teclado.
+- Actualización (2026-11-30, M24, hallado por mk-mail): **etiqueta visible**, `SliderLabel` (hija de `Slider`) y
+  `RangeSliderLabel` (hija de `RangeSlider`), como `TextFieldLabel`, `SelectLabel` y `TimeInputLabel`. mk-mail
+  necesitaba un título visible en Settings y armó un `span` con `aria-labelledby`
+  (`components/settings/SettingsPane.tsx:194`). El kit no dibuja etiqueta en el slider (página Sliders,
+  `docs/research/05-medidas.md` § Slider) y Compose tampoco (`Slider` sin `label`): es composición de matekit, con el
+  aspecto de `RadioGroupLabel` (Body Medium, `on-surface-variant`; deshabilitado, `on-surface` al 38 %; en alto
+  contraste, `GrayText`), arriba del control y alineada a su inicio, sin separación (el control ya deja 14 sobre la
+  pista de 16).
+  - **Fuera del control**: el input invisible cubre el control entero (`inset: 0`) y la pista y el handle se centran
+    en él, así que la etiqueta no puede ir adentro. Con una etiqueta el componente dibuja un elemento de afuera,
+    `.mk-slider-field` (columna flex), con la etiqueta y el control; `className` y `style` van a ese elemento (en
+    `RangeSlider`, también el resto de las props del contenedor, el `ref` y el rol `group`). Sin etiqueta el DOM no
+    cambia.
+  - `SliderLabel` es un `<label for>` del input nativo: nombra el slider (la unión de tipos `SliderNameProps` acepta
+    la parte en lugar de `label`/`aria-label`/`aria-labelledby`) y el clic enfoca el handle (no en WebKit, que no enfoca un range con el clic). `RangeSliderLabel` es un
+    `<span>` que nombra el grupo con `aria-labelledby`; cada handle conserva su nombre. Fuera de su slider,
+    `MK_PART_OUTSIDE_PARENT`.
+  - Vertical: el control conserva su modo de escritura y la etiqueta queda horizontal, arriba; el elemento de afuera
+    es `inline-flex` y el control toma su alto (`flex: 1 1 200px`).
+  - Tradeoff: el indicador de valor (48 por encima del handle) tapa la etiqueta mientras se arrastra o con foco de
+    teclado, como en Android. Evidencia: `src/molecules/Slider/SliderLabel.test.tsx` (10 pruebas; no importaba
+    antes: las partes no existían), galerías en `a11y.test.tsx`, contraste de la etiqueta y `GrayText`; falsificado
+    quitando la regla del alto en vertical (falla 1).

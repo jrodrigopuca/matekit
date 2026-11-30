@@ -16,9 +16,12 @@
 //   vertical y RTL, como Slider.
 
 import {
+  Children,
   createContext,
+  isValidElement,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -67,6 +70,7 @@ interface RangeSliderContextValue {
   inputs: { current: [HTMLInputElement | null, HTMLInputElement | null] }
   onThumbChange: (index: 0 | 1, event: ChangeEvent<HTMLInputElement>) => void
   onThumbPointerDown: (index: 0 | 1) => void
+  labelId?: string
 }
 
 const RangeSliderContext = createContext<RangeSliderContextValue | null>(null)
@@ -97,7 +101,10 @@ export interface RangeSliderProps
   valueIndicator?: boolean | undefined
   /** Text of the values in the indicator and in `aria-valuetext`: a function or an `Intl.NumberFormat`. */
   format?: SliderFormat | undefined
-  /** `RangeSliderStart` and `RangeSliderEnd`. */
+  /**
+   * `RangeSliderStart` and `RangeSliderEnd`, and optionally a `RangeSliderLabel` (the visible label
+   * above the control, which names the group).
+   */
   children?: ReactNode
   /** Ref to the container. */
   ref?: Ref<HTMLDivElement> | undefined
@@ -108,11 +115,17 @@ export interface RangeSliderProps
  * (`RangeSliderStart` and `RangeSliderEnd`, with their own accessible name and `name`). The
  * handles do not cross.
  *
- * The container props (`className`, `style`, `id`, `aria-*`…) go to the `<div>`; with
- * `aria-label` or `aria-labelledby` the container becomes a group (`role="group"`).
+ * The container props (`className`, `style`, `id`, `aria-*`, `ref`…) go to the outer `<div>`; with
+ * a `RangeSliderLabel`, `aria-label` or `aria-labelledby` it becomes a group (`role="group"`). With a
+ * `RangeSliderLabel`, the outer element holds the label and the control.
  *
  * ```tsx
  * <RangeSlider defaultValue={[20, 80]} aria-label="Price">
+ *   <RangeSliderStart label="Minimum price" name="from" />
+ *   <RangeSliderEnd label="Maximum price" name="to" />
+ * </RangeSlider>
+ * <RangeSlider defaultValue={[20, 80]}>
+ *   <RangeSliderLabel>Price</RangeSliderLabel>
  *   <RangeSliderStart label="Minimum price" name="from" />
  *   <RangeSliderEnd label="Maximum price" name="to" />
  * </RangeSlider>
@@ -232,16 +245,30 @@ export function RangeSlider({
     }
   }, [values[0], values[1], min, max, step, disabled, vertical, valueIndicator, format, controlled, onValueChange])
 
-  const named = rootProps['aria-label'] !== undefined || rootProps['aria-labelledby'] !== undefined
+  // La etiqueta sale del control (que cubren los inputs) a un elemento de afuera, como en Slider.
+  const generatedLabelId = useId()
+  let labelId = generatedLabelId
+  const labels: ReactNode[] = []
+  const thumbs: ReactNode[] = []
+  Children.forEach(children, (child) => {
+    if (isValidElement<RangeSliderLabelProps>(child) && child.type === RangeSliderLabel) {
+      labels.push(child)
+      labelId = child.props.id ?? labelId
+    }
+    else thumbs.push(child)
+  })
+  const labelled = labels.length > 0
+  const provided = useMemo(() => ({ ...context, labelId }), [context, labelId])
+  const named = labelled || rootProps['aria-label'] !== undefined || rootProps['aria-labelledby'] !== undefined
+  const base = labelled ? 'mk-slider-field' : 'mk-slider'
 
-  return (
+  const control = (
     <div
-      role={named ? 'group' : undefined}
-      {...rootProps}
-      className={className ? `mk-slider ${className}` : 'mk-slider'}
+      {...(labelled ? undefined : { role: named ? 'group' : undefined, ...rootProps })}
+      className={labelled ? 'mk-slider' : className ? `${base} ${className}` : base}
       style={
         {
-          ...style,
+          ...(labelled ? undefined : style),
           '--_v1': toFraction(values[0], min, max),
           '--_v2': toFraction(values[1], min, max),
         } as CSSProperties
@@ -251,9 +278,44 @@ export function RangeSlider({
       data-variant="range"
     >
       <SliderTrack startSegment marks={markFractions({ min, max, step, ticks, startStop: true, skipCenter: false })} />
-      <RangeSliderContext.Provider value={context}>{children}</RangeSliderContext.Provider>
+      {thumbs}
     </div>
   )
+  return (
+    <RangeSliderContext.Provider value={provided}>
+      {labelled ? (
+        <div
+          role="group"
+          aria-labelledby={labelId}
+          {...rootProps}
+          className={className ? `${base} ${className}` : base}
+          style={style}
+          data-orientation={orientation}
+        >
+          {labels}
+          {control}
+        </div>
+      ) : (
+        control
+      )}
+    </RangeSliderContext.Provider>
+  )
+}
+
+export interface RangeSliderLabelProps extends HTMLAttributes<HTMLSpanElement> {
+  /** Ref to the `<span>`. */
+  ref?: Ref<HTMLSpanElement> | undefined
+}
+
+/**
+ * Visible label of a `RangeSlider`, above the control (Body Medium, `on-surface-variant`, like
+ * `SliderLabel`). It names the group (`aria-labelledby`); each handle keeps its own name. Goes as a
+ * child of `RangeSlider`.
+ */
+export function RangeSliderLabel({ className, id, ...props }: RangeSliderLabelProps) {
+  const ctx = useContext(RangeSliderContext)
+  if (!ctx) throw partOutsideParent('RangeSliderLabel', 'RangeSlider')
+  return <span {...props} id={id ?? ctx.labelId} className={className ? `mk-slider-label ${className}` : 'mk-slider-label'} />
 }
 
 type ThumbInputProps = Omit<

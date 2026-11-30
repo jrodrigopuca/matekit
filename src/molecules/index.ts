@@ -81,13 +81,18 @@ export {
 export type { ProgressIndicatorThickness } from './ProgressIndicator/progress.ts'
 export {
   Slider,
+  SliderLabel,
+  type SliderLabelProps,
+  type SliderNameProps,
   type SliderOwnProps,
   type SliderProps,
 } from './Slider/Slider.tsx'
 export {
   RangeSlider,
   RangeSliderEnd,
+  RangeSliderLabel,
   RangeSliderStart,
+  type RangeSliderLabelProps,
   type RangeSliderProps,
   type RangeSliderThumbProps,
   type RangeSliderValue,

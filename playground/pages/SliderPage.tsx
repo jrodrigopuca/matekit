@@ -159,7 +159,7 @@ function Row({ size }: { size: SliderSize }) {
 }
 
 export const sliderDoc: ComponentDoc = {
-  components: ['Slider', 'RangeSlider', 'RangeSliderStart', 'RangeSliderEnd'],
+  components: ['Slider', 'SliderLabel', 'RangeSlider', 'RangeSliderLabel', 'RangeSliderStart', 'RangeSliderEnd'],
   summary: (
     <p>
       Lets people pick a value, or a range with two handles, along a track. Drawn over a native{' '}
@@ -185,6 +185,7 @@ export const sliderDoc: ComponentDoc = {
     tree: {
       name: 'RangeSlider',
       children: [
+        { name: 'RangeSliderLabel', note: 'visible label above, names the group' },
         { name: 'RangeSliderStart', required: true, note: 'the lower value' },
         { name: 'RangeSliderEnd', required: true, note: 'the higher value' },
       ],
@@ -192,17 +193,33 @@ export const sliderDoc: ComponentDoc = {
     note: (
       <>
         <p>
-          <code>Slider</code> has no parts. <code>RangeSlider</code> holds two handles, each a native range input with its
+          <code>Slider</code> takes one optional part, <code>SliderLabel</code>: a visible <code>&lt;label&gt;</code> above
+          the control, associated with the native input (it names the slider, and in Chrome and Firefox a click on it focuses the handle). With
+          it, <code>className</code> and <code>style</code> go to the outer element that holds the label and the control.
+          The kit draws no label on a slider; the part matches <code>TextFieldLabel</code>, <code>SelectLabel</code> and{' '}
+          <code>TimeInputLabel</code>. <code>RangeSlider</code> holds two handles, each a native range input with its
           own accessible name and <code>name</code>; the handles do not cross. A handle outside its{' '}
           <code>RangeSlider</code> throws <code>MK_PART_OUTSIDE_PARENT</code>.
         </p>
         <p>
-          With <code>aria-label</code> or <code>aria-labelledby</code>, the <code>RangeSlider</code> container becomes a group.
+          With a <code>RangeSliderLabel</code>, <code>aria-label</code> or <code>aria-labelledby</code>, the{' '}
+          <code>RangeSlider</code> container becomes a group, named by the label.
         </p>
       </>
     ),
   },
   examples: [
+    {
+      id: 'with-label',
+      title: 'With a visible label',
+      description: (
+        <p>
+          <code>SliderLabel</code> and <code>RangeSliderLabel</code> show the name above the control, for forms and settings
+          screens. Outside their slider they throw <code>MK_PART_OUTSIDE_PARENT</code>.
+        </p>
+      ),
+      file: ex.WithLabel!,
+    },
     { id: 'sizes-and-steps', title: 'Sizes and steps', description: <p>Five sizes, with a track from 16 to 96 px. <code>ticks</code> draws a dot at every step; it is meant for few steps.</p>, file: ex.SizesAndSteps! },
     { id: 'centered', title: 'Centered', description: <p>The active track goes from the center to the value, with stop dots at both ends.</p>, file: ex.Centered! },
     {
@@ -234,8 +251,9 @@ export const sliderDoc: ComponentDoc = {
         title: 'Name',
         body: (
           <>
-            Required by the types: <code>label</code>, <code>aria-labelledby</code> or <code>aria-label</code>, on the{' '}
-            <code>Slider</code> and on each range handle.
+            Required by the types: a <code>SliderLabel</code> child, <code>label</code>, <code>aria-labelledby</code> or{' '}
+            <code>aria-label</code> on the <code>Slider</code>, and a name on each range handle. A visible label
+            (<code>SliderLabel</code>) is the better choice in a form (WCAG 3.3.2).
           </>
         ),
       },
@@ -257,6 +275,7 @@ export const sliderDoc: ComponentDoc = {
     { text: 'Drawn with its own elements under an invisible native range input: pointer, keyboard, forms and the slider role are the browser’s; the drawing is the same in the three engines.', adrs: [14] },
     { text: 'Client: it keeps the value to draw the active track, which CSS alone cannot read from a native range in Chrome and WebKit.', adrs: [14, 3] },
     { text: 'The range is two native inputs that do not cross, sharing the value with its handles by context, like RadioGroup.', adrs: [14, 2] },
+    { text: <>The visible label is a part outside the drawn control (the invisible input covers the control), like the label of the other fields.</>, adrs: [14, 2] },
     { text: <><code>onValueChange(value, event)</code> passes the event second, like every component with a value.</>, adrs: [34] },
   ],
   testBench: TestBench,
