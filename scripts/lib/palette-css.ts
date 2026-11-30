@@ -4,7 +4,7 @@
 // de los componentes ni de los archivos de tokens/.
 
 import { block, type Decl } from './css.ts'
-import { CONTRAST_LEVELS, type ContrastSchemes, type SchemePair } from './color-schemes.ts'
+import { CONTRAST_LEVELS, type ContrastLevel, type ContrastSchemes, type SchemePair } from './color-schemes.ts'
 
 /** Orden de capas de matekit; cada archivo de paleta lo declara (ADR-0005, ADR-0008). */
 export const LAYER_ORDER = '@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;'
@@ -20,6 +20,12 @@ const colorDecls = ({ light, dark }: SchemePair): Decl[] =>
     return [`--md-sys-color-${role}`, l === d ? l : `light-dark(${l}, ${d})`] as const
   })
 
+// El nivel de contraste que resolvió el elemento, con los mismos selectores que los roles (M21,
+// actualización del ADR-0008): un componente que necesita otros roles en el medio o el alto lo lee con
+// una style query (`@container style(--mk-contrast-level: high)`), sin repetir la cascada de
+// data-contrast y prefers-contrast. Pública y de solo lectura, como `--mk-navigation-suite-layout`.
+const levelDecl = (level: ContrastLevel): Decl => ['--mk-contrast-level', level] as const
+
 /**
  * Reglas de un esquema para los selectores dados. Paleta y contraste se eligen con
  * data-palette y data-contrast, en cualquier elemento:
@@ -32,7 +38,7 @@ const colorDecls = ({ light, dark }: SchemePair): Decl[] =>
  * paleta se resuelven por orden (alto > medio > estándar), no por cercanía.
  */
 export function schemeRules(selectors: readonly string[], schemes: ContrastSchemes, indent: string): string {
-  const parts = [block(selectors.join(`,\n${indent}`), colorDecls(schemes.standard), indent)]
+  const parts = [block(selectors.join(`,\n${indent}`), [...colorDecls(schemes.standard), levelDecl('standard')], indent)]
   for (const level of CONTRAST_LEVELS) {
     // :root no tiene ancestros: se omite la regla del ancestro.
     const sel = selectors.flatMap((s) => [
@@ -40,12 +46,12 @@ export function schemeRules(selectors: readonly string[], schemes: ContrastSchem
       ...(s === ':root' ? [] : [`:where([data-contrast="${level}"]) ${s}`]),
       `${s} [data-contrast="${level}"]`,
     ])
-    parts.push(block(sel.join(`,\n${indent}`), colorDecls(schemes[level]), indent))
+    parts.push(block(sel.join(`,\n${indent}`), [...colorDecls(schemes[level]), levelDecl(level)], indent))
   }
   const auto = `:is(${selectors.join(', ')}):not([data-contrast], [data-contrast] *)`
   parts.push(
     `${indent}@media (prefers-contrast: more) {\n` +
-      block(auto, colorDecls(schemes.high), `${indent}  `) +
+      block(auto, [...colorDecls(schemes.high), levelDecl('high')], `${indent}  `) +
       `${indent}}\n`,
   )
   return parts.join('\n')

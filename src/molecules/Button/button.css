@@ -225,6 +225,25 @@
     --_container: var(--md-sys-color-secondary);
     --_content: var(--md-sys-color-on-secondary);
   }
+  /* Toggle Tonal sin elegir en contraste medio y alto (M21, actualización del ADR-0031): el kit y
+     Compose (FilledTonalButtonTokens) usan Secondary Container, que en esos niveles se oscurece hasta
+     quedar a 1,4–2,5:1 de Secondary, el del elegido: en el ButtonGroup connected no se distinguía.
+     Ahí pasa a Surface Container Highest con On Surface Variant (los del Filled sin elegir; las
+     superficies no cambian con el contraste), que dejan el elegido a 7:1 o más, y se ve como en el nivel
+     estándar: claro el resto, oscuro el elegido. El nivel lo publica cada esquema en
+     --mk-contrast-level (heredada; la style query mira el padre). */
+  @container style(--mk-contrast-level: medium) {
+    :is(.mk-button, .mk-icon-button)[data-variant='tonal'][aria-pressed='false'] {
+      --_container: var(--md-sys-color-surface-container-highest);
+      --_content: var(--md-sys-color-on-surface-variant);
+    }
+  }
+  @container style(--mk-contrast-level: high) {
+    :is(.mk-button, .mk-icon-button)[data-variant='tonal'][aria-pressed='false'] {
+      --_container: var(--md-sys-color-surface-container-highest);
+      --_content: var(--md-sys-color-on-surface-variant);
+    }
+  }
 
   :is(.mk-button, .mk-icon-button)[data-variant='outlined'] {
     --_container: transparent;

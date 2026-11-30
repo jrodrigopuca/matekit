@@ -76,3 +76,10 @@
   - CSS ofrece una forma de elegir por cercanía (por ejemplo, proximidad de `@scope` con
     soporte en los tres navegadores): reemplazar los selectores de contraste.
   - Se pasa el color dinámico a la especificación 2025 (ver ADR-0004).
+- Actualización (2026-11-30, M21 del plan, para la 0.2.0): cada bloque de roles que escribe `scripts/lib/palette-css.ts`
+  (el base, los tres `data-contrast` y el de `prefers-contrast: more`, en `color.css` y en cada paleta) suma
+  `--mk-contrast-level: standard | medium | high`, el nivel que resolvió el elemento con la misma cascada que los
+  roles. Un componente que necesita otros roles en un nivel lo lee con `@container style(--mk-contrast-level: high)`
+  sin repetir los selectores (el toggle Tonal sin elegir del ADR-0031). Pública y de solo lectura (una app puede
+  leerla igual), como `--mk-navigation-suite-layout` del ADR-0045. El generador de `@matekit/theme` (ADR-0009) la
+  escribe también.

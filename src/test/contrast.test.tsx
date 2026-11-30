@@ -120,6 +120,7 @@ import {
   Toolbar,
   ButtonGroup,
   ButtonGroupItem,
+  ButtonGroupIconItem,
   SplitButton,
   SplitButtonAction,
   SplitButtonTrigger,
@@ -904,6 +905,39 @@ for (const scheme of SCHEMES) {
       )
       for (const sel of ['.off', '.on']) {
         expect(textContrast(q(c, sel)), sel).toBeGreaterThanOrEqual(TEXT)
+      }
+    })
+
+    // M21 (hallado por mk-mail): el elegido se distingue de los demás por el color del contenedor, a
+    // 3:1 como mínimo entre los dos (WCAG 1.4.11 pide 3:1 a la información visual necesaria para
+    // identificar un estado; el cambio de forma del elegido es chico en los segmentos de los extremos
+    // y no alcanza solo). Con los roles del kit (Secondary contra Secondary Container), el contraste
+    // medio y el alto daban de 1,4 a 2,5:1. También el toggle Tonal suelto y el ButtonGroupIconItem.
+    test('ButtonGroup connected y toggle Tonal: el elegido se distingue del resto (3:1 entre contenedores)', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <ButtonGroup variant="connected" label="Vista" selectionMode="single" defaultValue="b">
+            <ButtonGroupItem className="off" value="a">Día</ButtonGroupItem>
+            <ButtonGroupItem className="on" value="b">Semana</ButtonGroupItem>
+          </ButtonGroup>
+          <ButtonGroup variant="connected" label="Marcas" selectionMode="multiple" defaultValue={['y']}>
+            <ButtonGroupIconItem className="icon-off" value="x" label="Editar"><EditIcon /></ButtonGroupIconItem>
+            <ButtonGroupIconItem className="icon-on" value="y" label="Favorito"><StarIcon filled /></ButtonGroupIconItem>
+          </ButtonGroup>
+          <Button className="solo-off" variant="tonal" selected={false}>No</Button>
+          <Button className="solo-on" variant="tonal" selected>Sí</Button>
+        </Themed>,
+      )
+      for (const [off, on] of [['.off', '.on'], ['.icon-off', '.icon-on'], ['.solo-off', '.solo-on']] as const) {
+        const ratio = contrastRatio(cs(q(c, on)).backgroundColor, parseColor(cs(q(c, off)).backgroundColor))
+        expect(ratio, `${on} contra ${off}`).toBeGreaterThanOrEqual(NON_TEXT)
+        if (!off.startsWith('.icon')) {
+          for (const sel of [off, on]) expect(textContrast(q(c, sel)), sel).toBeGreaterThanOrEqual(TEXT)
+        }
+      }
+      for (const sel of ['.icon-off', '.icon-on']) {
+        const el = q(c, sel)
+        expect(contrastRatio(cs(q(el, 'svg')).fill, effectiveBackground(el)), `${sel} icono`).toBeGreaterThanOrEqual(NON_TEXT)
       }
     })
 

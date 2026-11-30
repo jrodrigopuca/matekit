@@ -62,6 +62,7 @@
   --md-sys-color-surface-container: light-dark(#f3edf7, #211f26);
   --md-sys-color-surface-container-high: light-dark(#ece6f0, #2b2930);
   --md-sys-color-surface-container-highest: light-dark(#e6e0e9, #36343b);
+  --mk-contrast-level: standard;
 }
 
 :root[data-contrast="standard"],
@@ -118,6 +119,7 @@
   --md-sys-color-surface-container: light-dark(#f3edf7, #211f26);
   --md-sys-color-surface-container-high: light-dark(#ece6f0, #2b2930);
   --md-sys-color-surface-container-highest: light-dark(#e6e0e9, #36343b);
+  --mk-contrast-level: standard;
 }
 
 :root[data-contrast="medium"],
@@ -174,6 +176,7 @@
   --md-sys-color-surface-container: light-dark(#f3edf7, #211f26);
   --md-sys-color-surface-container-high: light-dark(#ece6f0, #2b2930);
   --md-sys-color-surface-container-highest: light-dark(#e6e0e9, #36343b);
+  --mk-contrast-level: medium;
 }
 
 :root[data-contrast="high"],
@@ -230,6 +233,7 @@
   --md-sys-color-surface-container: light-dark(#f3edf7, #211f26);
   --md-sys-color-surface-container-high: light-dark(#ece6f0, #2b2930);
   --md-sys-color-surface-container-highest: light-dark(#e6e0e9, #36343b);
+  --mk-contrast-level: high;
 }
 
 @media (prefers-contrast: more) {
@@ -283,5 +287,6 @@
     --md-sys-color-surface-container: light-dark(#f3edf7, #211f26);
     --md-sys-color-surface-container-high: light-dark(#ece6f0, #2b2930);
     --md-sys-color-surface-container-highest: light-dark(#e6e0e9, #36343b);
+    --mk-contrast-level: high;
   }
 }

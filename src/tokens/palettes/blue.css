@@ -55,6 +55,7 @@
     --md-sys-color-surface-container: light-dark(#eeedf4, #1e1f25);
     --md-sys-color-surface-container-high: light-dark(#e8e7ef, #282a2f);
     --md-sys-color-surface-container-highest: light-dark(#e2e2e9, #33343a);
+    --mk-contrast-level: standard;
   }
 
   [data-palette="blue"][data-contrast="standard"],
@@ -109,6 +110,7 @@
     --md-sys-color-surface-container: light-dark(#eeedf4, #1e1f25);
     --md-sys-color-surface-container-high: light-dark(#e8e7ef, #282a2f);
     --md-sys-color-surface-container-highest: light-dark(#e2e2e9, #33343a);
+    --mk-contrast-level: standard;
   }
 
   [data-palette="blue"][data-contrast="medium"],
@@ -163,6 +165,7 @@
     --md-sys-color-surface-container: light-dark(#e8e7ef, #26282d);
     --md-sys-color-surface-container-high: light-dark(#dddce3, #313238);
     --md-sys-color-surface-container-highest: light-dark(#d1d1d8, #3c3d43);
+    --mk-contrast-level: medium;
   }
 
   [data-palette="blue"][data-contrast="high"],
@@ -217,6 +220,7 @@
     --md-sys-color-surface-container: light-dark(#e2e2e9, #2f3036);
     --md-sys-color-surface-container-high: light-dark(#d4d4db, #3a3b41);
     --md-sys-color-surface-container-highest: light-dark(#c6c6cd, #45464c);
+    --mk-contrast-level: high;
   }
 
   @media (prefers-contrast: more) {
@@ -270,6 +274,7 @@
       --md-sys-color-surface-container: light-dark(#e2e2e9, #2f3036);
       --md-sys-color-surface-container-high: light-dark(#d4d4db, #3a3b41);
       --md-sys-color-surface-container-highest: light-dark(#c6c6cd, #45464c);
+      --mk-contrast-level: high;
     }
   }
 }

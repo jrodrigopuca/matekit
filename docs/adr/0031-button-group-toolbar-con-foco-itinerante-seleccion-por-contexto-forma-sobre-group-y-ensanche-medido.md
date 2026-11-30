@@ -96,3 +96,27 @@
   - Galerías de `a11y.test.tsx`, `contrast.test.tsx` (4 paletas × 3 niveles × 2 temas) y
     `forced-colors.test.tsx` en los tres motores.
   - Prueba de falsación: con el presionado del connected leyendo el radio en reposo, fallan 3 pruebas.
+- Actualización (2026-11-30, M21 del plan, hallado por mk-mail, para la 0.2.0): **el toggle Tonal sin elegir cambia de
+  rol en contraste medio y alto.** Con los roles del kit y de Compose (`FilledTonalButtonTokens`, commit `76990c62ac`:
+  sin elegir Secondary Container / On Secondary Container, elegido Secondary / On Secondary; Compose no tiene colores
+  por nivel de contraste, solo el esquema), el ButtonGroup connected en contraste alto dejaba el elegido y el resto a
+  1,4–1,6:1 entre sí (medio: 1,4–2,5:1), con el mismo texto blanco: en el modo pensado para ver mejor no se sabía cuál
+  estaba elegido. El estándar da 5:1. El cambio de forma del elegido (redondo entero) no alcanza solo: en los extremos
+  del grupo la diferencia es chica.
+  - Decisión: en medio y alto, el toggle Tonal sin elegir (`aria-pressed="false"`, Button e IconButton, dentro o
+    fuera de un grupo) usa Surface Container Highest con On Surface Variant, el par del toggle Filled sin elegir
+    (contenido sobre superficie, contraste garantizado por ADR-0008). Las superficies no cambian con el nivel, así que
+    se ve como el estándar (claro el resto, oscuro el elegido) y deja el elegido a 7,2–10,8:1 del resto. El elegido y
+    el botón Tonal que no es toggle no cambian.
+  - Criterio de la prueba (`contrast.test.tsx`, las 24 combinaciones): 3:1 como mínimo entre el contenedor del elegido
+    y el del resto (WCAG 1.4.11 pide 3:1 a la información visual necesaria para identificar un estado), además del
+    texto a 4,5:1 e iconos a 3:1 en los dos. Fallaban las 16 de contraste medio y alto antes del cambio.
+  - Cómo sabe el CSS el nivel: cada esquema publica `--mk-contrast-level` (actualización del ADR-0008) y `button.css`
+    la lee con `@container style(--mk-contrast-level: …)` (style queries sobre variables heredadas, comprobadas en los
+    tres motores con el ADR-0045). Descartado repetir los selectores de `data-contrast` y `prefers-contrast` en el
+    componente (dos `data-contrast` anidados se resolverían por orden y no por cercanía) y cambiar los roles en todo
+    nivel (el estándar dejaría de ser el del kit).
+  - Fuera de esto (anotado, sin cambiar): el IconButton Standard toggle (On Surface Variant contra Primary, el icono)
+    da 1,0–1,6:1 en todo nivel; ahí el elegido se distingue por el icono relleno (`filled`).
+  - Revisit if: el kit o Compose definen colores de toggle por nivel de contraste; o `if()` llega a Firefox (la
+    elección podría ir en la declaración, sin style query).
