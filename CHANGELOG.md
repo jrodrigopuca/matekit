@@ -44,7 +44,7 @@ under Changed: snackbars now rise above a `NavigationSuite` bar by themselves.
 - `NavigationSuiteHeader` JSDoc no longer says Compose leaves the primary action out of the bar: it puts it
   above the bar, which is `NavigationSuiteBarFab`.
 
-## [0.1.1] - Unreleased
+## [0.1.1] - 2026-11-30
 
 Fixes for four problems found by building an app with 0.1.0 and testing it on a phone. No API changes.
 
