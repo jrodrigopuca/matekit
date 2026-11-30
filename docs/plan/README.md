@@ -765,6 +765,13 @@ entran no es un patrón de Material (es de iOS; Material Components Android lanz
 y Compose los aprieta): los que sobran van en un `ModalNavigationRail` o en un `Menu`, y la barra avisa
 en desarrollo por arriba de 5 (ADR-0029). Se vuelve a charlar si un proyecto lo necesita.
 
+**Puntero propio como el de design.google (descartado, 2026-11-29).** Un círculo que sigue al mouse con
+`mix-blend-mode: exclusion` (invierte lo que tiene debajo), crece sobre lo interactivo y oculta el puntero
+del sistema (`cursor: none`). No es de Material 3 sino del sitio de Google Design. Se descartó con el autor
+por accesibilidad (anula los punteros grandes del sistema y se pierde sobre los tonos medios de las
+paletas) y porque un elemento fijo queda debajo de la capa superior (Menu, Dialog, sheets): habría que
+subirlo cada vez que se abre una capa. No es prioritario. Se vuelve a charlar solo si el autor lo trae.
+
 **XR (decidido el 2026-11-25).** El kit trae componentes y variantes para XR (por ejemplo
 `XR Navigation Rail` y su elemento). No se implementan por ahora: se dejan para una etapa
 posterior, cuando la librería tenga versiones estables y haya un proyecto para XR. Mientras
