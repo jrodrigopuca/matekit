@@ -55,6 +55,9 @@ import {
   MenuItemLeading,
   MenuItemSupporting,
   MenuItemTrailing,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   MenuTrigger,
   MoreVertIcon,
   EditIcon,
@@ -956,6 +959,46 @@ describe('Accesibilidad automática (axe-core)', () => {
             </Menu>
           </Themed>,
         )
+        expect(await a11yViolations(c)).toEqual([])
+      })
+    }
+  }
+
+  // Submenús (ADR-0040): el disparador (menuitem con aria-haspopup, aria-expanded y aria-controls) con el
+  // submenú abierto, dentro de un grupo y con un submenú que tiene grupos y uno deshabilitado.
+  for (const theme of THEMES) {
+    for (const variant of ['standard', 'vibrant'] as const) {
+      test(`Menu ${variant} con un submenú abierto, tema ${theme === 'light' ? 'claro' : 'oscuro'}`, async () => {
+        const c = await render(
+          <Themed theme={theme}>
+            <div style={{ padding: 40 }}>
+              <Menu defaultOpen>
+                <MenuTrigger><IconButton label="Más opciones"><MoreVertIcon /></IconButton></MenuTrigger>
+                <MenuContent color={variant}>
+                  <MenuGroup>
+                    <MenuItem><MenuItemLeading><EditIcon /></MenuItemLeading>Editar</MenuItem>
+                    <MenuSub defaultOpen>
+                      <MenuSubTrigger><MenuItemLeading><CheckIcon /></MenuItemLeading>Ordenar por<MenuItemSupporting>Nombre</MenuItemSupporting></MenuSubTrigger>
+                      <MenuSubContent>
+                        <MenuGroup>
+                          <MenuGroupLabel>Campo</MenuGroupLabel>
+                          <MenuItem type="radio" selected>Nombre</MenuItem>
+                          <MenuItem type="radio" selected={false}>Fecha</MenuItem>
+                        </MenuGroup>
+                        <MenuGroup><MenuItem type="checkbox" selected={false}>Invertir</MenuItem></MenuGroup>
+                      </MenuSubContent>
+                    </MenuSub>
+                    <MenuSub>
+                      <MenuSubTrigger disabled>Exportar</MenuSubTrigger>
+                      <MenuSubContent><MenuItem>PDF</MenuItem></MenuSubContent>
+                    </MenuSub>
+                  </MenuGroup>
+                </MenuContent>
+              </Menu>
+            </div>
+          </Themed>,
+        )
+        await expect.poll(() => c.querySelector('.mk-menu-sub')?.matches(':popover-open')).toBe(true)
         expect(await a11yViolations(c)).toEqual([])
       })
     }

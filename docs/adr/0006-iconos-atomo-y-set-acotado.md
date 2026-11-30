@@ -42,3 +42,6 @@
 - Revisit if: los proyectos necesitan con frecuencia iconos fuera de la lista, o la animación
   de contorno a relleno de la fuente variable se vuelve necesaria (por ejemplo, en toggles);
   entonces evaluar soporte para la fuente de Material Symbols.
+- Actualización (2026-11-29, ítem 36 del plan, [ADR-0040](0040-submenus-del-menu-partes-planas-popover-manual-anidado-al-costado-del-elemento-y-gracia-del-puntero.md)):
+  se suma `arrow_right` (grupo Navigation, sin relleno propio), la flecha de submenú que este ADR anticipaba: el
+  kit la dibuja en el elemento "Active (submenú abierto)" y el `MenuSubTrigger` la pone sola. El set queda en 34.

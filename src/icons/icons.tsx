@@ -272,6 +272,18 @@ export function ArrowDropDownIcon({ filled: _filled, ...props }: FillableIconPro
   )
 }
 
+/** Material Symbols "arrow_right". It has no distinct filled version: `filled` does not change it. */
+export function ArrowRightIcon({ filled: _filled, ...props }: FillableIconProps) {
+  return (
+    <Icon {...props}>
+      <svg viewBox={VIEWBOX} focusable="false">
+        <path className="mk-icon-grade-0" d={'M400-280v-400l200 200-200 200Z'} />
+        <path className="mk-icon-grade-n25" d={'M404-288v-384l192 192-192 192Z'} />
+      </svg>
+    </Icon>
+  )
+}
+
 /** Material Symbols "home". With `filled`, the filled version (active or selected state). */
 export function HomeIcon({ filled = false, ...props }: FillableIconProps) {
   return (
@@ -444,6 +456,7 @@ export const ICONS: ReadonlyArray<{
   { name: 'expand_more', component: ExpandMoreIcon, group: 'Navigation', fillable: false },
   { name: 'expand_less', component: ExpandLessIcon, group: 'Navigation', fillable: false },
   { name: 'arrow_drop_down', component: ArrowDropDownIcon, group: 'Navigation', fillable: false },
+  { name: 'arrow_right', component: ArrowRightIcon, group: 'Navigation', fillable: false },
   { name: 'home', component: HomeIcon, group: 'Navigation', fillable: true },
   { name: 'open_in_new', component: OpenInNewIcon, group: 'Navigation', fillable: false },
   { name: 'info', component: InfoIcon, group: 'Status', fillable: true },

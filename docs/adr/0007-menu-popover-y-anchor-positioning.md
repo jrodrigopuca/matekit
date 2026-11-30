@@ -67,3 +67,12 @@
   posición en el [ADR-0039](0039-grupos-del-menu-como-superficies-etiqueta-de-seccion-texto-de-apoyo-y-formas-por-posicion.md).
   La capa y la posición no cambian; con grupos, el contenedor se agranda 16 px con un margen negativo que lo
   compensa, así los grupos quedan donde quedaría el menú (también en el respaldo).
+- Actualización (2026-11-29, ítem 36 del plan): submenús en el
+  [ADR-0040](0040-submenus-del-menu-partes-planas-popover-manual-anidado-al-costado-del-elemento-y-gracia-del-puntero.md).
+  La nota de "Revisit if" queda resuelta: **no** `popover="auto"` anidado (con el menú `manual`, el navegador no
+  cierra en cascada, y `auto` cerraría popovers ajenos de la app y el submenú con cualquier clic en el menú;
+  sonda en los tres motores), sino otro `popover="manual"` dentro del menú en el DOM, cerrado por el estado. Y
+  no `position-area: inline-end span-block-end`: en la capa superior sus valores lógicos siguen la escritura de
+  la ventana, y una capa anclada a un elemento de otra capa anclada falló distinto en cada motor (Firefox en
+  RTL, WebKit con el menú dado vuelta, Chrome al desplazar): el submenú se ubica con JavaScript
+  (`placeBeside`) y el menú sigue con anchor positioning.

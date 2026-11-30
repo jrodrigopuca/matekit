@@ -51,6 +51,9 @@ import {
   MenuGroupLabel,
   MenuItem,
   MenuItemSupporting,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   MenuTrigger,
   Select,
   SelectContent,
@@ -538,6 +541,35 @@ describe('Menu', () => {
     expect(style(q(c, '.mk-menu-group-label')).color).toBe(systemColor('CanvasText'))
     expect(style(q(c, '.on .mk-menu-item-supporting')).color).toBe(systemColor('HighlightText'))
     expect(style(q(c, '.off .mk-menu-item-supporting')).color).toBe(systemColor('GrayText'))
+  })
+})
+
+describe('Menu: submenú', () => {
+  // El disparador abierto (el estado Active del kit es una capa al 8 %, que el modo quita) se marca
+  // con Highlight, como el seleccionado; el submenú tiene su contorno.
+  test('disparador con el submenú abierto en Highlight con HighlightText, y contorno CanvasText en el submenú', async () => {
+    const c = await render(
+      <Menu defaultOpen>
+        <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+        <MenuContent>
+          <MenuSub defaultOpen>
+            <MenuSubTrigger className="open">Más</MenuSubTrigger>
+            <MenuSubContent><MenuItem>Uno</MenuItem></MenuSubContent>
+          </MenuSub>
+          <MenuSub>
+            <MenuSubTrigger className="closed">Otro</MenuSubTrigger>
+            <MenuSubContent><MenuItem>Dos</MenuItem></MenuSubContent>
+          </MenuSub>
+        </MenuContent>
+      </Menu>,
+    )
+    await expect.poll(() => q(c, '.mk-menu-sub').matches(':popover-open')).toBe(true)
+    expect(style(q(c, '.open')).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(q(c, '.open')).color).toBe(systemColor('HighlightText'))
+    expect(style(q(c, '.open .mk-menu-sub-trigger-arrow')).color).toBe(systemColor('HighlightText'))
+    if (autoForced) expect(style(q(c, '.closed')).color).toBe(systemColor('CanvasText'))
+    const m = style(q(c, '.mk-menu-sub'))
+    expect([m.outlineStyle, m.outlineWidth, m.outlineColor]).toEqual(['solid', '1px', systemColor('CanvasText')])
   })
 })
 

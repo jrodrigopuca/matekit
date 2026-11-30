@@ -3719,6 +3719,128 @@
       },
       "cssVariables": []
     },
+    "MenuSub": {
+      "name": "MenuSub",
+      "summary": "A submenu inside `MenuContent` (or inside another submenu, or a `MenuGroup`), with the WAI-ARIA APG \"Menu and Menubar\" keyboard.",
+      "description": "A submenu inside `MenuContent` (or inside another submenu, or a `MenuGroup`), with the WAI-ARIA APG\n\"Menu and Menubar\" keyboard. It renders no element: it groups the item that opens it\n(`MenuSubTrigger`) and the submenu (`MenuSubContent`).\n\n```tsx\n<MenuContent>\n  <MenuItem>Bold</MenuItem>\n  <MenuSub>\n    <MenuSubTrigger><MenuItemLeading><FormatAlignLeftIcon /></MenuItemLeading>Align</MenuSubTrigger>\n    <MenuSubContent>\n      <MenuItem onSelect={() => align('start')}>Start</MenuItem>\n      <MenuItem onSelect={() => align('center')}>Center</MenuItem>\n    </MenuSubContent>\n  </MenuSub>\n</MenuContent>\n```\n\n- **Opening:** a click, Enter, Space or Right Arrow (Left Arrow in right-to-left) on the trigger\n  opens the submenu and focuses its first item; the pointer resting on the trigger opens it after\n  400 ms, without moving focus. One submenu per menu is open at a time.\n- **Going back:** Escape or Left Arrow (Right Arrow in right-to-left) closes only the submenu and\n  returns focus to its trigger. Moving the pointer on to another item closes it; moving diagonally\n  towards the submenu does not.\n- **Choosing** an item, Tab or a click outside closes the whole menu, with that reason in the\n  `Menu`'s `onOpenChange` too.",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Menu/Menu.tsx",
+      "element": null,
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Open or closed, controlled. Without it, the submenu keeps its own state from `defaultOpen`."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Initial state when uncontrolled.",
+          "default": "false"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean, reason: MenuSubOpenChangeReason) => void",
+          "required": false,
+          "description": "The user asked to open or close the submenu, with the reason (`MenuSubOpenChangeReason`): its\ntrigger, the pointer, Escape or Left Arrow, another submenu opening, or the whole menu closing.\nControlled, the submenu only changes when `open` does; it shows only while the menu it opens\nfrom is open.",
+          "refs": [
+            {
+              "name": "MenuSubOpenChangeReason",
+              "values": [
+                "'trigger'",
+                "'hover'",
+                "'escape'",
+                "'arrow'",
+                "'replaced'",
+                "'select'",
+                "'tab'",
+                "'outside'",
+                "'parent'"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": null,
+      "cssVariables": []
+    },
+    "MenuSubContent": {
+      "name": "MenuSubContent",
+      "summary": "The submenu: a popover like `MenuContent` (`role=\"menu\"`, named by its trigger, with the same look, groups included), placed next to its `MenuSubTrigger` with CSS anchor positioning: at the trigger's end side with their tops aligned; if it does not fit, towards the start side, or upwards with their bottoms aligned.",
+      "description": "The submenu: a popover like `MenuContent` (`role=\"menu\"`, named by its trigger, with the same look,\ngroups included), placed next to its `MenuSubTrigger` with CSS anchor positioning: at the trigger's\nend side with their tops aligned; if it does not fit, towards the start side, or upwards with\ntheir bottoms aligned. Arrows, Home, End and typeahead stay inside the submenu.",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Menu/Menu.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "color",
+          "type": "MenuColor",
+          "required": false,
+          "description": "The kit's color scheme, as in `MenuContent`.",
+          "default": "the color of the menu the submenu opens from",
+          "values": [
+            "'standard'",
+            "'vibrant'"
+          ],
+          "alias": "MenuColor"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the container (`role=\"menu\"`, a popover)."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "MenuSubTrigger": {
+      "name": "MenuSubTrigger",
+      "summary": "The item that opens a submenu: a `menuitem` with `aria-haspopup=\"menu\"`, `aria-expanded` and `aria-controls`, the look of a `MenuItem` and the kit's `arrow_right` icon as its trailing content (mirrored in right-to-left).",
+      "description": "The item that opens a submenu: a `menuitem` with `aria-haspopup=\"menu\"`, `aria-expanded` and\n`aria-controls`, the look of a `MenuItem` and the kit's `arrow_right` icon as its trailing content\n(mirrored in right-to-left). While its submenu is open it shows the kit's \"Active\" state (the\nstate layer at 8 %). It does not choose anything: a click opens the submenu.\n\nIts children are the item's content, as in `MenuItem` (`MenuItemLeading`, the text,\n`MenuItemSupporting`). A disabled trigger is focusable and does not open.\n\n```tsx\n<MenuSubTrigger><MenuItemLeading><ShareIcon /></MenuItemLeading>Share</MenuSubTrigger>\n```",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Menu/Menu.tsx",
+      "element": "button",
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disabled: announced (`aria-disabled`) and focusable with the arrows, as APG asks for menus, but\nit does not activate."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false,
+          "description": "Ref to the `<button>`."
+        }
+      ],
+      "inherits": {
+        "element": "button",
+        "attributes": "ButtonHTMLAttributes",
+        "omit": [
+          "type",
+          "onSelect",
+          "role"
+        ]
+      },
+      "cssVariables": []
+    },
     "MenuTrigger": {
       "name": "MenuTrigger",
       "summary": "Turns the child button into the menu's trigger, without adding elements: it adds `aria-haspopup=\"menu\"`, `aria-expanded`, `aria-controls`, an `id` (if it has none), the `anchor-name` the menu uses to sit next to it and the events that open it.",
@@ -7498,6 +7620,10 @@
     "0039": {
       "file": "0039-grupos-del-menu-como-superficies-etiqueta-de-seccion-texto-de-apoyo-y-formas-por-posicion.md",
       "title": "Grupos del Menu como superficies propias, etiqueta de sección, texto de apoyo como descripción y formas por posición de los elementos"
+    },
+    "0040": {
+      "file": "0040-submenus-del-menu-partes-planas-popover-manual-anidado-al-costado-del-elemento-y-gracia-del-puntero.md",
+      "title": "Submenús del Menu como partes planas con estado propio, popover manual anidado al costado del elemento y gracia del puntero"
     }
   }
 }

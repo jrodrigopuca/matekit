@@ -47,7 +47,16 @@
    On Surface Variant o, en Vibrant, On Tertiary Container). Texto de apoyo: Body Medium
    (ItemSupportingTextFont) en ItemSupportingTextColor (On Surface Variant; Vibrant On Tertiary
    Container; seleccionado On Tertiary Container u On Tertiary), con el relleno vertical de 12 de
-   DropdownMenuSelectableItemContentPadding. */
+   DropdownMenuSelectableItemContentPadding.
+
+   Submenús (ADR-0040): el kit solo dibuja el elemento que abre uno, en el estado "Active (submenú
+   abierto)" (05-medidas.md § Menu, "Elemento (Standard)"): el mismo elemento de 48 con la capa On Surface
+   al 8 % y el icono arrow_right de 20 como elemento final; igual en Vibrant. El submenú abierto sale de
+   Compose (MenuWithCascadingMenusSample en samples/MenuSamples.kt, Menu.kt e internal/MenuPosition.kt,
+   commit 23acf55b06, 2026-10-19): otro DropdownMenuPopup anclado al elemento con MenuAnchorPosition.End,
+   el inicio del submenú contra el final del elemento (cuyo ancla incluye el relleno de 4 de los costados:
+   el submenú toca el borde del menú) y los bordes de arriba alineados, sin separación (offset 0); si no
+   entra, del otro lado o hacia arriba. El icono es AutoMirrored.Filled.ArrowRight: se da vuelta en RTL. */
 
 @layer matekit.components {
   .mk-menu {
@@ -381,6 +390,53 @@
     );
   }
 
+  /* --- Submenú (MenuSub, ADR-0040) ---
+     La capa es otro .mk-menu, al costado de su MenuSubTrigger: el inicio contra el final del elemento
+     (a la derecha, o a la izquierda en RTL) y desde su borde de arriba hacia abajo; si no entra, del otro
+     lado o hacia arriba (alineada abajo), como MenuAnchorPosition.End. La ubica Menu.tsx con JavaScript
+     (placeBeside en src/internal/anchor-position.ts), sin anchor positioning: anclada a un elemento del
+     menú, que ya es una capa anclada, Chrome la corría al desplazarse la página, WebKit la ubicaba mal si
+     el menú se había dado vuelta y Firefox la corría en RTL con position-area (sondas del 2026-11-29).
+     position-anchor: auto le quita el ancla que heredaría del menú (--_anchor), que traería el
+     corrimiento por desplazamiento del navegador. El margen de inicio (4, el relleno de los costados del
+     elemento) la deja contra el borde del menú, no del elemento; con grupos, se suma al margen negativo
+     que compensa el borde de la sombra. placeBeside lee los márgenes y anota de qué lado quedó (data-side:
+     left o right) y qué borde alinea (data-align: top o bottom). */
+  .mk-menu.mk-menu-sub {
+    --_sub-gap: var(--md-sys-space-50);
+    position-anchor: auto;
+    position-area: none;
+    position-try-fallbacks: none;
+    inset: auto;
+    margin: 0;
+    margin-inline-start: var(--_sub-gap);
+  }
+  .mk-menu.mk-menu-sub:has(> .mk-menu-group) {
+    --_sub-gap: calc(var(--md-sys-space-50) - var(--_shadow-room));
+    margin: calc(-1 * var(--_shadow-room));
+    margin-inline-start: var(--_sub-gap);
+  }
+  .mk-menu.mk-menu-sub[data-side='left'] {
+    --_origin-x: right;
+  }
+  .mk-menu.mk-menu-sub[data-align='bottom'] {
+    --_origin-y: bottom;
+  }
+
+  /* El elemento que abre el submenú, abierto: el estado "Active" del kit, la capa a la opacidad de
+     hover (8 %). Con la variable, el foco de teclado (10 %) y el presionado siguen ganando. */
+  .mk-menu-item[aria-expanded='true'] {
+    --mk-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+  /* La flecha es un icono (sigue a --_item-icon, como el inicial, no al texto final) y apunta hacia el
+     submenú: en RTL, a la izquierda. */
+  .mk-menu-sub-trigger-arrow {
+    color: var(--_item-icon);
+  }
+  .mk-menu-sub-trigger-arrow:dir(rtl) > .mk-icon {
+    scale: -1 1;
+  }
+
   /* --- Divisor ---
      La línea es el átomo Divider (src/atoms/Divider/divider.css, también en alto contraste);
      acá solo el margen. Ni el kit (que agrupa) ni Compose (que separa grupos con espacio) lo
@@ -416,6 +472,15 @@
     }
     /* :is() toma la especificidad de su argumento más fuerte (0,3,0): así le gana también a la
        regla de seleccionado y deshabilitado de arriba. */
+    /* El elemento con su submenú abierto, como el seleccionado: Highlight (la capa al 8 % desaparece). */
+    .mk-menu-item[aria-expanded='true'] {
+      forced-color-adjust: none;
+      --_item-container: Highlight;
+      --_item-label: HighlightText;
+      --_item-icon: HighlightText;
+      --_item-supporting: HighlightText;
+      --mk-focus-ring-color: HighlightText;
+    }
     :is(.mk-menu-item[aria-disabled='true'], .mk-menu-item[aria-checked='true'][aria-disabled='true']) {
       forced-color-adjust: none;
       --_item-container: Canvas;

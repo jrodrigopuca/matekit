@@ -8,12 +8,17 @@ import {
   MenuGroupLabel,
   MenuItem,
   MenuItemSupporting,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   MenuTrigger,
+  MENU_SUB_HOVER_DELAY,
   type MenuContentProps,
   type MenuProps,
+  type MenuSubProps,
 } from './Menu.tsx'
 import { MenuDivider, MenuItemLeading, MenuItemTrailing } from './MenuSlots.tsx'
-import { fallbackPosition, observedPlacement } from '../../internal/anchor-position.ts'
+import { fallbackBesidePosition, fallbackPosition, observedPlacement, placeBeside } from '../../internal/anchor-position.ts'
 import { Button } from '../../molecules/Button/Button.tsx'
 import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
 import { Dialog, DialogHeadline } from '../Dialog/Dialog.tsx'
@@ -1238,5 +1243,667 @@ describe('Menu: grupos, etiqueta y texto de apoyo', () => {
     await userEvent.click(item(c, 'Uno'))
     expect(onSelect).toHaveBeenCalledOnce()
     await expect.poll(() => isOpen(c)).toBe(false)
+  })
+})
+
+// --- Submenús (ADR-0040) ---
+describe('Menu: submenús', () => {
+  const near = (a: number, b: number) => expect(a).toBeCloseTo(b, 0)
+  const root = (c: ParentNode) => q(c, '.mk-menu:not(.mk-menu-sub)')
+  const sub = (c: ParentNode, name: string) => q(c, `.sub-${name}`)
+  const subTrigger = (c: ParentNode, id: string) => q<HTMLButtonElement>(c, `#${id}`)
+  const shown = (el: HTMLElement) => el.matches(':popover-open') && !el.hasAttribute('data-closing')
+  const levelItem = (menuEl: HTMLElement, text: string) => {
+    const found = [...menuEl.querySelectorAll<HTMLElement>('.mk-menu-item')].find(
+      (i) => i.closest('[role="menu"]') === menuEl && i.textContent?.trim().startsWith(text),
+    )
+    if (!found) throw new Error(`no hay un elemento "${text}"`)
+    return found
+  }
+  // El puntero en un punto de la ventana: #stage la cubre entera, debajo de todo.
+  const pointAt = (x: number, y: number) => commands.moveTo('#stage', x, y)
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+  type CascadingProps = {
+    dir?: 'rtl'
+    at?: CSSProperties
+    color?: 'standard' | 'vibrant'
+    onRoot?: MenuProps['onOpenChange']
+    onAlign?: MenuSubProps['onOpenChange']
+    onSpacing?: MenuSubProps['onOpenChange']
+    onCustom?: MenuSubProps['onOpenChange']
+    onLeft?: () => void
+    alignItems?: number
+    disabled?: boolean
+  }
+
+  /** Formato: un elemento, dos submenús (el segundo con otro adentro) y otro elemento. */
+  function Cascading({ dir, at = { top: 40, left: 40 }, color, onRoot, onAlign, onSpacing, onCustom, onLeft, alignItems = 3, disabled }: CascadingProps) {
+    const extra = ['Justificar', 'Arriba', 'Abajo', 'Medio', 'Ninguno'].slice(0, Math.max(0, alignItems - 3))
+    return (
+      <div dir={dir}>
+        <div id="stage" style={{ position: 'fixed', inset: 0 }} />
+        <div style={{ position: 'fixed', ...at }}>
+          <button id="before">Antes</button>
+          <Menu onOpenChange={onRoot}>
+            <MenuTrigger><Button>Formato</Button></MenuTrigger>
+            <MenuContent color={color}>
+              <MenuItem id="bold">Negrita</MenuItem>
+              <MenuSub onOpenChange={onAlign}>
+                <MenuSubTrigger id="align" disabled={disabled}>Alinear</MenuSubTrigger>
+                <MenuSubContent className="sub-align">
+                  <MenuItem onSelect={onLeft}>Izquierda</MenuItem>
+                  <MenuItem>Centro</MenuItem>
+                  <MenuItem>Derecha</MenuItem>
+                  {extra.map((t) => <MenuItem key={t}>{t}</MenuItem>)}
+                </MenuSubContent>
+              </MenuSub>
+              <MenuSub onOpenChange={onSpacing}>
+                <MenuSubTrigger id="spacing">Interlineado</MenuSubTrigger>
+                <MenuSubContent className="sub-spacing">
+                  <MenuItem>Simple</MenuItem>
+                  <MenuItem>Doble</MenuItem>
+                  <MenuSub onOpenChange={onCustom}>
+                    <MenuSubTrigger id="custom">Personalizado</MenuSubTrigger>
+                    <MenuSubContent className="sub-custom">
+                      <MenuItem>Uno con quince</MenuItem>
+                      <MenuItem>Uno y medio</MenuItem>
+                    </MenuSubContent>
+                  </MenuSub>
+                </MenuSubContent>
+              </MenuSub>
+              <MenuItem id="clear">Borrar formato</MenuItem>
+            </MenuContent>
+          </Menu>
+          <button id="after">Después</button>
+        </div>
+      </div>
+    )
+  }
+
+  /** Abre el menú con el teclado y baja hasta el disparador del submenú. */
+  async function toAlign(c: HTMLElement) {
+    await openWithKeyboard(c)
+    await userEvent.keyboard('{ArrowDown}')
+    expect(focused()).toBe('Alinear')
+  }
+
+  test('el disparador es un menuitem con aria-haspopup, aria-expanded y aria-controls; el submenú se llama como él y está oculto', async () => {
+    const c = await render(<Cascading />)
+    const t = subTrigger(c, 'align')
+    expect(t.getAttribute('role')).toBe('menuitem')
+    expect(t.getAttribute('aria-haspopup')).toBe('menu')
+    expect(t.getAttribute('aria-expanded')).toBe('false')
+    expect(t.getAttribute('aria-controls')).toBe(sub(c, 'align').id)
+    expect(sub(c, 'align').getAttribute('role')).toBe('menu')
+    expect(sub(c, 'align').getAttribute('aria-labelledby')).toBe('align')
+    expect(sub(c, 'align').matches(':popover-open')).toBe(false)
+    await userEvent.click(trigger(c))
+    await expect.element(page.getByRole('menuitem', { name: 'Alinear' })).toBeVisible()
+    // La flecha es decorativa: el nombre sigue siendo el texto.
+    expect(q(t, '.mk-menu-sub-trigger-arrow .mk-icon').getAttribute('aria-hidden')).toBe('true')
+  })
+
+  test('flecha derecha abre y enfoca el primero; las flechas, Inicio, Fin y las letras quedan dentro del submenú', async () => {
+    const onAlign = vi.fn()
+    const c = await render(<Cascading onAlign={onAlign} />)
+    await toAlign(c)
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    expect(focused()).toBe('Izquierda')
+    expect(onAlign).toHaveBeenLastCalledWith(true, 'trigger')
+    expect(subTrigger(c, 'align').getAttribute('aria-expanded')).toBe('true')
+    await userEvent.keyboard('{ArrowUp}')
+    expect(focused()).toBe('Derecha')
+    await userEvent.keyboard('{ArrowDown}')
+    expect(focused()).toBe('Izquierda')
+    await userEvent.keyboard('{End}')
+    expect(focused()).toBe('Derecha')
+    await userEvent.keyboard('{Home}')
+    expect(focused()).toBe('Izquierda')
+    // "b" es Borrar formato en el menú de arriba: no hay coincidencia en este nivel, el foco no se mueve.
+    await userEvent.keyboard('b')
+    expect(focused()).toBe('Izquierda')
+    await wait(600)
+    await userEvent.keyboard('c')
+    expect(focused()).toBe('Centro')
+    expect(shown(root(c))).toBe(true)
+  })
+
+  for (const [key, label] of [['{Enter}', 'Enter'], [' ', 'Espacio']] as const) {
+    test(`${label} en el disparador abre y enfoca el primero`, async () => {
+      const c = await render(<Cascading />)
+      await toAlign(c)
+      await userEvent.keyboard(key)
+      await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+      expect(focused()).toBe('Izquierda')
+    })
+  }
+
+  test('flecha izquierda y Escape cierran solo el submenú y devuelven el foco a su disparador', async () => {
+    const onRoot = vi.fn()
+    const onAlign = vi.fn()
+    const c = await render(<Cascading onRoot={onRoot} onAlign={onAlign} />)
+    await toAlign(c)
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => focused()).toBe('Izquierda')
+    await userEvent.keyboard('{ArrowLeft}')
+    await expect.poll(() => sub(c, 'align').matches(':popover-open')).toBe(false)
+    expect(document.activeElement).toBe(subTrigger(c, 'align'))
+    expect(onAlign).toHaveBeenLastCalledWith(false, 'arrow')
+    expect(shown(root(c))).toBe(true)
+
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => focused()).toBe('Izquierda')
+    await userEvent.keyboard('{Escape}')
+    await expect.poll(() => sub(c, 'align').matches(':popover-open')).toBe(false)
+    expect(document.activeElement).toBe(subTrigger(c, 'align'))
+    expect(onAlign).toHaveBeenLastCalledWith(false, 'escape')
+    expect(shown(root(c))).toBe(true)
+    // El menú solo avisó al abrirse: cerrar un submenú no lo cierra.
+    expect(onRoot.mock.calls).toEqual([[true, 'trigger']])
+    // En el menú de arriba, flecha izquierda no hace nada.
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(shown(root(c))).toBe(true)
+  })
+
+  test('elegir en el submenú cierra todo con "select" y devuelve el foco al disparador del Menu', async () => {
+    const onRoot = vi.fn()
+    const onAlign = vi.fn()
+    const onLeft = vi.fn()
+    const c = await render(<Cascading onRoot={onRoot} onAlign={onAlign} onLeft={onLeft} />)
+    await toAlign(c)
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => focused()).toBe('Izquierda')
+    await userEvent.keyboard('{Enter}')
+    expect(onLeft).toHaveBeenCalledTimes(1)
+    await expect.poll(() => isOpen(c)).toBe(false)
+    expect(sub(c, 'align').matches(':popover-open')).toBe(false)
+    expect(onRoot).toHaveBeenLastCalledWith(false, 'select')
+    expect(onAlign).toHaveBeenLastCalledWith(false, 'select')
+    expect(document.activeElement).toBe(trigger(c))
+  })
+
+  test('un clic en el disparador abre y enfoca el primero; un clic en un elemento del submenú cierra todo', async () => {
+    const onRoot = vi.fn()
+    const c = await render(<Cascading onRoot={onRoot} />)
+    await userEvent.click(trigger(c))
+    await userEvent.click(subTrigger(c, 'align'))
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    expect(focused()).toBe('Izquierda')
+    await userEvent.click(levelItem(sub(c, 'align'), 'Centro'))
+    await expect.poll(() => isOpen(c)).toBe(false)
+    expect(onRoot).toHaveBeenLastCalledWith(false, 'select')
+  })
+
+  test('Tab cierra todo, con "tab" en los dos niveles, y sigue al próximo enfocable después del disparador del Menu', async () => {
+    const onRoot = vi.fn()
+    const onAlign = vi.fn()
+    const c = await render(<Cascading onRoot={onRoot} onAlign={onAlign} />)
+    await toAlign(c)
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => focused()).toBe('Izquierda')
+    await userEvent.keyboard('{Tab}')
+    await expect.poll(() => isOpen(c)).toBe(false)
+    expect(sub(c, 'align').matches(':popover-open')).toBe(false)
+    expect(onRoot).toHaveBeenLastCalledWith(false, 'tab')
+    expect(onAlign).toHaveBeenLastCalledWith(false, 'tab')
+    expect(document.activeElement?.id).toBe('after')
+  })
+
+  test('el clic afuera cierra todo, con "outside" en los dos niveles', async () => {
+    const onRoot = vi.fn()
+    const onAlign = vi.fn()
+    const c = await render(<Cascading onRoot={onRoot} onAlign={onAlign} />)
+    await userEvent.click(trigger(c))
+    await userEvent.click(subTrigger(c, 'align'))
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    await userEvent.click(q(c, '#stage'), { position: { x: 300, y: 700 } })
+    await expect.poll(() => isOpen(c)).toBe(false)
+    expect(onRoot).toHaveBeenLastCalledWith(false, 'outside')
+    expect(onAlign).toHaveBeenLastCalledWith(false, 'outside')
+  })
+
+  test('dos niveles: Escape cierra solo el de adentro, flecha izquierda el siguiente, y elegir cierra los tres', async () => {
+    const onRoot = vi.fn()
+    const onSpacing = vi.fn()
+    const onCustom = vi.fn()
+    const c = await render(<Cascading onRoot={onRoot} onSpacing={onSpacing} onCustom={onCustom} />)
+    await openWithKeyboard(c)
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}')
+    await expect.poll(() => focused()).toBe('Simple')
+    await userEvent.keyboard('{End}{ArrowRight}')
+    await expect.poll(() => focused()).toBe('Uno con quince')
+    await userEvent.keyboard('{Escape}')
+    await expect.poll(() => sub(c, 'custom').matches(':popover-open')).toBe(false)
+    expect(document.activeElement).toBe(subTrigger(c, 'custom'))
+    expect(shown(sub(c, 'spacing'))).toBe(true)
+    await userEvent.keyboard('{ArrowLeft}')
+    await expect.poll(() => sub(c, 'spacing').matches(':popover-open')).toBe(false)
+    expect(document.activeElement).toBe(subTrigger(c, 'spacing'))
+
+    await userEvent.keyboard('{ArrowRight}{End}{ArrowRight}{ArrowDown}{Enter}')
+    await expect.poll(() => isOpen(c)).toBe(false)
+    expect(sub(c, 'spacing').matches(':popover-open')).toBe(false)
+    expect(sub(c, 'custom').matches(':popover-open')).toBe(false)
+    expect(onRoot).toHaveBeenLastCalledWith(false, 'select')
+    expect(onSpacing).toHaveBeenLastCalledWith(false, 'select')
+    expect(onCustom).toHaveBeenLastCalledWith(false, 'select')
+    expect(document.activeElement).toBe(trigger(c))
+  })
+
+  test('un submenú abierto por menú: abrir otro lo reemplaza ("replaced")', async () => {
+    const onAlign = vi.fn()
+    const c = await render(<Cascading onAlign={onAlign} />)
+    await toAlign(c)
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => focused()).toBe('Izquierda')
+    // Con el puntero se puede volver al menú de arriba sin cerrar el submenú; ahí se abre el otro.
+    subTrigger(c, 'spacing').focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => shown(sub(c, 'spacing'))).toBe(true)
+    await expect.poll(() => sub(c, 'align').matches(':popover-open')).toBe(false)
+    expect(onAlign).toHaveBeenLastCalledWith(false, 'replaced')
+    expect(focused()).toBe('Simple')
+  })
+
+  test('puntero: abre después de la demora sin mover el foco, con el estado Active del kit; una pasada rápida no abre', async () => {
+    expect(MENU_SUB_HOVER_DELAY).toBe(400)
+    const onAlign = vi.fn()
+    const c = await render(<Cascading onAlign={onAlign} />)
+    await openWithKeyboard(c)
+    expect(focused()).toBe('Negrita')
+    // Pasada rápida: del disparador a otro elemento antes de la demora.
+    await userEvent.hover(subTrigger(c, 'align'))
+    await userEvent.hover(q(c, '#clear'))
+    await wait(MENU_SUB_HOVER_DELAY + 200)
+    expect(sub(c, 'align').matches(':popover-open')).toBe(false)
+
+    await userEvent.hover(subTrigger(c, 'align'))
+    expect(sub(c, 'align').matches(':popover-open')).toBe(false)
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    expect(onAlign).toHaveBeenLastCalledWith(true, 'hover')
+    expect(focused()).toBe('Negrita')
+    // Active (05-medidas.md): la capa al 8 % mientras el submenú está abierto, también sin el puntero.
+    await userEvent.hover(levelItem(sub(c, 'align'), 'Centro'))
+    expect(layer(subTrigger(c, 'align'))).toBe('0.08')
+    expect(layer(levelItem(root(c), 'Interlineado'))).toBe('0')
+  })
+
+  test('puntero: ir derecho a otro elemento cierra enseguida; en diagonal hacia el submenú, no', async () => {
+    const onAlign = vi.fn()
+    const c = await render(<Cascading onAlign={onAlign} />)
+    await userEvent.click(trigger(c))
+    const a = subTrigger(c, 'align').getBoundingClientRect()
+    const s = () => sub(c, 'align').getBoundingClientRect()
+
+    // En diagonal: sale por el borde de abajo cerca del final, cruza Interlineado y llega al submenú.
+    await pointAt(a.right - 20, a.top + a.height / 2)
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    await pointAt(a.right - 18, a.bottom + 3)
+    await pointAt(a.right - 8, a.bottom + 10)
+    await pointAt(a.right - 2, a.bottom + 16)
+    expect(shown(sub(c, 'align'))).toBe(true)
+    await pointAt(s().left + 30, s().top + 70)
+    await wait(MENU_SUB_HOVER_DELAY + 100)
+    expect(shown(sub(c, 'align'))).toBe(true)
+
+    // Derecho hacia abajo: fuera del triángulo, cierra sin esperar la demora.
+    await pointAt(a.left + 20, a.top + a.height / 2)
+    await pointAt(a.left + 20, a.bottom + 3)
+    await pointAt(a.left + 20, a.bottom + 30)
+    await expect.poll(() => sub(c, 'align').matches(':popover-open'), { timeout: MENU_SUB_HOVER_DELAY - 100 }).toBe(false)
+    expect(onAlign).toHaveBeenLastCalledWith(false, 'hover')
+    expect(isOpen(c)).toBe(true)
+  })
+
+  test('puntero: si sale del disparador y no llega al submenú, se cierra después de la demora', async () => {
+    const c = await render(<Cascading />)
+    await userEvent.click(trigger(c))
+    const a = subTrigger(c, 'align').getBoundingClientRect()
+    await pointAt(a.right - 20, a.top + a.height / 2)
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    // Afuera del menú, a la derecha del disparador y debajo del submenú.
+    await pointAt(a.right + 4, a.bottom + 400)
+    expect(sub(c, 'align').matches(':popover-open')).toBe(true)
+    await expect.poll(() => sub(c, 'align').matches(':popover-open')).toBe(false)
+    expect(isOpen(c)).toBe(true)
+  })
+
+  test('con el dedo no abre por "pasar por encima"; deshabilitado no abre de ninguna forma', async () => {
+    const c = await render(<Cascading />)
+    await userEvent.click(trigger(c))
+    subTrigger(c, 'align').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'touch' }))
+    await wait(MENU_SUB_HOVER_DELAY + 200)
+    expect(sub(c, 'align').matches(':popover-open')).toBe(false)
+
+    const d = await render(<Cascading disabled />)
+    await openWithKeyboard(d)
+    await userEvent.keyboard('{ArrowDown}')
+    expect(subTrigger(d, 'align').getAttribute('aria-disabled')).toBe('true')
+    await userEvent.keyboard('{ArrowRight}')
+    await userEvent.keyboard('{Enter}')
+    await userEvent.click(subTrigger(d, 'align'), { force: true })
+    await wait(MENU_SUB_HOVER_DELAY + 200)
+    expect(sub(d, 'align').matches(':popover-open')).toBe(false)
+    expect(isOpen(d)).toBe(true)
+  })
+
+  test('posición: al final del disparador, contra el borde del menú y con los bordes de arriba alineados', async () => {
+    const c = await render(<Cascading />)
+    await userEvent.click(trigger(c))
+    await userEvent.click(subTrigger(c, 'align'))
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    const m = root(c).getBoundingClientRect()
+    const a = subTrigger(c, 'align').getBoundingClientRect()
+    const s = sub(c, 'align').getBoundingClientRect()
+    near(s.left, m.right)
+    near(s.top, a.top)
+    expect(sub(c, 'align').dataset['side']).toBe('right')
+    expect(sub(c, 'align').dataset['align']).toBe('top')
+  })
+
+  test('posición: cerca del borde derecho pasa al otro lado; cerca del de abajo, sube alineado abajo', async () => {
+    const c = await render(<Cascading at={{ top: 40, right: 8 }} />)
+    await userEvent.click(trigger(c))
+    await userEvent.click(subTrigger(c, 'align'))
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    let m = root(c).getBoundingClientRect()
+    let s = sub(c, 'align').getBoundingClientRect()
+    near(s.right, m.left)
+    expect(sub(c, 'align').dataset['side']).toBe('left')
+
+    const d = await render(<Cascading at={{ bottom: 8, left: 40 }} alignItems={8} />)
+    await userEvent.click(trigger(d))
+    await userEvent.click(subTrigger(d, 'align'))
+    await expect.poll(() => shown(sub(d, 'align'))).toBe(true)
+    m = root(d).getBoundingClientRect()
+    s = sub(d, 'align').getBoundingClientRect()
+    const a = subTrigger(d, 'align').getBoundingClientRect()
+    near(s.left, m.right)
+    near(s.bottom, a.bottom)
+    expect(s.top).toBeGreaterThanOrEqual(0)
+    expect(sub(d, 'align').dataset['align']).toBe('bottom')
+  })
+
+  test('posición: si no entra de ningún lado, queda dentro de la ventana', async () => {
+    const c = await render(
+      <div style={{ position: 'fixed', top: 40, left: 120 }}>
+        <Menu defaultOpen>
+          <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+          <MenuContent>
+            <MenuSub defaultOpen>
+              <MenuSubTrigger>Compartir con</MenuSubTrigger>
+              <MenuSubContent className="sub-wide" style={{ width: 260, minWidth: 260 }}><MenuItem>Uno</MenuItem></MenuSubContent>
+            </MenuSub>
+          </MenuContent>
+        </Menu>
+      </div>,
+    )
+    await expect.poll(() => shown(sub(c, 'wide'))).toBe(true)
+    const s = sub(c, 'wide').getBoundingClientRect()
+    expect(s.left).toBeGreaterThanOrEqual(0)
+    expect(s.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  })
+
+  // Con la ventana o con un contenedor que se desplaza (como el del sitio de documentación): el navegador
+  // corre el menú con su disparador, pero no al submenú anclado adentro (Chrome, 2026-11-29).
+  test('posición: sigue a su disparador cuando la página o un contenedor se desplazan', async () => {
+    const c = await render(
+      <div id="scroller" style={{ height: 500, overflow: 'auto' }}>
+      <div style={{ height: 3000, paddingTop: 100, paddingLeft: 40 }}>
+        <Menu defaultOpen>
+          <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+          <MenuContent>
+            <MenuSub defaultOpen>
+              <MenuSubTrigger id="more">Más</MenuSubTrigger>
+              <MenuSubContent className="sub-more"><MenuItem>Uno</MenuItem></MenuSubContent>
+            </MenuSub>
+          </MenuContent>
+        </Menu>
+      </div>
+      </div>,
+    )
+    await expect.poll(() => shown(sub(c, 'more'))).toBe(true)
+    const aligned = async () => {
+      await expect.poll(() => Math.round(sub(c, 'more').getBoundingClientRect().top)).toBe(Math.round(subTrigger(c, 'more').getBoundingClientRect().top))
+      near(sub(c, 'more').getBoundingClientRect().left, root(c).getBoundingClientRect().right)
+    }
+    const before = subTrigger(c, 'more').getBoundingClientRect().top
+    q(c, '#scroller').scrollTop = 60
+    // El menú sigue a su disparador (lo corre el navegador); después, el submenú al suyo.
+    await expect.poll(() => subTrigger(c, 'more').getBoundingClientRect().top).toBeCloseTo(before - 60, 0)
+    await aligned()
+    window.scrollTo(0, 40)
+    try {
+      await aligned()
+    } finally {
+      window.scrollTo(0, 0)
+    }
+  })
+
+  test('RTL: el submenú a la izquierda, la flecha dada vuelta, flecha izquierda abre y derecha vuelve', async () => {
+    const c = await render(<Cascading dir="rtl" at={{ top: 40, right: 40 }} />)
+    await openWithKeyboard(c)
+    await userEvent.keyboard('{ArrowDown}')
+    expect(style(q(subTrigger(c, 'align'), '.mk-menu-sub-trigger-arrow > .mk-icon')).scale).toBe('-1 1')
+    // La flecha queda al final de la línea: a la izquierda del texto.
+    const arrow = q(subTrigger(c, 'align'), '.mk-menu-sub-trigger-arrow').getBoundingClientRect()
+    expect(arrow.left - subTrigger(c, 'align').getBoundingClientRect().left).toBeCloseTo(12, 0)
+    await userEvent.keyboard('{ArrowRight}')
+    expect(sub(c, 'align').matches(':popover-open')).toBe(false)
+    await userEvent.keyboard('{ArrowLeft}')
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    expect(focused()).toBe('Izquierda')
+    const m = root(c).getBoundingClientRect()
+    const s = sub(c, 'align').getBoundingClientRect()
+    near(s.right, m.left)
+    near(s.top, subTrigger(c, 'align').getBoundingClientRect().top)
+    expect(sub(c, 'align').dataset['side']).toBe('left')
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => sub(c, 'align').matches(':popover-open')).toBe(false)
+    expect(document.activeElement).toBe(subTrigger(c, 'align'))
+  })
+
+  test('la flecha: icono arrow_right de 20 al final, en on-surface-variant (kit, elemento Active)', async () => {
+    const c = await render(<Cascading />)
+    await userEvent.click(trigger(c))
+    const t = subTrigger(c, 'align')
+    const icon = q(t, '.mk-menu-sub-trigger-arrow > .mk-icon')
+    const box = icon.getBoundingClientRect()
+    expect([box.width, box.height]).toEqual([20, 20])
+    expect(t.getBoundingClientRect().right - box.right).toBeCloseTo(12, 0)
+    expect(style(icon).color).toBe(roleColor('on-surface-variant'))
+    expect(t.getBoundingClientRect().height).toBe(44)
+  })
+
+  test('Vibrant: el submenú toma el color del menú; un color propio gana', async () => {
+    const c = await render(<Cascading color="vibrant" />)
+    expect(sub(c, 'align').dataset['color']).toBe('vibrant')
+    await userEvent.click(trigger(c))
+    await userEvent.click(subTrigger(c, 'align'))
+    await expect.poll(() => shown(sub(c, 'align'))).toBe(true)
+    expect(style(sub(c, 'align')).backgroundColor).toBe(roleColor('tertiary-container'))
+    expect(style(levelItem(sub(c, 'align'), 'Centro')).color).toBe(roleColor('on-tertiary-container'))
+    expect(style(q(subTrigger(c, 'align'), '.mk-menu-sub-trigger-arrow > .mk-icon')).color).toBe(roleColor('on-tertiary-container'))
+
+    const d = await render(
+      <Menu defaultOpen>
+        <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+        <MenuContent color="vibrant">
+          <MenuSub defaultOpen>
+            <MenuSubTrigger>Más</MenuSubTrigger>
+            <MenuSubContent color="standard" className="sub-more"><MenuItem>Uno</MenuItem></MenuSubContent>
+          </MenuSub>
+        </MenuContent>
+      </Menu>,
+    )
+    await expect.poll(() => shown(sub(d, 'more'))).toBe(true)
+    expect(style(sub(d, 'more')).backgroundColor).toBe(roleColor('surface-container-low'))
+  })
+
+  test('con grupos: el submenú dentro de un grupo y con sus grupos queda contra el grupo y alineado arriba', async () => {
+    const c = await render(
+      <div>
+        <div id="stage" style={{ position: 'fixed', inset: 0 }} />
+        <div style={{ position: 'fixed', top: 40, left: 40 }}>
+        <Menu defaultOpen>
+          <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+          <MenuContent>
+            <MenuGroup className="g1">
+              <MenuItem>Copiar</MenuItem>
+              <MenuSub defaultOpen>
+                <MenuSubTrigger id="share">Compartir</MenuSubTrigger>
+                <MenuSubContent className="sub-share">
+                  <MenuGroup className="sg1"><MenuGroupLabel>Personas</MenuGroupLabel><MenuItem>Ana</MenuItem></MenuGroup>
+                  <MenuGroup className="sg2"><MenuItem>Copiar enlace</MenuItem></MenuGroup>
+                </MenuSubContent>
+              </MenuSub>
+            </MenuGroup>
+            <MenuGroup><MenuItem>Eliminar</MenuItem></MenuGroup>
+          </MenuContent>
+        </Menu>
+        </div>
+      </div>,
+    )
+    await expect.poll(() => shown(sub(c, 'share'))).toBe(true)
+    const g = q(c, '.g1').getBoundingClientRect()
+    const sg = q(c, '.sg1').getBoundingClientRect()
+    const t = subTrigger(c, 'share').getBoundingClientRect()
+    near(sg.left, g.right)
+    near(sg.top, t.top)
+    // El submenú con grupos no pinta y cada grupo es una superficie, como en el menú.
+    expect(style(sub(c, 'share')).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    expect(style(q(c, '.sg1')).backgroundColor).toBe(roleColor('surface-container-low'))
+    // Las flechas recorren los grupos del submenú como una lista, sin salir a los del menú.
+    subTrigger(c, 'share').focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => focused()).toBe('Ana')
+    await userEvent.keyboard('{ArrowDown}')
+    expect(focused()).toBe('Copiar enlace')
+    await userEvent.keyboard('{ArrowDown}')
+    expect(focused()).toBe('Ana')
+    // Un clic en el hueco entre los grupos del submenú es afuera: el hueco no toma el puntero.
+    const sg2 = q(c, '.sg2').getBoundingClientRect()
+    await commands.pressAt('#stage', sg.left + 20, (sg.bottom + sg2.top) / 2)
+    await commands.pressUp()
+    await expect.poll(() => isOpen(c)).toBe(false)
+  })
+
+  test('controlado: el submenú sigue a `open`, y solo se ve con el menú abierto', async () => {
+    const onOpenChange = vi.fn()
+    function Controlled() {
+      const [open, setOpen] = useState(true)
+      const [menuOpen, setMenuOpen] = useState(true)
+      return (
+        <>
+          <button id="toggle" onClick={() => setMenuOpen((o) => !o)}>Menú</button>
+          <Menu open={menuOpen} onOpenChange={setMenuOpen}>
+            <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+            <MenuContent>
+              <MenuSub open={open} onOpenChange={(next, reason) => { onOpenChange(next, reason); if (reason !== 'escape') setOpen(next) }}>
+                <MenuSubTrigger>Más</MenuSubTrigger>
+                <MenuSubContent className="sub-more"><MenuItem>Uno</MenuItem></MenuSubContent>
+              </MenuSub>
+            </MenuContent>
+          </Menu>
+        </>
+      )
+    }
+    const c = await render(<Controlled />)
+    await expect.poll(() => shown(sub(c, 'more'))).toBe(true)
+    levelItem(sub(c, 'more'), 'Uno').focus()
+    // Vetado: Escape avisa y el submenú sigue abierto.
+    await userEvent.keyboard('{Escape}')
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, 'escape')
+    expect(shown(sub(c, 'more'))).toBe(true)
+    // El menú se cierra desde la app: el submenú se oculta y avisa "parent".
+    // El menú tapa el botón: el clic va directo al elemento.
+    q(c, '#toggle').click()
+    await expect.poll(() => sub(c, 'more').matches(':popover-open')).toBe(false)
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, 'parent')
+  })
+
+  test('las partes fuera de su padre avisan con MK_PART_OUTSIDE_PARENT', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(render(<Basic><MenuSubContent /></Basic>)).rejects.toMatchObject({
+      code: 'MK_PART_OUTSIDE_PARENT',
+      details: { component: 'MenuSubContent', parent: 'MenuSub' },
+    })
+    await expect(render(<Basic><MenuSubTrigger>Más</MenuSubTrigger></Basic>)).rejects.toMatchObject({
+      code: 'MK_PART_OUTSIDE_PARENT',
+      details: { component: 'MenuSubTrigger', parent: 'MenuSub' },
+    })
+    // Dentro de un submenú, otro disparador necesita su propio MenuSub.
+    await expect(
+      render(<Basic><MenuSub><MenuSubTrigger>Uno</MenuSubTrigger><MenuSubContent><MenuSubTrigger>Dos</MenuSubTrigger></MenuSubContent></MenuSub></Basic>),
+    ).rejects.toMatchObject({ code: 'MK_PART_OUTSIDE_PARENT', details: { component: 'MenuSubTrigger', parent: 'MenuSub' } })
+    await expect(render(<Menu><MenuSub /></Menu>)).rejects.toMatchObject({
+      code: 'MK_PART_OUTSIDE_PARENT',
+      details: { component: 'MenuSub', parent: 'MenuContent' },
+    })
+    await expect(render(<MenuSub />)).rejects.toMatchObject({ code: 'MK_PART_OUTSIDE_PARENT', details: { component: 'MenuSub', parent: 'Menu' } })
+    spy.mockRestore()
+  })
+
+  test('props nativas y ref: el disparador y el contenido', async () => {
+    const triggerRef = createRef<HTMLButtonElement>()
+    const contentRef = createRef<HTMLDivElement>()
+    const onClick = vi.fn()
+    const c = await render(
+      <Menu defaultOpen>
+        <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+        <MenuContent>
+          <MenuSub>
+            <MenuSubTrigger ref={triggerRef} className="mine" data-x="1" onClick={onClick}>Más</MenuSubTrigger>
+            <MenuSubContent ref={contentRef} className="sub-more" data-y="2" style={{ minWidth: 200 }}><MenuItem>Uno</MenuItem></MenuSubContent>
+          </MenuSub>
+        </MenuContent>
+      </Menu>,
+    )
+    expect(triggerRef.current?.classList.contains('mine')).toBe(true)
+    expect(triggerRef.current?.dataset['x']).toBe('1')
+    expect(contentRef.current).toBe(sub(c, 'more'))
+    expect(contentRef.current?.dataset['y']).toBe('2')
+    await userEvent.click(triggerRef.current!)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    await expect.poll(() => shown(sub(c, 'more'))).toBe(true)
+    expect(sub(c, 'more').getBoundingClientRect().width).toBe(200)
+  })
+})
+
+describe('Menu: posición calculada del submenú (src/internal/anchor-position.ts)', () => {
+  const viewport = { width: 400, height: 800 }
+  const size = { width: 150, height: 200 }
+  const box = (top: number, left: number, w = 100, h = 44) => ({ top, left, right: left + w, bottom: top + h })
+  const m = { start: 4, end: 0, top: 0, bottom: 0 }
+
+  test('al final y alineado arriba cuando entra; en RTL, a la izquierda', () => {
+    expect(fallbackBesidePosition(box(100, 40), size, viewport, false, m)).toEqual({ top: 100, left: 144, side: 'right', align: 'top' })
+    expect(fallbackBesidePosition(box(100, 200), size, viewport, true, m)).toEqual({ top: 100, left: 46, side: 'left', align: 'top' })
+  })
+  test('del otro lado si no entra; hacia arriba, alineado abajo, cerca del borde inferior', () => {
+    expect(fallbackBesidePosition(box(100, 250), size, viewport, false, m)).toEqual({ top: 100, left: 96, side: 'left', align: 'top' })
+    expect(fallbackBesidePosition(box(100, 60), size, viewport, true, m)).toEqual({ top: 100, left: 164, side: 'right', align: 'top' })
+    expect(fallbackBesidePosition(box(700, 40), size, viewport, false, m)).toEqual({ top: 544, left: 144, side: 'right', align: 'bottom' })
+  })
+  test('con los márgenes de los grupos (-16, el de inicio -12), la superficie queda donde quedaría sin grupos', () => {
+    const grouped = { start: -12, end: -16, top: -16, bottom: -16 }
+    const p = fallbackBesidePosition(box(100, 40), { width: 182, height: 232 }, viewport, false, grouped)
+    // Caja de borde 16 más afuera que la superficie: superficie en 144, 100.
+    expect([p.left + 16, p.top + 16]).toEqual([144, 100])
+  })
+  test('placeBeside escribe la posición descontando los márgenes del CSS', async () => {
+    const c = await render(
+      <div>
+        <button id="anchor" style={{ position: 'fixed', top: 100, left: 40, width: 100, height: 44 }}>A</button>
+        <div id="popup" style={{ position: 'fixed', inset: 'auto', margin: 0, marginInlineStart: 4, width: 150, height: 200 }} />
+      </div>,
+    )
+    const popup = q(c, '#popup')
+    placeBeside(popup, q(c, '#anchor'))
+    const r = popup.getBoundingClientRect()
+    expect([r.left, r.top]).toEqual([144, 100])
+    expect([popup.dataset['side'], popup.dataset['align']]).toEqual(['right', 'top'])
   })
 })

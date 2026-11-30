@@ -154,3 +154,88 @@ export function followAnchor(place: () => void, native: boolean = supportsAnchor
     window.removeEventListener('resize', place)
   }
 }
+
+// --- Al costado del ancla: el submenú (ADR-0040) ---
+//
+// La regla de Compose (`MenuAnchorPosition.End`, Menu.kt e internal/MenuPosition.kt, commit 23acf55b06,
+// 2026-10-19): en x, el inicio de la capa contra el final del ancla (`startToAnchorEnd`), si no entra el
+// final contra el inicio (`endToAnchorStart`), y si tampoco, contra el borde de la ventana; en y, los
+// bordes de arriba alineados (`topToAnchorTop`), si no entra los de abajo (`bottomToAnchorBottom`), y si
+// tampoco, contra el borde de la ventana. El submenú se ubica siempre con esto, también donde hay anchor
+// positioning: anclado a un elemento de otra capa (el menú, que ya está anclado a su disparador), los tres
+// motores fallaban de formas distintas (ADR-0040).
+
+/** Márgenes de la capa en px: `start` y `end` en el eje de la línea (lógicos), `top` y `bottom`. */
+export interface Margins {
+  start: number
+  end: number
+  top: number
+  bottom: number
+}
+
+/** Dónde quedó la capa al costado del ancla: a su derecha o a su izquierda, y qué bordes alinea. */
+export interface BesidePlacement {
+  /** Borde de arriba de la caja de borde (sin márgenes), en coordenadas de la ventana. */
+  top: number
+  /** Borde izquierdo de la caja de borde. */
+  left: number
+  side: 'left' | 'right'
+  /** `top`: alineada con el borde de arriba del ancla y hacia abajo; `bottom`: con el de abajo y hacia arriba. */
+  align: 'top' | 'bottom'
+}
+
+/**
+ * Posición de la capa al costado del ancla (`position: fixed`), con el criterio del CSS: al final del
+ * ancla (a la derecha, o a la izquierda en RTL) y alineada con su borde de arriba; del otro lado si no
+ * entra y allá sí; hacia arriba (alineada con el borde de abajo) si abajo no entra y arriba sí. Los
+ * márgenes cuentan como en anchor positioning, que ubica la caja de margen y los da vuelta con la capa:
+ * el margen de inicio queda siempre del lado del ancla y el de arriba, del lado del borde alineado. Si no
+ * entra de ningún lado, queda dentro de la ventana.
+ */
+export function fallbackBesidePosition(
+  anchor: Box,
+  popup: Size,
+  viewport: Size,
+  rtl: boolean,
+  margins: Margins,
+): BesidePlacement {
+  const right = anchor.right + margins.start
+  const left = anchor.left - margins.start - popup.width
+  const fitsRight = right + popup.width + margins.end <= viewport.width
+  const fitsLeft = left - margins.end >= 0
+  const side = rtl ? (fitsLeft || !fitsRight ? 'left' : 'right') : fitsRight || !fitsLeft ? 'right' : 'left'
+  const down = anchor.top + margins.top
+  const up = anchor.bottom - margins.top - popup.height
+  const fitsDown = down + popup.height + margins.bottom <= viewport.height
+  const fitsUp = up - margins.bottom >= 0
+  const align = fitsDown || !fitsUp ? 'top' : 'bottom'
+  return {
+    top: clamp(align === 'top' ? down : up, popup.height, viewport.height),
+    left: clamp(side === 'right' ? right : left, popup.width, viewport.width),
+    side,
+    align,
+  }
+}
+
+/**
+ * Ubica `popup` al costado de `anchor` con `fallbackBesidePosition`: escribe `top` y `left` descontando
+ * los márgenes del CSS (que se suman a esas coordenadas) y anota de qué lado quedó (`data-side`: `left` o
+ * `right`) y qué borde alinea (`data-align`: `top` o `bottom`), para el origen de la animación. La capa no
+ * usa anchor positioning (menu.css): sin esto, no tiene posición.
+ */
+export function placeBeside(popup: HTMLElement, anchor: HTMLElement): void {
+  const anchorBox = anchor.getBoundingClientRect()
+  const cs = getComputedStyle(popup)
+  const ml = parseFloat(cs.marginLeft) || 0
+  const mr = parseFloat(cs.marginRight) || 0
+  const mt = parseFloat(cs.marginTop) || 0
+  const mb = parseFloat(cs.marginBottom) || 0
+  const rtl = cs.direction === 'rtl'
+  const viewport = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
+  const margins = rtl ? { start: mr, end: ml, top: mt, bottom: mb } : { start: ml, end: mr, top: mt, bottom: mb }
+  const p = fallbackBesidePosition(anchorBox, { width: popup.offsetWidth, height: popup.offsetHeight }, viewport, rtl, margins)
+  popup.style.top = `${p.top - mt}px`
+  popup.style.left = `${p.left - ml}px`
+  popup.dataset['side'] = p.side
+  popup.dataset['align'] = p.align
+}

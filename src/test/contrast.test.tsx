@@ -51,6 +51,9 @@ import {
   MenuItemLeading,
   MenuItemSupporting,
   MenuItemTrailing,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   MenuTrigger,
   Select,
   SelectContent,
@@ -1105,6 +1108,33 @@ for (const scheme of SCHEMES) {
           expect(contrastRatio(cs(q(it, '.mk-menu-item-trailing')).color, bg), `${sel} atajo`).toBeGreaterThanOrEqual(TEXT)
           expect(contrastRatio(cs(q(it, '.mk-menu-item-leading svg')).fill, bg), `${sel} icono`).toBeGreaterThanOrEqual(NON_TEXT)
         }
+      })
+
+      // Submenú (ADR-0040): el texto y la flecha del disparador abierto (capa al 8 %, el estado Active
+      // del kit) sobre el menú, y los elementos del submenú sobre el suyo.
+      test(`Menu ${variant} con submenú: disparador abierto con su flecha y elementos del submenú`, async () => {
+        const c = await render(
+          <Themed scheme={scheme}>
+            <Menu defaultOpen>
+              <MenuTrigger><Button>Abrir</Button></MenuTrigger>
+              <MenuContent color={variant}>
+                <MenuSub defaultOpen>
+                  <MenuSubTrigger className="sub-trigger">Ordenar por</MenuSubTrigger>
+                  <MenuSubContent>
+                    <MenuItem className="sub-plain">Nombre</MenuItem>
+                    <MenuItem className="sub-on" type="radio" selected>Fecha</MenuItem>
+                  </MenuSubContent>
+                </MenuSub>
+              </MenuContent>
+            </Menu>
+          </Themed>,
+        )
+        await expect.poll(() => c.querySelector('.mk-menu-sub')?.matches(':popover-open')).toBe(true)
+        const t = q(c, '.sub-trigger')
+        expect(t.getAttribute('aria-expanded')).toBe('true')
+        expect(textContrast(t), 'disparador').toBeGreaterThanOrEqual(TEXT)
+        expect(contrastRatio(cs(q(t, '.mk-menu-sub-trigger-arrow svg')).fill, effectiveBackground(t)), 'flecha').toBeGreaterThanOrEqual(NON_TEXT)
+        for (const sel of ['.sub-plain', '.sub-on']) expect(textContrast(q(c, sel)), sel).toBeGreaterThanOrEqual(TEXT)
       })
 
       // Con grupos (ADR-0039): la etiqueta de sección sobre su grupo y el texto de apoyo sobre el

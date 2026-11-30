@@ -52,7 +52,7 @@ way around.
 
 - **Kind:** error.
 - **Components:** the parts that read their component state from context: `DialogHeadline` and
-  `DialogSupporting` (Dialog); `MenuTrigger`, `MenuContent`, `MenuItem` and `MenuGroup` (Menu), `MenuGroupLabel` (outside a `MenuGroup`) and `MenuItemSupporting` (outside a `MenuItem`); `TabList`, `Tab` and
+  `DialogSupporting` (Dialog); `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup` and `MenuSub` (Menu), `MenuSub` (outside a `MenuContent` or `MenuSubContent`), `MenuGroupLabel` (outside a `MenuGroup`), `MenuItemSupporting` (outside a `MenuItem`), and `MenuSubTrigger` and `MenuSubContent` (outside a `MenuSub`; inside a `MenuSubContent`, a nested trigger needs its own `MenuSub`); `TabList`, `Tab` and
   `TabPanel` (Tabs); `TextFieldInput`, `TextFieldLabel` and `TextFieldSupporting` (TextField);
   `SearchBar`, `SearchView` and `SearchSuggestion` (Search), `SearchSuggestionGroupLabel` (outside a `SearchSuggestionGroup`); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select), `SelectGroupLabel` (outside a `SelectGroup`); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`;
   `BottomSheetTitle` and `BottomSheetHandle`; `RichTooltipTrigger`, `RichTooltipContent`,

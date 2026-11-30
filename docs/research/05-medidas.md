@@ -283,6 +283,8 @@ Jetpack Compose, junto con el color de los iconos (ver
 | Disabled | iconos al 38 % |
 | Selected | fondo `Tertiary Container`, radio 12 (`Corner/Medium`), icono relleno |
 
+- Active (leído el 2026-11-29, `58966:4165` Standard y `58966:4236` Vibrant): el mismo elemento de 48 con la capa al 8 % y, como elemento final, el icono `arrow_right` de Material Symbols (20, triángulo de 4,17 × 8,33). El kit no dibuja el submenú abierto (ni separación con el padre ni posición): eso sale de Compose y del APG.
+
 ### Elemento (Vibrant)
 
 - Fondo del elemento `Tertiary Container`.

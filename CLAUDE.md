@@ -79,7 +79,7 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  el `<div>` (o `<header>`) o el elemento de `render` de Stack, Group y
                  TopAppBar; anchored-drag.ts: computeTarget y VelocityTracker, la decisión al soltar un
                  arrastre entre anclas portada de Compose, de BottomSheet y ModalNavigationRail; anchor-position.ts: la posición de una capa junto a su ancla, respaldo sin anchor positioning, de Menu y
-                 Tooltip, ADR-0007 y ADR-0021; roving-focus.ts: useRovingFocus, el foco
+                 Tooltip, ADR-0007 y ADR-0021, y al costado del ancla con JavaScript (placeBeside, el submenú, ADR-0040); roving-focus.ts: useRovingFocus, el foco
                  itinerante de una sola parada de Tab de ChipGroup, Tabs y Toolbar, ADR-0023 y
                  ADR-0027; nearest-scroller.ts: el contenedor que se desplaza más cercano, de las
                  partes cliente de TopAppBar y Toolbar; dev.ts: isDevelopment, los avisos solo en
@@ -405,6 +405,19 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
     los tres. `:dir()` en un popover de la capa superior sigue la dirección de sus ancestros del DOM.
     `@starting-style` sobre los hijos de un popover que se abre dispara sus transiciones en los tres, y
     `getAnimations({ subtree: true })` las devuelve desde el contenedor.
+  - Submenús (Menu, comprobado el 2026-11-29 con sondas en los tres): un `popover="auto"` dentro de un
+    `popover="manual"` cierra al abrirse los demás `auto` de la página, se cierra con cualquier clic en el
+    `manual` y no se cierra al ocultar el `manual` (queda `:popover-open` sin dibujarse; lo mismo un `manual`
+    dentro de otro): la cascada del navegador es solo entre `auto`. En la capa superior, los valores lógicos de
+    `position-area` (`inline-end`) siguen la escritura de la ventana, no la del elemento (en RTL quedaba del
+    lado LTR, Chrome). Una capa anclada a un elemento de **otra capa anclada** (el submenú) falla distinto en
+    cada motor: `position-area: left span-bottom` en RTL la corre unos 92 px en Firefox; con `top: anchor(top)`
+    WebKit la deja 26 a 48 px más abajo si la capa de afuera se dio vuelta con `position-try`; en Chrome, el
+    corrimiento por desplazamiento la dejaba lejos de su ancla en el sitio. Por eso el submenú se ubica con
+    JavaScript (`placeBeside`, ADR-0040). El corrimiento de una capa anclada al desplazar un contenedor llega
+    en el cuadro siguiente al evento `scroll` (Chrome y Firefox): medir después de `requestAnimationFrame`.
+    Un popover hijo que se muestra antes que su popover padre (los efectos de React van de los
+    hijos a los padres) queda debajo en la capa superior y sin ancla válida: esperar al padre.
   - Formularios con un control propio (Select, comprobado el 2026-11-29 con una sonda en los tres): un
     `<input type="hidden">` no participa de la validación (`willValidate` falso, `setCustomValidity` sin
     efecto, el formulario se envía vacío). Un `<select>` o un `<input>` de texto invisibles (`opacity: 0`,
