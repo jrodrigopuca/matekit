@@ -9,7 +9,8 @@
 // - Teclado: patrón APG "Toolbar". Una sola parada de Tab para los botones y enlaces de la barra y
 //   flechas en su eje (izquierda y derecha, invertidas en RTL; arriba y abajo en la vertical), con
 //   vuelta en los extremos, Inicio y Fin (src/internal/roving-focus.ts, ADR-0023). Un campo de
-//   texto u otro control que usa las flechas no es parada: conserva su propio Tab.
+//   texto u otro control que usa las flechas no es parada: conserva su propio Tab y corta la barra
+//   en tramos, cada uno con su parada de Tab (M15); las flechas saltean el campo.
 // - Deshabilitados: `disabled` los saltea (no se pueden enfocar); `aria-disabled` los deja como
 //   parada (APG lo recomienda en una toolbar para que se descubran) y el uso ignora sus clics.
 // - Colores de los hijos: la barra define las variables públicas que leen IconButton y Button
@@ -87,13 +88,37 @@ export type ToolbarProps = ToolbarBaseProps & ToolbarShapeProps & AccessibleName
 
 // Paradas: botones y enlaces de la barra. No lo son los de un menú, un tooltip o un diálogo que
 // vivan dentro del árbol de la barra (su ancestro más cercano del `scope` no es la raíz), ni los
-// campos de texto, que usan las flechas y conservan su parada de Tab (APG, "Toolbar").
-const STOP = ':is(button, a[href])'
+// campos de texto, que usan las flechas y conservan su parada de Tab (APG, "Toolbar"), ni los botones
+// que son parte de un campo (el de borrar de un TextFieldTrailing, el combobox del Select, los de una
+// SearchBar): van con el campo y conservan su Tab.
+const FIELD = '.mk-text-field, .mk-search-bar'
+const STOP = `:is(button, a[href]):not(:is(${FIELD}) *)`
 const SCOPE = '.mk-toolbar, [role="toolbar"], [role="menu"], [popover], dialog'
+// Límites (M15, actualización del ADR-0027): un control que usa las flechas y tiene su propia parada de
+// Tab corta la barra en tramos, cada uno con su parada, así Tab llega a los botones de los dos lados
+// del campo (APG solo admite uno, y último; un composer de chat los tiene a los dos lados).
+const BOUNDARY = [
+  'input:not([type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"])',
+  'textarea',
+  'select',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[role="textbox"]',
+  '[role="combobox"]',
+  '[role="spinbutton"]',
+  '[role="slider"]',
+]
+  .map((s) => `${s}:not([tabindex="-1"], [aria-hidden="true"])`)
+  .join(', ')
 
 /**
  * Material 3 Expressive toolbar: a `<div role="toolbar">` with a required accessible name
  * (`label`, `aria-label` or `aria-labelledby`), a single Tab stop and arrow keys.
+ *
+ * A text field (or another control that uses the arrow keys: a `Select`, a slider) keeps its own Tab
+ * stop and splits the toolbar into runs: the buttons before it and the buttons after it get one Tab
+ * stop each, so Tab reaches every action of a chat composer (attach, the field, send). The arrow keys
+ * move among all the buttons and skip the field, which keeps them for its caret. Buttons inside the
+ * field (a `TextFieldTrailing`) belong to the field.
  *
  * It goes as the last child of the scrolling container (the window or a pane), except the vertical
  * one, which goes as the first child: `position: sticky` keeps it at the bottom (or on the side)
@@ -136,7 +161,12 @@ export function Toolbar(props: ToolbarProps) {
   // el FAB sigue accesible.
   const layout = use(ToolbarLayoutContext)
   const collapsed = layout !== null && !layout.expanded
-  const roving = useRovingFocus(rootRef, { stop: STOP, scope: SCOPE, orientation: vertical ? 'vertical' : 'horizontal' })
+  const roving = useRovingFocus(rootRef, {
+    stop: STOP,
+    scope: SCOPE,
+    boundary: BOUNDARY,
+    orientation: vertical ? 'vertical' : 'horizontal',
+  })
 
   const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
     onFocus?.(event)

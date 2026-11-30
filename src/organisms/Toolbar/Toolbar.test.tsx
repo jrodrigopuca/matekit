@@ -5,6 +5,8 @@ import { AddIcon, BookmarkIcon, DeleteIcon, EditIcon, MoreVertIcon, ShareIcon, S
 import { Button } from '../../molecules/Button/Button.tsx'
 import { Fab } from '../../molecules/Fab/Fab.tsx'
 import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
+import { TextField, TextFieldInput, TextFieldTextarea } from '../../molecules/TextField/TextField.tsx'
+import { TextFieldTrailing } from '../../molecules/TextField/TextFieldSlots.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../Menu/Menu.tsx'
 import { Toolbar, type ToolbarProps } from './Toolbar.tsx'
@@ -229,6 +231,110 @@ describe('teclado (APG "Toolbar")', () => {
     focusKeyboard(q(c, '.b0'))
     await userEvent.keyboard('{ArrowRight}')
     expect(document.activeElement).toBe(q(c, '.b1'))
+  })
+
+  // M15 (hallado por mk-mail): con un campo en el medio, los botones de cada lado tienen su parada de
+  // Tab (el campo corta la barra en tramos); las flechas recorren todos los botones salteando el campo.
+  // Tab: WebKit de macOS no enfoca botones con Tab (CLAUDE.md); la referencia es el CI de Linux.
+  describe('con un campo de texto (tramos con su parada de Tab, M15)', () => {
+    function Composer() {
+      return (
+        <>
+          <button className="antes">antes</button>
+          <Toolbar label="Composer">
+            <IconButton className="adjuntar" label="Adjuntar"><AddIcon /></IconButton>
+            <TextField>
+              <TextFieldInput className="campo" aria-label="Mensaje" defaultValue="hola" />
+            </TextField>
+            <Button className="enviar">Enviar</Button>
+            <IconButton className="mas" label="Más opciones de envío"><MoreVertIcon /></IconButton>
+          </Toolbar>
+          <button className="despues">después</button>
+        </>
+      )
+    }
+
+    test('cada tramo de botones es una parada: Tab y Mayús+Tab llegan a todos los tramos y al campo', async () => {
+      const c = await render(<Composer />)
+      expect(['.adjuntar', '.enviar', '.mas'].map((s) => q(c, s).tabIndex)).toEqual([0, 0, -1])
+      q(c, '.antes').focus()
+      await userEvent.tab()
+      expect(document.activeElement).toBe(q(c, '.adjuntar'))
+      await userEvent.tab()
+      expect(document.activeElement).toBe(q(c, '.campo'))
+      await userEvent.tab()
+      expect(document.activeElement).toBe(q(c, '.enviar'))
+      await userEvent.tab()
+      expect(document.activeElement).toBe(q(c, '.despues'))
+      await userEvent.tab({ shift: true })
+      expect(document.activeElement).toBe(q(c, '.enviar'))
+      await userEvent.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(q(c, '.mas'))
+      await userEvent.tab({ shift: true })
+      expect(document.activeElement).toBe(q(c, '.campo'))
+      // Desde el campo, Tab vuelve a la última enfocada de su tramo.
+      await userEvent.tab()
+      expect(document.activeElement).toBe(q(c, '.mas'))
+      await userEvent.tab({ shift: true })
+      await userEvent.tab({ shift: true })
+      expect(document.activeElement).toBe(q(c, '.adjuntar'))
+      await userEvent.tab({ shift: true })
+      expect(document.activeElement).toBe(q(c, '.antes'))
+    })
+
+    test('las flechas recorren los botones de todos los tramos salteando el campo, sin robarle el cursor', async () => {
+      const c = await render(<Composer />)
+      focusKeyboard(q(c, '.adjuntar'))
+      await userEvent.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(q(c, '.enviar'))
+      await userEvent.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(q(c, '.mas'))
+      await userEvent.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(q(c, '.adjuntar'))
+      await userEvent.keyboard('{End}')
+      expect(document.activeElement).toBe(q(c, '.mas'))
+      // Una sola parada por tramo aunque el foco haya cruzado.
+      expect(['.adjuntar', '.enviar', '.mas'].map((s) => q(c, s).tabIndex)).toEqual([0, -1, 0])
+      const field = q<HTMLInputElement>(c, '.campo')
+      field.focus()
+      field.setSelectionRange(2, 2)
+      await userEvent.keyboard('{ArrowLeft}{ArrowRight}{ArrowRight}')
+      expect(document.activeElement).toBe(field)
+      expect(field.selectionStart).toBe(3)
+      // Inicio y Fin tampoco sacan el foco del campo (dónde dejan el cursor depende del sistema: en
+      // macOS, Firefox no lo mueve).
+      await userEvent.keyboard('{Home}{End}')
+      expect(document.activeElement).toBe(field)
+    })
+
+    test('un botón dentro del campo (TextFieldTrailing) es del campo: conserva su Tab y las flechas lo saltean', async () => {
+      const c = await render(
+        <Toolbar label="Composer">
+          <IconButton className="adjuntar" label="Adjuntar"><AddIcon /></IconButton>
+          <TextField>
+            <TextFieldTextarea className="campo" aria-label="Mensaje" />
+            <TextFieldTrailing><IconButton className="borrar" label="Borrar"><DeleteIcon /></IconButton></TextFieldTrailing>
+          </TextField>
+          <Button className="enviar">Enviar</Button>
+        </Toolbar>,
+      )
+      expect(q(c, '.borrar').tabIndex).toBe(0)
+      expect(q(c, '.enviar').tabIndex).toBe(0)
+      focusKeyboard(q(c, '.adjuntar'))
+      await userEvent.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(q(c, '.enviar'))
+    })
+
+    test('un campo deshabilitado no corta: queda una sola parada', async () => {
+      const c = await render(
+        <Toolbar label="Composer">
+          <IconButton className="adjuntar" label="Adjuntar"><AddIcon /></IconButton>
+          <input aria-label="Mensaje" disabled />
+          <IconButton className="enviar" label="Enviar"><ShareIcon /></IconButton>
+        </Toolbar>,
+      )
+      expect([q(c, '.adjuntar').tabIndex, q(c, '.enviar').tabIndex]).toEqual([0, -1])
+    })
   })
 
   test('menú de más acciones: es una parada; sus ítems no lo son', async () => {

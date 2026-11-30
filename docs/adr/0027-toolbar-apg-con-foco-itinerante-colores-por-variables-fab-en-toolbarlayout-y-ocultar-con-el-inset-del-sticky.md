@@ -165,3 +165,37 @@
   desplaza o una docked con FAB; o un lector de pantalla anuncia mal los toggles o las paradas
   `aria-disabled` de la barra (VoiceOver y NVDA, pendiente).
 - Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `ToolbarLayoutExpandReason` pasa a `ToolbarLayoutExpandedChangeReason` (el nombre del callback, como `BottomSheetStateChangeReason`); los valores no cambian. La `Toolbar` es el ejemplo de la regla `variant` (ubicación) y `color` (esquema), que ahora siguen el `Fab` (`color`) y el `Menu`.
+- Actualización (2026-11-30, M15 del plan, hallado por mk-mail, para la 0.2.0): **un campo de texto corta la
+  barra en tramos, cada uno con su parada de Tab.** Con [Adjuntar, campo, Enviar, Más opciones] (el composer de un
+  chat), la barra dejaba una sola parada (Adjuntar) y el campo la suya: desde el campo, Tab salía de la barra y
+  Enviar y "Más opciones" (`tabindex=-1`) solo se alcanzaban con Mayús+Tab hasta Adjuntar y flechas. Ahora los
+  botones antes y después de cada campo tienen una parada cada tramo (Tab: Adjuntar → campo → Enviar → fuera;
+  vuelve a la última enfocada de cada tramo) y las flechas siguen recorriendo todos los botones salteando el campo,
+  que conserva las suyas para el cursor.
+  - Fuentes: APG "Toolbar" pide una parada para la barra y "evitar controles que usen el par de flechas de la
+    navegación; si no se puede, uno solo y último" (el ejemplo: un cuadro de texto al final de una toolbar
+    horizontal). Un composer tiene botones a los dos lados, así que la regla de APG no alcanza. React Aria
+    (`useToolbar`, `packages/react-aria/src/toolbar/useToolbar.ts`, leído el 2026-11-30) captura las flechas en la
+    raíz y mueve el foco aunque esté en un campo (le roba el cursor) y Tab sale de toda la barra; Radix Toolbar
+    usa su `RovingFocusGroup` sin un ítem de campo (lo de afuera del grupo queda en el orden de Tab natural, como
+    hacía matekit); MUI `Toolbar` es solo disposición, sin teclado. Ninguna resuelve el caso: se eligió que el
+    campo sea límite, la sugerencia de mk-mail.
+  - Descartados: que Tab dentro de la barra pase de tramo en tramo con un manejador propio (pisa el Tab nativo y
+    el orden de un `render` arbitrario); sacar los botones de la barra (`documentar que un Toolbar no lleva
+    campos`): el composer de un chat como toolbar es el caso real de mk-mail (hallazgo 14) y la barra no tendría
+    cómo avisarlo; todas las paradas en el Tab (pierde el patrón para las barras sin campos).
+  - Cómo: `useRovingFocus` suma la opción `boundary` (selector). Los límites habilitados del grupo cortan las
+    paradas habilitadas en tramos por orden del documento y cada tramo elige su parada como antes (la enfocada, la
+    última que tuvo el foco en ese tramo, la primera). Sin límites, un tramo: ChipGroup, Tabs y ButtonGroup no
+    cambian. La `Toolbar` pasa como límites `input` (salvo los de tipo botón y oculto), `textarea`, `select`,
+    `contenteditable` y los roles `textbox`, `combobox`, `spinbutton` y `slider`, sin `tabindex="-1"` ni
+    `aria-hidden` (el `<input>` oculto de un TimeInput no corta). Un campo deshabilitado no corta.
+  - Los botones que son parte de un campo (`.mk-text-field`, `.mk-search-bar`: el de borrar de un
+    `TextFieldTrailing`, el combobox del `Select`) dejan de ser paradas de la barra y conservan su Tab, como
+    parte del campo.
+  - Consecuencias: una barra con campo tiene más de una parada de Tab (se aparta de APG a propósito, y el JSDoc y
+    la página lo dicen). Un lector de pantalla que entra en modo formulario en el campo sigue con Tab; los botones
+    de los dos lados están en el orden de Tab. Pruebas: 4 nuevas en `Toolbar.test.tsx` ("con un campo de
+    texto"); las 3 primeras fallaban antes del cambio, la del campo deshabilitado es la guarda.
+  - Revisit if: APG cambia el patrón para campos en el medio; un lector de pantalla anuncia mal las varias
+    paradas; o hace falta lo mismo en el `ButtonGroup` toolbar.

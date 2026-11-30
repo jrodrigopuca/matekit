@@ -267,6 +267,19 @@ export const toolbarDoc: ComponentDoc = {
       description: <p>Selected icon buttons and buttons inside the toolbar stay round. Keep up to five actions and move the rest into a menu.</p>,
       file: ex.TogglesAndMore!,
     },
+    {
+      id: 'with-a-text-field',
+      title: 'With a text field',
+      description: (
+        <p>
+          A text field keeps its own Tab stop and its arrow keys, and splits the toolbar into runs: the buttons on each
+          side of it get one Tab stop each, so every action of a composer is reachable with Tab. Disabled buttons are
+          skipped.
+        </p>
+      ),
+      file: ex.WithATextField!,
+      stage: 'start',
+    },
     { id: 'docked-hide-on-scroll', title: 'Docked, hiding on scroll', file: ex.DockedHideOnScroll!, stage: 'start' },
     {
       id: 'with-a-fab',
@@ -286,8 +299,8 @@ export const toolbarDoc: ComponentDoc = {
   accessibility: {
     keyboard: {
       rows: [
-        { keys: ['Tab'], actions: ['Enters the toolbar once (on the first button, then on the last one focused); the next Tab leaves it. The FAB of a ToolbarLayout is its own stop.'] },
-        { keys: ['→', '←'], actions: ['Horizontal: next and previous button, wrapping around (reversed in right to left).'] },
+        { keys: ['Tab'], actions: ['Enters the toolbar once (on the first button, then on the last one focused); the next Tab leaves it. A text field inside is its own stop and splits the buttons into runs with one stop each. The FAB of a ToolbarLayout is its own stop.'] },
+        { keys: ['→', '←'], actions: ['Horizontal: next and previous button, wrapping around (reversed in right to left), skipping text fields. In a text field they move the caret.'] },
         { keys: ['↓', '↑'], actions: ['Vertical: next and previous button, wrapping around.'] },
         { keys: ['Home', 'End'], actions: ['First or last button.'] },
       ],
@@ -295,7 +308,10 @@ export const toolbarDoc: ComponentDoc = {
     notes: [
       { title: 'Pattern', body: 'WAI-ARIA APG toolbar: a <div role="toolbar"> with aria-orientation and a required name.' },
       { title: 'Disabled buttons', body: <><code>disabled</code> skips a button; <code>aria-disabled</code> keeps it as a stop so it can be discovered (as APG recommends) and its clicks do nothing.</> },
-      { title: 'Text fields and menus', body: 'A text field inside is not a stop: it keeps its own Tab and arrows. The items of a menu inside are not stops either; its trigger is.' },
+      {
+        title: 'Text fields and menus',
+        body: 'A text field inside (or a Select, a slider: anything that uses the arrow keys) is not a roving stop: it keeps its own Tab and arrows. It splits the toolbar into runs, and the buttons before and after it get one Tab stop each (APG allows a single such control, last; a chat composer has buttons on both sides). Buttons inside the field, like a clear button in TextFieldTrailing, belong to the field. The items of a menu inside are not stops either; its trigger is.',
+      },
       { title: 'Hidden on scroll', body: 'With exit-always, focus entering the toolbar brings it back. A collapsed toolbar in a ToolbarLayout is inert: out of reach and not read.' },
       { title: 'Motion', body: 'Settling after a partial scroll uses the FastSpatial spring; with reduced motion, there is no transition.' },
     ],

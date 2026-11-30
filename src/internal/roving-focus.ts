@@ -10,6 +10,8 @@
 //   las cuatro con `both`), invertidas en RTL las horizontales, con vuelta en los extremos (`loop`),
 //   Inicio y Fin, sin pasar por las deshabilitadas (`:disabled`). Con Mayús, Ctrl, Alt o Meta no se
 //   capturan, ni fuera de las paradas.
+// - `boundary` (Toolbar, M15): un campo de texto corta las paradas en tramos, cada uno con su parada
+//   de Tab; las flechas recorren todos los tramos.
 // - `activate`: si se pasa, mover el foco con teclado también activa la parada (Tabs con
 //   activación automática). Sin ella, el foco se mueve sin activar nada (activación manual,
 //   ChipGroup, Toolbar): Enter y Espacio son los del elemento.
@@ -44,6 +46,13 @@ export interface RovingFocusOptions {
   preferred?: ((stops: HTMLElement[]) => HTMLElement | undefined) | undefined
   /** Si se pasa, se llama después de mover el foco con teclado: mover el foco activa. */
   activate?: ((stop: HTMLElement, event: KeyboardEvent<HTMLElement>) => void) | undefined
+  /**
+   * Selector de los límites (M15, ADR-0027): elementos del grupo que no son paradas pero tienen su
+   * propia parada de Tab (un campo de texto en una toolbar). Cortan las paradas en tramos y cada
+   * tramo tiene la suya con tabIndex 0, así Tab llega a los botones de cada lado del campo. Las
+   * flechas siguen recorriendo todas las paradas. Un límite `:disabled` no corta.
+   */
+  boundary?: string | undefined
 }
 
 /** Marca de la última parada que tuvo el foco (sobrevive a que el foco salga del grupo). */
@@ -64,17 +73,49 @@ export function rovingStops(root: HTMLElement, options: Pick<RovingFocusOptions,
 export function updateRovingStops(root: HTMLElement, options: RovingFocusOptions, focusInside = true) {
   const all = ownStops(root, options)
   const enabled = all.filter((el) => !el.matches(':disabled'))
-  const active = focusInside ? enabled.find((el) => el === document.activeElement) : undefined
-  const current =
-    active ??
-    options.preferred?.(enabled) ??
-    enabled.find((el) => el.tabIndex === 0 && el.dataset[CURRENT] !== undefined) ??
-    enabled[0]
+  const currents = new Set<HTMLElement>()
+  for (const segment of segmentsOf(root, enabled, options)) {
+    const active = focusInside ? segment.find((el) => el === document.activeElement) : undefined
+    const current =
+      active ??
+      options.preferred?.(segment) ??
+      segment.find((el) => el.tabIndex === 0 && el.dataset[CURRENT] !== undefined) ??
+      segment[0]
+    if (current) currents.add(current)
+  }
   for (const el of all) {
-    el.tabIndex = el === current ? 0 : -1
-    if (el === current) el.dataset[CURRENT] = ''
+    const current = currents.has(el)
+    el.tabIndex = current ? 0 : -1
+    if (current) el.dataset[CURRENT] = ''
     else delete el.dataset[CURRENT]
   }
+}
+
+// Las paradas habilitadas cortadas por los límites (en orden del documento); sin límites, un tramo.
+function segmentsOf(root: HTMLElement, enabled: HTMLElement[], { boundary, scope }: RovingFocusOptions): HTMLElement[][] {
+  if (!boundary || enabled.length === 0) return [enabled]
+  const limits = [...root.querySelectorAll<HTMLElement>(boundary)].filter(
+    (el) => !el.matches(':disabled') && el.closest(scope) === root,
+  )
+  if (limits.length === 0) return [enabled]
+  const segments: HTMLElement[][] = []
+  let segment: HTMLElement[] = []
+  let next = 0
+  for (const stop of enabled) {
+    // Un límite que queda antes de esta parada cierra el tramo abierto.
+    let crossed = false
+    while (next < limits.length && limits[next]!.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      crossed = true
+      next++
+    }
+    if (crossed && segment.length > 0) {
+      segments.push(segment)
+      segment = []
+    }
+    segment.push(stop)
+  }
+  segments.push(segment)
+  return segments
 }
 
 const KEYS: Record<RovingOrientation, readonly string[]> = {
