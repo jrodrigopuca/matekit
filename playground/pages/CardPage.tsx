@@ -248,7 +248,8 @@ export const cardDoc: ComponentDoc = {
         <p>
           Use one <code>CardPrimaryAction</code> per card, around the headline text: its area covers the card. Its{' '}
           <code>render</code> must be an element (<code>render={'{<Link href="/" />}'}</code>), or it throws{' '}
-          <code>MK_RENDER_NOT_ELEMENT</code>.
+          <code>MK_RENDER_NOT_ELEMENT</code>. The same goes for the card's own <code>render</code>{' '}
+          (<code>render={'{<article />}'}</code>), which only changes its element.
         </p>
       </>
     ),
@@ -257,6 +258,18 @@ export const cardDoc: ComponentDoc = {
     { id: 'variants', title: 'Variants', description: <p>Elevated (the default), filled and outlined.</p>, file: ex.Variants! },
     { id: 'horizontal', title: 'Horizontal', file: ex.Horizontal! },
     { id: 'action-as-a-button', title: 'Primary action as a button', file: ex.ActionAsButton! },
+    {
+      id: 'as-an-article',
+      title: 'As an article',
+      description: (
+        <p>
+          <code>render</code> swaps the card's <code>&lt;div&gt;</code> for another element, like Stack: an{' '}
+          <code>&lt;article&gt;</code> for a message in a thread or a post in a feed, an <code>&lt;li&gt;</code> for a card in a
+          list. The card stays a surface: to make it a link or a button, use <code>CardPrimaryAction</code>.
+        </p>
+      ),
+      file: ex.AsArticle!,
+    },
     {
       id: 'grid',
       title: 'Grid of cards',
@@ -297,6 +310,16 @@ export const cardDoc: ComponentDoc = {
         body: 'The card has none (the kit has none). A disabled button as primary action stops the pointer reactions without changing the colors.',
       },
       { title: 'Media', body: <>A decorative image takes <code>alt=""</code>; one that conveys something, its alternative text.</> },
+      {
+        title: 'Semantics',
+        body: (
+          <>
+            The card is a <code>&lt;div&gt;</code> without a role. When it is a self-contained piece (a message, a post), give it{' '}
+            <code>render={'{<article aria-labelledby="…" />}'}</code> named by its headline; in a list of cards,{' '}
+            <code>render={'{<li />}'}</code> inside a <code>&lt;ul&gt;</code>.
+          </>
+        ),
+      },
       { title: 'Text selection', body: 'While the primary action covers the card, its text cannot be selected with the pointer (the text of the controls on top can).' },
     ],
   },

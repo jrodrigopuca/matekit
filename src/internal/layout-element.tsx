@@ -1,6 +1,6 @@
 // Módulo interno universal (ADR-0003): sin estado, efectos, contexto ni eventos. No se exporta
 // desde src/index.ts. Elige el elemento de las piezas de disposición, Stack y Group (ADR-0017),
-// y de TopAppBar (ADR-0024, con <header> en lugar de <div>): un <div> o el elemento de `render` (la misma forma que ADR-0010 para los destinos, pero sin
+// de TopAppBar (ADR-0024, con <header> en lugar de <div>) y de la superficie de Card (M9): un <div> o el elemento de `render` (la misma forma que ADR-0010 para los destinos, pero sin
 // enlaces ni botones: acá `render` sirve para dar semántica, como <ul>, <nav> o <fieldset>).
 
 import {
@@ -44,8 +44,9 @@ export interface LayoutElementProps extends HTMLAttributes<HTMLElement> {
 // style: estilo del componente (ya combinado con el `style` del uso), o undefined.
 // props: el resto de las props (incluidas `render` y `ref`) y los atributos `data-*` que
 //   agregue el componente.
-// tag: el elemento sin `render`: `div` (Stack y Group), `header` (TopAppBar) o `span`
+// tag: el elemento sin `render`: `div` (Stack, Group y Card), `header` (TopAppBar) o `span`
 //   (VisuallyHidden, que vale dentro de un texto).
+// example: el `render` de ejemplo del error si no llega un elemento (Card: `<article />`).
 export function layoutElement(
   name: string,
   className: string,
@@ -53,13 +54,14 @@ export function layoutElement(
   props: Omit<LayoutElementProps, 'className' | 'style'> & Record<`data-${string}`, string | undefined>,
   children: ReactNode,
   tag: 'div' | 'header' | 'span' = 'div',
+  example = 'render={<ul />}',
 ): ReactElement {
   const { render, ...rest } = props
   if (render === undefined) {
     return createElement(tag, { ...rest, className, style }, children)
   }
   if (!isValidElement(render)) {
-    throw renderNotElement(name, render, 'render={<ul />}')
+    throw renderNotElement(name, render, example)
   }
   const own = render.props
   const mergedStyle = style || own.style ? { ...style, ...own.style } : undefined

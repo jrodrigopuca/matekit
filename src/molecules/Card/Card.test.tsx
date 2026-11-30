@@ -214,6 +214,67 @@ describe('Card: estructura y accesibilidad', () => {
   })
 })
 
+// M9 (hallado por mk-mail): un mensaje de un hilo es un <article>; una tarjeta de una lista, un <li>.
+describe('Card: render (otro elemento para la superficie)', () => {
+  test('render={<article />}: el elemento pasado con la clase, los datos, la disposición adentro, su clase y style propios y la ref', async () => {
+    const ref = createRef<HTMLElement>()
+    const c = await render(
+      <Card ref={ref} variant="outlined" className="mia" style={{ marginTop: 7 }} aria-labelledby="t" render={<article className="own" style={{ marginBottom: 3 }} />}>
+        <CardHeader>
+          <CardHeadline id="t">Ana</CardHeadline>
+        </CardHeader>
+        <CardContent>Hola</CardContent>
+      </Card>,
+    )
+    const card = q(c, '.mk-card')
+    expect(card.tagName).toBe('ARTICLE')
+    expect(ref.current).toBe(card)
+    expect(card.className).toBe('mk-card mia own')
+    expect(card.style.marginTop).toBe('7px')
+    expect(card.style.marginBottom).toBe('3px')
+    expect(card.dataset['variant']).toBe('outlined')
+    expect(card.dataset['orientation']).toBe('vertical')
+    expect(card.getAttribute('aria-labelledby')).toBe('t')
+    expect(card.querySelector(':scope > .mk-card-layout > .mk-card-header')).not.toBeNull()
+    // El landmark de artículo con el nombre de su título.
+    await expect.element(page.getByRole('article', { name: 'Ana' })).toBeInTheDocument()
+    // Se ve igual que la tarjeta de <div>: radio 12 y el borde del outlined.
+    expect(style(card).borderTopLeftRadius).toBe('12px')
+    expect(style(card).display).toBe('flex')
+    expect(before(card).borderTopWidth).toBe('1px')
+  })
+
+  test('render={<li />} dentro de una lista: sigue siendo flex, sin viñeta', async () => {
+    const c = await render(
+      <ul style={{ margin: 0, padding: 0 }}>
+        <Card render={<li />}>
+          <CardContent>Uno</CardContent>
+        </Card>
+      </ul>,
+    )
+    const card = q(c, '.mk-card')
+    expect(card.tagName).toBe('LI')
+    expect(style(card).display).toBe('flex')
+    expect(style(card).listStyleType === 'none' || style(card).display !== 'list-item').toBe(true)
+  })
+
+  test('render con algo que no es un elemento: error claro', () => {
+    // @ts-expect-error render espera un elemento
+    expect(() => Card({ render: 'article', children: null })).toThrow(
+      expect.objectContaining({ code: 'MK_RENDER_NOT_ELEMENT', message: expect.stringContaining('render={<article />}') }),
+    )
+  })
+
+  test('tipos: la ref acepta una de <div> (la de antes) o de HTMLElement', () => {
+    // Solo comprobación de tipos (pnpm typecheck).
+    const div = createRef<HTMLDivElement>()
+    const el = createRef<HTMLElement>()
+    const cb = (node: HTMLDivElement | null) => void node
+    const ok = [<Card key="1" ref={div} />, <Card key="2" ref={el} render={<article />} />, <Card key="3" ref={cb} />]
+    expect(ok).toHaveLength(3)
+  })
+})
+
 describe('Card: área de la acción principal', () => {
   test('toda la tarjeta es la acción principal, salvo los controles, que quedan encima', async () => {
     let clicks = 0

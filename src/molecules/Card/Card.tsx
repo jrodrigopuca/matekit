@@ -23,7 +23,7 @@
 // - CardActions: acciones alineadas al final, que se envuelven y quedan abajo en una grilla.
 // Lo demás (avatar, iconos, texto libre: el "Slot" del kit) es contenido del usuario.
 
-import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 import { FocusRing } from '../../atoms/FocusRing/FocusRing.tsx'
 import { Ripple } from '../../atoms/Ripple/Ripple.tsx'
 import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
@@ -34,6 +34,7 @@ import {
   type RenderElementProps,
 } from '../../atoms/Interactive/Interactive.tsx'
 import { assertRenderElement, cx } from '../../internal/interactive.tsx'
+import { layoutElement, type LayoutRenderedProps } from '../../internal/layout-element.tsx'
 
 /** Material 3 style: with a shadow, filled or with a border. */
 export type CardVariant = 'elevated' | 'filled' | 'outlined'
@@ -60,8 +61,20 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    * `adaptive={false}` and choose `orientation` from the app. Defaults to `true`.
    */
   adaptive?: boolean | undefined
-  /** Ref to the card's container. */
-  ref?: Ref<HTMLDivElement> | undefined
+  /**
+   * Ref to the card's container (the `<div>`, or the `render` element if it does not bring its
+   * own). A ref typed for `HTMLDivElement` still works.
+   */
+  ref?: Ref<HTMLDivElement> | Ref<HTMLElement> | undefined
+  /**
+   * The element rendered instead of the `<div>`, for semantics: `render={<article />}` for a
+   * message in a thread or a post in a feed, `render={<li />}` for a card in a list,
+   * `render={<section aria-labelledby="…" />}`. It is cloned with the card's class and data
+   * attributes added (its own class is kept), the other props and the children; its own props
+   * win, and its `style` is merged with the card's. The card stays a surface: for a card that is
+   * a link or a button, use `CardPrimaryAction` inside, not `render={<a />}`.
+   */
+  render?: ReactElement<LayoutRenderedProps> | undefined
 }
 
 /**
@@ -95,19 +108,35 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
  * </Card>
  * ```
  */
-export function Card({ variant = 'elevated', orientation = 'vertical', adaptive = true, className, children, ...rest }: CardProps) {
-  return (
-    <div
-      {...rest}
-      className={cx('mk-card', className)}
-      data-variant={variant}
-      data-orientation={orientation}
-      data-adaptive={adaptive ? undefined : 'false'}
-    >
-      {/* Una consulta de contenedor no puede cambiar al propio contenedor: la disposición vive
-          en este elemento, que además es el que posiciona el área de CardPrimaryAction. */}
-      <div className="mk-card-layout">{children}</div>
-    </div>
+export function Card({
+  variant = 'elevated',
+  orientation = 'vertical',
+  adaptive = true,
+  className,
+  style,
+  ref,
+  children,
+  ...rest
+}: CardProps) {
+  // El elemento de la superficie: un <div> o el de `render` (M9), con la misma ayuda que Stack,
+  // Group y VisuallyHidden. La ref de <div> de antes y la de HTMLElement apuntan al mismo nodo:
+  // se afirma la de HTMLElement que espera la ayuda.
+  return layoutElement(
+    'Card',
+    cx('mk-card', className),
+    style,
+    {
+      ...rest,
+      ref: ref as Ref<HTMLElement> | undefined,
+      'data-variant': variant,
+      'data-orientation': orientation,
+      'data-adaptive': adaptive ? undefined : 'false',
+    },
+    // Una consulta de contenedor no puede cambiar al propio contenedor: la disposición vive en
+    // este elemento, que además es el que posiciona el área de CardPrimaryAction.
+    <div className="mk-card-layout">{children}</div>,
+    'div',
+    'render={<article />}',
   )
 }
 

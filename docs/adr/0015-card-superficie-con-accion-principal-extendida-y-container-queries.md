@@ -108,3 +108,15 @@
   de reaccionar (sin capa, onda ni cambio de elevación con el puntero o al presionar, cursor
   normal) y sus colores no cambian. Comprobado en `Card.test.tsx` y
   `src/test/forced-colors.test.tsx`.
+- Actualización (2026-11-30, M9 del plan, hallado por mk-mail): **`Card` acepta `render`**, como `Stack`, `Group`,
+  `TopAppBar` y `VisuallyHidden` (ADR-0017, ADR-0046), con la misma ayuda (`src/internal/layout-element.tsx`): el
+  elemento pasado reemplaza al `<div>` de la superficie y recibe la clase `mk-card`, los `data-*` de estilo,
+  orientación y adaptación, las demás props y la ref; la disposición (`.mk-card-layout`) sigue adentro. Sirve para
+  dar semántica (`<article>` para cada mensaje de un hilo o publicación, `<li>` en una lista de tarjetas,
+  `<section>`); **la tarjeta sigue siendo una superficie**: la decisión de arriba no cambia y la tarjeta enlace o
+  botón sigue siendo `CardPrimaryAction` (el JSDoc pide no pasar `<a>` ni `<button>`; no se valida: Stack tampoco).
+  La ref pasa a `Ref<HTMLDivElement> | Ref<HTMLElement>` para no romper las de `<div>` que ya existían. El error de
+  `render` que no es un elemento (`MK_RENDER_NOT_ELEMENT`) sugiere `render={<article />}` (la ayuda suma ese
+  parámetro). 4 pruebas nuevas en `Card.test.tsx` ("render"); las 3 que corren fallaban antes (la cuarta es de
+  tipos). Libera el rodeo de mk-mail: el `Card` de cada mensaje del hilo puede ser `render={<article />}`
+  (`components/detail/EmailDetailPane.tsx:74`, hallazgo 9).
