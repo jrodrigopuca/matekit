@@ -146,6 +146,7 @@ export {
   type NavigationSuiteItemLinkProps,
   type NavigationSuiteItemProps,
   type NavigationSuiteItemRenderProps,
+  type NavigationSuiteCompactLayout,
   type NavigationSuiteLabels,
   type NavigationSuiteLayout,
   type NavigationSuiteProps,

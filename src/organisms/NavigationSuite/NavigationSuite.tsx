@@ -35,16 +35,33 @@ import { warnTooManyDestinations } from '../../internal/navigation-count.ts'
  *   by itself).
  *
  * `bar` always uses the bar (vertical destinations at compact width, horizontal from 600) and
- * `rail` the collapsed rail, in any window.
+ * `rail` the collapsed rail, in any window. `none` shows nothing in any window (Compose's
+ * `NavigationSuiteType.None`): a full-screen task. To hide it only where it would be a bar, use
+ * `compactLayout="none"` with `auto`.
  */
-export type NavigationSuiteLayout = 'auto' | 'bar' | 'rail'
+export type NavigationSuiteLayout = 'auto' | 'bar' | 'rail' | 'none'
+
+/** What `layout="auto"` shows in a compact window (under 600 wide or under 480 tall): `bar` or `none`. */
+export type NavigationSuiteCompactLayout = 'bar' | 'none'
 
 /** Whether the destinations show their labels. */
 export type NavigationSuiteLabels = 'visible' | 'hidden'
 
 export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
-  /** Presentation: `auto` (by the window), `bar` or `rail`. See `NavigationSuiteLayout`. Defaults to `auto`. */
+  /**
+   * Presentation: `auto` (by the window), `bar`, `rail` or `none` (hidden). See `NavigationSuiteLayout`.
+   * Defaults to `auto`.
+   */
   layout?: NavigationSuiteLayout | undefined
+  /**
+   * With `layout="auto"`, what a compact window shows (under 600 px wide or under 480 px tall, where
+   * `auto` picks the bar): `bar` or `none`, no navigation at all, like Compose's
+   * `NavigationSuiteType.None` chosen for a compact window. For a screen that needs the whole height
+   * on a phone, such as a conversation with the on-screen keyboard open; wider windows keep the rail.
+   * Still CSS only: it follows the window without JavaScript. Ignored with another `layout`. Defaults
+   * to `bar`.
+   */
+  compactLayout?: NavigationSuiteCompactLayout | undefined
   /**
    * Destination labels: `visible` (the default) or `hidden`, icons only in the bar and the rail
    * (Compose's `NavigationSuiteItem` with `label = null`; `NavigationRail collapsedLabels="hidden"`).
@@ -93,6 +110,12 @@ export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
  *   `SnackbarHost` snackbar rises by it; an app rule can use it in `calc()` or react to the form with
  *   a style query: `@container style(--mk-navigation-suite-layout: bar) { … }`. It assumes one suite
  *   per page, at the bottom of the window.
+ * - **Hidden** (`layout="none"`, or `compactLayout="none"` in a compact window): `display: none`, so
+ *   the landmark, its destinations and the bar's FAB leave the accessibility tree and the Tab order;
+ *   `--mk-navigation-suite-layout` is `none` and `--mk-navigation-suite-bottom-inset` `0px`, and a
+ *   `PaneScaffold` lays out its panes as without a suite (they take the safe area at the bottom). It
+ *   changes at once, without a transition. If focus was inside when it hides, the browser drops it on
+ *   the page: move focus to the new screen's content (its heading), as on any navigation.
  * - **Expanded rail:** there is none. To expand, the menu button in the header opens a
  *   `ModalNavigationRail` with the same destinations (like Compose's `ModalWideNavigationRail`), or
  *   the app uses `NavigationRail` with `expanded`.
@@ -108,13 +131,21 @@ export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
  * arrays, fragments or wrapped one by one, as in a `Tooltip`); it does not see those rendered by
  * another component.
  */
-export function NavigationSuite({ layout = 'auto', labels = 'visible', className, ...props }: NavigationSuiteProps) {
+export function NavigationSuite({
+  layout = 'auto',
+  compactLayout = 'bar',
+  labels = 'visible',
+  className,
+  ...props
+}: NavigationSuiteProps) {
   warnTooManyDestinations(layout === 'rail' ? 'NavigationSuiteRail' : 'NavigationSuite', props.children, NavigationSuiteItem)
   return (
     <nav
       {...props}
       className={cx('mk-navigation-suite', className)}
       data-layout={layout}
+      // Solo con auto: con otra presentación no cambia nada (M16).
+      data-compact-layout={layout === 'auto' && compactLayout === 'none' ? 'none' : undefined}
       data-labels={labels === 'hidden' ? 'hidden' : undefined}
     />
   )

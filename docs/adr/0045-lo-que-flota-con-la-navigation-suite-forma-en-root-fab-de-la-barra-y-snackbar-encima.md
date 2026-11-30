@@ -70,3 +70,8 @@
   tres tamaños, y el snackbar 12 sobre la barra, 12 sobre el FAB, abajo con el rail, con `--mk-snackbar-offset` de la
   app y sin suite), en Chrome, Firefox y WebKit; falsificado quitando el respaldo del snackbar (fallan 2) y la
   visibilidad del FAB en la barra (fallan 4). Galería de `a11y.test.tsx`.
+- Actualización (2026-11-30, M16 del plan, para la 0.2.0): con la suite oculta (`layout="none"`, o
+  `compactLayout="none"` en una ventana compacta, ADR-0029), `:root` recibe `--mk-navigation-suite-layout: none` y
+  `--mk-navigation-suite-bottom-inset: 0px`: lo que flota baja al borde (el snackbar del host queda a 12 de la ventana)
+  y una style query de la app puede reaccionar a `none`. La regla de `compactLayout` lleva `nav` en el `:has()` para
+  pesar (0,4,1) y ganarle a la de la barra con FAB (0,4,0) sin depender del orden.

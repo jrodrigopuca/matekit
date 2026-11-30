@@ -282,3 +282,31 @@ revisa si Material publica secciones para el rail expandido.
   `NavigationSuiteBarFab` y el snackbar encima) se decidió en el [ADR-0045](0045-lo-que-flota-con-la-navigation-suite-forma-en-root-fab-de-la-barra-y-snackbar-encima.md).
   `NavigationSuiteHeader` sigue siendo solo del rail; el JSDoc ya no dice que Compose no pone la acción con la barra
   (sí la pone, encima, y eso es `NavigationSuiteBarFab`).
+- Actualización (2026-11-30, M16 del plan, hallado por mk-mail, para la 0.2.0): **la suite se puede ocultar.** En un
+  teléfono, dentro de una conversación, la barra quedaba debajo del composer y dejaba unos 200 px para los mensajes
+  (390 × 500; menos con el teclado abierto). Compose tiene dos mecanismos (`NavigationSuiteScaffold.kt`, commit
+  `85f242ae80` del 2026-11-05): el tipo `NavigationSuiteType.None` (no dibuja nada, sin animación) y el estado
+  `NavigationSuiteScaffoldValue.Hidden` (`state.hide()`/`show()`, imperativo, que desliza la navegación con el resorte
+  DefaultSpatial y le devuelve los insets al contenido cuando termina).
+  - API: `layout="none"` (el tipo None, en toda ventana: una tarea a pantalla completa) y `compactLayout="none"`
+    (`NavigationSuiteCompactLayout`: `bar`, por defecto, o `none`), que con `layout="auto"` oculta la suite solo donde
+    `auto` elegiría la barra (menos de 600 de ancho o de 480 de alto) y deja el rail en las demás. Es lo que una app de
+    Compose escribe a mano (`if (compacta && enConversación) None else …`); en la web, con la media query, sigue
+    siendo universal y sin JavaScript (el HTML del servidor no cambia al hidratar). Con otra `layout`, `compactLayout`
+    no hace nada y no llega al DOM.
+  - Descartados: la prop nativa `hidden` (ya la trae `HTMLAttributes`; usarla con otro sentido confunde, y hoy el
+    `display: flex` de la suite le gana al `[hidden]` del navegador: anotado como pregunta abierta); el estado animado
+    de Compose (pide una API imperativa y animar la pista de la grilla del `PaneScaffold`; la suite es universal);
+    ocultar solo con CSS de la app (repetiría las media queries que el ADR-0045 evita).
+  - Comportamiento: `display: none`, así que el landmark, los destinos y el FAB de la barra salen del árbol de
+    accesibilidad, del Tab y de la grilla; sin transición (como el tipo None; igual con movimiento reducido). Si el foco
+    estaba en un destino al ocultarse, el navegador lo suelta en la página: la app lo lleva al título de la pantalla
+    nueva, como en toda navegación (JSDoc y página). `:root` pasa a `--mk-navigation-suite-layout: none` y
+    `--mk-navigation-suite-bottom-inset: 0px` (actualización del ADR-0045), y el `PaneScaffold` arma los paneles como
+    sin suite: sin columna del rail y con la zona segura de abajo de vuelta en los paneles.
+  - Pruebas: `NavigationSuiteHidden.test.tsx` (13: `none` a 400 × 800, 800 × 400, 900 × 800 y 1300 × 900 contra el
+    panel sin suite, el FAB, el snackbar a 12 de la ventana, el HTML del servidor; `compactLayout` en las dos ventanas
+    compactas, el rail a 900, el cambio de ventana sin JavaScript, sin efecto con `rail`, el servidor); 8 fallaban
+    antes del cambio.
+  - Revisit if: una app necesita la animación de Compose (`hide()`/`show()`); o el teclado en pantalla se puede
+    consultar desde CSS en los tres motores (ocultar solo con el teclado abierto).

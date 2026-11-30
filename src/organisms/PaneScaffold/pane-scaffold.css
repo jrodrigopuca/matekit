@@ -291,7 +291,8 @@
     --_bottom: 0px;
   }
   @media (width < 37.5rem), (height < 30rem) {
-    .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='auto']) {
+    /* Sin la barra (compactLayout="none", M16), la zona segura de abajo vuelve a los paneles. */
+    .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='auto']:not([data-compact-layout='none'])) {
       --_bottom: 0px;
     }
   }

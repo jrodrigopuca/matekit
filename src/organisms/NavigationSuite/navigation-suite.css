@@ -180,6 +180,20 @@
     }
   }
 
+  /* --- Oculta (M16, actualización del ADR-0029): layout="none" en toda ventana (NavigationSuiteType.None
+     de Compose, que no dibuja nada) y compactLayout="none" donde auto elegiría la barra. display: none
+     la saca del árbol de accesibilidad, del Tab y de la grilla del PaneScaffold; sin transición (Compose
+     tampoco anima el tipo None: anima solo el estado Hidden, una API imperativa). (0,2,0) y (0,3,0) le
+     ganan al display de la base. --- */
+  .mk-navigation-suite[data-layout='none'] {
+    display: none;
+  }
+  @media (width < 37.5rem), (height < 30rem) {
+    .mk-navigation-suite[data-layout='auto'][data-compact-layout='none'] {
+      display: none;
+    }
+  }
+
   /* --- Sin etiquetas (labels="hidden", M5) ---
      Rail: el destino del rail contraído sin etiqueta (kit "Show label" = False, el mismo de
      NavigationRail collapsedLabels="hidden"): indicador de 56 × 56 con radio 28 (la mitad) y 4 de
@@ -267,6 +281,19 @@
   }
   :root:has(.mk-navigation-suite[data-layout='bar'] > .mk-navigation-suite-bar-fab) {
     --mk-navigation-suite-bottom-inset: calc(64px + var(--md-sys-space-200) + var(--_mk-navigation-suite-fab));
+  }
+  /* Oculta (M16): `none` y nada abajo. layout="none" (0,3,0) no compite con las de auto y bar; la de
+     compactLayout (`nav` suma (0,0,1): (0,4,1)) le gana a la de auto con el FAB (0,4,0) sin depender
+     del orden. */
+  :root:has(.mk-navigation-suite[data-layout='none']) {
+    --mk-navigation-suite-layout: none;
+    --mk-navigation-suite-bottom-inset: 0px;
+  }
+  @media (width < 37.5rem), (height < 30rem) {
+    :root:has(nav.mk-navigation-suite[data-layout='auto'][data-compact-layout='none']) {
+      --mk-navigation-suite-layout: none;
+      --mk-navigation-suite-bottom-inset: 0px;
+    }
   }
 
   /* --- Alto contraste (forced-colors) ---

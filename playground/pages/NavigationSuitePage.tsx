@@ -45,7 +45,7 @@ const DESTINATIONS: { id: string; label: string; icon: string; render: (active: 
   { id: 'settings', label: 'Settings', icon: 'SettingsIcon', render: (a) => <SettingsIcon filled={a} /> },
 ]
 
-const LAYOUTS: NavigationSuiteLayout[] = ['auto', 'bar', 'rail']
+const LAYOUTS: NavigationSuiteLayout[] = ['auto', 'bar', 'rail', 'none']
 const COUNTS = ['3', '4', '5', '6'] as const
 const px = (n: number) => `${n} px`
 
@@ -266,12 +266,26 @@ export const navigationSuiteDoc: ComponentDoc = {
       file: ex.BarFab!,
     },
     {
+      id: 'hiding',
+      title: 'Hiding it',
+      description: (
+        <p>
+          <code>compactLayout="none"</code> hides the suite only where <code>layout="auto"</code> would show the bar
+          (under 600 px wide or 480 px tall), for a screen that needs the whole height on a phone; <code>layout="none"</code>{' '}
+          hides it in every window, like Compose's <code>NavigationSuiteType.None</code>. Hidden, <code>:root</code> has{' '}
+          <code>--mk-navigation-suite-layout: none</code> and a bottom inset of <code>0px</code>, and a PaneScaffold gives
+          the bottom safe area back to its panes.
+        </p>
+      ),
+      file: ex.Hiding!,
+    },
+    {
       id: 'only-with-bar',
       title: 'Following the form from your CSS',
       description: (
         <p>
-          While a suite is on the page, <code>:root</code> has <code>--mk-navigation-suite-layout</code> (<code>bar</code>{' '}
-          or <code>rail</code>) and <code>--mk-navigation-suite-bottom-inset</code>: use them with a style query or{' '}
+          While a suite is on the page, <code>:root</code> has <code>--mk-navigation-suite-layout</code> (<code>bar</code>,{' '}
+          <code>rail</code> or <code>none</code>) and <code>--mk-navigation-suite-bottom-inset</code>: use them with a style query or{' '}
           <code>calc()</code> instead of repeating the media query. The suites on this page count too.
         </p>
       ),
@@ -309,6 +323,17 @@ export const navigationSuiteDoc: ComponentDoc = {
           </>
         ),
       },
+      {
+        title: 'Hidden',
+        body: (
+          <>
+            Hidden (<code>layout="none"</code>, or <code>compactLayout="none"</code> in a compact window), the{' '}
+            <code>&lt;nav&gt;</code> is <code>display: none</code>: its landmark and destinations leave the accessibility tree
+            and the Tab order, at once (no transition, with or without reduced motion). If focus was on a destination when it
+            hides (the link that opened the conversation), move it to the new screen's heading, as on any navigation.
+          </>
+        ),
+      },
       { title: 'Landmark', body: <>A single <code>&lt;nav&gt;</code> in every presentation; with more than one on the page, name it with <code>aria-label</code>.</> },
       { title: 'Current destination and names', body: <><code>current</code> sets <code>aria-current="page"</code>. The name is the label and then the badge's <code>label</code>; the icon is decorative.</> },
       {
@@ -332,6 +357,7 @@ export const navigationSuiteDoc: ComponentDoc = {
     { text: 'Destinations limit: 3 to 5 (as a bar in a compact window), 3 to 7 with layout="rail"; above it, a development warning.', adrs: [29] },
     { text: 'The window breakpoints are data (WINDOW_WIDTH, WINDOW_HEIGHT), written in rem in the CSS.', adrs: [16] },
     { text: 'Inside a PaneScaffold, the scaffold places the suite: the rail at the start, the bar at the bottom.', adrs: [30] },
+    { text: 'layout="none" and compactLayout="none": hidden with CSS (display: none), :root back to none and 0px, no transition.', adrs: [29, 45] },
     { text: 'labels="hidden": the rail\'s unlabeled item from the kit, and Compose\'s icon-only bar item, also in a short window.', adrs: [29] },
     { text: 'The resolved form published on :root, the bar FAB as a part, and snackbars above the bar and its FAB (Compose\'s Scaffold), all without JavaScript.', adrs: [45, 22] },
   ],
