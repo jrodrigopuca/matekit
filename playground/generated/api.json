@@ -8571,8 +8571,8 @@
     },
     "Carousel": {
       "name": "Carousel",
-      "summary": "Material 3 carousel: a horizontal row of visual items that scrolls and snaps, where the items shrink and grow as they move through the row (the multi-browse layout, Compose's keylines).",
-      "description": "Material 3 carousel: a horizontal row of visual items that scrolls and snaps, where the items\nshrink and grow as they move through the row (the multi-browse layout, Compose's keylines). All\nitems stay in the accessibility tree, also the clipped ones.\n\nPut `CarouselItem`s as direct children (an array or a fragment is fine); any other child, such as a\nheading row with `CarouselPrevious` and `CarouselNext`, is placed before the row. Each item should\nhold at most one action (a link or a button covering it): the carousel is a single Tab stop, and\nthe arrow keys, Home and End move between items.\n\nThe server HTML shows the row with every item at `itemSize` (the `uncontained` look); the client\npart measures and applies the masks before the first client paint. Browsers without scroll-driven\nanimations (`ScrollTimeline`) keep that look.\n\n```tsx\n<Carousel aria-labelledby=\"featured\">\n  <Group>\n    <h2 id=\"featured\">Featured</h2>\n    <CarouselPrevious />\n    <CarouselNext />\n  </Group>\n  {articles.map((a) => (\n    <CarouselItem key={a.slug} aria-label={a.title}>\n      <a href={a.href}><img src={a.cover} alt=\"\" /><CarouselItemText>{a.title}</CarouselItemText></a>\n    </CarouselItem>\n  ))}\n</Carousel>\n```\n\nCustomization with CSS variables: `--mk-carousel-item-height` (defaults to `205px`, the kit's\nphone height). Published on each item surface (read it, don't set it):\n`--mk-carousel-item-focus`, from `0` (smallest) to `1` (large), to fade or move your own content\nas the item shrinks.",
+      "summary": "Material 3 carousel: a horizontal row of visual items that scrolls and snaps, where the items shrink and grow as they move through the row (Compose's keylines).",
+      "description": "Material 3 carousel: a horizontal row of visual items that scrolls and snaps, where the items\nshrink and grow as they move through the row (Compose's keylines). All\nitems stay in the accessibility tree, also the clipped ones.\n\nPut `CarouselItem`s as direct children (an array or a fragment is fine); any other child, such as a\nheading row with `CarouselPrevious` and `CarouselNext`, is placed before the row. Each item should\nhold at most one action (a link or a button covering it): the carousel is a single Tab stop, and\nthe arrow keys, Home and End move between items.\n\nThe server HTML shows the row with every item at `itemSize` (the `uncontained` look); the client\npart measures and applies the masks before the first client paint. Browsers without scroll-driven\nanimations (`ScrollTimeline`) keep that look.\n\n```tsx\n<Carousel aria-labelledby=\"featured\">\n  <Group>\n    <h2 id=\"featured\">Featured</h2>\n    <CarouselPrevious />\n    <CarouselNext />\n  </Group>\n  {articles.map((a) => (\n    <CarouselItem key={a.slug} aria-label={a.title}>\n      <a href={a.href}><img src={a.cover} alt=\"\" /><CarouselItemText>{a.title}</CarouselItemText></a>\n    </CarouselItem>\n  ))}\n</Carousel>\n```\n\nCustomization with CSS variables: `--mk-carousel-item-height` (defaults to `205px`, the kit's\nphone height). Published on each item surface (read it, don't set it):\n`--mk-carousel-item-focus`, from `0` (smallest) to `1` (large), to fade or move your own content\nas the item shrinks.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/Carousel/Carousel.tsx",
@@ -8586,7 +8586,9 @@
           "default": "multi-browse",
           "values": [
             "'multi-browse'",
-            "'uncontained'"
+            "'uncontained'",
+            "'hero'",
+            "'center-aligned-hero'"
           ],
           "alias": "CarouselLayout"
         },
@@ -8594,21 +8596,21 @@
           "name": "itemSize",
           "type": "number",
           "required": false,
-          "description": "Width in px that the large item aims for. In `multi-browse` the carousel picks the arrangement\nof large, medium and small items closest to it for the available width, so the final size may\ndiffer; in `uncontained` it is the width of every item (capped at the carousel's width).",
-          "default": "`186` in `multi-browse` and `154` in `uncontained`"
+          "description": "Width in px that the large item aims for. In `multi-browse`, `hero` and `center-aligned-hero`\nthe carousel picks the arrangement of large, medium and small items closest to it for the\navailable width, so the final size may differ (a wide carousel shows several large items); in\n`uncontained` it is the width of every item (capped at the carousel's width).",
+          "default": "`186` in `multi-browse`, `154` in `uncontained`, `316` in `hero` and `252` in `center-aligned-hero`"
         },
         {
           "name": "minSmallItemSize",
           "type": "number",
           "required": false,
-          "description": "Minimum width in px of the small items (`multi-browse`).",
+          "description": "Minimum width in px of the small items (all layouts but `uncontained`).",
           "default": "40"
         },
         {
           "name": "maxSmallItemSize",
           "type": "number",
           "required": false,
-          "description": "Maximum width in px of the small items (`multi-browse`).",
+          "description": "Maximum width in px of the small items (all layouts but `uncontained`).",
           "default": "56"
         },
         {

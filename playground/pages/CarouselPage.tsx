@@ -9,8 +9,8 @@ const ex = exampleFiles(
   import.meta.glob('../examples/carousel/*.tsx', { eager: true, import: 'default', query: '?raw' }),
 )
 
-const LAYOUTS: CarouselLayout[] = ['multi-browse', 'uncontained']
-const DEFAULT_SIZE: Record<CarouselLayout, number> = { 'multi-browse': 186, uncontained: 154 }
+const LAYOUTS: CarouselLayout[] = ['multi-browse', 'uncontained', 'hero', 'center-aligned-hero']
+const DEFAULT_SIZE: Record<CarouselLayout, number> = { 'multi-browse': 186, uncontained: 154, hero: 316, 'center-aligned-hero': 252 }
 const COLORS = ['primary', 'secondary', 'tertiary']
 
 // Una función y no un componente: el carrusel reparte sus hijos en el render y no ve los CarouselItem
@@ -86,6 +86,23 @@ function TestBench() {
           </div>
         ))}
       </div>
+      <h3>Hero and center-aligned hero</h3>
+      <div id="pg-carousel-hero" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
+        {(['hero', 'center-aligned-hero'] as const).map((layout) => (
+          <div key={layout} style={{ inlineSize: 'min(100%, 412px)' }}>
+            <p className="site-caption">{layout}</p>
+            <Carousel label={layout} layout={layout}>
+              {items()}
+            </Carousel>
+          </div>
+        ))}
+        <div style={{ inlineSize: 'min(100%, 412px)' }}>
+          <p className="site-caption">center-aligned-hero, two items (aligned to the start)</p>
+          <Carousel label="Two items centered" layout="center-aligned-hero">
+            {items(2)}
+          </Carousel>
+        </div>
+      </div>
       <h3>Uncontained and few items</h3>
       <div id="pg-carousel-uncontained" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
         <div style={{ inlineSize: 'min(100%, 412px)' }}>
@@ -158,6 +175,23 @@ export const carouselDoc: ComponentDoc = {
       title: 'Item size',
       description: <p>A wider large item and a wider container: the arrangement adapts to the available width.</p>,
       file: ex.ItemSize!,
+    },
+    {
+      id: 'hero',
+      title: 'Hero',
+      description: <p>One large item and a small one after it, for featured content; it snaps one item at a time.</p>,
+      file: ex.Hero!,
+    },
+    {
+      id: 'center-aligned-hero',
+      title: 'Center-aligned hero',
+      description: (
+        <p>
+          The large item in the middle with a small one on each side. The first and last items become large at the ends
+          of the row; with fewer than 3 items it is aligned to the start.
+        </p>
+      ),
+      file: ex.CenterAlignedHero!,
     },
     { id: 'right-to-left', title: 'Right to left', description: <p>The row, the masks, the keys and the arrows follow the direction.</p>, file: ex.RightToLeft! },
   ],

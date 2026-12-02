@@ -37,26 +37,38 @@ import { carouselStrings } from './strings.ts'
  *   (Compose's `HorizontalMultiBrowseCarousel`); snaps one item at a time.
  * - `uncontained`: items of one width that run past the end edge, without resizing or snapping
  *   (the kit's uncontained layout).
+ * - `hero`: a large item at the start and a small one after it, for featured content (Compose's
+ *   `HorizontalCenteredHeroCarousel` aligned to the start); snaps one item at a time.
+ * - `center-aligned-hero`: a large item in the middle with a small one on each side; the first and
+ *   last items become large at the start and the end of the row. With fewer than 3 items it is
+ *   aligned to the start, like `hero`.
  */
-export type CarouselLayout = 'multi-browse' | 'uncontained'
+export type CarouselLayout = 'multi-browse' | 'uncontained' | 'hero' | 'center-aligned-hero'
 
 // Ancho que busca el ítem grande por layout (ADR-0051, decisión 7): el de Compose en multi-browse
-// (186 en 380 da 186 / 122 / 56) y el del kit en uncontained.
-const DEFAULT_ITEM_SIZE: Record<CarouselLayout, number> = { 'multi-browse': 186, uncontained: 154 }
+// (186 en 380 da 186 / 122 / 56) y los del kit en los demás (uncontained 154, hero 316 + 56, hero
+// centrado 56 + 252 + 56).
+const DEFAULT_ITEM_SIZE: Record<CarouselLayout, number> = {
+  'multi-browse': 186,
+  uncontained: 154,
+  hero: 316,
+  'center-aligned-hero': 252,
+}
 
 type CarouselOwnProps = {
   /** Layout. Defaults to `multi-browse`. */
   layout?: CarouselLayout | undefined
   /**
-   * Width in px that the large item aims for. In `multi-browse` the carousel picks the arrangement
-   * of large, medium and small items closest to it for the available width, so the final size may
-   * differ; in `uncontained` it is the width of every item (capped at the carousel's width).
-   * Defaults to `186` in `multi-browse` and `154` in `uncontained`.
+   * Width in px that the large item aims for. In `multi-browse`, `hero` and `center-aligned-hero`
+   * the carousel picks the arrangement of large, medium and small items closest to it for the
+   * available width, so the final size may differ (a wide carousel shows several large items); in
+   * `uncontained` it is the width of every item (capped at the carousel's width). Defaults to `186`
+   * in `multi-browse`, `154` in `uncontained`, `316` in `hero` and `252` in `center-aligned-hero`.
    */
   itemSize?: number | undefined
-  /** Minimum width in px of the small items (`multi-browse`). Defaults to `40`. */
+  /** Minimum width in px of the small items (all layouts but `uncontained`). Defaults to `40`. */
   minSmallItemSize?: number | undefined
-  /** Maximum width in px of the small items (`multi-browse`). Defaults to `56`. */
+  /** Maximum width in px of the small items (all layouts but `uncontained`). Defaults to `56`. */
   maxSmallItemSize?: number | undefined
   /** What screen readers call the carousel (`aria-roledescription`). Defaults to `"carousel"`. */
   roleDescription?: string | undefined
@@ -95,7 +107,7 @@ function split(children: ReactNode, items: ItemSlot[], rest: ReactNode[]) {
 
 /**
  * Material 3 carousel: a horizontal row of visual items that scrolls and snaps, where the items
- * shrink and grow as they move through the row (the multi-browse layout, Compose's keylines). All
+ * shrink and grow as they move through the row (Compose's keylines). All
  * items stay in the accessibility tree, also the clipped ones.
  *
  * Put `CarouselItem`s as direct children (an array or a fragment is fine); any other child, such as a

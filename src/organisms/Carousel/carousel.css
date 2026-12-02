@@ -1,4 +1,4 @@
-/* Carousel (ADR-0051): fila que se desplaza con scroll snapping de CSS y, en multi-browse, la máscara
+/* Carousel (ADR-0051): fila que se desplaza con scroll snapping de CSS y, salvo en uncontained, la máscara
    y el corrimiento de cada ítem que anima la parte cliente (CarouselScroll) sobre un ScrollTimeline.
    Medidas del kit (docs/research/05-medidas.md § Carousel): ítem de radio 28 y Surface Container
    High, 205 de alto en el teléfono, relleno 8 arriba y abajo y 16 a los lados, separación 8;
@@ -47,10 +47,11 @@
     outline-offset: calc(-1 * var(--md-sys-state-focus-indicator-thickness));
   }
 
-  /* Multi-browse: lo que se ve termina en el borde del relleno, como el kit (16 libres a cada lado). Los
+  /* Con máscaras (todo salvo uncontained): lo que se ve termina en el borde del relleno, como el kit (16
+     libres a cada lado). Los
      keylines se calculan sobre el ancho sin el relleno, y sus anclas (10 px, adonde se achica el ítem
      que sale) caen en el relleno: sin este recorte se verían como una franja junto al borde. */
-  .mk-carousel[data-layout='multi-browse'] > .mk-carousel-track {
+  .mk-carousel:not([data-layout='uncontained']) > .mk-carousel-track {
     clip-path: inset(0 var(--md-sys-space-200));
   }
 

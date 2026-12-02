@@ -814,6 +814,13 @@ const GALLERIES: Record<string, ReactNode> = {
         </Carousel>
       </div>
       <div style={{ inlineSize: 412 }}>
+        <Carousel label="Estrenos" layout="center-aligned-hero">
+          {[1, 2, 3, 4].map((i) => (
+            <CarouselItem key={i}><a href={`#estreno-${i}`}><CarouselItemText>{`Estreno ${i}`}</CarouselItemText></a></CarouselItem>
+          ))}
+        </Carousel>
+      </div>
+      <div style={{ inlineSize: 412 }}>
         <Carousel label="Recientes" layout="uncontained">
           {[1, 2, 3].map((i) => (
             <CarouselItem key={i}><CarouselItemText>{`Foto ${i}`}</CarouselItemText></CarouselItem>

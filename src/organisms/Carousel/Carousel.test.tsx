@@ -2,7 +2,7 @@ import { createRef, type ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, inject, test, vi } from 'vitest'
 import { commands, server, userEvent } from 'vitest/browser'
-import { createStrategy, itemState, multiBrowseKeylines } from '../../internal/carousel-keylines.ts'
+import { createStrategy, heroKeylines, itemState, maxScrollOffset, multiBrowseKeylines, snapOffset } from '../../internal/carousel-keylines.ts'
 import { hydrate } from '../../test/hydrate.tsx'
 import { render, roleColor, style } from '../../test/render.tsx'
 import { Carousel, CarouselItem, CarouselItemText, type CarouselProps } from './Carousel.tsx'
@@ -62,6 +62,17 @@ function insetOf(el: Element): number {
 const translateOf = (el: Element) => Number.parseFloat(style(el).translate) || 0
 
 const strategy = (count = N) => createStrategy(multiBrowseKeylines({ availableSpace: 380, itemSpacing: 8, itemCount: count, preferredItemSize: 186 }), 380, 8)
+
+type HeroLayout = 'hero' | 'center-aligned-hero'
+const heroStrategy = (layout: HeroLayout, count = N) => {
+  const centered = layout === 'center-aligned-hero'
+  return createStrategy(heroKeylines({ availableSpace: 380, itemSpacing: 8, itemCount: count, preferredItemSize: centered ? 252 : 316, centered }), 380, 8)
+}
+// Los lugares de ajuste que da el port (el desplazamiento que deja cada ítem en su lugar), sin repetir.
+const snapTargets = (s: ReturnType<typeof createStrategy>, count: number) => {
+  const max = maxScrollOffset(s, count)
+  return [...new Set(Array.from({ length: count }, (_, i) => Math.min(max, Math.max(0, i * (s.itemSize + 8) - snapOffset(s, i, count)))))].sort((a, b) => a - b)
+}
 
 async function scrollTo(track: HTMLElement, logical: number, rtl = false) {
   track.scrollLeft = rtl ? -logical : logical
@@ -213,6 +224,137 @@ describe('Carousel: multi-browse', () => {
   })
 })
 
+// Hero y hero centrado (entrega B): el mismo port que multi-browse con los keylines de hero.
+const HERO_CASES = [
+  { layout: 'hero', size: 316, atStart: [316, 56], firstSnap: 324 },
+  { layout: 'center-aligned-hero', size: 252, atStart: [252, 56, 56], firstSnap: 196 },
+] as const
+
+for (const { layout, size, atStart, firstSnap } of HERO_CASES) {
+  describe(`Carousel: ${layout}`, () => {
+    test(`al principio: ítems de ${size} y lo visible ${atStart.join(' / ')}`, async () => {
+      const c = await render(<Demo layout={layout} />)
+      await frames()
+      expect(q(c, '.mk-carousel-item').getBoundingClientRect().width).toBe(size)
+      expect(surfaces(c).slice(0, atStart.length).map((el) => Math.round(size - 2 * insetOf(el)))).toEqual([...atStart])
+    })
+
+    for (const dir of ['ltr', 'rtl'] as const) {
+      test(`máscara y corrimiento de cada ítem en varias posiciones, igual que el port (${dir})`, async () => {
+        const rtl = dir === 'rtl'
+        const c = await render(<Demo layout={layout} {...(rtl ? { dir: 'rtl' as const } : {})} />)
+        const track = trackOf(c)
+        track.style.scrollSnapType = 'none'
+        const s = heroStrategy(layout)
+        const max = track.scrollWidth - track.clientWidth
+        expect(max).toBe(maxScrollOffset(s, N))
+        for (const x of [0, 60, firstSnap, 500, max - 30, max]) {
+          await scrollTo(track, x, rtl)
+          surfaces(c).forEach((surface, i) => {
+            const expected = itemState(s, i, x, N)
+            expect(insetOf(surface), `ítem ${i} en ${x}`).toBeCloseTo(expected.inset, 0)
+            expect(translateOf(surface), `ítem ${i} en ${x}`).toBeCloseTo((rtl ? -1 : 1) * expected.translate, 0)
+          })
+        }
+      })
+    }
+
+    test('ajusta en los lugares del port y cada ítem en su lugar queda entero', async () => {
+      const c = await render(<Demo layout={layout} />)
+      const track = trackOf(c)
+      const targets = snapTargets(heroStrategy(layout), N)
+      for (const [i, target] of targets.entries()) {
+        track.scrollLeft = target + (i === targets.length - 1 ? -20 : 20)
+        await expect.poll(() => track.scrollLeft).toBeCloseTo(target, 0)
+      }
+      // Cada ítem en su lugar (su borde menos su scroll-margin, que pone la parte cliente) se ve del ancho
+      // del grande.
+      const items = qa(c, '.mk-carousel-item')
+      for (let i = 0; i < N; i++) {
+        const margin = Number.parseFloat(style(items[i]!).scrollMarginInlineStart)
+        expect(margin, `scroll-margin del ítem ${i}`).toBe(snapOffset(heroStrategy(layout), i, N))
+        track.scrollLeft = Math.min(track.scrollWidth - track.clientWidth, i * (size + 8) - margin)
+        await frames()
+        expect(size - 2 * insetOf(surfaces(c)[i]!), `ítem ${i}`).toBeCloseTo(size, 0)
+      }
+    })
+
+    test('flecha derecha lleva el siguiente ítem a su lugar; Fin, al último', async () => {
+      const c = await render(<Demo layout={layout} />)
+      const track = trackOf(c)
+      await enter(c)
+      await userEvent.keyboard('{ArrowRight}')
+      expect(document.activeElement?.id).toBe('a1')
+      await expect.poll(() => track.scrollLeft).toBe(firstSnap)
+      await userEvent.keyboard('{End}')
+      await expect.poll(() => track.scrollLeft).toBeCloseTo(track.scrollWidth - track.clientWidth, 0)
+      await frames()
+      expect(size - 2 * insetOf(surfaces(c)[N - 1]!)).toBeCloseTo(size, 0)
+    })
+
+    test('siguiente recorre los lugares del port y queda con aria-disabled al final', async () => {
+      const c = await render(
+        <div style={{ inlineSize: WIDTH }}>
+          <Carousel label="Featured" layout={layout}>
+            <div>
+              <CarouselPrevious />
+              <CarouselNext />
+            </div>
+            {Array.from({ length: 5 }, (_, i) => (
+              <CarouselItem key={i}>{i}</CarouselItem>
+            ))}
+          </Carousel>
+        </div>,
+      )
+      const [prev, next] = qa<HTMLButtonElement>(c, '.mk-carousel-button')
+      const track = trackOf(c)
+      const targets = snapTargets(heroStrategy(layout, 5), 5)
+      for (const target of targets.slice(1)) {
+        await userEvent.click(next!)
+        await expect.poll(() => track.scrollLeft).toBeCloseTo(target, 0)
+      }
+      await expect.poll(() => next!.getAttribute('aria-disabled')).toBe('true')
+      expect(prev!.hasAttribute('aria-disabled')).toBe(false)
+    })
+
+    test('HTML del servidor: ítems al ancho pedido sin máscaras; al hidratar, las del layout', async () => {
+      const ui = <Demo layout={layout} />
+      const html = renderToString(
+        <>
+          {ui}
+          {null}
+        </>,
+      )
+      expect(html).toContain(`data-layout="${layout}"`)
+      expect(html).toContain(`--_preferred-size:${size}px`)
+      const host = document.createElement('div')
+      host.innerHTML = html
+      document.body.append(host)
+      let root: { unmount: () => void } | undefined
+      try {
+        expect(q(host, '.mk-carousel-item').getBoundingClientRect().width).toBe(size)
+        expect(insetOf(surfaces(host)[1]!)).toBe(0)
+        const hydrated = await hydrate(host, ui)
+        root = hydrated.root
+        await frames()
+        expect(hydrated.recoverable).toEqual([])
+        expect(Math.round(size - 2 * insetOf(surfaces(host)[1]!))).toBe(56)
+      } finally {
+        root?.unmount()
+        host.remove()
+      }
+    })
+  })
+}
+
+test('center-aligned-hero con dos ítems se alinea al inicio, como hero', async () => {
+  const c = await render(<Demo layout="center-aligned-hero" count={2} />)
+  await frames()
+  const first = surfaces(c)[0]!
+  // Con dos ítems, Compose no centra: el primero empieza en el borde del relleno.
+  expect(first.getBoundingClientRect().left - trackOf(c).getBoundingClientRect().left + insetOf(first)).toBeCloseTo(16, 0)
+})
+
 describe('Carousel: uncontained', () => {
   test('ítems de 154 sin máscaras ni ajuste, relleno solo al inicio', async () => {
     const c = await render(<Demo layout="uncontained" />)
@@ -239,18 +381,25 @@ describe('Carousel: HTML del servidor', () => {
     expect(html).toContain('aria-roledescription="carousel"')
     expect(html).toContain('aria-label="1 of 8"')
     expect(html).toContain('--_preferred-size:186px')
+    // El host queda fuera del render de las pruebas: se quita siempre, también si algo falla (si no,
+    // los comandos que buscan '.mk-carousel-track' en las pruebas siguientes lo encontrarían primero).
     const host = document.createElement('div')
     host.innerHTML = html
     document.body.append(host)
-    // Antes de hidratar: ítems de 186, sin máscaras (el aspecto uncontained).
-    expect(q(host, '.mk-carousel-item').getBoundingClientRect().width).toBe(186)
-    expect(insetOf(surfaces(host)[1]!)).toBe(0)
-    const { root, recoverable } = await hydrate(host, ui)
-    await frames()
-    expect(recoverable).toEqual([])
-    expect(Math.round(186 - 2 * insetOf(surfaces(host)[1]!))).toBe(122)
-    root.unmount()
-    host.remove()
+    let root: { unmount: () => void } | undefined
+    try {
+      // Antes de hidratar: ítems de 186, sin máscaras (el aspecto uncontained).
+      expect(q(host, '.mk-carousel-item').getBoundingClientRect().width).toBe(186)
+      expect(insetOf(surfaces(host)[1]!)).toBe(0)
+      const hydrated = await hydrate(host, ui)
+      root = hydrated.root
+      await frames()
+      expect(hydrated.recoverable).toEqual([])
+      expect(Math.round(186 - 2 * insetOf(surfaces(host)[1]!))).toBe(122)
+    } finally {
+      root?.unmount()
+      host.remove()
+    }
   })
 })
 

@@ -3,7 +3,8 @@
 // `<span hidden>`, sin caja ni semántica), así que el JavaScript queda aislado acá. Nada de esto hace
 // falta para que el carrusel se vea y se use sin JavaScript (una fila que se desplaza y ajusta):
 //
-// 1. Máscaras por keylines (solo multi-browse): con un ResizeObserver mide el ancho útil de la fila,
+// 1. Máscaras por keylines (multi-browse, hero y hero centrado; uncontained no las lleva): con un
+//    ResizeObserver mide el ancho útil de la fila,
 //    calcula los keylines con el port de Compose (src/internal/carousel-keylines.ts), pone el ancho
 //    del ítem grande (`--_item-size`) y el `scroll-margin-inline-start` de cada ítem (su lugar de
 //    ajuste), y anima la superficie de cada ítem con keyframes calculados para él sobre un
@@ -23,6 +24,7 @@ import { VELOCITY_THRESHOLD, VelocityTracker } from '../../internal/anchored-dra
 import { hasAccessibleName } from '../../internal/accessible-name.ts'
 import {
   createStrategy,
+  heroKeylines,
   itemState,
   keyframeOffsets,
   maxScrollOffset,
@@ -121,20 +123,17 @@ export function CarouselScroll({ layout, itemSize, minSmallItemSize, maxSmallIte
       clear()
       const items = itemsOf(track)
       const n = items.length
-      if (layout !== 'multi-browse' || n === 0) return
+      if (layout === 'uncontained' || n === 0) return
       const style = getComputedStyle(track)
       const padStart = Number.parseFloat(style.paddingInlineStart) || 0
       const padEnd = Number.parseFloat(style.paddingInlineEnd) || 0
       const gap = Number.parseFloat(style.columnGap) || 0
       const available = track.clientWidth - padStart - padEnd
-      const keylines = multiBrowseKeylines({
-        availableSpace: available,
-        itemSpacing: gap,
-        itemCount: n,
-        preferredItemSize: itemSize,
-        minSmallItemSize,
-        maxSmallItemSize,
-      })
+      const input = { availableSpace: available, itemSpacing: gap, itemCount: n, preferredItemSize: itemSize, minSmallItemSize, maxSmallItemSize }
+      // Hero y hero centrado son el mismo algoritmo (Compose: `heroKeylineList` con `isCentered`); el
+      // centrado pasa a alinear al inicio con menos de 3 ítems.
+      const keylines =
+        layout === 'multi-browse' ? multiBrowseKeylines(input) : heroKeylines({ ...input, centered: layout === 'center-aligned-hero' })
       const s = createStrategy(keylines, available, gap)
       if (!s.valid) return
       root.style.setProperty('--_item-size', `${s.itemSize}px`)

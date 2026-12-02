@@ -128,3 +128,25 @@ test('los keyframes muestreados reproducen la función con error menor a 0,5 px'
     }
   }
 })
+
+test('hero y hero centrado: cada ítem en su posición de ajuste se ve entero, en varios anchos y cantidades', () => {
+  for (const centered of [false, true]) {
+    for (const [W, count] of [[380, 8], [380, 3], [380, 2], [600, 10], [280, 5]] as const) {
+      const s = createStrategy(heroKeylines({ availableSpace: W, itemSpacing: 8, itemCount: count, preferredItemSize: centered ? 252 : 316, centered }), W, 8)
+      const max = maxScrollOffset(s, count)
+      for (let i = 0; i < count; i++) {
+        const at = Math.min(max, Math.max(0, i * (s.itemSize + 8) - snapOffset(s, i, count)))
+        close(itemState(s, i, at, count).size, s.itemSize, 0.5, `${centered ? 'centrado' : 'hero'} W=${W} n=${count} ítem ${i}:`)
+      }
+    }
+  }
+})
+
+test('hero centrado en 380: al principio el primero grande al inicio; los del medio se ajustan centrados (scroll-margin 64)', () => {
+  const s = createStrategy(heroKeylines({ availableSpace: 380, itemSpacing: 8, itemCount: 8, preferredItemSize: 252, centered: true }), 380, 8)
+  assert.deepEqual([0, 1, 2].map((i) => Math.round(itemState(s, i, 0, 8).size)), [252, 56, 56])
+  assert.deepEqual(Array.from({ length: 8 }, (_, i) => snapOffset(s, i, 8)), [0, 64, 64, 64, 64, 64, 64, 128])
+  // Con menos de 3 ítems no centra (Compose): el grande al inicio.
+  const two = heroKeylines({ availableSpace: 380, itemSpacing: 8, itemCount: 2, preferredItemSize: 252, centered: true })
+  close(two.find((k) => k.isFocal)!.offset - two.find((k) => k.isFocal)!.size / 2, 0)
+})
