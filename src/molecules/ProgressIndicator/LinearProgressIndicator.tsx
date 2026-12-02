@@ -10,6 +10,12 @@
 // - los indeterminados y el desplazamiento de la onda son @keyframes sobre propiedades
 //   registradas con @property.
 // Detalle y fuentes en linear-progress-indicator.css y progress.ts.
+//
+// `timeline="scroll"` (M37, actualización del ADR-0013): el valor lo anima CSS con una línea de tiempo de
+// desplazamiento (scroll(nearest block)), sin JavaScript ni un render por evento. Así el valor no está en
+// el DOM y aria-valuenow no puede seguirlo: el indicador es decorativo (aria-hidden, sin rol ni nombre).
+// La posición de lectura ya la expone el contenedor que se desplaza; un progressbar sin valor se
+// anunciaría como indeterminado ("ocupado"), que es falso.
 
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
 import type { AccessibleNameProps } from '../../internal/accessible-name.ts'
@@ -23,19 +29,10 @@ import {
   type ProgressIndicatorThickness,
 } from './progress.ts'
 
-/**
- * The accessible name is required (ARIA requires it on a `progressbar` and the indicator has no
- * visible text): `label` (becomes `aria-label`), `aria-labelledby` (the id of a visible label) or
- * `aria-label`. TypeScript requires at least one (AccessibleNameProps).
- */
-export type LinearProgressIndicatorProps = Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'aria-labelledby' | 'role' | 'children'> &
-  AccessibleNameProps & {
-  /**
-   * Progress from 0 to 1 (clamped outside that range). Without `value`, the indicator is
-   * indeterminate. Changes animate (500 ms linear, Compose's recommendation for the Expressive
-   * indicators), except with reduced motion.
-   */
-  value?: number | undefined
+/** What a decorative indicator follows instead of `value`: `scroll`, the nearest scrolling ancestor. */
+export type LinearProgressIndicatorTimeline = 'scroll'
+
+type LinearProgressIndicatorBaseProps = Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'aria-labelledby' | 'role' | 'children'> & {
   /**
    * Material 3 Expressive wave. In the determinate indicator it shows between 10 % and 95 %
    * (outside that range the indicator flattens) and moves one wavelength per second. Defaults
@@ -44,9 +41,49 @@ export type LinearProgressIndicatorProps = Omit<HTMLAttributes<HTMLDivElement>, 
   wavy?: boolean | undefined
   /** Thickness of the indicator and the track, in px: 4 or 8. Defaults to `4`. */
   thickness?: ProgressIndicatorThickness | undefined
-  /** Ref to the `<div>` with `role="progressbar"`. */
+  /** Ref to the `<div>` (with `role="progressbar"`, unless `timeline` makes it decorative). */
   ref?: Ref<HTMLDivElement> | undefined
 }
+
+/**
+ * The accessible name is required (ARIA requires it on a `progressbar` and the indicator has no
+ * visible text): `label` (becomes `aria-label`), `aria-labelledby` (the id of a visible label) or
+ * `aria-label`. TypeScript requires at least one (AccessibleNameProps). With `timeline` the indicator
+ * is decorative and takes no name.
+ */
+export type LinearProgressIndicatorProps = LinearProgressIndicatorBaseProps &
+  (
+    | (AccessibleNameProps & {
+        /**
+         * Progress from 0 to 1 (clamped outside that range). Without `value`, the indicator is
+         * indeterminate. Changes animate (500 ms linear, Compose's recommendation for the Expressive
+         * indicators), except with reduced motion.
+         */
+        value?: number | undefined
+        timeline?: undefined
+      })
+    | {
+        /**
+         * Follows the scroll of the nearest scrolling ancestor (the page if there is none) with CSS
+         * only (`animation-timeline: scroll()`), from 0 at the top to 1 at the end, with no JavaScript
+         * and no render per scroll event: a reading progress. The indicator is then **decorative**:
+         * `aria-hidden`, without the `progressbar` role or a name, because its value is not in the DOM
+         * (the scrolling container already exposes the position). It keeps following the scroll with
+         * reduced motion (the person scrolling moves it); the wave stays still. `value` is then only the
+         * fallback for browsers without scroll-driven animations; without it, the indicator is hidden there.
+         */
+        timeline: LinearProgressIndicatorTimeline
+        /**
+         * With `timeline`: the value shown where the browser has no scroll-driven animations (pass the
+         * one your own scroll listener computes). Without it, the indicator is hidden there
+         * (`visibility: hidden`, it keeps its height).
+         */
+        value?: number | undefined
+        label?: undefined
+        'aria-label'?: undefined
+        'aria-labelledby'?: undefined
+      }
+  )
 
 const WAVE_PATHS = {
   determinate: linearWavePath(LINEAR_WAVELENGTH.determinate),
@@ -68,27 +105,39 @@ const WAVE_PATHS = {
  * <LinearProgressIndicator label="Loading" wavy />
  * <LinearProgressIndicator label="Copying" value={progress} wavy thickness={8} />
  * ```
+ *
+ * A reading progress that follows the scroll with CSS only, stuck under a `TopAppBar` (decorative):
+ *
+ * ```tsx
+ * <div style={{ position: 'sticky', insetBlockStart: 'var(--mk-top-app-bar-collapsed-height, 0px)', zIndex: 1 }}>
+ *   <LinearProgressIndicator timeline="scroll" />
+ * </div>
+ * ```
  */
 export function LinearProgressIndicator({
   label,
   'aria-label': ariaLabel,
   value,
+  timeline,
   wavy,
   thickness,
   className,
   style,
   ...props
 }: LinearProgressIndicatorProps) {
-  const progress = value === undefined ? undefined : clampProgress(value)
+  // Con timeline siempre es determinado: el valor lo pone CSS (y `value`, solo de respaldo).
+  const progress = value === undefined ? (timeline ? 0 : undefined) : clampProgress(value)
   const indeterminate = progress === undefined
   const path = wavy ? WAVE_PATHS[indeterminate ? 'indeterminate' : 'determinate'] : LINEAR_FLAT_PATH
   return (
     <div
       {...props}
-      role="progressbar"
-      aria-label={label ?? ariaLabel}
-      {...progressAria(progress)}
+      {...(timeline
+        ? { 'aria-hidden': true }
+        : { role: 'progressbar', 'aria-label': label ?? ariaLabel, ...progressAria(progress) })}
       className={className ? `mk-linear-progress-indicator ${className}` : 'mk-linear-progress-indicator'}
+      data-timeline={timeline}
+      data-fallback={timeline && value !== undefined ? '' : undefined}
       data-wavy={wavy ? '' : undefined}
       data-thickness={thickness === 8 ? '8' : undefined}
       data-indeterminate={indeterminate ? '' : undefined}

@@ -37,7 +37,12 @@
      grosor; con ese efecto los guiones se miden en pantalla en los tres motores (comprobado el
      2026-11-25), así que su largo se multiplica por el largo de la curva por px de ancho, la
      integral de sqrt(1 + (m u)²) con la pendiente máxima m = 0,6 o 1,2 por la amplitud.
-   - La pista son tres tramos (<span>) y el punto otro; RTL gira el lienzo 180°, como Compose. */
+   - La pista son tres tramos (<span>) y el punto otro; RTL gira el lienzo 180°, como Compose.
+   - timeline="scroll" (M37, ADR-0013): el mismo --_lpi-value, animado por una línea de tiempo de
+     desplazamiento (scroll(nearest block), el contenedor más cercano; los tres motores de Playwright la
+     tienen, docs/motores.md § Animaciones) en lugar de la transición; con onda, la amplitud sigue la regla
+     del 10 % y el 95 % con una rampa corta (no hay tiempo para la animación de Compose). Sin animaciones
+     por desplazamiento queda el `value` de respaldo, o se oculta. */
 
 /* Propiedades registradas: se animan y se heredan como números o longitudes. Van fuera de las
    capas porque @property no pertenece a ninguna. */
@@ -280,6 +285,54 @@
   .mk-linear-progress-indicator[data-wavy][data-indeterminate] .mk-linear-progress-indicator-canvas {
     animation-name: mk-lpi-head1, mk-lpi-tail1, mk-lpi-head2, mk-lpi-tail2, mk-lpi-wave-indeterminate;
     animation-duration: 1750ms, 1750ms, 1750ms, 1750ms, 1000ms; /* lint-css-allow: LinearAnimationDuration y 1 s por longitud de onda (ProgressIndicator.kt, WavyProgressIndicator.kt) */
+  }
+
+  /* --- Siguiendo el desplazamiento (timeline="scroll", M37) ---
+     El valor va de 0 arriba a 1 al final del contenedor más cercano que se desplaza. Con movimiento
+     reducido sigue igual: lo mueve quien desplaza, como la barra de desplazamiento (la onda, que corre
+     sola, se detiene con la regla de abajo). La propiedad `animation` va dentro de @supports: un motor
+     sin animaciones por desplazamiento la correría como una animación de 0 s y dejaría el valor en 1. */
+  @supports (animation-timeline: scroll()) {
+    .mk-linear-progress-indicator[data-timeline='scroll'] {
+      animation: mk-lpi-scroll both;
+      animation-timing-function: var(--md-sys-motion-easing-linear);
+      animation-timeline: scroll(nearest block);
+    }
+
+    .mk-linear-progress-indicator[data-timeline='scroll'][data-wavy] {
+      animation-name: mk-lpi-scroll, mk-lpi-scroll-wave;
+    }
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    .mk-linear-progress-indicator[data-timeline]:not([data-fallback]) {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes mk-lpi-scroll {
+    from {
+      --_lpi-value: 0;
+    }
+    to {
+      --_lpi-value: 1;
+    }
+  }
+
+  /* Plana hasta el 10 % y desde el 95 % (indicatorAmplitude), con una rampa de 2 % a cada lado. */
+  @keyframes mk-lpi-scroll-wave {
+    0%,
+    10% {
+      --_lpi-amp: 0;
+    }
+    12%,
+    93% {
+      --_lpi-amp: 1;
+    }
+    95%,
+    100% {
+      --_lpi-amp: 0;
+    }
   }
 
   /* Movimiento reducido: sin desplazamientos. La onda queda quieta, el valor cambia sin

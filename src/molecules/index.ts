@@ -84,6 +84,7 @@ export { LoadingIndicator, type LoadingIndicatorProps } from './LoadingIndicator
 export {
   LinearProgressIndicator,
   type LinearProgressIndicatorProps,
+  type LinearProgressIndicatorTimeline,
 } from './ProgressIndicator/LinearProgressIndicator.tsx'
 export {
   CircularProgressIndicator,

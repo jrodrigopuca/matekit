@@ -196,6 +196,22 @@ export const progressIndicatorDoc: ComponentDoc = {
       ),
       file: ex.VisibleLabel!,
     },
+    {
+      id: 'follows-scroll',
+      title: 'Following the scroll (reading progress)',
+      description: (
+        <p>
+          <code>timeline="scroll"</code> on the linear one follows the nearest scrolling container with CSS only (
+          <code>animation-timeline: scroll()</code>): no scroll listener and no render per event, and it works from a
+          Server Component. It is decorative (<code>aria-hidden</code>, no name). Where the browser has no scroll-driven
+          animations it is hidden, or shows the <code>value</code> you pass as a fallback. Under a{' '}
+          <a href="#top-app-bar/content-under-the-bar">TopAppBar</a>, stick it at{' '}
+          <code>--mk-top-app-bar-collapsed-height</code>.
+        </p>
+      ),
+      file: ex.FollowsScroll!,
+      stage: 'start',
+    },
   ],
   tryIt: TryIt,
   accessibility: {
@@ -211,6 +227,18 @@ export const progressIndicatorDoc: ComponentDoc = {
       },
       { title: 'Name', body: 'Required by the types: label (becomes aria-label), aria-labelledby or aria-label.' },
       {
+        title: 'Following the scroll',
+        body: (
+          <>
+            With <code>timeline="scroll"</code> the value lives in CSS, so <code>aria-valuenow</code> cannot follow it,
+            and a <code>progressbar</code> without a value would be announced as busy. The indicator is decorative instead:{' '}
+            <code>aria-hidden</code>, no role and no name (the types reject one). The scroll position is already exposed by
+            the scrolling container. With reduced motion it keeps following the scroll, which the person drives; the wave
+            stays still.
+          </>
+        ),
+      },
+      {
         title: 'Reduced motion',
         body: 'The wave does not move, value changes do not animate, the circular one does not spin, and the indeterminate ones stay still, pulsing in opacity.',
       },
@@ -220,6 +248,7 @@ export const progressIndicatorDoc: ComponentDoc = {
   decisions: [
     { text: 'Drawn with SVG and CSS (dashes, registered properties and container units): universal, with no JavaScript.', adrs: [13, 3] },
     { text: 'The accessible name is required by the types, like the other indicators.', adrs: [35] },
+    { text: <>A linear indicator that follows the scroll is a CSS scroll-driven animation and is decorative (<code>timeline="scroll"</code>).</>, adrs: [13] },
   ],
   testBench: TestBench,
 }

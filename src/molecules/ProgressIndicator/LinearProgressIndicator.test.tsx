@@ -423,3 +423,91 @@ describe('LinearProgressIndicator', () => {
     expect(el.getAttribute('role')).toBe('progressbar')
   })
 })
+
+// M37 (hallado por mk-mail): un progreso que sigue el desplazamiento solo con CSS (`timeline="scroll"`,
+// una animación atada a scroll(nearest block)), decorativo para la accesibilidad (ADR-0013, actualización
+// de la 0.3.0).
+describe('LinearProgressIndicator con timeline="scroll" (M37)', () => {
+  /** Espera n cuadros: las animaciones por desplazamiento se actualizan en el cuadro siguiente. */
+  const frames = (n = 3) =>
+    new Promise<void>((resolve) => {
+      const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve())
+      step(n)
+    })
+  const value = (el: Element) => Number(style(el).getPropertyValue('--_lpi-value'))
+
+  /** Un contenedor de 300 de alto con 1000 de recorrido y el indicador sticky arriba. */
+  async function renderScrolling(indicator: ReactNode) {
+    const c = await render(
+      <div className="scroller" style={{ width: 404, height: 300, overflow: 'auto' }}>
+        <div style={{ position: 'sticky', top: 0 }}>{indicator}</div>
+        <div style={{ height: 1300 - 4 }} />
+      </div>,
+    )
+    const scroller = c.querySelector('.scroller') as HTMLElement
+    return { c, scroller, el: root(c) }
+  }
+
+  async function scrollTo(scroller: HTMLElement, top: number) {
+    scroller.scrollTop = top
+    await frames()
+  }
+
+  test('decorativo: aria-hidden, sin rol ni aria-valuenow; no pide nombre (y no lo acepta)', async () => {
+    const c = await render(<LinearProgressIndicator timeline="scroll" />)
+    const el = root(c)
+    expect(el.getAttribute('aria-hidden')).toBe('true')
+    expect(el.hasAttribute('role')).toBe(false)
+    expect(el.hasAttribute('aria-valuenow')).toBe(false)
+    expect(el.dataset['timeline']).toBe('scroll')
+    // Determinado (punto final), aunque no tenga value.
+    expect(el.hasAttribute('data-indeterminate')).toBe(false)
+    expect(stop(c)).not.toBeNull()
+    // @ts-expect-error: decorativo, sin nombre accesible
+    void (<LinearProgressIndicator timeline="scroll" label="Reading progress" />)
+  })
+
+  test('sigue el desplazamiento del contenedor más cercano, de 0 a 1, sin JavaScript', async () => {
+    const { c, scroller, el } = await renderScrolling(<LinearProgressIndicator timeline="scroll" />)
+    await frames()
+    expect(value(el)).toBeCloseTo(0, 2)
+    await scrollTo(scroller, 500)
+    expect(value(el)).toBeCloseTo(0.5, 2)
+    await scrollTo(scroller, 1000)
+    expect(value(el)).toBeCloseTo(1, 2)
+    // Al 100 % no queda pista (como con value={1}).
+    expect(rect(track(c)).width).toBe(0)
+  })
+
+  test('value es el respaldo sin animaciones por desplazamiento; con ellas manda el desplazamiento', async () => {
+    const { scroller, el } = await renderScrolling(<LinearProgressIndicator timeline="scroll" value={0.2} />)
+    expect(el.style.getPropertyValue('--_lpi-value')).toBe('0.2')
+    expect(el.hasAttribute('data-fallback')).toBe(true)
+    await scrollTo(scroller, 750)
+    expect(value(el)).toBeCloseTo(0.75, 2)
+  })
+
+  test('con onda: plana hasta el 10 % y desde el 95 %, entera en el medio', async () => {
+    const { scroller, el } = await renderScrolling(<LinearProgressIndicator timeline="scroll" wavy />)
+    const amp = () => Number(style(el).getPropertyValue('--_lpi-amp'))
+    await scrollTo(scroller, 50)
+    expect(amp()).toBe(0)
+    await scrollTo(scroller, 500)
+    expect(amp()).toBe(1)
+    await scrollTo(scroller, 970)
+    expect(amp()).toBe(0)
+  })
+
+  test('movimiento reducido: sigue al desplazamiento (lo mueve quien desplaza), la onda queda quieta', async () => {
+    await commands.reduceMotion(true)
+    try {
+      const { c, scroller, el } = await renderScrolling(<LinearProgressIndicator timeline="scroll" wavy />)
+      await scrollTo(scroller, 400)
+      expect(value(el)).toBeCloseTo(0.4, 2)
+      expect(canvas(c).getAnimations().length).toBe(0)
+    } finally {
+      await commands.reduceMotion(false)
+    }
+  })
+})
+
