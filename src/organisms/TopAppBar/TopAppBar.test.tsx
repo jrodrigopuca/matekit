@@ -495,6 +495,53 @@ describe('comportamientos al desplazar', () => {
   })
 })
 
+// M36 (hallado por mk-mail): lo que la barra deja cubierto arriba de su contenedor una vez desplazado el
+// contenido, publicado en el padre (sus hermanos lo heredan) como --mk-top-app-bar-collapsed-height.
+describe('--mk-top-app-bar-collapsed-height (M36)', () => {
+  const published = (el: Element) => getComputedStyle(el).getPropertyValue('--mk-top-app-bar-collapsed-height').trim()
+
+  test.each([
+    ['sm', undefined, '64px'],
+    ['sm', 'pinned', '64px'],
+    ['md', undefined, '64px'],
+    ['lg', undefined, '64px'],
+    ['md', 'enter-always', '64px'],
+    ['lg', 'enter-always', '64px'],
+    ['sm', 'exit-until-collapsed', '0px'],
+    ['sm', 'enter-always', '0px'],
+    ['md', 'none', '0px'],
+  ] as const)('%s con %s: %s en el padre', async (size, behavior, value) => {
+    const { scroller } = await renderScrolling(<Bar size={size} scrollBehavior={behavior} />, 360, behavior !== 'none')
+    expect(published(scroller)).toBe(value)
+    // Lo hereda un hermano (el uso) y no sale del contenedor.
+    expect(published(q(scroller, ':scope > div:last-child'))).toBe(value)
+    expect(published(document.body)).toBe('')
+  })
+
+  test('medium o large pinned no colapsan: no publica nada (vale el respaldo de var())', async () => {
+    const { scroller } = await renderScrolling(<Bar size="md" scrollBehavior="pinned" />)
+    expect(published(scroller)).toBe('')
+  })
+
+  test('un hermano sticky con la variable queda justo debajo de la barra colapsada (medium)', async () => {
+    const c = await render(
+      <div className="scroller" style={{ width: 360, height: 300, overflow: 'auto' }}>
+        <Bar size="md" />
+        <div className="below" style={{ position: 'sticky', insetBlockStart: 'var(--mk-top-app-bar-collapsed-height, 0px)', height: 4 }} />
+        <div style={{ height: 2000 }}>contenido</div>
+      </div>,
+    )
+    const scroller = q(c, '.scroller')
+    const header = q(c, '.mk-top-app-bar')
+    const below = q(c, '.below')
+    await expect.poll(() => header.style.getPropertyValue('--_height')).not.toBe('')
+    expect(rect(below).top).toBeCloseTo(rect(header).bottom, 1)
+    await scrollTo(scroller, 400)
+    expect(rect(header).bottom - rect(scroller).top).toBeCloseTo(64, 0)
+    expect(rect(below).top - rect(scroller).top).toBeCloseTo(64, 1)
+  })
+})
+
 describe('movimiento reducido', () => {
   afterEach(() => commands.reduceMotion(false))
 

@@ -296,6 +296,19 @@ export const topAppBarDoc: ComponentDoc = {
     { id: 'enter-always', title: 'Enter always', description: <p>Needs JavaScript for the scroll direction (a small client part); the rest is CSS.</p>, file: ex.LargeEnterAlways! },
     { id: 'centered', title: 'Centered, not scrolling', file: ex.Centered! },
     { id: 'actions-and-menu', title: 'Actions and a more-options menu', file: ex.ActionsAndMenu! },
+    {
+      id: 'content-under-the-bar',
+      title: 'Content under the bar',
+      description: (
+        <p>
+          The bar publishes <code>--mk-top-app-bar-collapsed-height</code> on its parent: what it keeps covering once the
+          content scrolls (64 px for a small pinned bar and for a medium or large one that collapses, 0 px for one that
+          leaves). A sibling after the bar with <code>position: sticky</code> at that inset stays right under it, like this
+          reading progress.
+        </p>
+      ),
+      file: ex.ContentUnderTheBar!,
+    },
   ],
   tryIt: TryIt,
   accessibility: {
@@ -311,6 +324,7 @@ export const topAppBarDoc: ComponentDoc = {
   decisions: [
     { text: 'Universal: position: sticky in its scrolling container, with color and collapse as scroll-driven animations on scroll(nearest), and a small isolated client part for the real height, the fallback and enter-always.', adrs: [24] },
     { text: 'The medium and large titles cross-fade with a hidden copy, as in Compose.', adrs: [24] },
+    { text: <>What the collapsed bar covers is published on its parent (<code>--mk-top-app-bar-collapsed-height</code>), where its siblings inherit it, not on <code>:root</code>.</>, adrs: [24] },
     { text: <>The root is a <code>&lt;header&gt;</code> or your element through <code>render</code>, like Stack and Group.</>, adrs: [17] },
     { text: 'Built from parts with flat names.', adrs: [2] },
   ],

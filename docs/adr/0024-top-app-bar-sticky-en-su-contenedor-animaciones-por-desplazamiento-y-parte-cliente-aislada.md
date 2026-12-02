@@ -103,3 +103,24 @@
   dé el resorte en el tiempo del small; aparece la consulta de dirección (`scroll-state(scrolled)`)
   en los tres motores (`enter-always` podría ser CSS); el scaffold de paneles (ítem 24) necesita
   la barra fuera del contenedor que se desplaza; o hace falta el menú de más acciones automático.
+- Actualización (2026-12-02, M36 del plan, hallado por mk-mail, para la 0.3.0): **lo que la barra deja cubierto,
+  publicado para sus hermanos.** mk-mail pega su barra de progreso de lectura debajo de un `TopAppBar size="md"` con
+  `inset-block-start: 64px` escrito a mano (`app/app.css:683-686`).
+  - **`--mk-top-app-bar-collapsed-height` en el padre de la barra** (el contenedor que se desplaza, donde la barra es
+    sticky), con `:where(:has(> .mk-top-app-bar))`: lo heredan los hermanos, que es donde hace falta (un hermano sticky
+    con `inset-block-start: var(--mk-top-app-bar-collapsed-height, 0px)`). Una variable en la barra no llega a los
+    hermanos; en `:root` (como ADR-0045) no distinguiría una barra de otra ni un contenedor de otro.
+  - **Valor**: lo que queda arriba con el contenido desplazado. `64px` para el small `pinned` y para el medium y el large
+    que colapsan (`exit-until-collapsed`, `enter-always`: la banda); `0px` para lo que se va (small con
+    `exit-until-collapsed` o `enter-always`, y `none`). Medium y large `pinned` no colapsan y su alto puede ser el medido
+    por `TopAppBarScroll` (títulos de varias líneas), que el padre no ve: `initial`, así `var()` usa el respaldo, y se
+    documenta. Es de solo lectura (no cambia el alto de la barra) y `:where()` deja la especificidad en 0.
+  - Descartado: una parte "debajo de la barra" (como `ToolbarDock`, pero arriba), que sumaba API para un caso que una
+    variable resuelve; y la altura actual mientras colapsa (cambia con el desplazamiento y un hermano sticky no la
+    necesita: se encuentra con la barra al final del colapso).
+  - Tradeoff accepted: con `enter-always` el small se esconde y vuelve: el hermano queda arriba (0px) y la barra, al
+    volver, lo tapa (está encima, `z-index` 1). Un `:has()` por elemento padre de una barra.
+  - Evidencia: `TopAppBar.test.tsx`, "--mk-top-app-bar-collapsed-height (M36)": 11 pruebas (9 combinaciones de tamaño y
+    comportamiento, que lo hereda un hermano y no sale del contenedor; medium `pinned` sin valor; y un hermano sticky
+    que queda justo debajo de la barra colapsada a 64 en el medium); fallaban 10 (la de `pinned` pasaba sola).
+    Falsificado poniendo `64px` en la regla de los que se van (fallan 3). Ejemplo "Content under the bar".

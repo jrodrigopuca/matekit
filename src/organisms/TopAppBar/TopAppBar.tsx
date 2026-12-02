@@ -83,6 +83,15 @@ export interface TopAppBarProps extends HTMLAttributes<HTMLElement> {
  *
  * Customization with CSS variables: `--mk-top-app-bar-z-index` (defaults to 1, above the content
  * scrolling under it).
+ *
+ * Published for its siblings (read it, don't set it):
+ * - `--mk-top-app-bar-collapsed-height`: on the bar's parent, what the bar keeps covering at the top
+ *   once the content has scrolled under it: `64px` for a small `pinned` bar and for a medium or large
+ *   one that collapses (`exit-until-collapsed`, `enter-always`); `0px` when it leaves (small with
+ *   `exit-until-collapsed` or `enter-always`, and `none`). A medium or large `pinned` bar doesn't
+ *   collapse and publishes nothing. To stick something right under the bar, such as a reading
+ *   progress, make it a sibling after the bar with
+ *   `position: sticky; inset-block-start: var(--mk-top-app-bar-collapsed-height, 0px); z-index: 1`.
  */
 export function TopAppBar({ size = 'sm', centered = false, scrollBehavior, className, style, children, ...rest }: TopAppBarProps) {
   const behavior = scrollBehavior ?? (size === 'sm' ? 'pinned' : 'exit-until-collapsed')

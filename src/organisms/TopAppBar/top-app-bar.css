@@ -86,6 +86,26 @@
     position: relative;
   }
 
+  /* --- Lo que la barra deja cubierto, para sus hermanos (M36, hallado por mk-mail) ---
+     --mk-top-app-bar-collapsed-height en el padre (el contenedor que se desplaza, donde la barra es
+     sticky): un hermano sticky queda debajo con `inset-block-start: var(--mk-top-app-bar-collapsed-
+     height)`. Es lo que queda arriba con el contenido desplazado: la barra de 64 (small pinned) o la
+     banda de 64 (medium y large con exit-until-collapsed o enter-always); 0px si se va (small con
+     exit-until-collapsed o enter-always, y none). Medium o large pinned no colapsan y su alto puede ser
+     el medido (TopAppBarScroll): `initial`, así var() usa su respaldo. Una variable en la barra no
+     llegaría a los hermanos; en :root no distinguiría una barra de otra. :where() deja la especificidad
+     en 0 (la app la pisa con cualquier regla) y el orden decide entre estas. Valor de solo lectura: no
+     cambia el alto de la barra. */
+  :where(:has(> .mk-top-app-bar)) {
+    --mk-top-app-bar-collapsed-height: 64px;
+  }
+  :where(:has(> .mk-top-app-bar[data-size='sm']:is([data-scroll-behavior='exit-until-collapsed'], [data-scroll-behavior='enter-always'])), :has(> .mk-top-app-bar[data-scroll-behavior='none'])) {
+    --mk-top-app-bar-collapsed-height: 0px;
+  }
+  :where(:has(> .mk-top-app-bar:is([data-size='md'], [data-size='lg'])[data-scroll-behavior='pinned'])) {
+    --mk-top-app-bar-collapsed-height: initial;
+  }
+
   /* exit-until-collapsed: se desplaza con el contenido hasta que solo queda --_keep visible. */
   .mk-top-app-bar[data-scroll-behavior='exit-until-collapsed'] {
     inset-block-start: calc(var(--_keep) - var(--_height));
