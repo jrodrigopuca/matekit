@@ -15,6 +15,10 @@ accessible, themeable with plain CSS, and ready for React Server Components.
 
 Documentation, live examples and the full API: **https://jrodrigopuca.github.io/matekit/**
 
+Demo app: **[mk-mail](https://jrodrigopuca.github.io/mk-mail/)**, an email, chat and reading app (a web port of
+Compose's Reply sample) built with Next.js and this package, which installs it from npm like any project. Its source,
+and the notes on what it found in the library, are at [github.com/jrodrigopuca/mk-mail](https://github.com/jrodrigopuca/mk-mail).
+
 > **Status:** 0.x. The API can still change between minor versions; see [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
