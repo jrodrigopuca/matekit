@@ -7,7 +7,7 @@ import { block, type Decl } from './css.ts'
 import { CONTRAST_LEVELS, type ContrastLevel, type ContrastSchemes, type SchemePair } from './color-schemes.ts'
 
 /** Orden de capas de matekit; cada archivo de paleta lo declara (ADR-0005, ADR-0008). */
-export const LAYER_ORDER = '@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;'
+export const LAYER_ORDER = '@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, matekit.hidden;'
 
 // Cada rol se escribe una vez con light-dark(claro, oscuro): el navegador elige según el
 // color-scheme del elemento donde se usa la variable, que se hereda. :root sigue al sistema

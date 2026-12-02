@@ -4,7 +4,7 @@
    usar el átomo Shape. Define la máscara de cada forma en --_shape-mask; shape.css la aplica.
    Sin esta hoja, Shape no recorta: muestra su contenido completo. */
 
-@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;
+@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, matekit.hidden;
 
 @layer matekit.atoms {
   .mk-shape[data-shape='circle'] {

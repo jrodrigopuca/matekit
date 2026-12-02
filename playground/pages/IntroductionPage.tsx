@@ -69,6 +69,10 @@ const CONCEPTS = [
     title: 'Diagnostics',
     body: 'Misuse is reported with a stable code and a fix: warnings in development, errors always. Each page lists the codes its component can emit.',
   },
+  {
+    title: 'Hiding a component',
+    body: 'Render it conditionally, as usual in React. The native hidden attribute also works on every component, to keep it mounted (its state and scroll) or to hide it with CSS alone (the same server HTML). hidden="until-found" is left to the browser, for find-in-page (TabPanel findable uses it).',
+  },
 ]
 
 const GROUPS = [

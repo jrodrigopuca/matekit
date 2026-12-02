@@ -25,18 +25,19 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
  * the keyboard (Space) and with screen readers, which announce it as a switch that is on or off.
  *
  * The input props (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,
- * `required`…) pass through as they are. `className` and `style` go to the container (`<label>`).
+ * `required`…) pass through as they are. `className`, `style` and `hidden` go to the container (`<label>`).
  *
  * ```tsx
  * <Switch defaultChecked>Wi-Fi</Switch>
  * <Switch checked={on} onChange={(e) => setOn(e.target.checked)} icons>Airplane mode</Switch>
  * ```
  */
-export function Switch({ children, icons = false, className, style, ref, ...inputProps }: SwitchProps) {
+export function Switch({ children, icons = false, className, style, hidden, ref, ...inputProps }: SwitchProps) {
   return (
     <label
       className={className ? `mk-switch ${className}` : 'mk-switch'}
       style={style}
+      hidden={hidden}
       data-icons={icons || undefined}
     >
       <span className="mk-switch-control">

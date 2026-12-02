@@ -2,7 +2,7 @@
    Fuente: Generadas con @material/material-color-utilities 0.4.0, especificación 2021 (ADR-0004), niveles de contraste 0 (estándar), 0,5 (medio) y 1 (alto). El esquema base no se genera: usa los valores oficiales de tokens/color.json. Ver ADR-0008. Paleta "Green (yerba)": semilla #4c7a34, variante tonal-spot. */
 /* Uso: importar este archivo y poner data-palette="green" en cualquier elemento. */
 
-@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;
+@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, matekit.hidden;
 
 @layer matekit.palettes {
   [data-palette="green"] {

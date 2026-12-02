@@ -65,7 +65,7 @@ export interface RadioButtonProps extends Omit<InputHTMLAttributes<HTMLInputElem
  * selected when the group's value is its own (compared as text). Its own `checked`,
  * `defaultChecked` or `name` win over the group, and its own `onChange` is called before the
  * group's notification. With `error` on the group it takes the error look. Standalone, the input
- * props pass through as they are. `className` and `style` go to the container (`<label>`).
+ * props pass through as they are. `className`, `style` and `hidden` go to the container (`<label>`).
  *
  * ```tsx
  * <RadioGroup defaultValue="pickup" aria-label="Delivery">
@@ -79,6 +79,7 @@ export function RadioButton({
   children,
   className,
   style,
+  hidden,
   ref,
   name,
   value,
@@ -111,6 +112,7 @@ export function RadioButton({
     <label
       className={className ? `mk-radio-button ${className}` : 'mk-radio-button'}
       style={style}
+      hidden={hidden}
       // Error del grupo (M29): solo el aspecto; aria-invalid va en el radiogroup.
       data-error={group?.error || undefined}
     >

@@ -78,8 +78,8 @@ export interface SliderOwnProps {
    */
   format?: SliderFormat | undefined
   /**
-   * A `SliderLabel`: the visible label above the control, which names it. With it, `className` and
-   * `style` go to the outer element that holds the label and the control.
+   * A `SliderLabel`: the visible label above the control, which names it. With it, `className`,
+   * `style` and `hidden` go to the outer element that holds the label and the control.
    */
   children?: ReactNode
   /** Ref to the native `<input type="range">`. */
@@ -108,8 +108,8 @@ const SliderContext = createContext<{ inputId: string } | null>(null)
  *
  * It needs an accessible name: a visible `SliderLabel` child, or `label`, `aria-labelledby` or
  * `aria-label`. The input props (`name`, `disabled`, `onChange`, `onInput`, `id`, `form`…) pass
- * through as they are; `className` and `style` go to the container (with a `SliderLabel`, to the
- * element that holds the label and the control).
+ * through as they are; `className`, `style` and `hidden` go to the container (with a `SliderLabel`,
+ * to the element that holds the label and the control).
  *
  * ```tsx
  * <Slider label="Volume" defaultValue={40} />
@@ -135,6 +135,7 @@ export function Slider({
   label,
   className,
   style,
+  hidden,
   children,
   ref,
   onChange,
@@ -174,6 +175,7 @@ export function Slider({
     <div
       className={labelled ? 'mk-slider' : (outer ?? 'mk-slider')}
       style={{ ...(labelled ? undefined : style), '--_v2': toFraction(current, min, max) } as CSSProperties}
+      hidden={labelled ? undefined : hidden}
       data-size={size}
       data-orientation={orientation}
       data-variant={centered ? 'centered' : 'standard'}
@@ -222,7 +224,7 @@ export function Slider({
   // el input invisible (inset: 0) y correría el centro de la pista y el handle.
   return (
     <SliderContext value={{ inputId }}>
-      <div className={outer ?? 'mk-slider-field'} style={style} data-orientation={orientation}>
+      <div className={outer ?? 'mk-slider-field'} style={style} hidden={hidden} data-orientation={orientation}>
         {children}
         {control}
       </div>

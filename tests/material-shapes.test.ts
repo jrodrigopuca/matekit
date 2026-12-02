@@ -150,7 +150,7 @@ describe('Datos de las formas', () => {
 
   test('la máscara CSS de cada forma está en la hoja opcional shapes.css, no en styles.css', () => {
     const css = read('src', 'shapes.css')
-    assert.ok(css.includes('@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;'), 'orden de capas')
+    assert.ok(css.includes('@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, matekit.hidden;'), 'orden de capas')
     for (const sheet of ['styles.css', 'styles-no-fonts.css']) {
       assert.doesNotMatch(read('src', sheet), /@import[^;]*(shapes\.css|shape-masks)/, sheet)
     }

@@ -380,7 +380,7 @@ createRoot(document.getElementById('root')).render(createElement(Button, null, '
     for (const m of css.matchAll(/@layer\s+([^{;]+)[{;]/g)) {
       for (const name of m[1]!.split(',').map((n) => n.trim())) if (!layerOrder.includes(name)) layerOrder.push(name)
     }
-    const expectedLayers = ['matekit.tokens', 'matekit.palettes', 'matekit.atoms', 'matekit.components']
+    const expectedLayers = ['matekit.tokens', 'matekit.palettes', 'matekit.atoms', 'matekit.components', 'matekit.hidden']
     check(
       JSON.stringify(layerOrder) === JSON.stringify(expectedLayers),
       `Orden de las capas en el CSS de la app: ${layerOrder.join(', ')}; esperado ${expectedLayers.join(', ')}`,

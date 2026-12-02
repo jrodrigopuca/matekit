@@ -315,9 +315,10 @@ export function ThemingPage() {
         <div className="site-prose">
           <p>
             All of matekit’s CSS lives in cascade layers, in this order: <code>matekit.tokens</code>,{' '}
-            <code>matekit.palettes</code>, <code>matekit.atoms</code>, <code>matekit.components</code>. A style of yours outside
-            any <code>@layer</code> always wins over a layered one, whatever its specificity, so overriding needs no{' '}
-            <code>!important</code> and no long selectors <Adr n={5} />.
+            <code>matekit.palettes</code>, <code>matekit.atoms</code>, <code>matekit.components</code> and{' '}
+            <code>matekit.hidden</code> (one rule: the native <code>hidden</code> attribute wins over a component's{' '}
+            <code>display</code> <Adr n={50} />). A style of yours outside any <code>@layer</code> always wins over a layered
+            one, whatever its specificity, so overriding needs no <code>!important</code> and no long selectors <Adr n={5} />.
           </p>
           <p>
             Classes are prefixed <code>mk-</code> and variables <code>--mk-</code>; both are public API. If your app uses
@@ -325,7 +326,7 @@ export function ThemingPage() {
           </p>
         </div>
         <CodeLine code={'.mk-card {\n  border-radius: 8px; /* unlayered: wins over matekit.components */\n}'} label="Copy: override a class" />
-        <CodeLine code={'@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, app;'} label="Copy: layer order" />
+        <CodeLine code={'@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, matekit.hidden, app;'} label="Copy: layer order" />
       </Section>
     </GuidePage>
   )

@@ -39,9 +39,7 @@
     border-inline-start: 1px solid var(--md-sys-color-outline-variant);
     background-color: var(--md-sys-color-surface);
   }
-  .mk-side-sheet-standard[hidden] {
-    display: none;
-  }
+  /* Cerrada (`hidden`): la regla común de src/internal/hidden.css (M28, ADR-0050). */
 
   /* --- Modal: <dialog> contra el borde final --- */
   .mk-side-sheet-modal {

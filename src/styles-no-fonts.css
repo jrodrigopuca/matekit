@@ -4,9 +4,10 @@
    El orden de las capas permite que cualquier estilo propio (fuera de @layer) gane.
    Las paletas opcionales (src/tokens/palettes/*.css, ADR-0008) se importan aparte y van en
    matekit.palettes, después de los tokens base. Las máscaras de las formas decorativas
-   (src/shapes.css, ADR-0011) también son una hoja opcional. */
+   (src/shapes.css, ADR-0011) también son una hoja opcional. matekit.hidden, la última, solo hace valer el
+   atributo `hidden` sobre el `display` de los componentes (src/internal/hidden.css, ADR-0050). */
 
-@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;
+@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, matekit.hidden;
 
 @import './tokens/index.css' layer(matekit.tokens);
 @import './atoms/Icon/icon.css';
@@ -20,6 +21,8 @@
 @import './atoms/VisuallyHidden/visually-hidden.css';
 /* Latido de actividad de los indicadores indeterminados con movimiento reducido. */
 @import './internal/activity-pulse.css';
+/* El atributo hidden sobre el display de cualquier parte (capa matekit.hidden, M28). */
+@import './internal/hidden.css';
 /* Etiqueta de grupo, base común de MenuGroupLabel y SelectGroupLabel (antes de menu.css y select.css). */
 @import './internal/group-label.css';
 @import './molecules/Button/button.css';

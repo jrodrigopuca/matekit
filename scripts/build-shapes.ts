@@ -153,7 +153,7 @@ const dataUrl = (d: string) =>
 
 // Declara el orden de capas completo, como las paletas: así se puede importar antes o después de
 // styles.css sin cambiar a qué capa pertenece.
-const LAYER_ORDER = '@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;'
+const LAYER_ORDER = '@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, matekit.hidden;'
 const css = `/* Generado por scripts/build-shapes.ts. No editar a mano.
    Fuente: ${SOURCE}
    Hoja opcional de las formas decorativas (ADR-0011): importarla, además de styles.css, para

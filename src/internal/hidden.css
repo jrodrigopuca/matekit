@@ -1,0 +1,17 @@
+/* El atributo nativo `hidden` en todos los componentes (M28, ADR-0050).
+
+   El `[hidden] { display: none }` de la hoja del navegador pierde contra cualquier `display` de autor,
+   también dentro de `@layer` (docs/motores.md § CSS nuevo), y casi todos los componentes fijan `display` en
+   su raíz: un `hidden` que llegaba con las props nativas no ocultaba nada. Esta capa, la última de matekit
+   (styles-no-fonts.css), gana a todas las anteriores sin importar la especificidad, así que una sola regla
+   vale para cualquier elemento con una clase `mk-` (raíz o parte); el CSS de la app sin capa le sigue
+   ganando, como al del navegador.
+
+   `hidden="until-found"` queda afuera: el navegador lo oculta con `content-visibility` y no con
+   `display: none`, que impediría que la búsqueda en la página lo encuentre (TabPanel `findable`). */
+
+@layer matekit.hidden {
+  :where([class^='mk-'], [class*=' mk-'])[hidden]:not([hidden='until-found' i]) {
+    display: none;
+  }
+}

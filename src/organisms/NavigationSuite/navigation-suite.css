@@ -188,12 +188,9 @@
   .mk-navigation-suite[data-layout='none'] {
     display: none;
   }
-  /* El atributo nativo `hidden` oculta igual que layout="none", con cualquier layout: sin esta regla,
-     el display: flex de la base (0,1,0) le gana al [hidden] { display: none } del navegador (que está
-     en la hoja del agente de usuario, fuera de las capas). */
-  .mk-navigation-suite[hidden] {
-    display: none;
-  }
+  /* El atributo nativo `hidden` oculta igual que layout="none", con cualquier layout: lo hace la regla
+     común de src/internal/hidden.css (capa matekit.hidden, M28, ADR-0050), que le gana al display: flex de
+     la base; el [hidden] del navegador perdería. */
   @media (width < 37.5rem), (height < 30rem) {
     .mk-navigation-suite[data-layout='auto'][data-compact-layout='none'] {
       display: none;

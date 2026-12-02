@@ -28,7 +28,7 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
  * keyboard (Space) and with screen readers with no extra code.
  *
  * The input's props (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,
- * `required`…) are passed through. `className` and `style` go to the container (`<label>`).
+ * `required`…) are passed through. `className`, `style` and `hidden` go to the container (`<label>`).
  *
  * ```tsx
  * <Checkbox defaultChecked>Remember me</Checkbox>
@@ -43,6 +43,7 @@ export function Checkbox({
   error: errorProp,
   className,
   style,
+  hidden,
   ref,
   ...inputProps
 }: CheckboxProps) {
@@ -69,6 +70,7 @@ export function Checkbox({
     <label
       className={className ? `mk-checkbox ${className}` : 'mk-checkbox'}
       style={style}
+      hidden={hidden}
       data-error={error || undefined}
     >
       <span className="mk-checkbox-control">

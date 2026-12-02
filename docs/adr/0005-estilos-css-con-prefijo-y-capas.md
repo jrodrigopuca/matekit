@@ -24,3 +24,6 @@
   se use uno solo.
 - Revisit if: el CSS total pesa lo suficiente como para notarse en la carga (por ejemplo,
   más de 50 kB comprimido); entonces evaluar hojas por componente.
+- Actualización (2026-12-02, M28 del plan, [ADR-0050](0050-atributo-hidden-en-todos-los-componentes-con-una-capa-final.md)):
+  el orden de las capas suma una al final, `matekit.hidden`, con una sola regla (el atributo `hidden` le gana al
+  `display` de cualquier parte con clase `mk-`, salvo `hidden="until-found"`). El CSS de la app sin capa sigue ganando.

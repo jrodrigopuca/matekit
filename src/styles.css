@@ -5,7 +5,7 @@
    El orden de las capas permite que cualquier estilo propio (fuera de @layer) gane; un @font-face
    propio de la app con el mismo nombre también le gana al de matekit, que va en matekit.tokens. */
 
-@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;
+@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, matekit.hidden;
 
 @import './fonts.css' layer(matekit.tokens);
 @import './styles-no-fonts.css';

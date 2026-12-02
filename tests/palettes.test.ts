@@ -151,7 +151,7 @@ test('el texto sobre las superficies cumple 4,5:1 y el contorno 3:1 en todos los
 
 test('las paletas van en la capa matekit.palettes con el mismo orden de capas que styles.css', () => {
   const order = read('src', 'styles.css').match(/@layer [^;{]+;/)?.[0]
-  assert.equal(order, '@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components;')
+  assert.equal(order, '@layer matekit.tokens, matekit.palettes, matekit.atoms, matekit.components, matekit.hidden;')
   for (const name of Object.keys(config.palettes)) {
     const text = strip(read('src', 'tokens', 'palettes', `${name}.css`))
     assert.ok(text.includes(order), `${name}: orden de capas`)
