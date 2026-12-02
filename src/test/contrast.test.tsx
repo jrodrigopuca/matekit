@@ -7,6 +7,11 @@ import type { ReactNode } from 'react'
 import { describe, expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import {
+  Carousel,
+  CarouselItem,
+  CarouselItemText,
+  CarouselNext,
+  CarouselPrevious,
   AssistChip,
   ChipAvatar,
   FilterChip,
@@ -490,6 +495,26 @@ for (const scheme of SCHEMES) {
         const ring = cs(q(c, `.${v} .mk-focus-ring`)).outlineColor
         expect(contrastRatio(ring, effectiveBackground(q(c, 'main'))), `${v} anillo`).toBeGreaterThanOrEqual(NON_TEXT)
       }
+    })
+
+    // Carousel: el texto del ítem (On Surface) a 4,5:1 sobre Surface Container High, y el anillo de
+    // foco de la acción del ítem (Secondary, por dentro de la superficie) a 3:1 sobre ella.
+    test('Carousel: texto del ítem y anillo de foco sobre la superficie del ítem', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <div style={{ inlineSize: 412 }}>
+            <Carousel label="Destacados">
+              <CarouselItem><a href="#c1"><CarouselItemText>Primero</CarouselItemText></a></CarouselItem>
+              <CarouselItem><a href="#c2"><CarouselItemText>Segundo</CarouselItemText></a></CarouselItem>
+            </Carousel>
+          </div>
+        </Themed>,
+      )
+      expect(textContrast(q(c, '.mk-carousel-item-text'))).toBeGreaterThanOrEqual(TEXT)
+      const link = q(c, '.mk-carousel-item a')
+      ;(link.focus as (o: object) => void)({ focusVisible: true })
+      const ring = cs(link).outlineColor
+      expect(contrastRatio(ring, effectiveBackground(q(c, '.mk-carousel-item-surface')))).toBeGreaterThanOrEqual(NON_TEXT)
     })
 
     // List: el texto (overline, principal, apoyo y final) a 4,5:1, y los iconos de inicio y final,

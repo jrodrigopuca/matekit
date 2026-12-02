@@ -1,0 +1,159 @@
+/* Carousel (ADR-0051): fila que se desplaza con scroll snapping de CSS y, en multi-browse, la máscara
+   y el corrimiento de cada ítem que anima la parte cliente (CarouselScroll) sobre un ScrollTimeline.
+   Medidas del kit (docs/research/05-medidas.md § Carousel): ítem de radio 28 y Surface Container
+   High, 205 de alto en el teléfono, relleno 8 arriba y abajo y 16 a los lados, separación 8;
+   uncontained con relleno solo al inicio. */
+
+/* Lo que la parte cliente anima en cada superficie: registradas para que se interpolen. La primera es
+   pública (de 0, el ítem más chico, a 1, el grande); sin JavaScript vale 1 y el texto se ve. */
+@property --mk-carousel-item-focus {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --_carousel-mask-start {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer matekit.components {
+  .mk-carousel {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .mk-carousel-track {
+    display: flex;
+    gap: var(--md-sys-space-100);
+    padding: var(--md-sys-space-100) var(--md-sys-space-200);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--md-sys-space-200);
+    scrollbar-width: none;
+    outline: none;
+  }
+
+  .mk-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Sin acciones en los ítems, la fila es la parada de Tab: anillo de foco por dentro. */
+  .mk-carousel-track:focus-visible {
+    outline: var(--md-sys-state-focus-indicator-thickness) solid var(--md-sys-color-secondary);
+    outline-offset: calc(-1 * var(--md-sys-state-focus-indicator-thickness));
+  }
+
+  /* Multi-browse: lo que se ve termina en el borde del relleno, como el kit (16 libres a cada lado). Los
+     keylines se calculan sobre el ancho sin el relleno, y sus anclas (10 px, adonde se achica el ítem
+     que sale) caen en el relleno: sin este recorte se verían como una franja junto al borde. */
+  .mk-carousel[data-layout='multi-browse'] > .mk-carousel-track {
+    clip-path: inset(0 var(--md-sys-space-200));
+  }
+
+  .mk-carousel[data-layout='uncontained'] > .mk-carousel-track {
+    padding-inline-end: 0;
+    scroll-snap-type: none;
+  }
+
+  /* Mientras se arrastra con el mouse: sin ajuste (lo devuelve la parte cliente al llegar) ni
+     selección de texto. */
+  .mk-carousel[data-dragging] > .mk-carousel-track {
+    scroll-snap-type: none;
+    user-select: none;
+    cursor: grabbing;
+  }
+
+  /* El ítem es quieto (su caja es el lugar de ajuste); lo que se recorta y se corre es la superficie.
+     Sin JavaScript, del ancho pedido (como uncontained); con las máscaras, del ancho del grande. */
+  .mk-carousel-item {
+    position: relative;
+    flex: none;
+    inline-size: var(--_item-size, min(var(--_preferred-size), 100%));
+    block-size: var(--mk-carousel-item-height, 205px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .mk-carousel-item-surface {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .mk-carousel-item-surface > :is(img, video, picture, svg),
+  .mk-carousel-item-surface > :is(a, button):not([class^='mk-'], [class*=' mk-']) > :is(img, video, picture, svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* La acción que cubre el ítem: todo el ancho y el alto, sin el aspecto del navegador; el foco va por
+     dentro de la superficie (afuera lo cortaría la máscara). */
+  .mk-carousel-item-surface > :is(a, button):not([class^='mk-'], [class*=' mk-']) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+
+  .mk-carousel-item-surface :focus-visible {
+    outline: var(--md-sys-state-focus-indicator-thickness) solid var(--md-sys-color-secondary);
+    outline-offset: calc(-1 * var(--md-sys-state-focus-indicator-thickness));
+  }
+
+  /* Texto que se pega al borde visible de inicio y se desvanece al achicarse el ítem (el patrón de
+     MDC). Solo se ve en el ítem grande (M35): ya en el mediano (focus 0,64 a 380) es transparente, así
+     en reposo el texto está entero o no está (un texto a medio desvanecer no cumpliría 4,5:1). */
+  .mk-carousel-item-text {
+    position: absolute;
+    inset-block-end: var(--md-sys-space-200);
+    inset-inline-start: calc(var(--_carousel-mask-start) + var(--md-sys-space-200));
+    max-inline-size: calc(100% - 2 * var(--_carousel-mask-start) - 2 * var(--md-sys-space-200));
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: calc((var(--mk-carousel-item-focus) - 0.8) * 5);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-title-medium-font);
+    font-size: var(--md-sys-typescale-title-medium-size);
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+    font-weight: var(--md-sys-typescale-title-medium-weight);
+    pointer-events: none;
+  }
+
+  /* La flecha apunta al inicio o al final de la fila: en RTL se espeja. */
+  .mk-carousel-button:dir(rtl) > .mk-icon {
+    scale: -1 1;
+  }
+
+  @media (forced-colors: active) {
+    /* El fondo se pierde: un borde CanvasText dibuja cada ítem (la máscara lo recorta a los lados de
+       un ítem achicado: queda arriba y abajo). */
+    .mk-carousel-item-surface {
+      border: 1px solid CanvasText;
+    }
+
+    .mk-carousel-item-surface :focus-visible,
+    .mk-carousel-track:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

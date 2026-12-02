@@ -43,6 +43,7 @@ export const MATEKIT_WARNING_CODES = [
   'MK_MENU_ITEM_OUTSIDE_GROUP',
   'MK_TIME_VALUE_INVALID',
   'MK_PART_MISPLACED',
+  'MK_REGION_UNNAMED',
 ] as const
 
 /** Code of a `MatekitError`: stable, to tell the error apart with `error.code`. */

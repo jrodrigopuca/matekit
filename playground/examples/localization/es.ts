@@ -8,6 +8,13 @@ const plural = new Intl.PluralRules('es')
 
 export const es: MatekitStrings = {
   bottomSheet: { expandLabel: 'Expandir', collapseLabel: 'Contraer', closeLabel: 'Cerrar' },
+  carousel: {
+    roleDescription: 'carrusel',
+    itemRoleDescription: 'diapositiva',
+    formatItemLabel: (position, count) => `${position} de ${count}`,
+    previousLabel: 'Elemento anterior',
+    nextLabel: 'Elemento siguiente',
+  },
   dialog: { closeLabel: 'Cerrar' },
   fabMenu: { label: 'Más acciones' },
   inputChip: { removeLabel: 'Quitar' },

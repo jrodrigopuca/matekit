@@ -5,6 +5,11 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { commands, page, server, userEvent } from 'vitest/browser'
 import {
+  Carousel,
+  CarouselItem,
+  CarouselItemText,
+  CarouselNext,
+  CarouselPrevious,
   AssistChip,
   ChipAvatar,
   ChipGroup,
@@ -1602,6 +1607,26 @@ describe('Tabs', () => {
     expect(style(q(c, '.on .mk-tab-indicator')).backgroundColor).toBe(systemColor('Highlight'))
     expect(style(q(c, '.on .mk-tab-label')).color).toBe(systemColor('Highlight'))
     if (autoForced) expect(style(q(c, '.off .mk-tab-label')).color).toBe(systemColor('LinkText'))
+  })
+})
+
+describe('Carousel', () => {
+  test('cada ítem tiene un borde CanvasText (el fondo se pierde) y el foco de la acción es Highlight', async () => {
+    const c = await render(
+      <div style={{ inlineSize: 412 }}>
+        <Carousel label="Destacados">
+          <CarouselItem><a href="#f1">Uno</a></CarouselItem>
+          <CarouselItem><a href="#f2">Dos</a></CarouselItem>
+        </Carousel>
+      </div>,
+    )
+    const surface = q(c, '.mk-carousel-item-surface')
+    expect(style(surface).borderTopStyle).toBe('solid')
+    expect(style(surface).borderTopWidth).toBe('1px')
+    expect(style(surface).borderTopColor).toBe(systemColor('CanvasText'))
+    const link = q(c, '.mk-carousel-item a')
+    ;(link.focus as (o: object) => void)({ focusVisible: true })
+    expect(style(link).outlineColor).toBe(systemColor('Highlight'))
   })
 })
 

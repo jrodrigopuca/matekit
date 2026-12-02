@@ -342,3 +342,13 @@ export {
   type FabMenuTriggerProps,
   type FabMenuColor,
 } from './FabMenu/FabMenu.tsx'
+export {
+  Carousel,
+  CarouselItem,
+  CarouselItemText,
+  type CarouselItemProps,
+  type CarouselItemTextProps,
+  type CarouselLayout,
+  type CarouselProps,
+} from './Carousel/Carousel.tsx'
+export { CarouselNext, CarouselPrevious, type CarouselButtonProps } from './Carousel/CarouselButtons.tsx'

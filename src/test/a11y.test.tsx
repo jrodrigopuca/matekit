@@ -5,6 +5,11 @@ import type { ReactNode } from 'react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { page, server, userEvent } from 'vitest/browser'
 import {
+  Carousel,
+  CarouselItem,
+  CarouselItemText,
+  CarouselNext,
+  CarouselPrevious,
   AssistChip,
   ChipAvatar,
   ChipGroup,
@@ -792,6 +797,31 @@ const GALLERIES: Record<string, ReactNode> = {
   // TopAppBar: small con inicio, subtítulo y acciones; centrado; medium y large con subtítulo
   // (sus copias para la barra colapsada están ocultas para la accesibilidad); small con imagen.
   // Dentro de <main> no son regiones banner (la galería renderiza varias).
+  Carousel: (
+    <>
+      <div style={{ inlineSize: 412 }}>
+        <Carousel aria-labelledby="car-t">
+          <div>
+            <h2 id="car-t">Destacados</h2>
+            <CarouselPrevious />
+            <CarouselNext />
+          </div>
+          {[1, 2, 3, 4].map((i) => (
+            <CarouselItem key={i} aria-label={`Nota ${i}`}>
+              <a href={`#nota-${i}`}><CarouselItemText>{`Nota ${i}`}</CarouselItemText></a>
+            </CarouselItem>
+          ))}
+        </Carousel>
+      </div>
+      <div style={{ inlineSize: 412 }}>
+        <Carousel label="Recientes" layout="uncontained">
+          {[1, 2, 3].map((i) => (
+            <CarouselItem key={i}><CarouselItemText>{`Foto ${i}`}</CarouselItemText></CarouselItem>
+          ))}
+        </Carousel>
+      </div>
+    </>
+  ),
   TopAppBar: (
     <>
       {(['sm', 'md', 'lg'] as const).map((size) => (

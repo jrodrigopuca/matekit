@@ -555,13 +555,17 @@ queue.show({ message: 'Saved', duration: 'short' })
 ## MK_PART_MISPLACED
 
 - **Kind:** warning (development only, once per mounted part).
-- **Components:** `DialogSupporting`.
-- **Details:** `container`, the part it belongs in (`DialogContent`).
+- **Components:** `DialogSupporting`, `CarouselItem`.
+- **Details:** `container`, the part it belongs in (`DialogContent`, `Carousel`); for `CarouselItem`, also `count`.
 - **Cause:** the part is inside its component, so it works (no `MK_PART_OUTSIDE_PARENT`), but not inside the part that
   lays it out. `DialogSupporting` written directly in the `Dialog`, next to `DialogHeadline`, gets none of the 24 px
   side margins of `DialogContent`: the text touches the dialog's edges, and it does not scroll with the content. It is
   an easy slip because `DialogHeadline` does go directly in the `Dialog`.
 - **Fix:** move it into `DialogContent` (first, before a list or a form). It stays the dialog's description either way.
+- **`CarouselItem`:** the carousel sorts its children while rendering, so a `CarouselItem` rendered by one of your
+  components (`<FeaturedItem>` that returns a `CarouselItem`) is not recognized: it lands before the row, does not
+  scroll or snap, and gets no "n of N" name. Fix: pass the `CarouselItem` elements as direct children of `Carousel` (an
+  array from `map` or a fragment is fine) and put your component inside each one.
 - **Limit:** the check runs on the DOM after rendering, so it also sees what your own components render: any
   `DialogContent` ancestor counts, at any depth (inside a `<form>`, for example).
 - **Related:** [ADR-0035](adr/0035-dialog-descripcion-solo-a-pedido-y-avisos-de-nombre-accesible.md) and the JSDoc of
@@ -582,3 +586,18 @@ queue.show({ message: 'Saved', duration: 'short' })
   </DialogContent>
 </Dialog>
 ```
+
+## MK_REGION_UNNAMED
+
+- **Kind:** warning (development only, once per mounted component).
+- **Components:** `Carousel`.
+- **Cause:** the carousel has no accessible name: no `label`, no `aria-label`, and no `aria-labelledby` pointing at an
+  element with text. It is a region (`<section>` with `aria-roledescription="carousel"`), and an unnamed region is
+  announced as just "carousel", with nothing to tell two carousels apart; without a name, a `<section>` is not even a
+  region for assistive technology.
+- **Fix:** pass `aria-labelledby` with the id of the visible heading of the carousel (`<h2 id="featured">Featured</h2>`
+  inside or next to it), or `label="Featured"`. Leave the word "carousel" out of the name: screen readers already say it.
+- **Limit:** the check runs on the DOM after rendering, so a heading rendered later by your own effect may warn once.
+- **Related:** [ADR-0051](adr/0051-carousel-mascaras-por-keylines-sobre-una-linea-de-tiempo-de-desplazamiento-snapping-de-css-y-parte-cliente-aislada.md)
+  and the APG Carousel pattern.
+

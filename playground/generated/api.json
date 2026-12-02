@@ -8568,6 +8568,336 @@
         ]
       },
       "cssVariables": []
+    },
+    "Carousel": {
+      "name": "Carousel",
+      "summary": "Material 3 carousel: a horizontal row of visual items that scrolls and snaps, where the items shrink and grow as they move through the row (the multi-browse layout, Compose's keylines).",
+      "description": "Material 3 carousel: a horizontal row of visual items that scrolls and snaps, where the items\nshrink and grow as they move through the row (the multi-browse layout, Compose's keylines). All\nitems stay in the accessibility tree, also the clipped ones.\n\nPut `CarouselItem`s as direct children (an array or a fragment is fine); any other child, such as a\nheading row with `CarouselPrevious` and `CarouselNext`, is placed before the row. Each item should\nhold at most one action (a link or a button covering it): the carousel is a single Tab stop, and\nthe arrow keys, Home and End move between items.\n\nThe server HTML shows the row with every item at `itemSize` (the `uncontained` look); the client\npart measures and applies the masks before the first client paint. Browsers without scroll-driven\nanimations (`ScrollTimeline`) keep that look.\n\n```tsx\n<Carousel aria-labelledby=\"featured\">\n  <Group>\n    <h2 id=\"featured\">Featured</h2>\n    <CarouselPrevious />\n    <CarouselNext />\n  </Group>\n  {articles.map((a) => (\n    <CarouselItem key={a.slug} aria-label={a.title}>\n      <a href={a.href}><img src={a.cover} alt=\"\" /><CarouselItemText>{a.title}</CarouselItemText></a>\n    </CarouselItem>\n  ))}\n</Carousel>\n```\n\nCustomization with CSS variables: `--mk-carousel-item-height` (defaults to `205px`, the kit's\nphone height). Published on each item surface (read it, don't set it):\n`--mk-carousel-item-focus`, from `0` (smallest) to `1` (large), to fade or move your own content\nas the item shrinks.",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/Carousel/Carousel.tsx",
+      "element": null,
+      "props": [
+        {
+          "name": "layout",
+          "type": "CarouselLayout",
+          "required": false,
+          "description": "Layout.",
+          "default": "multi-browse",
+          "values": [
+            "'multi-browse'",
+            "'uncontained'"
+          ],
+          "alias": "CarouselLayout"
+        },
+        {
+          "name": "itemSize",
+          "type": "number",
+          "required": false,
+          "description": "Width in px that the large item aims for. In `multi-browse` the carousel picks the arrangement\nof large, medium and small items closest to it for the available width, so the final size may\ndiffer; in `uncontained` it is the width of every item (capped at the carousel's width).",
+          "default": "`186` in `multi-browse` and `154` in `uncontained`"
+        },
+        {
+          "name": "minSmallItemSize",
+          "type": "number",
+          "required": false,
+          "description": "Minimum width in px of the small items (`multi-browse`).",
+          "default": "40"
+        },
+        {
+          "name": "maxSmallItemSize",
+          "type": "number",
+          "required": false,
+          "description": "Maximum width in px of the small items (`multi-browse`).",
+          "default": "56"
+        },
+        {
+          "name": "roleDescription",
+          "type": "string",
+          "required": false,
+          "description": "What screen readers call the carousel (`aria-roledescription`).",
+          "default": "\"carousel\""
+        },
+        {
+          "name": "itemRoleDescription",
+          "type": "string",
+          "required": false,
+          "description": "What screen readers call each item (`aria-roledescription`).",
+          "default": "\"slide\""
+        },
+        {
+          "name": "formatItemLabel",
+          "type": "(position: number, count: number) => string",
+          "required": false,
+          "description": "Name of an item that brings no `aria-label` or `aria-labelledby`, from its position (from 1)\nand the item count.",
+          "default": "`` (position, count) => `${position} of ${count}` ``"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLElement>",
+          "required": false,
+          "description": "Ref to the `<section>`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name as text (becomes `aria-label`)."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "inherits": {
+        "element": null,
+        "attributes": "HTMLAttributes",
+        "omit": [
+          "aria-roledescription"
+        ]
+      },
+      "cssVariables": [
+        {
+          "name": "--mk-carousel-item-height",
+          "description": "`--mk-carousel-item-height` (defaults to `205px`, the kit's phone height)."
+        },
+        {
+          "name": "--mk-carousel-item-focus",
+          "description": "Published on each item surface (read it, don't set it): `--mk-carousel-item-focus`, from `0` (smallest) to `1` (large), to fade or move your own content as the item shrinks."
+        }
+      ]
+    },
+    "CarouselItem": {
+      "name": "CarouselItem",
+      "summary": "A carousel item: a `group` that screen readers call \"slide\", named by its `aria-label` or `aria-labelledby`, or by its position (\"3 of 8\") when it has neither.",
+      "description": "A carousel item: a `group` that screen readers call \"slide\", named by its `aria-label` or\n`aria-labelledby`, or by its position (\"3 of 8\") when it has neither. Its content fills a surface\nwith the kit's corner radius (28) and Surface Container High background, which the carousel\nclips from both sides as the item shrinks: an `<img>` (or `<video>`, `<picture>`, `<svg>`) as the\ndirect child covers it with `object-fit: cover`, like Compose's `ContentScale.Crop`.\n\nIf it is a link or a button, write one action that covers the item (a full-size `<a>` or\n`<button>`); other text goes in `CarouselItemText`.",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/Carousel/Carousel.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the item's element (the `group`)."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "CarouselItemText": {
+      "name": "CarouselItemText",
+      "summary": "Text on a carousel item (a title or a label): it stays pinned to the visible start edge of the item and fades out as the item shrinks, like Material's carousels.",
+      "description": "Text on a carousel item (a title or a label): it stays pinned to the visible start edge of the\nitem and fades out as the item shrinks, like Material's carousels. Only visually: screen readers\nread it at any size. Over an image, make sure it stays legible (a scrim or a gradient in the\nimage); the default color is On Surface over the item's background.",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/Carousel/Carousel.tsx",
+      "element": "span",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLSpanElement>",
+          "required": false,
+          "description": "Ref to the `<span>`."
+        }
+      ],
+      "inherits": {
+        "element": "span",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "CarouselNext": {
+      "name": "CarouselNext",
+      "summary": "Scrolls the carousel it is in forward by one item.",
+      "description": "Scrolls the carousel it is in forward by one item. At the end of the row it stays focusable with\n`aria-disabled`. See `CarouselPrevious`.",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Carousel/CarouselButtons.tsx",
+      "element": "button",
+      "props": [
+        {
+          "name": "variant",
+          "type": "IconButtonVariant",
+          "required": false,
+          "description": "Color style.",
+          "default": "`standard` (no container)",
+          "values": [
+            "'standard'",
+            "'filled'",
+            "'tonal'",
+            "'outlined'"
+          ],
+          "alias": "IconButtonVariant"
+        },
+        {
+          "name": "size",
+          "type": "IconButtonSize",
+          "required": false,
+          "description": "Material 3 Expressive size: 32, 40, 56, 96 or 136 px tall.",
+          "default": "sm",
+          "values": [
+            "'xs'",
+            "'sm'",
+            "'md'",
+            "'lg'",
+            "'xl'"
+          ],
+          "alias": "IconButtonSize"
+        },
+        {
+          "name": "width",
+          "type": "IconButtonWidth",
+          "required": false,
+          "description": "Container width: narrower, equal to the height, or wider.",
+          "default": "`default` (equal to the height)",
+          "values": [
+            "'narrow'",
+            "'default'",
+            "'wide'"
+          ],
+          "alias": "IconButtonWidth"
+        },
+        {
+          "name": "shape",
+          "type": "IconButtonShape",
+          "required": false,
+          "description": "Resting shape. When pressed it becomes squarer; when a toggle is selected, round becomes\nsquare and square becomes round.",
+          "default": "round",
+          "values": [
+            "'round'",
+            "'square'"
+          ],
+          "alias": "IconButtonShape"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false,
+          "description": "Ref to the `<button>`."
+        }
+      ],
+      "inherits": {
+        "element": "button",
+        "attributes": "ButtonHTMLAttributes",
+        "omit": [
+          "children",
+          "aria-label",
+          "selected",
+          "disabled",
+          "aria-disabled"
+        ]
+      },
+      "cssVariables": []
+    },
+    "CarouselPrevious": {
+      "name": "CarouselPrevious",
+      "summary": "Scrolls the carousel it is in back by one item.",
+      "description": "Scrolls the carousel it is in back by one item. Put it anywhere inside the `Carousel` (usually in\na heading row with `CarouselNext`). At the start of the row it stays focusable with\n`aria-disabled`, so focus is not lost; the arrow points to the start in right-to-left too.",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/Carousel/CarouselButtons.tsx",
+      "element": "button",
+      "props": [
+        {
+          "name": "variant",
+          "type": "IconButtonVariant",
+          "required": false,
+          "description": "Color style.",
+          "default": "`standard` (no container)",
+          "values": [
+            "'standard'",
+            "'filled'",
+            "'tonal'",
+            "'outlined'"
+          ],
+          "alias": "IconButtonVariant"
+        },
+        {
+          "name": "size",
+          "type": "IconButtonSize",
+          "required": false,
+          "description": "Material 3 Expressive size: 32, 40, 56, 96 or 136 px tall.",
+          "default": "sm",
+          "values": [
+            "'xs'",
+            "'sm'",
+            "'md'",
+            "'lg'",
+            "'xl'"
+          ],
+          "alias": "IconButtonSize"
+        },
+        {
+          "name": "width",
+          "type": "IconButtonWidth",
+          "required": false,
+          "description": "Container width: narrower, equal to the height, or wider.",
+          "default": "`default` (equal to the height)",
+          "values": [
+            "'narrow'",
+            "'default'",
+            "'wide'"
+          ],
+          "alias": "IconButtonWidth"
+        },
+        {
+          "name": "shape",
+          "type": "IconButtonShape",
+          "required": false,
+          "description": "Resting shape. When pressed it becomes squarer; when a toggle is selected, round becomes\nsquare and square becomes round.",
+          "default": "round",
+          "values": [
+            "'round'",
+            "'square'"
+          ],
+          "alias": "IconButtonShape"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false,
+          "description": "Ref to the `<button>`."
+        }
+      ],
+      "inherits": {
+        "element": "button",
+        "attributes": "ButtonHTMLAttributes",
+        "omit": [
+          "children",
+          "aria-label",
+          "selected",
+          "disabled",
+          "aria-disabled"
+        ]
+      },
+      "cssVariables": []
     }
   },
   "adrs": {
