@@ -69,6 +69,44 @@ const LANDMARKS_RECIPE = `const main = (name: ListDetailPaneName) =>
   >…</Pane>
 </PaneScaffold>`
 
+// M42 (hallado por mk-mail): llegar al panel de apoyo en un teléfono, con una URL por panel.
+const SUPPORTING_RECIPE = `// /groups/<id>/ and /groups/<id>/about/ render the same screen,
+// each with its pane (two routes, or one route that reads the path).
+function GroupScreen({ id, pane }: { id: string; pane: SupportingPaneName }) {
+  const main = (name: SupportingPaneName) => (pane === name ? 'main' : undefined)
+  return (
+    <PaneScaffold variant="supporting" pane={pane}>
+      <Pane name="main" render={<section aria-labelledby="group" />} role={main('main')}>
+        <TopAppBar>
+          <TopAppBarTitle id="group">Mate lovers</TopAppBarTitle>
+          <TopAppBarActions className="to-details">
+            <IconButton label="Group details" render={<Link href={\`/groups/\${id}/about/\`} />}>
+              <InfoIcon />
+            </IconButton>
+          </TopAppBarActions>
+        </TopAppBar>
+        …
+      </Pane>
+      <Pane name="supporting" render={<section aria-labelledby="about" />} role={main('supporting')}>
+        <TopAppBar>
+          <TopAppBarLeading className="to-main">
+            <IconButton label="Back to Mate lovers" render={<Link href={\`/groups/\${id}/\`} />}>
+              <ArrowBackIcon />
+            </IconButton>
+          </TopAppBarLeading>
+          <TopAppBarTitle id="about" level={2}>About this group</TopAppBarTitle>
+        </TopAppBar>
+        …
+      </Pane>
+    </PaneScaffold>
+  )
+}
+
+/* From 840 px both panes show: the buttons that move between them go. */
+@container mk-pane-scaffold (width >= 52.5rem) {
+  .to-details, .to-main { display: none; }
+}`
+
 /** Cuántos paneles muestra un scaffold de este ancho (los cortes de pane-scaffold.css). */
 const paneCount = (width: number) => (width >= WINDOW_WIDTH.large ? 3 : width >= WINDOW_WIDTH.expanded ? 2 : 1)
 
@@ -516,6 +554,20 @@ export const paneScaffoldDoc: ComponentDoc = {
         <pre className="site-code">
           <code>{LANDMARKS_RECIPE}</code>
         </pre>
+        <p id="supporting-on-a-phone">
+          <strong>Reaching the supporting pane on a phone.</strong> Below {px(WINDOW_WIDTH.expanded)} the scaffold shows only
+          the <code>pane</code>, so the supporting content needs a way in and a way back. Give it its own URL (
+          <code>/groups/&lt;id&gt;/</code> shows the main pane, <code>/groups/&lt;id&gt;/about/</code> the supporting one):
+          a button in the main pane links to it, a back button in the supporting pane links back, the browser's back button
+          and a shared link just work, and the landmark follows <code>pane</code>. Hide both buttons with the scaffold's
+          container query when two panes show. Without a router, keep <code>pane</code> in state and push a history entry
+          when you change it (<code>history.pushState</code>, and set <code>pane</code> again on <code>popstate</code>), so
+          back still returns to the main pane. A <code>SideSheet</code> is not the way in: it is content the user opens, not
+          what the width decides (ADR-0030).
+        </p>
+        <pre className="site-code">
+          <code>{SUPPORTING_RECIPE}</code>
+        </pre>
       </>
     ),
   },
@@ -574,7 +626,16 @@ export const paneScaffoldDoc: ComponentDoc = {
           </>
         ),
       },
-      { title: 'One pane', body: 'With one pane, the app moves between panes with pane; give the detail a back button and hide it with the same container query when two panes show.' },
+      {
+        title: 'One pane',
+        body: (
+          <>
+            With one pane, the app moves between panes with <code>pane</code>; give the detail (or the supporting pane) a back
+            button and hide it with the same container query when two panes show. Back should also work with the browser's
+            button: a URL per pane, or a history entry (<a href="#pane-scaffold/supporting-on-a-phone">recipe</a>).
+          </>
+        ),
+      },
       { title: 'Safe areas', body: <>With <code>viewport-fit=cover</code>, the scaffold keeps panes inside <code>env(safe-area-inset-*)</code>, except where the NavigationSuite already takes them.</> },
     ],
   },

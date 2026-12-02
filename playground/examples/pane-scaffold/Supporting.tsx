@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { ArrowBackIcon, IconButton, InfoIcon, List, ListItem, ListItemHeadline, Pane, PaneScaffold, TopAppBar, TopAppBarActions, TopAppBarLeading, TopAppBarTitle } from '@matekit/react'
 
 // `variant="supporting"`: the main pane first and, from 840 px, the 360 px supporting one at the end.
+// Here `pane` is state; in an app, give each pane its URL so the browser's back button returns too
+// (see "Reaching the supporting pane on a phone" above).
 export default function Supporting() {
   const [pane, setPane] = useState<'main' | 'supporting'>('main')
   return (

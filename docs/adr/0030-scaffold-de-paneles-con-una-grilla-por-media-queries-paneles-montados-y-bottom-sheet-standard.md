@@ -291,3 +291,11 @@ variante densa de dos paneles en medium.
   - Revisar si: un uso real no puede saber en cada panel cuál es el actual (entonces, una ayuda del
     componente, por ejemplo una prop que ponga el rol, para 0.2.0), o aparece un uso de lista y extra
     sin detalle.
+- Actualización (2026-12-02, M42 del plan, hallado por mk-mail, para la 0.3.0): **receta para llegar al panel de apoyo
+  en un teléfono.** Por debajo de 840 el scaffold muestra solo `pane`; la página de PaneScaffold ahora muestra la forma
+  que usa mk-mail (`/groups/<id>/` y `/groups/<id>/about/`, `components/groups/GroupPanes.tsx`): una URL por panel,
+  un botón en el principal que enlaza al apoyo, un "atrás" en el apoyo que enlaza de vuelta, los dos ocultos con
+  `@container mk-pane-scaffold (width >= 52.5rem)` cuando se ven los dos paneles, y el `main` que sigue a `pane`. Sin
+  enrutador: `pane` en el estado más `history.pushState` y `popstate`, para que el atrás del navegador vuelva. El
+  `SideSheet` sigue sin ser la entrada (decisión de arriba). Solo documentación: el componente no cambia, y lo que la
+  receta usa (`pane`, los roles, la consulta de contenedor) ya tiene pruebas.
