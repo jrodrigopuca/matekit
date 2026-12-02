@@ -198,6 +198,69 @@ describe('NavigationSuiteBarFab: el FAB de la barra (M6)', () => {
   })
 })
 
+// M39 (hallado por mk-mail): el final del contenido quedaba debajo del FAB de la barra (390 × 844: el
+// último botón terminaba en 724 y el FAB empieza en 708); la app restaba a mano los 64 de la barra.
+describe('el lugar del FAB de la barra (M39)', () => {
+  const SIZES: [FabSize, number][] = [['sm', 56], ['md', 80], ['lg', 96]]
+  for (const [size, height] of SIZES) {
+    test(`--mk-navigation-suite-fab-inset: el FAB ${size} con 16 abajo y 16 arriba (${32 + height})`, async () => {
+      await viewport(400, 800)
+      await render(<App><Suite fab size={size} /></App>)
+      expect(rootLength('--mk-navigation-suite-fab-inset')).toBe(`${32 + height}px`)
+    })
+  }
+
+  const ZERO = [
+    { name: 'barra sin FAB', width: 400, layout: undefined, fab: false },
+    { name: 'rail con el FAB de la barra', width: 900, layout: undefined, fab: true },
+    { name: 'suite oculta', width: 400, layout: 'none', fab: true },
+  ] as const
+  for (const { name, width, layout, fab } of ZERO) {
+    test(`--mk-navigation-suite-fab-inset vale 0px: ${name}`, async () => {
+      await viewport(width, 800)
+      await render(<App><Suite layout={layout} fab={fab} /></App>)
+      expect(rootLength('--mk-navigation-suite-fab-inset')).toBe('0px')
+    })
+  }
+
+  function Long({ fab, layout }: { fab: boolean; layout?: NavigationSuiteLayout }) {
+    return (
+      <div style={{ position: 'fixed', inset: 0 }}>
+        <PaneScaffold variant="supporting" pane="main">
+          <Suite fab={fab} layout={layout} />
+          <Pane name="main">
+            <div style={{ blockSize: 1200 }}>Content</div>
+            <button className="last" style={{ display: 'block', marginInlineStart: 'auto' }}>Join</button>
+          </Pane>
+        </PaneScaffold>
+      </div>
+    )
+  }
+  async function scrollToEnd(c: HTMLElement) {
+    const pane = q(c, '.mk-pane')
+    pane.scrollTop = pane.scrollHeight
+    await expect.poll(() => pane.scrollTop).toBeGreaterThan(0)
+  }
+
+  test('el PaneScaffold lo reserva: desplazado al final, lo último termina 16 sobre el FAB (390 × 844)', async () => {
+    await viewport(390, 844)
+    const c = await render(<Long fab />)
+    await scrollToEnd(c)
+    expect(rect(q(c, '.bar-fab')).top - rect(q(c, '.last')).bottom).toBeCloseTo(16, 1)
+  })
+
+  test('sin el FAB de la barra (o como rail) no reserva nada más que la barra', async () => {
+    await viewport(390, 844)
+    const c = await render(<Long fab={false} />)
+    await scrollToEnd(c)
+    expect(rect(q(c, '.mk-navigation-suite')).top - rect(q(c, '.last')).bottom).toBeCloseTo(0, 1)
+    await viewport(900, 800)
+    const pane = q(c, '.mk-pane')
+    pane.scrollTop = pane.scrollHeight
+    await expect.poll(() => window.innerHeight - rect(q(c, '.last')).bottom).toBeCloseTo(0, 1)
+  })
+})
+
 describe('Snackbar por encima de la barra y su FAB (M14)', () => {
   async function open(ui: ReactNode, queue: SnackbarQueue, props: { style?: CSSProperties } = {}) {
     const c = await render(<SnackbarHost queue={queue} {...props}>{ui}</SnackbarHost>)

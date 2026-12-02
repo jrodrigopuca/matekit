@@ -111,9 +111,14 @@ export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
  *   `SnackbarHost` snackbar rises by it; an app rule can use it in `calc()` or react to the form with
  *   a style query: `@container style(--mk-navigation-suite-layout: bar) { … }`. It assumes one suite
  *   per page, at the bottom of the window.
+ * - `--mk-navigation-suite-fab-inset`: the room to leave above the bar so the end of the content is not
+ *   under the `NavigationSuiteBarFab`: the FAB plus 16 px below and above it (88 px for a 56 px FAB);
+ *   `0px` without a bar FAB, as a rail or hidden. A `PaneScaffold` adds it at the end of each pane by
+ *   itself; elsewhere, add it to the bottom padding of your scrolling content.
  * - **Hidden** (`layout="none"`, or `compactLayout="none"` in a compact window): `display: none`, so
  *   the landmark, its destinations and the bar's FAB leave the accessibility tree and the Tab order;
- *   `--mk-navigation-suite-layout` is `none` and `--mk-navigation-suite-bottom-inset` `0px`, and a
+ *   `--mk-navigation-suite-layout` is `none`, `--mk-navigation-suite-bottom-inset` and
+ *   `--mk-navigation-suite-fab-inset` `0px`, and a
  *   `PaneScaffold` lays out its panes as without a suite (they take the safe area at the bottom). It
  *   changes at once, without a transition. If focus was inside when it hides, the browser drops it on
  *   the page: move focus to the new screen's content (its heading), as on any navigation.
@@ -187,7 +192,8 @@ export interface NavigationSuiteBarFabProps extends HTMLAttributes<HTMLDivElemen
  *
  * While it is shown, `--mk-navigation-suite-bottom-inset` adds its height and the 16 px gap, so a
  * `SnackbarHost` snackbar appears above it instead of covering it, as in Compose's `Scaffold`.
- * Measured with the matekit FAB sizes (`Fab` and `ExtendedFab`, `sm` to `lg`).
+ * Measured with the matekit FAB sizes (`Fab` and `ExtendedFab`, `sm` to `lg`). The FAB's room above the
+ * bar is `--mk-navigation-suite-fab-inset`, which a `PaneScaffold` reserves at the end of its panes.
  */
 export function NavigationSuiteBarFab({ className, ...props }: NavigationSuiteBarFabProps) {
   return <div {...props} className={cx('mk-navigation-suite-bar-fab', className)} />

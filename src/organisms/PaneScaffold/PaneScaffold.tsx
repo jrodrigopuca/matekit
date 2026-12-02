@@ -110,7 +110,9 @@ export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSuppor
  * - **Scrolling:** each pane scrolls on its own; a `TopAppBar` as first child sticks and collapses
  *   inside its pane (ADR-0024).
  * - **Navigation:** a `NavigationSuite` child places itself: the rail at the start (panes stick to it)
- *   and the bar at the bottom, full width. Rail or bar is still decided by the window (ADR-0029).
+ *   and the bar at the bottom, full width. Rail or bar is still decided by the window (ADR-0029). With
+ *   a `NavigationSuiteBarFab` showing, each pane ends with room for the FAB
+ *   (`--mk-navigation-suite-fab-inset`), so scrolled to the end its content is not under the FAB.
  * - **Height:** the window's (`100dvh`); inside another layout, set it with `style` or a class.
  * - **Safe areas** (`env(safe-area-inset-*)`, with `viewport-fit=cover`): above the panes, on the sides
  *   and at the bottom (inside the pane, so it scrolls to the end), except where the `NavigationSuite`

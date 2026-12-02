@@ -287,7 +287,10 @@ export const navigationSuiteDoc: ComponentDoc = {
         <p>
           While a suite is on the page, <code>:root</code> has <code>--mk-navigation-suite-layout</code> (<code>bar</code>,{' '}
           <code>rail</code> or <code>none</code>) and <code>--mk-navigation-suite-bottom-inset</code>: use them with a style query or{' '}
-          <code>calc()</code> instead of repeating the media query. The suites on this page count too.
+          <code>calc()</code> instead of repeating the media query. The suites on this page count too.{' '}
+          <code>--mk-navigation-suite-fab-inset</code> is the room the bar's FAB needs above the bar (the FAB and 16 px below and
+          above it; <code>0px</code> without one): a PaneScaffold adds it at the end of its panes, so scrolled to the end the
+          content is not under the FAB; elsewhere, add it to your bottom padding.
         </p>
       ),
       file: ex.OnlyWithBar!,

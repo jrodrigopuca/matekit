@@ -288,6 +288,16 @@
     }
   }
   /* Sobre la barra, los paneles no tocan el borde de abajo: la zona segura es de la barra. */
+  /* El FAB de la barra (NavigationSuiteBarFab, M39, hallado por mk-mail): sin esto el final de cada panel
+     quedaba debajo del FAB. Lo que vale --mk-navigation-suite-fab-inset (navigation-suite.css): 0px como
+     rail o con la suite oculta. Solo con la suite de esta grilla: un scaffold anidado no lo suma dos
+     veces. */
+  .mk-pane-scaffold-grid {
+    --_fab-room: 0px;
+  }
+  .mk-pane-scaffold-grid:has(> .mk-navigation-suite:not([hidden]) > .mk-navigation-suite-bar-fab) {
+    --_fab-room: var(--mk-navigation-suite-fab-inset, 0px);
+  }
   .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='bar']:not([hidden])) {
     --_bottom: 0px;
   }
@@ -349,8 +359,9 @@
     min-inline-size: 0;
     min-block-size: 0;
     margin: var(--_top, 0px) 0 0;
-    /* Lo último se puede desplazar por encima de la zona segura de abajo (y del sheet asomado). */
-    padding: 0 0 calc(var(--_bottom, 0px) + var(--_sheet-peek, 0px));
+    /* Lo último se puede desplazar por encima de la zona segura de abajo (y del sheet asomado), y del
+       FAB de la barra de la suite (M39). */
+    padding: 0 0 calc(var(--_bottom, 0px) + var(--_sheet-peek, 0px) + var(--_fab-room, 0px));
     /* Cada panel es su propio contenedor que se desplaza: el TopAppBar se pega y colapsa adentro. */
     overflow: auto;
   }

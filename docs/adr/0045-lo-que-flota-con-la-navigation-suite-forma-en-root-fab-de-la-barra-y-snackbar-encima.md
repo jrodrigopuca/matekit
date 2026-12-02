@@ -83,3 +83,22 @@
   con una regla `:root:has(nav.mk-navigation-suite[data-layout][hidden][hidden])` que pesa (0,5,1), más que todas las
   anteriores sin depender del orden, y el `PaneScaffold` ignora una suite oculta así (`:not([hidden])` en sus
   `:has()`).
+- Actualización (2026-12-01, M39 del plan, hallado por mk-mail, para la 0.3.0): **el lugar del FAB de la barra, para que
+  el final del contenido no quede debajo.** A 390 × 844 desplazado al final, el último botón de Groups terminaba en
+  y=724 y el `NavigationSuiteBarFab` empezaba en 708 (en el inbox, la estrella del último correo); mk-mail rellenaba a
+  mano con `--mk-navigation-suite-bottom-inset` menos 64 (el alto de la barra escrito en la app).
+  - `:root` recibe también **`--mk-navigation-suite-fab-inset`**: lo que el contenido deja libre arriba de la barra,
+    el FAB con 16 abajo (hasta la barra) y 16 arriba (`FabSpacing` de Compose): 88 con el FAB de 56, 112 con el de 80,
+    128 con el de 96; `0px` sin FAB de la barra, como rail o con la suite oculta (las mismas reglas de `:root:has()`
+    que el inset de abajo, con la misma especificidad).
+  - **El `PaneScaffold` lo reserva solo** al final de cada panel (`--_fab-room` en su relleno de abajo) cuando su suite
+    tiene un `NavigationSuiteBarFab` y no está oculta; un scaffold anidado no lo suma dos veces. Compose deja ese
+    relleno a la app (`Scaffold` da `contentPadding` sin el FAB); acá el scaffold ya reserva la zona segura y el
+    asomado del sheet, y el FAB es una parte suya conocida. Cambio de conducta (CHANGELOG, `Changed`): con un FAB de
+    la barra, los paneles pueden desplazarse 88 px más.
+  - Fuera de un `PaneScaffold`, la app suma la variable a su relleno (`padding-block-end:
+    var(--mk-navigation-suite-fab-inset, 0px)`).
+  - Pruebas en `NavigationSuiteBarFab.test.tsx` (los tres tamaños, `0px` sin FAB, como rail y oculta, y el panel
+    desplazado al final que termina 16 sobre el FAB a 390 × 844, que fallaba con −72); falsadas quitando la reserva
+    del scaffold. Rodeo de mk-mail que se puede quitar: el relleno de `.groups, .email-list` en `app/app.css`
+    (comentario "matekit finding (34)").
