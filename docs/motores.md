@@ -359,6 +359,10 @@ fila de 380 con `scroll-snap-type: x mandatory`, ítems de 186 y separación 8.
 - Ejemplos del playground en pruebas (Snackbar, M12, 2026-11-30): importado desde una prueba de `src/`, un ejemplo
   resuelve `@matekit/react` al `dist/` por autorreferencia del paquete (Vitest no tiene el alias del playground):
   probaría código compilado viejo. No importar ejemplos en pruebas.
+- Comandos de Vitest que reciben un selector (`commands.wheel`, `commands.dragThrough`, Carousel, comprobado el
+  2026-12-02): actúan sobre el primer elemento del documento que lo cumple. Una prueba de hidratación que agrega su HTML
+  del servidor a `document.body` y falla antes de sacarlo deja ese elemento primero y hace fallar pruebas posteriores
+  que no tienen nada que ver (pasó con la rueda y el arrastre del carrusel): sacar el host en un `finally`.
 - Orden de pintado con `document.elementsFromPoint` (ListItemCheckbox, M30, comprobado el 2026-12-01 en los tres): devuelve
   los elementos del punto de arriba hacia abajo, incluido un `<input>` transparente y las capas `aria-hidden`; sirve para
   probar `z-index` y contextos de apilado sin capturas.

@@ -7,8 +7,8 @@ changes, always listed here).
 
 ## [0.4.0] - Unreleased
 
-The Carousel, first delivery (plan item 29, ADR-0051): the multi-browse and uncontained layouts. Hero, center-aligned
-hero and full screen come later.
+The Carousel (plan item 29, ADR-0051): the multi-browse, uncontained, hero and center-aligned hero layouts. Full screen
+comes later.
 
 ### Added
 
@@ -29,6 +29,11 @@ hero and full screen come later.
   types `CarouselProps`, `CarouselLayout`, `CarouselItemProps`, `CarouselItemTextProps` and `CarouselButtonProps`; new
   default strings `carousel` (`roleDescription`, `itemRoleDescription`, `formatItemLabel`, `previousLabel`,
   `nextLabel`) in `MatekitStrings`.
+- **`Carousel layout="hero"` and `layout="center-aligned-hero"`:** a large item (316 px by default) with a small one
+  after it, or a large item (252 px) in the middle with a small one on each side (56 + 252 + 56 on a 412 px phone).
+  The first and last items become large at the ends of the row, and a center-aligned carousel with fewer than 3 items
+  is aligned to the start, as in Compose. Both snap one item at a time; keys, buttons, dragging and right to left work
+  as in multi-browse. `minSmallItemSize` and `maxSmallItemSize` apply to them too.
 - **`MK_REGION_UNNAMED`** (development warning): a `Carousel` without an accessible name. `MK_PART_MISPLACED` also
   covers a `CarouselItem` rendered inside another component (it is not recognized as an item). See
   `docs/diagnostics.md`.

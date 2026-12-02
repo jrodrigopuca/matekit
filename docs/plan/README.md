@@ -796,7 +796,7 @@ y el dial solo si alguien lo pide. La rueda se hace como componente propio (`Scr
 como mejora futura de prioridad baja (el autor: "lo importante es tener la rueda de selección"); hoy solo el teclado da
 la vuelta, con un salto (ADR-0043). El kit no tiene la
 rueda (solo `Dial picker` e `Input`, revisado el 2026-11-29): la fuente es Compose (ADR-0004). Riesgo medio a alto.
-**29. Carousel**. Riesgo alto; se planifica en detalle cuando lleguemos (los requisitos que dejó mk-mail están en M35). **Fase 1 hecha: ADR propuesto** (2026-12-02, ADR-0051, status proposed: investigación de Compose, MDC, APG y sondas en los tres motores; API, teclado, lector, HTML del servidor y decisiones abiertas para el autor); aceptado el 2026-12-02 con las siete recomendaciones. **Fase 2, entrega A hecha (2026-12-02, para `0.4.0`): multi-browse y uncontained** (`Carousel`, `CarouselItem`, `CarouselItemText`, `CarouselPrevious`, `CarouselNext`, el port de los keylines y la página `#carousel`; lo que cambió al implementar está en la actualización del ADR-0051). **Pendiente, entrega B: hero y hero centrado** (`heroKeylines` ya portado y probado); full screen después. **28a y 29 pasan a la próxima iteración**
+**29. Carousel**. Riesgo alto; se planifica en detalle cuando lleguemos (los requisitos que dejó mk-mail están en M35). **Fase 1 hecha: ADR propuesto** (2026-12-02, ADR-0051, status proposed: investigación de Compose, MDC, APG y sondas en los tres motores; API, teclado, lector, HTML del servidor y decisiones abiertas para el autor); aceptado el 2026-12-02 con las siete recomendaciones. **Fase 2, entrega A hecha (2026-12-02, para `0.4.0`): multi-browse y uncontained** (`Carousel`, `CarouselItem`, `CarouselItemText`, `CarouselPrevious`, `CarouselNext`, el port de los keylines y la página `#carousel`; lo que cambió al implementar está en la actualización del ADR-0051). **Entrega B hecha (2026-12-02, para `0.4.0`): hero y hero centrado** (`layout="hero"` y `"center-aligned-hero"`, 316 y 252 por defecto; actualización del ADR-0051). **Full screen sigue fuera** (Material lo recomienda vertical: desplazamiento anidado y alto de la ventana), como multi-aspect ratio y el carrusel de Tablet. **28a y 29 pasan a la próxima iteración**
 (decidido con el autor el 2026-11-30: los dos son de riesgo alto; primero publicar y probar la librería en una app).
 
 ### Lo que encontró mk-mail (anotado con el autor el 2026-11-30)
@@ -919,7 +919,7 @@ sus bordes).
 
 Hallados al armar Articles en mk-mail (2026-11-30, con 0.2.0; hallazgos 30–33 de `mk-mail/docs/matekit-findings.md`):
 
-- **M35. Carousel** (el ítem 29, ver arriba; entrega A, multi-browse y uncontained, hecha el 2026-12-02 para `0.4.0`): los requisitos que dejó mk-mail, para planificarlo:
+- **M35. Carousel** (el ítem 29, ver arriba; entregas A, multi-browse y uncontained, y B, hero y hero centrado, hechas el 2026-12-02 para `0.4.0`; full screen fuera): los requisitos que dejó mk-mail, para planificarlo:
   - los cuatro tipos de Material 3 (multi-browse, uncontained, hero, full-screen) y sus keylines: ítems que cambian de
     tamaño y recorte al desplazar (no se logra solo con CSS), radio 28, texto que se oculta en los ítems chicos;
   - teclado: una parada de Tab, flechas, Inicio/Fin, el foco desplaza hasta mostrar el ítem;

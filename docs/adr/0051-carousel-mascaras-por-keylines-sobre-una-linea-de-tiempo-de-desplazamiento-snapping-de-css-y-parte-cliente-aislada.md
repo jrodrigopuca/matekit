@@ -273,3 +273,36 @@ caso donde el 10 % decida).
 Sin verificar: VoiceOver y TalkBack sobre la región y los grupos, el dedo y el trackpad reales (inercia, lanzamiento), y
 la fluidez en un teléfono (que la animación corra en el compositor). En WebKit de macOS fallan en local las dos pruebas
 que recorren con Tab (no lleva el foco a los enlaces, ajuste del sistema; la referencia es el WebKit de Linux del CI).
+
+## Actualización (2026-12-02): entrega B, hero y hero centrado
+
+`layout="hero"` y `layout="center-aligned-hero"` (los nombres del kit), con los tamaños por defecto decididos (316 y 252).
+El autor respondió las dos preguntas de la entrega A: sin hover ni elevación en el ítem (el kit no los dibuja) y el
+cambio de `dir` en un ancestro que no sea `<html>` queda como está.
+
+- **Mismo mecanismo, otros keylines.** La parte cliente elige `heroKeylines` (ya portado en la entrega A) con
+  `centered` para el centrado; todo lo demás (máscaras sobre el `ScrollTimeline`, `scroll-margin` por ítem, foco,
+  flechas, botones, arrastre, RTL) es el de multi-browse sin cambios, porque todo sale de los lugares de ajuste que da el
+  port. El recorte de la fila al borde del relleno vale para todos los layouts con máscaras (antes, solo multi-browse).
+- **Centrado:** cada ítem del medio se ajusta con su borde 64 px después del relleno (`scroll-margin-inline-start: 64px`,
+  el chico de 56 más la separación), y queda 56 + 252 + 56 como en el kit; el primero y el último se ajustan grandes al
+  principio y al final (los pasos de `Strategy`: margen 0 y 128). Con menos de 3 ítems se alinea al inicio, como en
+  Compose.
+- **HTML del servidor:** como en los demás, los ítems al ancho pedido (316 o 252) desde el inicio y sin máscaras; el
+  centrado aparece al hidratar.
+- **Sin cambios de API** salvo los dos valores nuevos de `CarouselLayout`; `minSmallItemSize` y `maxSmallItemSize`
+  valen también para los hero.
+- Observado en el port (no es nuevo de esta entrega, también pasa en multi-browse): en contenedores anchos con varios
+  ítems grandes, los pasos del final de Compose dan lugares de ajuste repetidos o fuera de orden para los últimos ítems
+  (en 1200 con 12 ítems: …, 2272, 2272, 2030, 2272). Cada ítem igual se ve entero en su lugar (lo comprueba
+  `tests/carousel-keylines.test.ts`); siguiente y anterior buscan el próximo lugar por valor, no por orden de ítem.
+
+Evidencia: `tests/carousel-keylines.test.ts` (11 pruebas: dos nuevas, cada ítem entero en su lugar en hero y centrado en
+cinco anchos y cantidades, y los márgenes del centrado 0, 64 … 64, 128); `Carousel.test.tsx` (39 pruebas, 15 nuevas en
+los tres motores: tamaños al principio 316 / 56 y 252 / 56 / 56, máscara y corrimiento contra el port en seis posiciones
+en LTR y RTL, lugares de ajuste y `scroll-margin` de cada ítem, flechas y Fin, siguiente hasta `aria-disabled`, HTML del
+servidor e hidratación por layout, y el centrado con dos ítems alineado al inicio); el centrado en `a11y.test.tsx`.
+Falsificado: el centrado sin centrar (fallan 7) y el hero tratado como centrado (fallan 7). Una falsificación que no
+sirvió: dar a hero los keylines de multi-browse no cambia nada en 380 (multi-browse con 316 elige también 316 / 56).
+Las pruebas de hidratación ahora sacan su HTML del servidor aunque fallen: el que quedaba en la página hacía fallar
+pruebas posteriores que buscan la fila por selector.
