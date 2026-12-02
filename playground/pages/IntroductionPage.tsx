@@ -89,6 +89,11 @@ export function IntroductionPage() {
             <strong>matekit</strong> is a React 19 component library on Material 3 Expressive: native elements first,
             keyboard and screen reader support from the WAI-ARIA patterns, and plain CSS themed with design tokens.
           </p>
+          <p>
+            See it in a real app: <a href="https://jrodrigopuca.github.io/mk-mail/">mk-mail</a>, an email, chat and reading
+            app (a web port of Compose's Reply sample) built with Next.js and this package from npm.{' '}
+            <a href="https://github.com/jrodrigopuca/mk-mail">Source on GitHub</a>.
+          </p>
           <p className="site-note" role="note">
             On npm as <a href="https://www.npmjs.com/package/@matekit/react">@matekit/react</a>, version {__MK_VERSION__}.
             While in 0.x, a minor version may include breaking changes; each one is listed in the{' '}
