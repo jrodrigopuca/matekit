@@ -1,6 +1,6 @@
 # ADR-0051: Carousel con máscaras por keylines animadas sobre una línea de tiempo de desplazamiento, scroll snapping de CSS, estructura universal y una parte cliente aislada
 
-- Status: proposed (2026-12-02; fase 1 del ítem 29, para revisar con el autor antes de escribir código)
+- Status: accepted (2026-12-02, por el autor, con las siete decisiones abiertas tal como las recomienda este ADR)
 - Complementa: [ADR-0002](0002-api-por-composicion-con-capas-atomicas.md) (partes planas),
   [ADR-0003](0003-componentes-universales-e-interactivos.md) (universal y cliente),
   [ADR-0004](0004-fuentes-de-verdad-y-especificacion-de-color.md) (kit, Compose y sus diferencias),
