@@ -952,8 +952,10 @@ Diferencias con Compose que son decisión de matekit: sin navigation drawer ni r
 
 ### Próxima iteración: `0.3.0` (armada con el autor el 2026-12-01)
 
-Lo pendiente de lo que encontró mk-mail (M28–M43) y los dos ítems de riesgo alto, en tandas como el `0.2.0`: primero
-errores y accesibilidad, después API y documentación, y lo de riesgo alto aparte, cada uno con su planificación.
+Lo pendiente de lo que encontró mk-mail (M28–M43), en dos tandas de trabajo como el `0.2.0` (primero errores y
+accesibilidad, después API y documentación) que **salen juntas en una sola versión, `0.3.0`** (decidido con el autor el
+2026-12-01: nadie depende todavía del paquete, así que un `0.2.1` intermedio no le sirve a ningún usuario). Lo de riesgo
+alto va después, cada uno con su planificación, para un `0.4.0`.
 Cada tanda sigue el mismo método: prueba que falla antes, ADR cuando cambia una decisión, la entrada en el CHANGELOG y,
 por ítem, el rodeo de mk-mail que libera (archivo y línea); al publicar, mk-mail se actualiza y quita esos rodeos.
 
@@ -965,7 +967,6 @@ por ítem, el rodeo de mk-mail que libera (archivo y línea); al publicar, mk-ma
   - M39 (el contenido queda debajo del FAB de la barra),
   - M40 (`FabMenu` en el rail),
   - M41 (aviso de `DialogSupporting` fuera de `DialogContent`).
-  Si solo trae arreglos sin API nueva, puede salir como `0.2.1`.
 - **Tanda 2, API y documentación:**
   - M29 (`RadioGroup` con `error` y texto de ayuda, como `CheckboxGroup`),
   - M36 (altura colapsada de la `TopAppBar` en una variable),
@@ -974,7 +975,7 @@ por ítem, el rodeo de mk-mail que libera (archivo y línea); al publicar, mk-ma
   - M28 (el atributo `hidden` en todos los componentes; prioridad baja),
   - recetas: M32 (`SplitButton` en una toolbar con campo), M42 (panel de apoyo en un teléfono), M43 (toggle cuyo texto
     cambia).
-- **Riesgo alto, cada uno con su planificación y su ADR:**
+- **Riesgo alto, después del `0.3.0` (para un `0.4.0`), cada uno con su planificación y su ADR:**
   - **Carousel** (ítem 29), con los requisitos de M35; mk-mail lo usa en la franja "Featured" de Articles y quita su
     aproximación.
   - **Date picker** (ítem 28a): calendario con el patrón APG de grilla, entrada de texto y localización (`Intl`); mk-mail
