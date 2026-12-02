@@ -5,7 +5,7 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-02
 
 Fixes and accessibility found by building an app with 0.2.0 (a port of Compose's Reply), first batch. Visual and
 layout changes, listed under Changed: a list item selected with a leading checkbox is now `primary-container`; a
@@ -318,7 +318,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
-[0.3.0]: https://github.com/jrodrigopuca/matekit/compare/v0.2.0...HEAD
+[0.3.0]: https://github.com/jrodrigopuca/matekit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jrodrigopuca/matekit/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/jrodrigopuca/matekit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/jrodrigopuca/matekit/releases/tag/v0.1.0
