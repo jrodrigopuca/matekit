@@ -41,6 +41,7 @@ import {
   RadioButton,
   RadioGroup,
   RadioGroupLabel,
+  RadioGroupSupporting,
   Dialog,
   DialogClose,
   DialogContent,
@@ -350,6 +351,15 @@ for (const scheme of SCHEMES) {
             <RadioButton value="off" className="off">Sin seleccionar</RadioButton>
             <RadioButton value="on" className="on">Seleccionado</RadioButton>
           </RadioGroup>
+          <RadioGroup className="err" error defaultValue="on">
+            <RadioButton value="off" className="off">Sin seleccionar</RadioButton>
+            <RadioButton value="on" className="on">Seleccionado</RadioButton>
+            <RadioGroupSupporting>Elegí una</RadioGroupSupporting>
+          </RadioGroup>
+          <RadioGroup className="help">
+            <RadioButton value="x">X</RadioButton>
+            <RadioGroupSupporting>Ayuda</RadioGroupSupporting>
+          </RadioGroup>
         </Themed>,
       )
       const surface = effectiveBackground(c.querySelector('main') as Element)
@@ -358,6 +368,11 @@ for (const scheme of SCHEMES) {
       expect(contrastRatio(cs(q(c, '.off .mk-radio-button-ring')).borderTopColor, surface), 'anillo sin seleccionar').toBeGreaterThanOrEqual(NON_TEXT)
       expect(contrastRatio(cs(q(c, '.on .mk-radio-button-ring')).borderTopColor, surface), 'anillo seleccionado').toBeGreaterThanOrEqual(NON_TEXT)
       expect(contrastRatio(cs(q(c, '.on .mk-radio-button-dot')).backgroundColor, surface), 'punto').toBeGreaterThanOrEqual(NON_TEXT)
+      // M29: el error del grupo (anillos y punto en error) y la ayuda.
+      expect(contrastRatio(cs(q(c, '.err .off .mk-radio-button-ring')).borderTopColor, surface), 'anillo en error').toBeGreaterThanOrEqual(NON_TEXT)
+      expect(contrastRatio(cs(q(c, '.err .on .mk-radio-button-dot')).backgroundColor, surface), 'punto en error').toBeGreaterThanOrEqual(NON_TEXT)
+      expect(textContrast(q(c, '.err .mk-radio-group-supporting')), 'ayuda en error').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.help .mk-radio-group-supporting')), 'ayuda').toBeGreaterThanOrEqual(TEXT)
     })
 
     test('Switch: etiqueta, borde de la pista, pista activada y handle', async () => {

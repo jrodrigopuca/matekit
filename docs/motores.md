@@ -160,6 +160,13 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   Entre hermanos (Dialog a pantalla completa, comprobado el 2026-11-30 en los tres): `timeline-scope`
   en el padre y `scroll-timeline` con nombre en el hermano que se desplaza (`DialogContent`) tiñen la
   cabecera, que no es su ancestro.
+- Una propiedad registrada (`@property`, `<number>`) animada por `animation-timeline: scroll(nearest block)`
+  (LinearProgressIndicator `timeline="scroll"`, M37, comprobado el 2026-12-02 en los tres de Playwright): da el avance
+  exacto (0,5 a mitad del recorrido) y los `calc()` que dependen de ella se recalculan; una segunda animación con
+  keyframes escalonados en la misma línea de tiempo (la amplitud de la onda) también. Le gana a la `transition` de la
+  misma propiedad. Con `prefers-reduced-motion` la animación por desplazamiento sigue (solo se quitan las que se
+  declaran dentro de la media query). El respaldo `@supports not (animation-timeline: scroll())` no se pudo probar: los
+  tres la tienen.
 
 ## Controles nativos y formularios
 
@@ -241,11 +248,19 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   deja intacta en `dist/styles.css`. Como la consulta mira al padre, un botón que lleva `data-contrast` propio no
   se ve a sí mismo (caso sin uso conocido).
 - `[hidden]` contra `display` (NavigationSuite, comprobado el 2026-11-30 en los tres): el `display: none` de la hoja
-  del navegador para `[hidden]` pierde contra cualquier `display` de autor, aunque esté en `@layer`; cada componente
-  que fija `display` en su raíz necesita su regla `[hidden] { display: none }`.
+  del navegador para `[hidden]` pierde contra cualquier `display` de autor, aunque esté en `@layer`. Desde la 0.3.0 lo
+  resuelve una sola regla en la capa final `matekit.hidden` (M28, ADR-0050, ver abajo), no una por componente.
 - Style query de la suite desde la Toolbar (M17, 2026-11-30): `@container style(--mk-navigation-suite-layout: bar)`
   sin nombre de contenedor lee la variable heredada de `:root`. La regla que quita la zona segura solo se probó en
   Chrome (en Firefox y WebKit no se puede emular la zona segura, ver "Herramientas de prueba").
+- Una variable publicada en el padre de un componente con `:where(:has(> .mk-x))` (TopAppBar,
+  `--mk-top-app-bar-collapsed-height`, M36, comprobado el 2026-12-02 en los tres de Playwright): la heredan los hermanos,
+  que la usan en `inset-block-start` de un `position: sticky` (queda justo debajo de la barra colapsada); `initial` deja
+  la variable sin valor y `var()` usa el respaldo (`getPropertyValue` devuelve `''`).
+- Una capa posterior gana a la anterior sin importar la especificidad también para `display` (el atributo `hidden`, M28,
+  ADR-0050, comprobado el 2026-12-02 en los tres): `:where([class^='mk-'], [class*=' mk-'])[hidden]` en
+  `matekit.hidden` oculta raíces con `display` de (0,4,0) en `matekit.components`, y el CSS sin capa de la app le sigue
+  ganando. `[hidden='until-found' i]` queda afuera y el `TabPanel findable` conserva su caja.
 - SVG con `viewBox` al 100 % de un contenedor medido por una variable heredada (LoadingIndicator `size`, M19,
   comprobado el 2026-11-30): escala igual en los tres, también con las animaciones SMIL congeladas con
   `setCurrentTime`.

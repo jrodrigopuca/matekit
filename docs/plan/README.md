@@ -97,6 +97,12 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
 | El final del contenido bajo el FAB de la barra (M39, hallado por mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0045 (2026-12-01): `--mk-navigation-suite-fab-inset` en `:root` (el FAB con 16 abajo y 16 arriba: 88, 112 o 128; `0px` sin FAB de la barra, como rail u oculta) y el `PaneScaffold` lo reserva al final de cada panel. 8 pruebas en `NavigationSuiteBarFab.test.tsx` (fallaban 7: el último botón quedaba 72 px debajo del borde del FAB). Libera: el relleno de `.groups, .email-list` en `mk-mail/app/app.css:844-852` ("matekit finding (34)") |
 | FabMenu en el encabezado del rail (M40, hallado por mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0033 (2026-12-01): en `NavigationRailHeader` o `NavigationSuiteHeader` la columna se abre debajo del FAB, alineada a su borde inicial (Compose `horizontalAlignment = Start`), con el recorte desde el inicio y el escalonado desde el FAB hacia abajo (`--_enter-delay-below`); abierto en md o lg, el botón de cerrar queda arriba al inicio. Ejemplo "In a navigation rail". 5 pruebas en `FabMenu.test.tsx` (fallaban 5). Libera: nada en mk-mail (no tenía rodeo; `GroupsFabMenu` en el rail se ve bien sin cambios) |
 | Aviso de DialogSupporting fuera de DialogContent (M41, hallado por mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0035 (2026-12-01): aviso nuevo `MK_PART_MISPLACED` (en desarrollo, una vez por instancia, medido en el DOM con `closest`; `details.container`), entrada en `docs/diagnostics.md`, JSDoc y página de Dialog. 2 pruebas en `Dialog.test.tsx` (fallaba 1). Libera: nada en mk-mail (lo corrigió en `2adacfb`) |
+| RadioGroup con error y texto de ayuda (M29, anotado con el autor, para `0.3.0`) | molécula | Actualización del ADR-0012 (2026-12-02): `error` en el grupo, repartido por contexto a los radios (aspecto de error de matekit por analogía con el Checkbox del kit, que no tiene radio de error) y a `useRadioGroup()`; `aria-invalid` en el `radiogroup` (ARIA 1.2 no lo admite en `radio`); `RadioGroupSupporting` como `aria-describedby` del grupo, en error con `error`. 10 pruebas en `RadioGroup.test.tsx` (fallaban todas), galerías de a11y, contraste y alto contraste, ejemplo "Supporting and error text". Libera: nada en mk-mail (sus grupos de radios no muestran ayuda) |
+| Altura colapsada de la TopAppBar en una variable (M36, hallado por mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0024 (2026-12-02): `--mk-top-app-bar-collapsed-height` en el padre de la barra (`:where(:has(> .mk-top-app-bar))`, lo heredan los hermanos): 64 px para el small pinned y para el medium y el large que colapsan, 0 px para lo que se va, nada para medium o large pinned. 11 pruebas en `TopAppBar.test.tsx` (fallaban 10), ejemplo "Content under the bar". Libera: el `inset-block-start: 64px` de `.reading-progress` en `mk-mail/app/app.css:685` y el comentario "matekit finding" de `components/articles/ArticleReader.tsx:81-82` |
+| LinearProgressIndicator que sigue el desplazamiento (M37, hallado por mk-mail, para `0.3.0`) | molécula | Actualización del ADR-0013 (2026-12-02): `timeline="scroll"` anima el valor con `animation-timeline: scroll(nearest block)`, sin JavaScript; decorativo (`aria-hidden`, sin rol ni nombre, que los tipos rechazan); sigue con movimiento reducido (la onda no); sin animaciones por desplazamiento, el `value` de respaldo o se oculta. 5 pruebas en `LinearProgressIndicator.test.tsx` (fallaban 5), ejemplo "Following the scroll". Libera: en `mk-mail/components/articles/ArticleReader.tsx`, el estado `progress` (línea 35), el `onScroll` (56-60) y el `label`/`value` de la línea 84 (pasa a `timeline="scroll"`) |
+| Título de la Card en grillas editoriales (M38, hallado por mk-mail, para `0.3.0`) | molécula | Actualización del ADR-0015 (2026-12-02): el título en `CardContent` sigue en Body Large (kit; Compose no tiene tipografía de tarjeta); receta en el JSDoc de `CardHeadline` y el ejemplo "A stronger title in the content" (tokens de Title con una clase o `style`). 4 pruebas en `Card.test.tsx` (guardas). Falta del kit: el título del bloque de texto por estilo. Libera: nada (mk-mail dejó el del kit; puede aplicar la receta en `components/articles/ArticleCard.tsx:35`) |
+| El atributo `hidden` en todos los componentes (M28, anotado con el autor, para `0.3.0`) | transversal | ADR-0050 (2026-12-02): capa final `matekit.hidden` con una regla para toda clase `mk-` (salvo `until-found`); `Checkbox`, `RadioButton`, `Switch` y `Slider` llevan `hidden` a su raíz; se quitan las reglas propias de NavigationSuite y SideSheet. 26 pruebas en `src/test/hidden.test.tsx` (fallaban 22); guías Introduction ("Hiding a component") y Theming (capas). Libera: nada en mk-mail |
+| Recetas: SplitButton en una toolbar (M32), panel de apoyo en un teléfono (M42) y toggle cuyo texto cambia (M43), halladas por mk-mail, para `0.3.0` | documentación | Actualizaciones del ADR-0032 y del ADR-0030 (2026-12-02). M32: ejemplos "In a toolbar" (SplitButton) y "With a text field" (Toolbar, ahora con `SplitButton`), 1 prueba en `Toolbar.test.tsx`. M42: receta "Reaching the supporting pane on a phone" en PaneScaffold (URL por panel o `pushState`). M43: ejemplo "Toggle whose text changes" y nota del toggle en Button (texto fijo, o el visible primero y el contexto con `VisuallyHidden`), el ejemplo "Toggle" con texto fijo, 1 prueba en `Button.test.tsx`. Libera: nada (mk-mail ya hace lo que dicen las recetas) |
 
 ## Orden y motivo
 
@@ -869,14 +875,14 @@ Hallados al armar Settings en mk-mail (2026-11-30, con 0.1.1; hallazgos 20–26 
 - **M26. `TimeInput` compacto** (declinado el 2026-11-30, ver "Hecho": receta "Compact rows")**:** solo existe el formato grande del kit; dos juntos ocupan unos 330 px en un teléfono.
 - **M27. Pruebas con Playwright sobre `Switch`** (hecho el 2026-11-30 para `0.2.0`, ver "Hecho": el input recibe el puntero)**:** `click()` en el input no se resuelve (opacidad 0 debajo de la
   etiqueta); documentar `click({ force: true })` o hacer que el input reciba el puntero.
-- **M28. El atributo `hidden` en todos los componentes** (anotado con el autor el 2026-11-30, **prioridad baja**): casi
+- **M28. El atributo `hidden` en todos los componentes** (anotado con el autor el 2026-11-30, **prioridad baja**; hecho el 2026-12-02 para `0.3.0`, ver "Hecho": capa `matekit.hidden`, ADR-0050): casi
   todos los componentes que fijan `display` en su raíz reciben `hidden` (llega con las props nativas) y lo ignoran,
   porque el `[hidden]` del navegador pierde contra el `display` de autor; solo `NavigationSuite` lo respeta (tanda 3).
   Una regla transversal lo resolvería para todos (sin tocar `hidden="until-found"`). La renderización condicional de
   React sigue siendo lo normal: `hidden` sirve para ocultar sin desmontar (conservar estado y scroll), solo con CSS
   (sin diferencias entre servidor e hidratación) o para que lo encuentre la búsqueda del navegador. Para la próxima
   iteración.
-- **M29. `RadioGroup` con `error` y texto de ayuda** (anotado con el autor el 2026-11-30, de la tanda 3): que quede
+- **M29. `RadioGroup` con `error` y texto de ayuda** (anotado con el autor el 2026-11-30, de la tanda 3; hecho el 2026-12-02 para `0.3.0`, ver "Hecho"): que quede
   igual que `CheckboxGroup` (ADR-0048): `error` por contexto a los radios y una parte `RadioGroupSupporting` como
   `aria-describedby` del grupo, que toma el color de error. Para la próxima iteración.
 
@@ -889,7 +895,7 @@ en la revisión de las capturas). Para la próxima iteración, con M28 y M29:
 - **M31. Elegido y actual se ven igual** (hecho el 2026-12-01 para `0.3.0`, ver "Hecho"; los dos `secondary-container`): con dos paneles, el correo abierto solo se
   distingue de los elegidos por la marca del avatar. Reply usa `primaryContainer` para los elegidos; revisar contra el
   kit y Compose qué par corresponde a cada estado y el caso en que una fila es las dos cosas.
-- **M32. `Toolbar` y `SplitButton`:** con un campo, la toolbar da una parada de Tab por tramo (M15), así que el
+- **M32. `Toolbar` y `SplitButton`** (hecho el 2026-12-02 para `0.3.0`, ver "Hecho")**:** con un campo, la toolbar da una parada de Tab por tramo (M15), así que el
   disparador del `SplitButton` se alcanza con flechas desde Enviar. Es lo decidido, pero documentarlo en la página del
   `SplitButton` y en la receta del composer.
 - **M33. El `TextField` no se estira dentro de una `Toolbar`** (hecho el 2026-12-01 para `0.3.0`, ver "Hecho")**:** en el composer de mk-mail (390 × 500) el campo ocupa
@@ -922,11 +928,11 @@ Hallados al armar Articles en mk-mail (2026-11-30, con 0.2.0; hallazgos 30–33 
   - botones anterior/siguiente que se deshabilitan en los extremos y respetan RTL; arrastre con el mouse; rueda o
     trackpad sin capturar el desplazamiento vertical; `prefers-reduced-motion`;
   - una parte cliente aislada, como la `TopAppBar`. mk-mail lo aproxima con una fila con scroll snapping y botones.
-- **M36. Altura colapsada de la `TopAppBar` en una variable** (64 px): mk-mail la escribe a mano para dejar sticky debajo
+- **M36. Altura colapsada de la `TopAppBar` en una variable** (64 px; hecho el 2026-12-02 para `0.3.0`, ver "Hecho": `--mk-top-app-bar-collapsed-height`): mk-mail la escribe a mano para dejar sticky debajo
   la barra de progreso de lectura.
-- **M37. `LinearProgressIndicator` que siga el desplazamiento solo con CSS** (`animation-timeline: scroll()`): hoy el
+- **M37. `LinearProgressIndicator` que siga el desplazamiento solo con CSS** (`animation-timeline: scroll()`; hecho el 2026-12-02 para `0.3.0`, ver "Hecho": `timeline="scroll"`, decorativo): hoy el
   progreso de lectura vuelve a renderizar en cada scroll.
-- **M38. `CardHeadline` dentro de `CardContent`** es Body Large: en una grilla editorial el título pesa igual que el
+- **M38. `CardHeadline` dentro de `CardContent`** (hecho el 2026-12-02 para `0.3.0`, ver "Hecho": se queda el del kit, con receta) es Body Large: en una grilla editorial el título pesa igual que el
   resumen. Revisar contra el kit qué título corresponde a cada variante de tarjeta.
 
 Hallados al armar Groups en mk-mail (2026-11-30, con 0.2.0; hallazgos 34–38 de `mk-mail/docs/matekit-findings.md`). Con
@@ -941,9 +947,9 @@ Groups, mk-mail completó todas sus secciones:
   la guía de Material, ADR-0033) o documentar que en el rail va un `Fab` y el menú solo con la barra.
 - **M41. Aviso para `DialogSupporting` fuera de `DialogContent`** (hecho el 2026-12-01 para `0.3.0`, ver "Hecho": `MK_PART_MISPLACED`)**:** queda sin márgenes y matekit no avisa; es fácil de
   cometer porque `DialogHeadline` sí va directo en el `Dialog`. Un `MK_*` en desarrollo (ADR-0028).
-- **M42. Receta para llegar al panel de apoyo en un teléfono** (`PaneScaffold variant="supporting"`): una URL propia o
+- **M42. Receta para llegar al panel de apoyo en un teléfono** (`PaneScaffold variant="supporting"`; hecho el 2026-12-02 para `0.3.0`, ver "Hecho"): una URL propia o
   cambiar `pane`, con el atrás del navegador (mk-mail usa `/groups/<id>/about/`).
-- **M43. Nombre de un `Button` toggle cuyo texto cambia** (Join → Joined): documentar cómo nombrarlo sin romper WCAG 2.5.3
+- **M43. Nombre de un `Button` toggle cuyo texto cambia** (Join → Joined; hecho el 2026-12-02 para `0.3.0`, ver "Hecho"): documentar cómo nombrarlo sin romper WCAG 2.5.3
   (mk-mail suma el nombre del grupo con `VisuallyHidden`).
 
 **Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
@@ -974,7 +980,7 @@ por ítem, el rodeo de mk-mail que libera (archivo y línea); al publicar, mk-ma
   - M39 (el contenido queda debajo del FAB de la barra),
   - M40 (`FabMenu` en el rail),
   - M41 (aviso de `DialogSupporting` fuera de `DialogContent`).
-- **Tanda 2, API y documentación:**
+- **Tanda 2, API y documentación** (hecha el 2026-12-02)**:**
   - M29 (`RadioGroup` con `error` y texto de ayuda, como `CheckboxGroup`),
   - M36 (altura colapsada de la `TopAppBar` en una variable),
   - M37 (`LinearProgressIndicator` que sigue el desplazamiento con CSS),

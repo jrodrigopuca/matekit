@@ -43,6 +43,7 @@ import {
   RadioButton,
   RadioGroup,
   RadioGroupLabel,
+  RadioGroupSupporting,
   Dialog,
   DialogActions,
   DialogClose,
@@ -300,6 +301,16 @@ const GALLERIES: Record<string, ReactNode> = {
         <RadioButton value="m">Mediano</RadioButton>
       </RadioGroup>
       <RadioButton name="suelto" value="si">Suelto</RadioButton>
+      <RadioGroup error>
+        <RadioGroupLabel>Avisos</RadioGroupLabel>
+        <RadioButton value="todo">Todo</RadioButton>
+        <RadioButton value="nada">Nada</RadioButton>
+        <RadioGroupSupporting>Elegí una opción</RadioGroupSupporting>
+      </RadioGroup>
+      <RadioGroup aria-label="Frecuencia" disabled defaultValue="dia">
+        <RadioButton value="dia">Diaria</RadioButton>
+        <RadioGroupSupporting>Deshabilitado</RadioGroupSupporting>
+      </RadioGroup>
     </>
   ),
   Switch: (

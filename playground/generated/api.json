@@ -912,7 +912,7 @@
     "Checkbox": {
       "name": "Checkbox",
       "summary": "Material 3 checkbox, on a native `<input type=\"checkbox\">`: it works in forms, with the keyboard (Space) and with screen readers with no extra code.",
-      "description": "Material 3 checkbox, on a native `<input type=\"checkbox\">`: it works in forms, with the\nkeyboard (Space) and with screen readers with no extra code.\n\nThe input's props (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,\n`required`…) are passed through. `className` and `style` go to the container (`<label>`).\n\n```tsx\n<Checkbox defaultChecked>Remember me</Checkbox>\n<Checkbox checked={all} indeterminate={some} onChange={(e) => setAll(e.target.checked)}>\n  Select all\n</Checkbox>\n```",
+      "description": "Material 3 checkbox, on a native `<input type=\"checkbox\">`: it works in forms, with the\nkeyboard (Space) and with screen readers with no extra code.\n\nThe input's props (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,\n`required`…) are passed through. `className`, `style` and `hidden` go to the container (`<label>`).\n\n```tsx\n<Checkbox defaultChecked>Remember me</Checkbox>\n<Checkbox checked={all} indeterminate={some} onChange={(e) => setAll(e.target.checked)}>\n  Select all\n</Checkbox>\n```",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/Checkbox/Checkbox.tsx",
@@ -1215,7 +1215,7 @@
     "RadioButton": {
       "name": "RadioButton",
       "summary": "Material 3 radio button, on a native `<input type=\"radio\">`: it works in forms, with the keyboard (arrows between the group's options, Space to select the focused one) and with screen readers, which announce the position in the group.",
-      "description": "Material 3 radio button, on a native `<input type=\"radio\">`: it works in forms, with the\nkeyboard (arrows between the group's options, Space to select the focused one) and with screen\nreaders, which announce the position in the group.\n\nInside a `RadioGroup`, `value` is enough: the radio takes the `name` from the group and is\nselected when the group's value is its own (compared as text). Its own `checked`,\n`defaultChecked` or `name` win over the group, and its own `onChange` is called before the\ngroup's notification. Standalone, the input props pass through as they are. `className` and\n`style` go to the container (`<label>`).\n\n```tsx\n<RadioGroup defaultValue=\"pickup\" aria-label=\"Delivery\">\n  <RadioButton value=\"pickup\">Pick up in store</RadioButton>\n  <RadioButton value=\"home\">Home delivery</RadioButton>\n</RadioGroup>\n<RadioButton name=\"size\" value=\"m\" defaultChecked>Medium</RadioButton>\n```",
+      "description": "Material 3 radio button, on a native `<input type=\"radio\">`: it works in forms, with the\nkeyboard (arrows between the group's options, Space to select the focused one) and with screen\nreaders, which announce the position in the group.\n\nInside a `RadioGroup`, `value` is enough: the radio takes the `name` from the group and is\nselected when the group's value is its own (compared as text). Its own `checked`,\n`defaultChecked` or `name` win over the group, and its own `onChange` is called before the\ngroup's notification. With `error` on the group it takes the error look. Standalone, the input\nprops pass through as they are. `className`, `style` and `hidden` go to the container (`<label>`).\n\n```tsx\n<RadioGroup defaultValue=\"pickup\" aria-label=\"Delivery\">\n  <RadioButton value=\"pickup\">Pick up in store</RadioButton>\n  <RadioButton value=\"home\">Home delivery</RadioButton>\n</RadioGroup>\n<RadioButton name=\"size\" value=\"m\" defaultChecked>Medium</RadioButton>\n```",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/RadioButton/RadioButton.tsx",
@@ -1246,7 +1246,7 @@
     "RadioGroup": {
       "name": "RadioGroup",
       "summary": "Group of radio buttons: a `<fieldset role=\"radiogroup\">` that hands its `RadioButton`s the `name`, the selected value and the disabled state.",
-      "description": "Group of radio buttons: a `<fieldset role=\"radiogroup\">` that hands its `RadioButton`s the\n`name`, the selected value and the disabled state. It needs an accessible name:\n`RadioGroupLabel` as the first child, or `aria-label` / `aria-labelledby`.\n\n```tsx\n<RadioGroup value={delivery} onValueChange={setDelivery}>\n  <RadioGroupLabel>Delivery</RadioGroupLabel>\n  <RadioButton value=\"pickup\">Pick up in store</RadioButton>\n  <RadioButton value=\"home\">Home delivery</RadioButton>\n</RadioGroup>\n```\n\nUncontrolled: `defaultValue=\"pickup\"`. A radio with its own `checked`, `defaultChecked` or `name`\ndoes not take that data from the group.",
+      "description": "Group of radio buttons: a `<fieldset role=\"radiogroup\">` that hands its `RadioButton`s the\n`name`, the selected value and the disabled state. It needs an accessible name:\n`RadioGroupLabel` as the first child, or `aria-label` / `aria-labelledby`.\n\n```tsx\n<RadioGroup value={delivery} onValueChange={setDelivery}>\n  <RadioGroupLabel>Delivery</RadioGroupLabel>\n  <RadioButton value=\"pickup\">Pick up in store</RadioButton>\n  <RadioButton value=\"home\">Home delivery</RadioButton>\n</RadioGroup>\n```\n\nUncontrolled: `defaultValue=\"pickup\"`. A radio with its own `checked`, `defaultChecked` or `name`\ndoes not take that data from the group.\n\nSupporting or error text goes last, in `RadioGroupSupporting`, which describes the group:\n\n```tsx\n<RadioGroup name=\"notify\" error={!value}>\n  <RadioGroupLabel>Notifications</RadioGroupLabel>\n  <RadioButton value=\"all\">Every post</RadioButton>\n  <RadioButton value=\"none\">Off</RadioButton>\n  <RadioGroupSupporting>{value ? 'How often we write to you' : 'Pick an option'}</RadioGroupSupporting>\n</RadioGroup>\n```",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/RadioButton/RadioGroup.tsx",
@@ -1256,7 +1256,7 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "`RadioGroupLabel` (optional, if `aria-label` or `aria-labelledby` is used) and the `RadioButton`s."
+          "description": "`RadioGroupLabel` (optional, if `aria-label` or `aria-labelledby` is used), the `RadioButton`s\nand, last, an optional `RadioGroupSupporting`."
         },
         {
           "name": "name",
@@ -1293,6 +1293,13 @@
           "type": "boolean",
           "required": false,
           "description": "Requires picking an option to submit the form."
+        },
+        {
+          "name": "error",
+          "type": "boolean",
+          "required": false,
+          "description": "Error state: `aria-invalid` on the group, the error look on every `RadioButton` inside and the\nerror color on `RadioGroupSupporting`. Put the message in the supporting text.",
+          "default": "false"
         },
         {
           "name": "orientation",
@@ -1345,10 +1352,33 @@
       },
       "cssVariables": []
     },
+    "RadioGroupSupporting": {
+      "name": "RadioGroupSupporting",
+      "summary": "Supporting text below the radios (Body Small).",
+      "description": "Supporting text below the radios (Body Small). It becomes the group's accessible description\n(`aria-describedby` on the `<fieldset>`). With `error` on the group it takes the error color: to\nshow the error message, change its content. Goes last.",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/RadioButton/RadioGroup.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the `<div>`."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
     "Switch": {
       "name": "Switch",
       "summary": "Material 3 switch, on a native `<input type=\"checkbox\" role=\"switch\">`: it works in forms, with the keyboard (Space) and with screen readers, which announce it as a switch that is on or off.",
-      "description": "Material 3 switch, on a native `<input type=\"checkbox\" role=\"switch\">`: it works in forms, with\nthe keyboard (Space) and with screen readers, which announce it as a switch that is on or off.\n\nThe input props (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,\n`required`…) pass through as they are. `className` and `style` go to the container (`<label>`).\n\n```tsx\n<Switch defaultChecked>Wi-Fi</Switch>\n<Switch checked={on} onChange={(e) => setOn(e.target.checked)} icons>Airplane mode</Switch>\n```",
+      "description": "Material 3 switch, on a native `<input type=\"checkbox\" role=\"switch\">`: it works in forms, with\nthe keyboard (Space) and with screen readers, which announce it as a switch that is on or off.\n\nThe input props (`checked`, `defaultChecked`, `onChange`, `name`, `value`, `disabled`,\n`required`…) pass through as they are. `className`, `style` and `hidden` go to the container (`<label>`).\n\n```tsx\n<Switch defaultChecked>Wi-Fi</Switch>\n<Switch checked={on} onChange={(e) => setOn(e.target.checked)} icons>Airplane mode</Switch>\n```",
       "client": false,
       "layer": "molecule",
       "file": "src/molecules/Switch/Switch.tsx",
@@ -2138,30 +2168,12 @@
     "LinearProgressIndicator": {
       "name": "LinearProgressIndicator",
       "summary": "Material 3 (Expressive) linear progress indicator: `secondary-container` track, `primary` indicator with round ends, a gap of 4 between them and, when determinate, a stop dot at the end of the track.",
-      "description": "Material 3 (Expressive) linear progress indicator: `secondary-container` track, `primary`\nindicator with round ends, a gap of 4 between them and, when determinate, a stop dot at the end\nof the track. It takes the width of its container (in a flex row, give it `flex: 1` or a\nwidth); the height comes from the thickness (4 or 8, and 10 or 14 with the wave). It follows the\ntext direction (in RTL it advances from right to left).\n\nWith reduced motion, the wave does not move, value changes do not animate and the indeterminate\nindicator stays still, pulsing (opacity).\n\n```tsx\n<LinearProgressIndicator label=\"Uploading photo\" value={0.4} />\n<LinearProgressIndicator label=\"Loading\" wavy />\n<LinearProgressIndicator label=\"Copying\" value={progress} wavy thickness={8} />\n```",
+      "description": "Material 3 (Expressive) linear progress indicator: `secondary-container` track, `primary`\nindicator with round ends, a gap of 4 between them and, when determinate, a stop dot at the end\nof the track. It takes the width of its container (in a flex row, give it `flex: 1` or a\nwidth); the height comes from the thickness (4 or 8, and 10 or 14 with the wave). It follows the\ntext direction (in RTL it advances from right to left).\n\nWith reduced motion, the wave does not move, value changes do not animate and the indeterminate\nindicator stays still, pulsing (opacity).\n\n```tsx\n<LinearProgressIndicator label=\"Uploading photo\" value={0.4} />\n<LinearProgressIndicator label=\"Loading\" wavy />\n<LinearProgressIndicator label=\"Copying\" value={progress} wavy thickness={8} />\n```\n\nA reading progress that follows the scroll with CSS only, stuck under a `TopAppBar` (decorative):\n\n```tsx\n<div style={{ position: 'sticky', insetBlockStart: 'var(--mk-top-app-bar-collapsed-height, 0px)', zIndex: 1 }}>\n  <LinearProgressIndicator timeline=\"scroll\" />\n</div>\n```",
       "client": false,
       "layer": "molecule",
       "file": "src/molecules/ProgressIndicator/LinearProgressIndicator.tsx",
       "element": "div",
       "props": [
-        {
-          "name": "label",
-          "type": "string",
-          "required": false,
-          "description": "Accessible name as text (becomes `aria-label`)."
-        },
-        {
-          "name": "aria-labelledby",
-          "type": "string",
-          "required": false,
-          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
-        },
-        {
-          "name": "value",
-          "type": "number",
-          "required": false,
-          "description": "Progress from 0 to 1 (clamped outside that range). Without `value`, the indicator is\nindeterminate. Changes animate (500 ms linear, Compose's recommendation for the Expressive\nindicators), except with reduced motion."
-        },
         {
           "name": "wavy",
           "type": "boolean",
@@ -2185,13 +2197,37 @@
           "name": "ref",
           "type": "Ref<HTMLDivElement>",
           "required": false,
-          "description": "Ref to the `<div>` with `role=\"progressbar\"`."
+          "description": "Ref to the `<div>` (with `role=\"progressbar\"`, unless `timeline` makes it decorative)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name as text (becomes `aria-label`)."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "description": "Id of a visible element whose text names the component (`aria-labelledby`)."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "Progress from 0 to 1 (clamped outside that range). Without `value`, the indicator is\nindeterminate. Changes animate (500 ms linear, Compose's recommendation for the Expressive\nindicators), except with reduced motion."
         },
         {
           "name": "aria-label",
           "type": "string",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "timeline",
+          "type": "LinearProgressIndicatorTimeline",
+          "required": false,
+          "description": "Follows the scroll of the nearest scrolling ancestor (the page if there is none) with CSS\nonly (`animation-timeline: scroll()`), from 0 at the top to 1 at the end, with no JavaScript\nand no render per scroll event: a reading progress. The indicator is then **decorative**:\n`aria-hidden`, without the `progressbar` role or a name, because its value is not in the DOM\n(the scrolling container already exposes the position). It keeps following the scroll with\nreduced motion (the person scrolling moves it); the wave stays still. `value` is then only the\nfallback for browsers without scroll-driven animations; without it, the indicator is hidden there."
         }
       ],
       "inherits": {
@@ -2276,7 +2312,7 @@
     "Slider": {
       "name": "Slider",
       "summary": "Material 3 Expressive slider on a native, invisible `<input type=\"range\">` that covers the drawn control: keyboard, dragging, forms and screen readers are the browser's.",
-      "description": "Material 3 Expressive slider on a native, invisible `<input type=\"range\">` that covers the drawn\ncontrol: keyboard, dragging, forms and screen readers are the browser's.\n\nIt needs an accessible name: a visible `SliderLabel` child, or `label`, `aria-labelledby` or\n`aria-label`. The input props (`name`, `disabled`, `onChange`, `onInput`, `id`, `form`…) pass\nthrough as they are; `className` and `style` go to the container (with a `SliderLabel`, to the\nelement that holds the label and the control).\n\n```tsx\n<Slider label=\"Volume\" defaultValue={40} />\n<Slider defaultValue={40}><SliderLabel>Volume</SliderLabel></Slider>\n<Slider label=\"Brightness\" value={v} onValueChange={setV} size=\"md\" />\n<Slider label=\"Balance\" min={-50} max={50} defaultValue={0} centered />\n<Slider label=\"Price\" step={10} ticks format={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} />\n```",
+      "description": "Material 3 Expressive slider on a native, invisible `<input type=\"range\">` that covers the drawn\ncontrol: keyboard, dragging, forms and screen readers are the browser's.\n\nIt needs an accessible name: a visible `SliderLabel` child, or `label`, `aria-labelledby` or\n`aria-label`. The input props (`name`, `disabled`, `onChange`, `onInput`, `id`, `form`…) pass\nthrough as they are; `className`, `style` and `hidden` go to the container (with a `SliderLabel`,\nto the element that holds the label and the control).\n\n```tsx\n<Slider label=\"Volume\" defaultValue={40} />\n<Slider defaultValue={40}><SliderLabel>Volume</SliderLabel></Slider>\n<Slider label=\"Brightness\" value={v} onValueChange={setV} size=\"md\" />\n<Slider label=\"Balance\" min={-50} max={50} defaultValue={0} centered />\n<Slider label=\"Price\" step={10} ticks format={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} />\n```",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/Slider/Slider.tsx",
@@ -2377,7 +2413,7 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "A `SliderLabel`: the visible label above the control, which names it. With it, `className` and\n`style` go to the outer element that holds the label and the control."
+          "description": "A `SliderLabel`: the visible label above the control, which names it. With it, `className`,\n`style` and `hidden` go to the outer element that holds the label and the control."
         },
         {
           "name": "ref",
@@ -2819,7 +2855,7 @@
     "CardHeadline": {
       "name": "CardHeadline",
       "summary": "Card headline, as a heading (`<h3>` by default) so screen readers can jump from card to card.",
-      "description": "Card headline, as a heading (`<h3>` by default) so screen readers can jump from card to card.\nIn the header, Title Medium; in the content, Body Large (kit). It wraps instead of overflowing,\nalso with long words; it is not truncated (the headline is the primary action's name and\ntruncating it would hide information).",
+      "description": "Card headline, as a heading (`<h3>` by default) so screen readers can jump from card to card.\nIn the header, Title Medium; in the content, Body Large (the kit's stacked card, in the three\nstyles). It wraps instead of overflowing, also with long words; it is not truncated (the headline\nis the primary action's name and truncating it would hide information).\n\nFor a stronger title in the content (an editorial grid, where Body Large weighs the same as the\nsummary), set the title typescale tokens on it with a class or `style`\n(`font-size: var(--md-sys-typescale-title-medium-size)`, and the same for the font, line height,\nweight and tracking): your CSS outside the layers wins over matekit's.",
       "client": false,
       "layer": "molecule",
       "file": "src/molecules/Card/Card.tsx",
@@ -6645,7 +6681,7 @@
     "TopAppBar": {
       "name": "TopAppBar",
       "summary": "Material 3 Expressive top app bar: title, optional subtitle, navigation icon and actions.",
-      "description": "Material 3 Expressive top app bar: title, optional subtitle, navigation icon and actions.\n\nIt goes as the **first child of the scrolling element**: the window (in the `<body>` or a\n`<main>` that doesn't scroll) or an element with `overflow: auto`, such as a pane. No wiring\nneeded: it uses the nearest scrolling container (the same as CSS `scroll(nearest)`). There can't\nbe another element with `overflow` other than `visible` between the bar and that container\n(`position: sticky` and the timeline would attach to that one).\n\nIt is a `<header>`: in the `<body>` it is the page's `banner` region; inside `<main>`,\n`<article>` or another section, it is just the header of that part (no region role).\n\n```tsx\n<main style={{ height: '100dvh', overflow: 'auto' }}>\n  <TopAppBar size=\"md\">\n    <TopAppBarLeading><IconButton label=\"Back\" href=\"/\"><ArrowBackIcon /></IconButton></TopAppBarLeading>\n    <TopAppBarTitle>Inbox</TopAppBarTitle>\n    <TopAppBarSubtitle>3 unread</TopAppBarSubtitle>\n    <TopAppBarActions>\n      <IconButton label=\"Search\"><SearchIcon /></IconButton>\n      <MenuTrigger>…</MenuTrigger>\n    </TopAppBarActions>\n  </TopAppBar>\n  …content…\n</main>\n```\n\nCustomization with CSS variables: `--mk-top-app-bar-z-index` (defaults to 1, above the content\nscrolling under it).",
+      "description": "Material 3 Expressive top app bar: title, optional subtitle, navigation icon and actions.\n\nIt goes as the **first child of the scrolling element**: the window (in the `<body>` or a\n`<main>` that doesn't scroll) or an element with `overflow: auto`, such as a pane. No wiring\nneeded: it uses the nearest scrolling container (the same as CSS `scroll(nearest)`). There can't\nbe another element with `overflow` other than `visible` between the bar and that container\n(`position: sticky` and the timeline would attach to that one).\n\nIt is a `<header>`: in the `<body>` it is the page's `banner` region; inside `<main>`,\n`<article>` or another section, it is just the header of that part (no region role).\n\n```tsx\n<main style={{ height: '100dvh', overflow: 'auto' }}>\n  <TopAppBar size=\"md\">\n    <TopAppBarLeading><IconButton label=\"Back\" href=\"/\"><ArrowBackIcon /></IconButton></TopAppBarLeading>\n    <TopAppBarTitle>Inbox</TopAppBarTitle>\n    <TopAppBarSubtitle>3 unread</TopAppBarSubtitle>\n    <TopAppBarActions>\n      <IconButton label=\"Search\"><SearchIcon /></IconButton>\n      <MenuTrigger>…</MenuTrigger>\n    </TopAppBarActions>\n  </TopAppBar>\n  …content…\n</main>\n```\n\nCustomization with CSS variables: `--mk-top-app-bar-z-index` (defaults to 1, above the content\nscrolling under it).\n\nPublished for its siblings (read it, don't set it):\n- `--mk-top-app-bar-collapsed-height`: on the bar's parent, what the bar keeps covering at the top\n  once the content has scrolled under it: `64px` for a small `pinned` bar and for a medium or large\n  one that collapses (`exit-until-collapsed`, `enter-always`); `0px` when it leaves (small with\n  `exit-until-collapsed` or `enter-always`, and `none`). A medium or large `pinned` bar doesn't\n  collapse and publishes nothing. To stick something right under the bar, such as a reading\n  progress, make it a sibling after the bar with\n  `position: sticky; inset-block-start: var(--mk-top-app-bar-collapsed-height, 0px); z-index: 1`.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/TopAppBar/TopAppBar.tsx",
@@ -6706,6 +6742,10 @@
         {
           "name": "--mk-top-app-bar-z-index",
           "description": "`--mk-top-app-bar-z-index` (defaults to 1, above the content scrolling under it)."
+        },
+        {
+          "name": "--mk-top-app-bar-collapsed-height",
+          "description": "`--mk-top-app-bar-collapsed-height`: on the bar's parent, what the bar keeps covering at the top once the content has scrolled under it: `64px` for a small `pinned` bar and for a medium or large one that collapses (`exit-until-collapsed`, `enter-always`); `0px` when it leaves (small with `exit-until-collapsed` or `enter-always`, and `none`). A medium or large `pinned` bar doesn't collapse and publishes nothing. To stick something right under the bar, such as a reading progress, make it a sibling after the bar with `position: sticky; inset-block-start: var(--mk-top-app-bar-collapsed-height, 0px); z-index: 1`."
         }
       ]
     },
@@ -8726,6 +8766,10 @@
     "0049": {
       "file": "0049-textfield-textarea-que-crece-con-field-sizing-y-campo-sin-etiqueta-visible.md",
       "title": "`TextFieldTextarea` que crece con el texto (`maxRows`, con `field-sizing`) y campo sin etiqueta visible"
+    },
+    "0050": {
+      "file": "0050-atributo-hidden-en-todos-los-componentes-con-una-capa-final.md",
+      "title": "El atributo `hidden` en todos los componentes, con una regla en una capa final (`matekit.hidden`)"
     }
   }
 }

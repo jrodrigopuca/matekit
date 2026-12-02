@@ -38,6 +38,7 @@ import {
   DividerSubhead,
   RadioButton,
   RadioGroup,
+  RadioGroupSupporting,
   LoadingIndicator,
   LinearProgressIndicator,
   CircularProgressIndicator,
@@ -331,12 +332,24 @@ describe('RadioButton', () => {
     expect(style(q(c, '.mk-radio-button-ring')).borderTopColor).toBe(systemColor('CanvasText'))
   })
 
+  test('error del grupo: el anillo sigue en CanvasText (el aspecto de error es color, que el modo reemplaza)', async () => {
+    const c = await render(
+      <RadioGroup aria-label="g" error>
+        <RadioButton value="no">No</RadioButton>
+      </RadioGroup>,
+    )
+    expect(style(q(c, '.mk-radio-button-ring')).borderTopColor).toBe(systemColor('CanvasText'))
+  })
+
   test('deshabilitado (en el grupo): GrayText sin la opacidad que lo haría casi invisible', async () => {
     const c = await render(
       <RadioGroup aria-label="g" disabled defaultValue="no">
         <RadioButton value="no">No</RadioButton>
+        <RadioGroupSupporting>Ayuda</RadioGroupSupporting>
       </RadioGroup>,
     )
+    expect(style(q(c, '.mk-radio-group-supporting')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.mk-radio-group-supporting')).opacity).toBe('1')
     expect(style(q(c, '.mk-radio-button-control')).opacity).toBe('1')
     expect(style(q(c, '.mk-radio-button-ring')).borderTopColor).toBe(systemColor('GrayText'))
     expect(style(q(c, '.mk-radio-button-dot')).backgroundColor).toBe(systemColor('GrayText'))

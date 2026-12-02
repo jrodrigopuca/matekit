@@ -18,8 +18,37 @@ while scrolling.
 old color needs updating. Panes of a `PaneScaffold` with a `NavigationSuiteBarFab` scroll 88 px further (more with a
 larger FAB): bottom padding an app added by hand to clear the FAB is now counted twice and should go.
 
+Second batch, API and docs: `RadioGroup` gets error and supporting text, the `TopAppBar` publishes its collapsed
+height, `LinearProgressIndicator` can follow the scroll with CSS alone, the native `hidden` attribute now works on
+every component, and new recipes (split button in a toolbar, supporting pane on a phone, a toggle whose text changes).
+
+**Breaking (small), second batch:** matekit's CSS gains a last cascade layer, `matekit.hidden`; an app that lists
+matekit's layers in its own `@layer` statement should add it after `matekit.components`. A `hidden` attribute on any
+component now hides it (`display: none`) where before it was ignored; on `Checkbox`, `RadioButton`, `Switch` and
+`Slider` it moves from the inner `<input>` to the root. `useRadioGroup()` returns one more key, `error`.
+
 ### Added
 
+- **`RadioGroup` error and supporting text (`RadioGroupSupporting`):** like `CheckboxGroup`. `error` on the group
+  puts `aria-invalid` on the radiogroup (where ARIA 1.2 allows it), gives every `RadioButton` inside an error look
+  (ring, dot, state layer and ripple in `error`; disabled wins) and turns `RadioGroupSupporting` the error color.
+  `RadioGroupSupporting` goes last and becomes the group's description (`aria-describedby`). `useRadioGroup()` also
+  returns `error`. The kit has no radio error state: the look follows the kit's checkbox error.
+- **`--mk-top-app-bar-collapsed-height`:** published on the bar's parent (the scrolling container), so a sibling can
+  stick right under the bar: `position: sticky; inset-block-start: var(--mk-top-app-bar-collapsed-height, 0px)`. It is
+  `64px` for a small `pinned` bar and for a medium or large one that collapses, `0px` for a bar that leaves (small
+  with `exit-until-collapsed` or `enter-always`, and `none`); a medium or large `pinned` bar publishes nothing.
+- **`LinearProgressIndicator timeline="scroll"`:** follows the scroll of the nearest scrolling ancestor with CSS only
+  (`animation-timeline: scroll()`), with no scroll listener or re-render: a reading progress that renders from a
+  Server Component. It is decorative (`aria-hidden`, no role, and the types reject a name), keeps following the scroll
+  with reduced motion (the wave stays still), and where the browser has no scroll-driven animations it shows the
+  `value` you pass as a fallback, or hides. New type `LinearProgressIndicatorTimeline`.
+- **Docs:** "Supporting and error text" (RadioButton), "Content under the bar" (TopAppBar), "Following the scroll"
+  (Progress indicators), "A stronger title in the content" (Card: the content headline stays Body Large, as in the
+  kit, and the example sets the title typescale tokens), "In a toolbar" (SplitButton: one Tab stop per run, the menu
+  button by arrow), "Toggle whose text changes" (Button: keep the visible text first in the name, add context with
+  `VisuallyHidden`), "Reaching the supporting pane on a phone" (PaneScaffold: a URL per pane, or a history entry), and
+  "Hiding a component" (Introduction).
 - **`--mk-navigation-suite-fab-inset`:** while a `NavigationSuite` is on the page, `:root` also gets the room to leave
   above the bar so the end of the content is not under the `NavigationSuiteBarFab`: the FAB plus 16 px below and above
   it (88 px for a 56 px FAB, 112 and 128 for the larger ones), `0px` without a bar FAB, as a rail or hidden. Outside a
@@ -32,6 +61,13 @@ larger FAB): bottom padding an app added by hand to clear the FAB is now counted
 
 ### Changed
 
+- **The native `hidden` attribute hides any component.** The browser's `[hidden] { display: none }` lost to the
+  `display` that almost every component sets on its root, so `hidden` did nothing. A rule in a new last layer,
+  `matekit.hidden`, now wins over it for any element with an `mk-` class, except `hidden="until-found"` (left to the
+  browser for find-in-page, as `TabPanel findable` uses it); your unlayered CSS still wins. `Checkbox`, `RadioButton`,
+  `Switch` and `Slider` pass `hidden` to their root (the `<label>` or the container), like `className` and `style`.
+  Conditional rendering is still the usual way; `hidden` keeps a component mounted, or hides it with CSS alone.
+- **Toolbar docs:** the "With a text field" example uses a `SplitButton` for Send and its options.
 - **List: selected and current items look different.** A row checked with the leading checkbox (`ListItemCheckbox`, or
   a `Checkbox` in `ListItemLeading`) is now `primary-container` with `on-primary-container` content, as the selected
   emails in Compose's Reply; the current row (`ListItemAction current`, the open email) keeps the kit's
