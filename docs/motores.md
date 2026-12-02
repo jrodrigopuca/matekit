@@ -325,6 +325,32 @@ fila de 380 con `scroll-snap-type: x mandatory`, ítems de 186 y separación 8.
   comprobado el 2026-11-30): escala igual en los tres, también con las animaciones SMIL congeladas con
   `setCurrentTime`.
 
+## Idioma y fechas (`Intl`)
+
+Sonda del 2026-12-02 (Date picker, ítem 28a, ADR-0052) en Chrome 158, Firefox 159 y WebKit 27.2 de Playwright, con
+Node 26.11 (ICU 78.3) para comparar con el servidor:
+
+- `Intl.Locale.prototype.getWeekInfo()` existe en los tres; `firstDay` es ISO (1 lunes … 7 domingo) y respeta la
+  extensión `-u-fw-mon`. Valores: `en-US` 7, `en-GB`, `es-AR`, `es-ES`, `de-DE`, `fr-FR` 1, `pt-BR` 7, `ar-EG` 6,
+  `ar-SA`, `he-IL`, `ja-JP` 7, `fa-IR` 6; **`zh-CN` da 1 en Chrome, Firefox y Node y 7 en WebKit**. Versiones estables
+  mínimas sin buscar (el getter viejo `weekInfo` no se probó).
+- Calendario por defecto no siempre gregoriano: `fa-IR` usa el persa en los tres; **`ar-SA` usa `islamic-umalqura` en
+  WebKit** y el gregoriano en Chrome, Firefox y Node. `calendar: 'gregory'` con `numberingSystem: 'latn'` da la fecha
+  gregoriana con `0`–`9` en los tres; `numberingSystem: 'latn'` solo deja el calendario persa en `fa-IR`.
+- `{ day: 'numeric' }` da "2日" en `ja-JP` y `zh-CN`: el número de una celda se escribe con `String(n)`.
+- `formatToParts({ year: 'numeric', month: '2-digit', day: '2-digit' })` da el mismo orden y separador en los tres para
+  los idiomas gregorianos probados (mes/día/año en `en-US`; día/mes/año con `/` o `.` en Europa y América Latina;
+  año/mes/día en `ja`, `zh`, `fa`); el árabe lleva `U+200F` antes de cada `/`, y `-u-ca-buddhist` suma la era.
+- **El texto formateado cambia entre motores:** `de-DE` con `{ weekday: 'short', month: 'short', day: 'numeric' }` da
+  "Mi. 2. Dez." en WebKit y "Mi., 2. Dez." en Chrome, Firefox y Node; `ar-EG` y la fecha completa de `ja`/`zh` también
+  difieren (palabra o espacio). Node coincide con Chrome. Consecuencias: no comparar textos de `Intl` exactos en pruebas
+  que corren en los tres, y un texto de `Intl` hecho en el servidor puede no coincidir al hidratar en Safari.
+- `typeof Temporal === 'object'` en los tres de Playwright y en Node 26; Safari estable sin verificar.
+- `Date.UTC(5, 0, 1)` da el año 1905 (los años 0–99 se leen como 1900–1999): para años chicos, `setUTCFullYear`.
+- `<input type="date">`: existe en los tres; `value = '2026-02-30'` queda `''`; `min` marca `rangeUnderflow`.
+- El WebKit de Playwright resuelve `en-GB` como idioma del navegador y Chrome y Firefox `en-US` (como ya se vio con
+  los nombres de AM/PM de `TimeInput`): fijar `locale` en las pruebas.
+
 ## Herramientas de prueba
 
 - Arrastres que sueltan con `commands.pressUp()` (sheet standard, comprobado el 2026-11-28): en Firefox

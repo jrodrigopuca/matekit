@@ -865,6 +865,47 @@ Leído el 2026-12-02 de la página Carousel (`55141:14172`): `Carousel` (`53912:
 - Full screen: un ítem que llena la vista (412 × 892 dentro de un marco de radio 16), sin relleno.
 - Multi-aspect ratio y la versión Tablet: no leídas en detalle (pedir si hacen falta).
 
+## Date picker
+
+Leído el 2026-12-02 de la página Date & time pickers (`55141:14175`): `Modal date picker` (`51954:18136`, tipos Day, Year
+y Full-screen (range)), `Docked input date picker [desktop]` (`51954:18567`, Day, Month, Year), `Input date picker`
+(`51954:18540`, Single input y Range), y los bloques `.Building Blocks/Local M3 calendar cell` (`51954:18817`),
+`.Building Blocks/Year` (`51954:18918`) y `.Building Blocks/Menu button` (`51954:18957`).
+
+- Modal (Day): 360 × 524, radio 28, `Surface Container High`, columna sin relleno.
+  - Encabezado de 120 con relleno 16, 12, 12, 24 y separación 8, borde inferior `Outline Variant`: "Select date" en
+    Label Large `On Surface Variant` y, 36 más abajo, la fecha elegida ("Mon, Aug 17") en Headline Large `On Surface`;
+    a la derecha un icon button estándar (cambia a la entrada de texto).
+  - Fila de selección de 56, relleno 4, 12, 4, 16: un "menu button" de 40 de alto, radio completo, relleno 10, 4, 10, 8,
+    con el mes y año ("August 2025") en Label Large `On Surface Variant` y una flecha de 18; a la derecha dos icon
+    buttons (mes anterior y siguiente).
+  - Grilla de 288 con relleno 12 a los lados: fila de días de la semana de 48 (iniciales en Body Large `On Surface`)
+    y semanas de 48; cada celda de 48 × 48 con un contenedor de 40 × 40.
+- Celda del calendario: número en Body Large.
+  - Elegida: contenedor `Primary` de radio completo, número `On Primary`.
+  - Hoy: borde de 1 `Primary`, número `Primary`, sin relleno.
+  - En medio de un rango: banda `Secondary Container` (40 de alto, que se extiende de celda a celda) y número
+    `On Secondary Container`.
+  - Estados Hover, Focused, Pressed y Disabled en el conjunto (no leídos en detalle).
+- Alto del modal: 120 (encabezado) + 56 (fila de selección) + 288 (grilla) + 60 (acciones) = 524. La grilla tiene
+  siempre **6 semanas** de 48 más la fila de días de la semana (los días de otros meses son celdas `Type=Prev/Next`; las
+  vacías, `Type=Null`).
+- Acciones: fila de 60, relleno 4, 12, 8, 12, separación 8; a la izquierda "Clear" y a la derecha "Cancel" y "OK",
+  botones de texto Small en `Primary` (Label Large).
+- Celda: hover capa `On Surface` 8 %, focus 10 % (con radio completo), deshabilitada al 38 % de opacidad.
+- Iconos: `edit` en el encabezado (pasar a la entrada de texto), `today` para volver al calendario (en la entrada),
+  `arrow_drop_down` (18) en el botón de mes y año, `chevron_backward`/`chevron_forward` para el mes. No se leyó si la
+  flecha gira con la vista de años abierta.
+- La fecha del encabezado es `On Surface` en el kit (Compose usa `OnSurfaceVariant`).
+- Vista de años (modal, Type=Year): contenedor de 280 de alto; filas de 312 con separación 8 y tres años por fila; cada
+  año ocupa 52 de alto y, elegido, es una píldora `Primary` de 72 × 36 con el año en Title Medium `On Primary`. Las
+  acciones llevan un borde superior `Outline Variant` en esta vista.
+- Entrada de texto (`Input date picker`, Single input): 328 × 278, radio 28, `Surface Container High`; encabezado de 128
+  (relleno 16, 12, 8, 24, separación 36) con "Select date" y "Enter date" en Headline Large `On Surface`, y un icon
+  button ancho (52 × 40) con `today`; bloque del campo con relleno 18, 24, 16, 24: un `TextField` delineado de
+  280 × 56 con la etiqueta "Date" y el formato como placeholder ("mm/dd/yyyy", Body Large); acciones como el modal.
+- El docked y el rango a pantalla completa no se leyeron en detalle: pedir si hacen falta.
+
 ## Diferencias con la especificación a revisar
 
 - El indicador con foco del campo de texto mide 3 en el kit. Confirmar en m3.material.io.

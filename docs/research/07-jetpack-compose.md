@@ -1635,6 +1635,68 @@ enteros y un tercero que Compose recorta a 84.
   412 sale 2 × 178 + 40, no lo del kit). Los números del kit salen de calcular sobre el ancho sin el relleno (380). Se
   sigue al kit: keylines sobre el ancho útil de la fila, sin los pasos de relleno (ADR-0051, actualización).
 
+## Date picker
+
+Leído el 2026-12-02 (ítem 28a, fase 1; ADR-0052, propuesto). Compose: `DatePicker.kt` y `tokens/DatePickerModalTokens.kt`
+(`76990c62ac`, 2026-11-24, "Update Material 3 tokens to v41.1.19"), `DateInput.kt` (`0b1b1baf3f`, 2026-09-03),
+`DateRangePicker.kt` (`080d2b3e53`), `internal/CalendarModel.kt` (`e6d33dd5d0`), `tokens/DateInputModalTokens.kt`,
+`DatePickerDialog.kt` y `androidMain/.../DatePickerDialog.android.kt`; textos de
+`material3/src/androidMain/res/values/strings.xml`. No hay `DatePickerDockedTokens` en Compose (el docked no existe ahí).
+
+### Lo que confirma
+
+- Contenedor `SurfaceContainerHigh`, `CornerExtraLarge` (28), ancho 360 (`ContainerWidth`; el diálogo lo fija con
+  `requiredWidth`). Encabezado de 120 (`HeaderContainerHeight`): título "Select date" en Label Large
+  (`HeaderSupportingTextFont`) con relleno 24 al inicio, 12 al final y 16 arriba; fecha en Headline Large con 24, 12 y
+  12 abajo; botón de modo con 12 al final y abajo; divisor debajo.
+- Fila de mes y año de 56 (`MonthYearHeight`), relleno lateral de 12 (`DatePickerHorizontalPadding`); celdas de 48
+  (`RecommendedSizeForAccessibility`) con contenedor de 40 × 40 (`DateContainerWidth`/`Height`), forma completa.
+- Elegida `Primary`/`OnPrimary`; hoy con borde de 1 `Primary` (`DateTodayContainerOutlineWidth`) y número `Primary`;
+  sin elegir `OnSurface`; iniciales de los días en Body Large `OnSurface`; en un rango, `SecondaryContainer` de 40 de
+  alto y número `OnSecondaryContainer`. Igual que el kit.
+- Años: grilla de 3 columnas (`YearsInRow`), años de 72 × 36 (`YearContainerWidth`/`Height`), forma completa, 16
+  entre filas (`YearsVerticalPadding`), Body Large, elegido `Primary`/`OnPrimary`, sin elegir `OnSurfaceVariant`, el
+  año actual con el borde de hoy. La vista ocupa el alto de 7 filas de 48 menos el divisor y reemplaza a los días; los
+  botones de mes se ocultan mientras está abierta.
+
+### Comportamiento y accesibilidad
+
+- Un `DatePickerState` (`selectedDateMillis` en UTC al inicio del día, `displayedMonthMillis`, `displayMode`
+  `Picker`/`Input`, `yearRange` 1900–2100 por defecto, `selectableDates` con `isSelectableDate(utcMillis)` e
+  `isSelectableYear(year)`, `locale`) que comparten el calendario y la entrada de texto; `showModeToggle` pone el
+  botón (`Icons.Filled.Edit` "Switch to text input mode", `Icons.Filled.DateRange` "Switch to calendar input mode").
+- **Siempre 6 filas** (`MaxCalendarRows`); los días de otros meses son espacios vacíos. Los meses son un `LazyRow` con
+  ajuste (se desliza entre meses); el lector no lo desplaza (`horizontalScrollAxisRange` en 0).
+- Cada día: `Role.Button` con el texto "Today, <fecha>" (`yMMMMEEEEd`) o en un rango "Start date"/"End date"/"In range";
+  las iniciales con el nombre completo como descripción. El mes y año del menu button es región viva `Polite` (se
+  anuncia también al moverse con el teclado); el titular del encabezado también ("Current selection: …").
+- Teclado: **no es la grilla de APG**: foco direccional entre días (las flechas de los costados pasan de mes en el
+  primer y último día habilitados; Tab sale de los días hacia abajo; Mayús+Tab desde el primero vuelve al botón de
+  mes siguiente), sin Re Pág/Av Pág ni Inicio/Fin. matekit sigue a APG (ADR-0052).
+- Números con los dígitos del idioma (`toLocalString`); matekit, siempre `0`–`9` (decisión del autor del 2026-11-30).
+- Entrada de texto (`DateInput`): un `OutlinedTextField` con relleno 24, 24 y 10 arriba (`InputTextFieldPadding`) y 16
+  abajo sin error; etiqueta "Date" leída con la máscara ("Date, MM/DD/YYYY"), máscara como `placeholder`; solo dígitos
+  (`KeyboardType.Number`), los separadores los pone una `OutputTransformation`; la máscara sale del patrón corto del
+  idioma reducido a `dd`, `MM`, `yyyy` y un separador `/`, `-` o `.` (`datePatternAsInputFormat`). Errores propios
+  como texto de apoyo: "Date does not match expected pattern: %s", "Date out of expected year range %s - %s", "Date not
+  allowed: %s". El campo se enfoca tras `DurationMedium2` al abrir.
+- Diálogo: botones confirmar y descartar al final (Tab salta el descartar y Mayús+Tab vuelve a él: el confirmar va
+  primero en el foco), contenido con `weight(1f, fill = false)` para que los botones no se salgan en pantallas chicas.
+
+### Diferencias con el kit y cómo se resuelven (ADR-0052)
+
+- **Alto: 524 en el kit, 568 en los tokens** (`ContainerHeight`, con un `TODO(b/588071802)`: "This value is outdated, but
+  updating it is a breaking visual change"). Se sigue al kit; el alto sale del contenido (encabezado, fila, 7 filas de
+  48 y acciones), no se fija.
+- **Color de la fecha del encabezado: `On Surface` en el kit, `OnSurfaceVariant` en los tokens** (`HeaderHeadlineColor`).
+  Se sigue al kit (ADR-0004); falta una tercera fuente (`@material/web` no tiene date picker).
+- **Formato de la fecha del encabezado:** el kit muestra "Mon, Aug 17" (día de la semana, mes corto, día); Compose usa
+  `yMMMd` ("Aug 17, 2025"). Se propone el del kit (decisión abierta 7 del ADR).
+- `DateInputModalTokens` es de Material 3 anterior (`Surface` con elevación 3 y 328 × 512); el código de Compose usa el
+  color del diálogo (`containerColor`, `SurfaceContainerHigh`) en los dos modos. Se sigue al código.
+- El kit no se leyó en detalle para las acciones, la vista de años, el docked, la entrada de texto ni el rango: pedidos al
+  autor.
+
 ## No revisado
 
 La tipografía (`TypeScaleTokens.kt`, descargado pero sin comparar).

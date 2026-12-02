@@ -787,7 +787,10 @@ popovers anidados. Con su propio ADR.
 ### Tanda E: lo más complejo
 
 **28a. Date picker** (`DatePickerModalTokens.kt`; kit: página Date & time pickers): calendario con el patrón
-APG de grilla, entrada de texto y localización (`Intl`). Riesgo alto.
+APG de grilla, entrada de texto y localización (`Intl`). Riesgo alto. **Fase 1 hecha: ADR propuesto** (2026-12-02,
+ADR-0052, status proposed: investigación de Compose, APG, React Aria e `Intl` con una sonda en los tres motores; API,
+valor `"YYYY-MM-DD"`, teclado, lector, HTML del servidor, RTL, entregas A (calendario y diálogo) y B (entrada de texto)
+y trece decisiones abiertas para el autor). Rango, docked y pantalla completa, después.
 **28b. Time picker** (`TimePickerTokens.kt`, `TimePicker.kt`; decidido con el autor el 2026-11-29; **fase 1, la entrada por teclado, hecha el 2026-11-30**: ver "Hecho" y ADR-0042; **fase 2, la rueda, hecha el 2026-11-30**: `ScrollField` y `TimeScroll`, ADR-0043, con el mismo valor y las mismas props, dentro del mismo `TimePickerDialog` con el botón de modo que compone la app; **pendiente, prioridad baja: la vuelta infinita** de la rueda, de 59 a 00, y el dial si alguien lo pide). Compose tiene
 tres modos: dial (`Picker`), texto (`Input`) y la rueda nueva (`Scroll`, `TimeScroll` sobre el componente genérico
 `ScrollField`, `4f86826719` del 2026-04-10 y `ab1c0f3800` del 2026-06-30). Orden: **texto primero, después la rueda**

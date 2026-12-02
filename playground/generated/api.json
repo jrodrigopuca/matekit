@@ -9106,6 +9106,10 @@
     "0051": {
       "file": "0051-carousel-mascaras-por-keylines-sobre-una-linea-de-tiempo-de-desplazamiento-snapping-de-css-y-parte-cliente-aislada.md",
       "title": "Carousel con máscaras por keylines animadas sobre una línea de tiempo de desplazamiento, scroll snapping de CSS, estructura universal y una parte cliente aislada"
+    },
+    "0052": {
+      "file": "0052-date-picker-calendario-con-grilla-apg-valor-yyyy-mm-dd-entrada-de-texto-con-mascara-e-intl-despues-de-hidratar.md",
+      "title": "Date picker con un calendario como grilla de APG, valor `\"YYYY-MM-DD\"`, entrada de texto con la máscara del idioma, textos de `Intl` después de hidratar y `DatePickerDialog` sobre el Dialog"
     }
   }
 }
