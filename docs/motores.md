@@ -267,6 +267,22 @@ fila de 380 con `scroll-snap-type: x mandatory`, ítems de 186 y separación 8.
   `scroll-initial-target`, el evento `scrollsnapchange` y `container-type: scroll-state`) existe solo en Chrome;
   `interpolate-size` en Chrome y WebKit, no en Firefox.
 
+- Con el Carousel ya hecho (entrega A, ADR-0051, comprobado el 2026-12-02 con sus pruebas en Chrome 158, Firefox 159 y
+  WebKit 27.2):
+  - Firefox hace parada de Tab a la fila que se desplaza **aunque tenga enlaces adentro** (como el `DialogContent` de
+    M34): Tab desde el botón anterior iba a la fila y no al enlace. `tabindex="-1"` en la fila la saca del orden en los
+    tres sin quitarle el desplazamiento.
+  - Con `setPointerCapture` en la fila durante un arrastre con el mouse, el `click` al soltar no llega al enlace donde
+    empezó el arrastre en ninguno de los tres (el arrastre corre en Firefox solo con `MK_SERIAL=1`, como el del Slider).
+  - `el.animate()` sobre un `ScrollTimeline` anima también propiedades registradas (`<number>` y `<length>`) y lo que
+    depende de ellas con `calc()` (la opacidad del texto del ítem) en los tres.
+  - `scrollTo({ behavior: 'instant' })` deja `scrollLeft` en el destino en la misma llamada, también con
+    `scroll-snap-type: x mandatory` (el destino es un punto de ajuste).
+  - `document.elementsFromPoint` respeta el `clip-path` de un ancestro: un ítem en el relleno recortado de la fila no
+    aparece en el punto.
+  - axe (`color-contrast`) mide el texto con opacidad parcial: un texto a medio desvanecer en reposo falla aunque sea
+    decorativo; con opacidad 0 no lo mide.
+
 ## Ventana, servidor e hidratación
 
 - Presentación por la ventana (NavigationSuite, comprobado el 2026-11-27): `page.viewport(w, h)`

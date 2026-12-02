@@ -215,3 +215,61 @@ de Tablet sin medir del kit, rotación automática (y su botón), indicadores de
   estable no tiene `ScrollTimeline` en alguna versión que las apps soporten.
 - Las sondas de esta fase están en el directorio temporal de la sesión (no versionadas); lo que comprobaron está en
   `docs/motores.md` y en 07.
+
+## Actualización (2026-12-02): entrega A, multi-browse y uncontained
+
+Hecha la primera entrega de la fase 2: `Carousel`, `CarouselItem`, `CarouselItemText`, `CarouselPrevious` y
+`CarouselNext` con `layout` `multi-browse` y `uncontained` (`src/organisms/Carousel/`), el port en
+`src/internal/carousel-keylines.ts` (con `heroKeylines` ya portado y probado para la entrega B) y la página `#carousel`
+(grupo Containment). Lo que cambió respecto de lo decidido arriba, con el motivo:
+
+- **Fila y ítems son `<div>`, no `<ul>`/`<li>`.** Un `<li role="group">` deja al `<ul>` con hijos de otro rol y axe lo
+  marca (regla `list`); el "n of N" ya da la posición.
+- **Modelo del relleno: el del kit.** Leyendo `Carousel.kt` de cerca: Compose no le pasa el relleno horizontal al pager
+  (solo arriba y abajo); el ancho de los keylines es el del carrusel entero y el relleno entra como un paso más de
+  `Strategy` (los ítems se achican al principio y, desplazados, llegan al borde). Los números del kit (188 / 120 / 56
+  en 412) salen de calcular los keylines sobre el ancho sin el relleno (380). matekit calcula sobre `clientWidth` menos
+  el relleno de la fila, sin los pasos de relleno de Compose (`createStrategy(…, 0, 0)`), con `scroll-padding-inline` igual
+  al relleno: el desplazamiento de la web coincide con el del pager. Como las anclas de los keylines (10 px) caen en el
+  relleno y se verían como una franja, la fila de multi-browse recorta lo que se ve al borde del relleno
+  (`clip-path: inset(0 16px)`). Anotado en `docs/research/07-jetpack-compose.md` § Carousel.
+- **`CarouselItemText` se ve solo en el ítem grande** (`opacity: calc((focus - 0.8) * 5)`): con el desvanecimiento
+  proporcional, el texto del ítem mediano quedaba a medio opacar en reposo y axe lo marcaba (1,75:1). Coincide con M35
+  ("el título solo en el grande").
+- **El nombre acepta `label`** además de `aria-label` y `aria-labelledby` (`AccessibleNameProps`, como los demás
+  componentes con nombre obligatorio). Avisos: `MK_REGION_UNNAMED` (nuevo) y `MK_PART_MISPLACED` (ya existía; ahora
+  también para un `CarouselItem` dentro de otro componente), los dos medidos en el DOM por la parte cliente.
+- **Con acciones en los ítems, la fila lleva `tabindex="-1"`**: Firefox hace parada de Tab a todo contenedor que se
+  desplaza aunque tenga elementos enfocables adentro, y Tab entraba a la fila antes que al enlace.
+- **El foco desplaza solo si es de teclado** (`:focus-visible`): el foco de un clic (o del principio de un arrastre) no
+  mueve la fila.
+- **Al terminar un desplazamiento con el foco afuera, la parada de Tab pasa al ítem a la vista**; con el foco adentro,
+  queda en el último enfocado.
+- **Anterior y siguiente siguen los lugares de ajuste de Compose**, también los de los pasos del final: con 4 ítems en
+  380, siguiente lleva a 194, 324 (el tercero, con su `scroll-margin` de 64) y 388.
+- **Cancelar el clic tras un arrastre queda de resguardo**: con la captura del puntero en la fila, ningún motor manda
+  el `click` al enlace donde empezó el arrastre (probado en los tres; la prueba pasa también sin la cancelación).
+- **Sin estados de hover ni elevación en el ítem** (los tokens de `@material/web` tienen hover con elevación 1): la
+  acción es contenido de la app; queda para cuando una app lo pida.
+- **Alto contraste:** el borde `CanvasText` de la superficie queda recortado a los lados en un ítem achicado (la máscara
+  es `clip-path`): se ve arriba y abajo.
+- **Cambio de dirección en caliente:** la parte cliente vuelve a calcular las máscaras si cambia el `dir` de `<html>`
+  (un selector de idioma, la apariencia del sitio); un `dir` cambiado en otro ancestro no se ve hasta el próximo cambio
+  de tamaño.
+- Textos por defecto de los botones: "Previous item" y "Next item".
+
+Evidencia: `tests/carousel-keylines.test.ts` (Node, 9 pruebas: los números de `MultiBrowseTest.kt` y `StrategyTest.kt`
+de Compose, los del kit, hero, que cada ítem en su lugar de ajuste se ve entero en cinco anchos, que la máscara no salta y
+que los keyframes muestreados reproducen la función con menos de 0,5 px); `Carousel.test.tsx` (24 pruebas en Chrome,
+Firefox y WebKit: estructura y nombres, medidas del kit, avisos, tamaños 186 / 122 / 56, máscara y corrimiento de cada
+ítem en seis posiciones contra el port en LTR y RTL, el cambio de dirección de la página, ajuste, texto, uncontained, HTML del servidor e hidratación,
+teclado, rueda vertical, botones, movimiento reducido y arrastre; en Firefox el arrastre corre con `MK_SERIAL=1`, como el
+del Slider); y el carrusel en `a11y.test.tsx`, `contrast.test.tsx` y `forced-colors.test.tsx`. Falsificado: el port (el
+sentido del corrimiento entre pasos: fallan 7 de 9), el signo del corrimiento en RTL (fallan 2), las flechas en RTL
+(falla 1), los `scroll-margin` por ítem (falla 1), el observador de la dirección (falla 1) y el recorte del relleno (fallan las dos comprobaciones). Sin cubrir por
+una prueba que falle: la cancelación del clic (ver arriba) y el `MEDIUM_ITEM_FLEX` del port (las pruebas no llegan a un
+caso donde el 10 % decida).
+
+Sin verificar: VoiceOver y TalkBack sobre la región y los grupos, el dedo y el trackpad reales (inercia, lanzamiento), y
+la fluidez en un teléfono (que la animación corra en el compositor). En WebKit de macOS fallan en local las dos pruebas
+que recorren con Tab (no lleva el foco a los enlaces, ajuste del sistema; la referencia es el WebKit de Linux del CI).

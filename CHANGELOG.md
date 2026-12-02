@@ -5,6 +5,34 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.4.0] - Unreleased
+
+The Carousel, first delivery (plan item 29, ADR-0051): the multi-browse and uncontained layouts. Hero, center-aligned
+hero and full screen come later.
+
+### Added
+
+- **`Carousel`, `CarouselItem`, `CarouselItemText`, `CarouselPrevious` and `CarouselNext`:** a Material 3 carousel.
+  `layout="multi-browse"` (the default) keeps every item at the large width and, as the row scrolls, clips each one
+  from both sides and slides it next to its neighbors with the keylines algorithm ported from Jetpack Compose (186 /
+  122 / 56 px on a 412 px phone); the animation runs on a `ScrollTimeline` of the row, with no work per frame, and it
+  snaps one item at a time. `layout="uncontained"` is a row of equal items (154 px) that runs past the end edge, with
+  no masks and no snapping. `itemSize`, `minSmallItemSize` and `maxSmallItemSize` tune the sizes;
+  `--mk-carousel-item-height` the height (205 px). `Carousel` and `CarouselItem` render on the server (the row shows
+  every item at full size until the client part applies the masks); a small client part adds one Tab stop for the
+  items' actions, the arrow keys, Home and End (mirrored in right to left), keyboard focus that scrolls the item to its
+  place, and mouse dragging that snaps to the nearest item or, when flung, the next one. The carousel is a named
+  region ("carousel"), each item a group ("slide") named by its `aria-label` or "n of N"; clipped items stay in the
+  accessibility tree. `CarouselItemText` stays pinned to the visible edge and shows only on the large item.
+  `CarouselPrevious` and `CarouselNext` go anywhere inside the carousel and stay focusable with `aria-disabled` at the
+  ends. Reduced motion makes the scrolls the carousel starts instant (the masks keep following your scroll). New
+  types `CarouselProps`, `CarouselLayout`, `CarouselItemProps`, `CarouselItemTextProps` and `CarouselButtonProps`; new
+  default strings `carousel` (`roleDescription`, `itemRoleDescription`, `formatItemLabel`, `previousLabel`,
+  `nextLabel`) in `MatekitStrings`.
+- **`MK_REGION_UNNAMED`** (development warning): a `Carousel` without an accessible name. `MK_PART_MISPLACED` also
+  covers a `CarouselItem` rendered inside another component (it is not recognized as an item). See
+  `docs/diagnostics.md`.
+
 ## [0.3.0] - 2026-12-02
 
 Fixes and accessibility found by building an app with 0.2.0 (a port of Compose's Reply), first batch. Visual and
@@ -318,6 +346,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.4.0]: https://github.com/jrodrigopuca/matekit/compare/v0.3.0...HEAD
 [0.3.0]: https://github.com/jrodrigopuca/matekit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jrodrigopuca/matekit/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/jrodrigopuca/matekit/compare/v0.1.0...v0.1.1

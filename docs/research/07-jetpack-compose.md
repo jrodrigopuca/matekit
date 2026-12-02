@@ -1629,6 +1629,11 @@ enteros y un tercero que Compose recorta a 84.
   defecto `itemSize` 316 (hero) y 252 (hero centrado), los números del kit.
 - **Separación por defecto:** Compose 0 (`ItemSpacing`) y relleno 0; el kit 8 y 16 (las muestras de Compose también).
   Se sigue al kit.
+- **Relleno horizontal** (anotado el 2026-12-02, entrega A): `Carousel.kt` le pasa al `HorizontalPager` solo el relleno
+  de arriba y abajo; el horizontal va a `Strategy` (`beforeContentPadding`, `afterContentPadding`), así que los keylines
+  se calculan sobre el ancho entero (412 en el teléfono) y el relleno es un paso más al principio y al final (con 186 en
+  412 sale 2 × 178 + 40, no lo del kit). Los números del kit salen de calcular sobre el ancho sin el relleno (380). Se
+  sigue al kit: keylines sobre el ancho útil de la fila, sin los pasos de relleno (ADR-0051, actualización).
 
 ## No revisado
 
