@@ -15,6 +15,7 @@ import { SelectPage, selectDoc } from './pages/SelectPage.tsx'
 import { TimePickerPage, timePickerDoc } from './pages/TimePickerPage.tsx'
 import { DialogPage, dialogDoc } from './pages/DialogPage.tsx'
 import { CardPage, cardDoc } from './pages/CardPage.tsx'
+import { CarouselPage, carouselDoc } from './pages/CarouselPage.tsx'
 import { CheckboxPage, checkboxDoc } from './pages/CheckboxPage.tsx'
 import { ChipsPage, chipsDoc } from './pages/ChipsPage.tsx'
 import { SheetsPage, sheetsDoc } from './pages/SheetsPage.tsx'
@@ -135,6 +136,7 @@ export const PAGES: PageEntry[] = [
   component('search', 'Search', 'navigation', SearchPage, searchDoc, ['search bar', 'search view', 'autocomplete', 'combobox', 'suggestions', 'recent searches']),
 
   component('card', 'Card', 'containment', CardPage, cardDoc, ['surface', 'tile', 'CardPrimaryAction', 'grid', 'media']),
+  component('carousel', 'Carousel', 'containment', CarouselPage, carouselDoc, ['slider', 'gallery', 'multi-browse', 'uncontained', 'keylines', 'CarouselItem', 'slides']),
   component('list', 'List', 'containment', ListPage, listDoc, ['list item', 'ListItem', 'rows', 'settings', 'accordion', 'list detail', 'segmented']),
   component('dialog', 'Dialog', 'containment', DialogPage, dialogDoc, ['modal', 'alert', 'popup']),
   component('sheets', 'Sheets', 'containment', SheetsPage, sheetsDoc, ['bottom sheet', 'side sheet', 'drawer', 'modal', 'drag', 'BottomSheetHandle']),
