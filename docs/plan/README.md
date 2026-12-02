@@ -922,6 +922,23 @@ Hallados al armar Articles en mk-mail (2026-11-30, con 0.2.0; hallazgos 30–33 
 - **M38. `CardHeadline` dentro de `CardContent`** es Body Large: en una grilla editorial el título pesa igual que el
   resumen. Revisar contra el kit qué título corresponde a cada variante de tarjeta.
 
+Hallados al armar Groups en mk-mail (2026-11-30, con 0.2.0; hallazgos 34–38 de `mk-mail/docs/matekit-findings.md`). Con
+Groups, mk-mail completó todas sus secciones:
+
+- **M39. El final del contenido queda debajo del `NavigationSuiteBarFab`:** a 390 × 844, desplazado al final, el último
+  botón terminaba en y=724 y el FAB empieza en 708 (también en el inbox). mk-mail rellena a mano con
+  `--mk-navigation-suite-bottom-inset` menos 64. Publicar una variable con el espacio del FAB, o que el scaffold lo
+  reserve solo (ADR-0045).
+- **M40. `FabMenu` en el encabezado del rail:** la columna se abre hacia abajo, encima del rail y del contenido, con los
+  ítems escalonados y alineados al final (tapa la primera tarjeta a 1440). Decidir cómo se abre desde el rail (Compose y
+  la guía de Material, ADR-0033) o documentar que en el rail va un `Fab` y el menú solo con la barra.
+- **M41. Aviso para `DialogSupporting` fuera de `DialogContent`:** queda sin márgenes y matekit no avisa; es fácil de
+  cometer porque `DialogHeadline` sí va directo en el `Dialog`. Un `MK_*` en desarrollo (ADR-0028).
+- **M42. Receta para llegar al panel de apoyo en un teléfono** (`PaneScaffold variant="supporting"`): una URL propia o
+  cambiar `pane`, con el atrás del navegador (mk-mail usa `/groups/<id>/about/`).
+- **M43. Nombre de un `Button` toggle cuyo texto cambia** (Join → Joined): documentar cómo nombrarlo sin romper WCAG 2.5.3
+  (mk-mail suma el nombre del grupo con `VisuallyHidden`).
+
 **Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
 
 - **Tanda 2 del `0.2.0`, teclado y accesibilidad primero** (hecha el 2026-11-30): M15 (`Toolbar` que esconde acciones al teclado), M21
@@ -932,6 +949,36 @@ Hallados al armar Articles en mk-mail (2026-11-30, con 0.2.0; hallazgos 30–33 
 
 Diferencias con Compose que son decisión de matekit: sin navigation drawer ni rail expandido permanente en la suite
 (ADR-0029). Se vuelve a charlar si mk-mail lo necesita.
+
+### Próxima iteración: `0.3.0` (armada con el autor el 2026-12-01)
+
+Lo pendiente de lo que encontró mk-mail (M28–M43) y los dos ítems de riesgo alto, en tandas como el `0.2.0`: primero
+errores y accesibilidad, después API y documentación, y lo de riesgo alto aparte, cada uno con su planificación.
+Cada tanda sigue el mismo método: prueba que falla antes, ADR cuando cambia una decisión, la entrada en el CHANGELOG y,
+por ítem, el rodeo de mk-mail que libera (archivo y línea); al publicar, mk-mail se actualiza y quita esos rodeos.
+
+- **Tanda 1, errores y accesibilidad:**
+  - M30 (`ListItemCheckbox`: un hijo posicionado tapa la marca),
+  - M31 (elegido y actual se ven igual en `List`),
+  - M33 (el `TextField` no se estira en una `Toolbar`),
+  - M34 (diálogo a pantalla completa en una ventana muy baja: cabecera `enter-always` y `scroll-padding`),
+  - M39 (el contenido queda debajo del FAB de la barra),
+  - M40 (`FabMenu` en el rail),
+  - M41 (aviso de `DialogSupporting` fuera de `DialogContent`).
+  Si solo trae arreglos sin API nueva, puede salir como `0.2.1`.
+- **Tanda 2, API y documentación:**
+  - M29 (`RadioGroup` con `error` y texto de ayuda, como `CheckboxGroup`),
+  - M36 (altura colapsada de la `TopAppBar` en una variable),
+  - M37 (`LinearProgressIndicator` que sigue el desplazamiento con CSS),
+  - M38 (peso del `CardHeadline` en grillas editoriales),
+  - M28 (el atributo `hidden` en todos los componentes; prioridad baja),
+  - recetas: M32 (`SplitButton` en una toolbar con campo), M42 (panel de apoyo en un teléfono), M43 (toggle cuyo texto
+    cambia).
+- **Riesgo alto, cada uno con su planificación y su ADR:**
+  - **Carousel** (ítem 29), con los requisitos de M35; mk-mail lo usa en la franja "Featured" de Articles y quita su
+    aproximación.
+  - **Date picker** (ítem 28a): calendario con el patrón APG de grilla, entrada de texto y localización (`Intl`); mk-mail
+    podría usarlo en "New event" de Groups.
 
 ### Fuera de esta etapa
 
