@@ -120,3 +120,20 @@
   parámetro). 4 pruebas nuevas en `Card.test.tsx` ("render"); las 3 que corren fallaban antes (la cuarta es de
   tipos). Libera el rodeo de mk-mail: el `Card` de cada mensaje del hilo puede ser `render={<article />}`
   (`components/detail/EmailDetailPane.tsx:74`, hallazgo 9).
+- Actualización (2026-12-02, M38 del plan, hallado por mk-mail, para la 0.3.0): **el título dentro de `CardContent`
+  sigue siendo Body Large, y se documenta cómo pedir otro.** En la grilla editorial de mk-mail el título pesa lo mismo
+  que el resumen (`components/articles/ArticleCard.tsx:35`; mk-mail dejó el del kit).
+  - Fuentes: el kit (`docs/research/05-medidas.md` § Card, ejemplo apilado "Media & text") pone el título del bloque de
+    texto en Body Large y el de la cabecera en Title Medium; la extracción no distingue estilos (Outlined, Elevated,
+    Filled), así que se toma igual para los tres. Compose no tiene tipografía de tarjeta (`ElevatedCardTokens`,
+    `FilledCardTokens` y `OutlinedCardTokens` del commit `76990c62ac` solo traen contenedor, borde y elevación; `Card`
+    es un contenedor de ranuras). No hay error evidente del kit que corregir.
+  - **Decisión**: no cambia el CSS ni se suma API. La receta, en el JSDoc de `CardHeadline` y en el ejemplo "A stronger
+    title in the content": los tokens de Title (`--md-sys-typescale-title-medium-*`) en el título con una clase o
+    `style`; el CSS de la app sin capa gana (ADR-0005). Descartado por ahora: una prop de tamaño del título (inventaría
+    una variante que el kit no tiene) o una variable pública por propiedad tipográfica.
+  - Revisit if: el kit muestra otro estilo de título para alguna variante o un "Title" en el bloque de texto (pedido al
+    autor: extraerlo del kit por estilo), o varias apps repiten la receta.
+  - Evidencia: `Card.test.tsx`, "título en el contenido (M38)": 4 pruebas (Body Large en los tres estilos y la receta
+    que le gana a la capa); pasan desde antes, porque el comportamiento ya era el del kit. Falsificado pasando el título
+    del contenido a Title Medium (fallan 4).

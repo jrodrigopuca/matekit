@@ -433,6 +433,39 @@ describe('Card: medidas (kit)', () => {
   })
 })
 
+// M38 (hallado por mk-mail): el título dentro de CardContent es Body Large en los tres estilos (kit); la
+// receta para un título más fuerte (tokens de Title en el estilo o una clase de la app) le gana a la capa.
+describe('Card: título en el contenido (M38)', () => {
+  test.each(['elevated', 'filled', 'outlined'] as const)('%s: Body Large (16/24, 400)', async (variant) => {
+    const c = await render(
+      <Card variant={variant}>
+        <CardContent>
+          <CardHeadline>Title</CardHeadline>
+          <p>Summary</p>
+        </CardContent>
+      </Card>,
+    )
+    const h = style(q(c, '.mk-card-headline'))
+    expect([h.fontSize, h.lineHeight, h.fontWeight]).toEqual(['16px', '24px', '400'])
+  })
+
+  test('la receta: los tokens de Title Medium en el título le ganan al estilo de la capa', async () => {
+    const c = await render(
+      <>
+        <style>{'.app-title { font-weight: var(--md-sys-typescale-title-medium-weight); }'}</style>
+        <Card variant="outlined">
+          <CardContent>
+            <CardHeadline className="app-title" style={{ fontSize: 'var(--md-sys-typescale-title-large-size)' }}>Title</CardHeadline>
+          </CardContent>
+        </Card>
+      </>,
+    )
+    const h = style(q(c, '.mk-card-headline'))
+    expect(h.fontWeight).toBe('500')
+    expect(h.fontSize).toBe('22px')
+  })
+})
+
 describe('Card: colores y elevación por estilo y estado', () => {
   const CASES: Array<{ variant: CardVariant; container: string; outline: string | null; rest: number; hover: number; focus: number; pressed: number }> = [
     { variant: 'elevated', container: 'surface-container-low', outline: null, rest: 1, hover: 2, focus: 1, pressed: 1 },

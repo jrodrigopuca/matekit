@@ -210,9 +210,14 @@ export interface CardHeadlineProps extends HTMLAttributes<HTMLHeadingElement> {
 
 /**
  * Card headline, as a heading (`<h3>` by default) so screen readers can jump from card to card.
- * In the header, Title Medium; in the content, Body Large (kit). It wraps instead of overflowing,
- * also with long words; it is not truncated (the headline is the primary action's name and
- * truncating it would hide information).
+ * In the header, Title Medium; in the content, Body Large (the kit's stacked card, in the three
+ * styles). It wraps instead of overflowing, also with long words; it is not truncated (the headline
+ * is the primary action's name and truncating it would hide information).
+ *
+ * For a stronger title in the content (an editorial grid, where Body Large weighs the same as the
+ * summary), set the title typescale tokens on it with a class or `style`
+ * (`font-size: var(--md-sys-typescale-title-medium-size)`, and the same for the font, line height,
+ * weight and tracking): your CSS outside the layers wins over matekit's.
  */
 export function CardHeadline({ level = 3, className, ...props }: CardHeadlineProps) {
   const Tag = `h${level}` as const

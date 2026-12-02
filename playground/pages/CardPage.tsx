@@ -281,6 +281,19 @@ export const cardDoc: ComponentDoc = {
       ),
       file: ex.Grid!,
     },
+    {
+      id: 'editorial-title',
+      title: 'A stronger title in the content',
+      description: (
+        <p>
+          In <code>CardHeader</code> the headline is Title Medium; in <code>CardContent</code> it is Body Large, as in the
+          kit's stacked card (the same in the three styles), so in an editorial grid it weighs the same as the summary.
+          For a title style there, set the typescale tokens on the headline with a class or <code>style</code>.
+        </p>
+      ),
+      file: ex.EditorialTitle!,
+      stage: 'start',
+    },
   ],
   tryIt: TryIt,
   accessibility: {

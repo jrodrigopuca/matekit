@@ -541,6 +541,10 @@ Leído del kit el 2026-11-25 (página Cards; conjuntos `Stacked card` 52346:2757
 "Slot"; estados en `.Building Blocks/Card states/{Outlined,Elevated,Filled}`).
 
 - Radio 12 (`Corner/Medium`) en los tres estilos.
+- Tipografía del layout "Media & text" (leída el 2026-12-02, igual en Outlined, Elevated y Filled): encabezado
+  de arriba ("Header") en Title Medium y su subtítulo en Body Medium; en el bloque de texto, el título ("Title") en
+  **Body Large**, el subtítulo y el texto de apoyo en Body Medium. Ninguna variante trae el título del contenido en un
+  estilo Title (M38).
 
 | Estilo | Contenedor | Enabled | Hovered | Focused | Pressed | Dragged |
 |---|---|---|---|---|---|---|
