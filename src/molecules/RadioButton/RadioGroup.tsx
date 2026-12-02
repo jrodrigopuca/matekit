@@ -17,11 +17,18 @@
 //
 // El aviso de cambio es `onValueChange(value, event)` y no `onChange`: el `onChange` del
 // fieldset queda como el del elemento (recibe los change que suben de cualquier control).
+//
+// Error y ayuda (M29, actualización del ADR-0012 y del ADR-0048): como CheckboxGroup, el grupo
+// reparte `error` por contexto (los radios toman el aspecto de error) y recibe de
+// RadioGroupSupporting el id de su descripción. `aria-invalid` va en el fieldset y no en cada radio:
+// ARIA 1.2 lo admite en `radiogroup` y no en `radio` (en CheckboxGroup va en las casillas porque el
+// rol `group` no lo admite).
 
 import {
   createContext,
   use,
   useId,
+  useLayoutEffect,
   useMemo,
   useState,
   type ChangeEvent,
@@ -30,6 +37,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
+import { partOutsideParent } from '../../internal/diagnostics.ts'
 
 /** What `useRadioGroup()` exposes about a group. */
 export interface RadioGroupState {
@@ -39,10 +47,13 @@ export interface RadioGroupState {
   value: string | null
   /** Whether the group is disabled. */
   disabled: boolean
+  /** Whether the group is in the error state (`error` on the `RadioGroup`). */
+  error: boolean
 }
 
 interface RadioGroupContextValue extends RadioGroupState {
   required: boolean
+  setSupportingId: (id: string | undefined) => void
   onRadioChange: (event: ChangeEvent<HTMLInputElement>) => void
 }
 
@@ -52,7 +63,7 @@ const RadioGroupContext = createContext<RadioGroupContextValue | null>(null)
 export const useRadioGroupContext = (): RadioGroupContextValue | null => use(RadioGroupContext)
 
 /**
- * State of the `RadioGroup` that contains the component: `{ name, value, disabled }`, or `null`
+ * State of the `RadioGroup` that contains the component: `{ name, value, disabled, error }`, or `null`
  * outside a group. Useful to compose custom radios, for example a list item that highlights when
  * its option is selected:
  *
@@ -68,9 +79,10 @@ export function useRadioGroup(): RadioGroupState | null {
   const name = ctx?.name
   const value = ctx?.value
   const disabled = ctx?.disabled
+  const error = ctx?.error
   return useMemo(
-    () => (name === undefined ? null : { name, value: value ?? null, disabled: disabled ?? false }),
-    [name, value, disabled],
+    () => (name === undefined ? null : { name, value: value ?? null, disabled: disabled ?? false, error: error ?? false }),
+    [name, value, disabled, error],
   )
 }
 
@@ -78,7 +90,10 @@ export type RadioGroupOrientation = 'vertical' | 'horizontal'
 
 export interface RadioGroupProps
   extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 'role' | 'name' | 'defaultValue'> {
-  /** `RadioGroupLabel` (optional, if `aria-label` or `aria-labelledby` is used) and the `RadioButton`s. */
+  /**
+   * `RadioGroupLabel` (optional, if `aria-label` or `aria-labelledby` is used), the `RadioButton`s
+   * and, last, an optional `RadioGroupSupporting`.
+   */
   children?: ReactNode
   /** `name` of the radios, for the form. If missing, one is generated. */
   name?: string | undefined
@@ -92,6 +107,11 @@ export interface RadioGroupProps
   disabled?: boolean | undefined
   /** Requires picking an option to submit the form. */
   required?: boolean | undefined
+  /**
+   * Error state: `aria-invalid` on the group, the error look on every `RadioButton` inside and the
+   * error color on `RadioGroupSupporting`. Put the message in the supporting text. Defaults to `false`.
+   */
+  error?: boolean | undefined
   /** Layout of the options: a column or a row; the arrows work the same. Defaults to `vertical`. */
   orientation?: RadioGroupOrientation | undefined
   /** Ref to the `<fieldset>`. */
@@ -113,6 +133,17 @@ export interface RadioGroupProps
  *
  * Uncontrolled: `defaultValue="pickup"`. A radio with its own `checked`, `defaultChecked` or `name`
  * does not take that data from the group.
+ *
+ * Supporting or error text goes last, in `RadioGroupSupporting`, which describes the group:
+ *
+ * ```tsx
+ * <RadioGroup name="notify" error={!value}>
+ *   <RadioGroupLabel>Notifications</RadioGroupLabel>
+ *   <RadioButton value="all">Every post</RadioButton>
+ *   <RadioButton value="none">Off</RadioButton>
+ *   <RadioGroupSupporting>{value ? 'How often we write to you' : 'Pick an option'}</RadioGroupSupporting>
+ * </RadioGroup>
+ * ```
  */
 export function RadioGroup({
   children,
@@ -123,10 +154,12 @@ export function RadioGroup({
   onValueChange,
   disabled = false,
   required = false,
+  error = false,
   orientation = 'vertical',
   ref,
   ...props
 }: RadioGroupProps) {
+  const [supportingId, setSupportingId] = useState<string | undefined>(undefined)
   const generatedName = useId()
   const name = nameProp ?? generatedName
   const [uncontrolled, setUncontrolled] = useState<string | null>(defaultValue ?? null)
@@ -138,14 +171,17 @@ export function RadioGroup({
       name,
       value,
       disabled,
+      error,
       required,
+      setSupportingId,
       onRadioChange(event) {
         if (!controlled) setUncontrolled(event.target.value)
         onValueChange?.(event.target.value, event)
       },
     }),
-    [name, value, disabled, required, controlled, onValueChange],
+    [name, value, disabled, error, required, controlled, onValueChange],
   )
+  const describedBy = [props['aria-describedby'], supportingId].filter(Boolean).join(' ') || undefined
 
   return (
     <RadioGroupContext value={context}>
@@ -155,7 +191,10 @@ export function RadioGroup({
         role="radiogroup"
         disabled={disabled}
         aria-orientation={orientation}
+        aria-describedby={describedBy}
+        aria-invalid={error || props['aria-invalid'] || undefined}
         data-orientation={orientation}
+        data-error={error || undefined}
         className={className ? `mk-radio-group ${className}` : 'mk-radio-group'}
       >
         {children}
@@ -172,4 +211,29 @@ export interface RadioGroupLabelProps extends HTMLAttributes<HTMLLegendElement> 
 /** Visible title of the group: a `<legend>`, which gives the `RadioGroup` its accessible name. Goes first. */
 export function RadioGroupLabel({ className, ...props }: RadioGroupLabelProps) {
   return <legend {...props} className={className ? `mk-radio-group-label ${className}` : 'mk-radio-group-label'} />
+}
+
+export interface RadioGroupSupportingProps extends HTMLAttributes<HTMLDivElement> {
+  /** Ref to the `<div>`. */
+  ref?: Ref<HTMLDivElement> | undefined
+}
+
+/**
+ * Supporting text below the radios (Body Small). It becomes the group's accessible description
+ * (`aria-describedby` on the `<fieldset>`). With `error` on the group it takes the error color: to
+ * show the error message, change its content. Goes last.
+ */
+export function RadioGroupSupporting({ id, className, ...props }: RadioGroupSupportingProps) {
+  const ctx = use(RadioGroupContext)
+  if (!ctx) throw partOutsideParent('RadioGroupSupporting', 'RadioGroup')
+  const { setSupportingId } = ctx
+  const generatedId = useId()
+  const ownId = id ?? generatedId
+  useLayoutEffect(() => {
+    setSupportingId(ownId)
+    return () => setSupportingId(undefined)
+  }, [ownId, setSupportingId])
+  return (
+    <div {...props} id={ownId} className={className ? `mk-radio-group-supporting ${className}` : 'mk-radio-group-supporting'} />
+  )
 }

@@ -398,12 +398,12 @@ describe('useRadioGroup', () => {
         <Espia />
       </RadioGroup>,
     )
-    expect(seen).toEqual({ name: 'envio', value: 'retiro', disabled: false })
+    expect(seen).toEqual({ name: 'envio', value: 'retiro', error: false, disabled: false })
     const [a, b] = [...c.querySelectorAll('.opcion')] as HTMLElement[]
     expect(a?.dataset['selected']).toBe('true')
     expect(b?.dataset['selected']).toBeUndefined()
     await userEvent.click(inputs(c)[1] as HTMLInputElement)
-    expect(seen).toEqual({ name: 'envio', value: 'correo', disabled: false })
+    expect(seen).toEqual({ name: 'envio', value: 'correo', error: false, disabled: false })
     expect(a?.dataset['selected']).toBeUndefined()
     expect(b?.dataset['selected']).toBe('true')
   })

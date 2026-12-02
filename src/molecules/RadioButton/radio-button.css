@@ -19,7 +19,13 @@
    Dibujo en CSS (anillo con borde y punto con fondo) y no con los iconos radio_button_*: así
    el punto puede crecer solo, como en Compose, en vez de fundir un icono entero en el otro.
    Con prefers-reduced-motion el resorte espacial dura 0 (tokens/motion.css): el punto aparece
-   sin crecer y el color sigue fundiéndose. */
+   sin crecer y el color sigue fundiéndose.
+
+   Error (M29, actualización del ADR-0012): el kit no tiene variante de error del radio ("No hay
+   variante de error", 05-medidas.md § Radio button) ni Compose (RadioButtonColors sin error). Decisión
+   de matekit por analogía con el error del Checkbox del kit (§ Checkbox): anillo, punto, capa y onda en
+   error, también con hover, foco y presionado; deshabilitado gana. La ayuda del grupo, como la de
+   CheckboxGroup (ADR-0048). */
 
 @layer matekit.components {
   .mk-radio-group {
@@ -46,6 +52,27 @@
     line-height: var(--md-sys-typescale-body-medium-line-height);
     font-weight: var(--md-sys-typescale-body-medium-weight);
     letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  }
+
+  /* Ayuda del grupo (M29): como CheckboxGroupSupporting y TextFieldSupporting (Body Small,
+     on-surface-variant; error en error), a 4 del inicio; en la fila, en su propia línea. */
+  .mk-radio-group-supporting {
+    flex-basis: 100%;
+    padding: 0;
+    padding-inline: 4px;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  }
+  .mk-radio-group[data-error] > .mk-radio-group-supporting {
+    color: var(--md-sys-color-error);
+  }
+  .mk-radio-group:disabled > .mk-radio-group-supporting {
+    color: var(--md-sys-color-on-surface);
+    opacity: var(--md-sys-state-disabled-content-opacity);
   }
 
   .mk-radio-button {
@@ -158,6 +185,20 @@
     --mk-state-layer-color: var(--md-sys-color-on-surface);
   }
 
+  /* --- Error del grupo (M29): todo en error, en reposo y con hover, foco y presionado (el prefijo
+     .mk-radio-button[data-error] y el :has() llegan a (0,4,0), la de foco y presionado, y van después).
+     Antes del deshabilitado, que gana por orden. --- */
+  .mk-radio-button[data-error] .mk-radio-button-control:has(> .mk-radio-button-input) {
+    --_color: var(--md-sys-color-error);
+    --mk-state-layer-color: var(--md-sys-color-error);
+    --mk-ripple-color: var(--md-sys-color-error);
+  }
+  @media (hover: hover) {
+    .mk-radio-button[data-error]:hover .mk-radio-button-control:has(> .mk-radio-button-input:not(:checked)) {
+      --_color: var(--md-sys-color-error);
+    }
+  }
+
   /* --- Deshabilitado (en el radio o en el RadioGroup, que es un fieldset): on-surface al
      38 %, sin animar el color (como Compose). La capa de estado y la onda se apagan solas: el
      input deshabilitado es hijo directo del control. Va al final para ganar. --- */
@@ -208,6 +249,11 @@
       background-color: GrayText;
     }
     .mk-radio-button:has(.mk-radio-button-input:disabled) .mk-radio-button-label {
+      forced-color-adjust: none;
+      opacity: 1;
+      color: GrayText;
+    }
+    .mk-radio-group:disabled > .mk-radio-group-supporting {
       forced-color-adjust: none;
       opacity: 1;
       color: GrayText;

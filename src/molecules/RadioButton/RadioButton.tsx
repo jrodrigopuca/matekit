@@ -1,6 +1,6 @@
 'use client'
 // Molécula interactiva (excepción al ADR-0003 registrada en el ADR-0012): lee por contexto el
-// `name`, el valor elegido y `required` de su RadioGroup, como el Radio de MUI. Sin grupo
+// `name`, el valor elegido, `required` y `error` de su RadioGroup, como el Radio de MUI. Sin grupo
 // funciona suelto, con sus props nativas.
 //
 // El comportamiento sigue siendo el del <input type="radio"> nativo: la selección exclusiva y
@@ -64,8 +64,8 @@ export interface RadioButtonProps extends Omit<InputHTMLAttributes<HTMLInputElem
  * Inside a `RadioGroup`, `value` is enough: the radio takes the `name` from the group and is
  * selected when the group's value is its own (compared as text). Its own `checked`,
  * `defaultChecked` or `name` win over the group, and its own `onChange` is called before the
- * group's notification. Standalone, the input props pass through as they are. `className` and
- * `style` go to the container (`<label>`).
+ * group's notification. With `error` on the group it takes the error look. Standalone, the input
+ * props pass through as they are. `className` and `style` go to the container (`<label>`).
  *
  * ```tsx
  * <RadioGroup defaultValue="pickup" aria-label="Delivery">
@@ -108,7 +108,12 @@ export function RadioButton({
     : onChange
 
   return (
-    <label className={className ? `mk-radio-button ${className}` : 'mk-radio-button'} style={style}>
+    <label
+      className={className ? `mk-radio-button ${className}` : 'mk-radio-button'}
+      style={style}
+      // Error del grupo (M29): solo el aspecto; aria-invalid va en el radiogroup.
+      data-error={group?.error || undefined}
+    >
       <span className="mk-radio-button-control">
         <input
           {...inputProps}

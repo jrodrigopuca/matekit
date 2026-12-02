@@ -45,3 +45,6 @@
   en `contrast.test.tsx` y `GrayText` en `forced-colors.test.tsx`. Falsificado dejando el contexto sin el `error`
   del grupo (falla la prueba de error). Rodeo de mk-mail que se puede quitar: el `fieldset`/`legend` propio de
   `components/settings/SettingsPane.tsx:273`.
+- Actualización (2026-12-02, M29 del plan): se cumplió la segunda condición del "Revisit if": `RadioGroup` tiene
+  `error` y `RadioGroupSupporting` con esta misma forma (ADR-0012, actualización de la 0.3.0), con una diferencia
+  justificada: `aria-invalid` va en el `radiogroup` (ARIA 1.2 lo admite ahí) y no en cada radio.

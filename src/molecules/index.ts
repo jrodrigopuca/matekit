@@ -36,11 +36,13 @@ export { RadioButton, type RadioButtonProps } from './RadioButton/RadioButton.ts
 export {
   RadioGroup,
   RadioGroupLabel,
+  RadioGroupSupporting,
   useRadioGroup,
   type RadioGroupLabelProps,
   type RadioGroupOrientation,
   type RadioGroupProps,
   type RadioGroupState,
+  type RadioGroupSupportingProps,
 } from './RadioButton/RadioGroup.tsx'
 export { Switch, type SwitchProps } from './Switch/Switch.tsx'
 export {

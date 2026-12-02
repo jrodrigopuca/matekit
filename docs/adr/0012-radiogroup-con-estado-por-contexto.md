@@ -50,3 +50,27 @@
   contenedor), volver a evaluar un grupo universal. Si una librería de formularios que use el
   autor necesita validación integrada (como `Field` de Base UI o la validación de React Aria),
   revisar si el contexto tiene que llevar también el estado de error.
+- Actualización (2026-12-02, M29 del plan, anotado con el autor el 2026-11-30, para la 0.3.0): **error y texto de
+  ayuda, como `CheckboxGroup`** (ADR-0048, que lo dejaba en su "Revisit if").
+  - `RadioGroup` suma `error` (por defecto `false`) y el contexto lo lleva: cada `RadioButton` de adentro toma el
+    aspecto de error (`data-error` en su `<label>`) y `useRadioGroup()` devuelve también `error`
+    (`{ name, value, disabled, error }`; cambia la forma del objeto, aditivo).
+  - **`aria-invalid` va en el `<fieldset role="radiogroup">`, no en cada radio**: ARIA 1.2 lo admite en `radiogroup` y
+    no en `radio` (en `CheckboxGroup` va en cada casilla porque el rol `group` no lo admite). El `aria-invalid` que pase
+    la app se respeta.
+  - **`RadioGroupSupporting`**: un `<div>` al final que pasa a ser la descripción del grupo (`aria-describedby` en el
+    `fieldset`, sumado al de la app), registrado por contexto como `CheckboxGroupSupporting`; Body Small en
+    `on-surface-variant`, en error con `error`, a 4 del inicio y en su propia línea en la fila; deshabilitado,
+    `on-surface` al 38 % (`GrayText` en alto contraste). Fuera de un grupo, `MK_PART_OUTSIDE_PARENT`.
+  - **El aspecto de error del radio es de matekit**: el kit no tiene variante de error (`docs/research/05-medidas.md` §
+    Radio button: "No hay variante de error") ni Compose (`RadioButtonColors` sin error). Por analogía con el error del
+    Checkbox del kit: anillo, punto, capa y onda en `error`, también con hover, foco y presionado; deshabilitado gana.
+    El contraste de `error` sobre la superficie (3:1 para el anillo y el punto) se mide en las 24 combinaciones.
+  - Tradeoff accepted: un color de error que el kit no dibuja; si el kit lo agrega con otros roles, se cambia. Como en
+    `CheckboxGroup`, el `fieldset` sale del servidor sin `aria-describedby` hasta que la ayuda registra su id.
+  - Evidencia: `src/molecules/RadioButton/RadioGroup.test.tsx` (10 pruebas: descripción, ids, aspecto de la ayuda, fila,
+    parte fuera del grupo, `aria-invalid` en el grupo, colores de error por contexto, hover, deshabilitado y
+    `useRadioGroup().error`; fallaban todas: el módulo no exportaba la parte), galerías en `a11y.test.tsx`,
+    `contrast.test.tsx` (anillo y punto en error, ayuda con y sin error) y `forced-colors.test.tsx` (ayuda deshabilitada
+    en `GrayText`, anillo en error en `CanvasText`). Falsificado quitando `data-error` del radio (fallan 2). mk-mail no
+    tenía rodeo (sus `RadioGroup` de `SettingsPane.tsx:146` y `GroupDetailsPane.tsx:140` no muestran ayuda).

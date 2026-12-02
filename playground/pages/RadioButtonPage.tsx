@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RadioButton, RadioGroup, RadioGroupLabel, type RadioGroupOrientation } from '@matekit/react'
+import { RadioButton, RadioGroup, RadioGroupLabel, RadioGroupSupporting, type RadioGroupOrientation } from '@matekit/react'
 import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
 import { exampleFiles } from '../site/Example.tsx'
 import { BoolKnob, EnumKnob, Knobs, TryItStage } from '../site/Knobs.tsx'
@@ -98,12 +98,31 @@ function TestBench() {
           <Row key={name} name={name} checked={checked} />
         ))}
       </div>
+
+      <h3 id="pg-radio-error">Error</h3>
+      <p className="pg-hint">
+        Groups with <code>error</code>: the radios stay in the error color on hover, focus and press; disabled wins.
+      </p>
+      <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(2, max-content)', alignItems: 'start' }}>
+        <RadioGroup error defaultValue="a" name="pg-error">
+          <RadioGroupLabel>Error</RadioGroupLabel>
+          <RadioButton value="a">Selected</RadioButton>
+          <RadioButton value="b">Unselected</RadioButton>
+          <RadioGroupSupporting>Error text</RadioGroupSupporting>
+        </RadioGroup>
+        <RadioGroup error disabled defaultValue="a" name="pg-error-off">
+          <RadioGroupLabel>Error, disabled</RadioGroupLabel>
+          <RadioButton value="a">Selected</RadioButton>
+          <RadioButton value="b">Unselected</RadioButton>
+          <RadioGroupSupporting>Error text</RadioGroupSupporting>
+        </RadioGroup>
+      </div>
     </>
   )
 }
 
 export const radioButtonDoc: ComponentDoc = {
-  components: ['RadioGroup', 'RadioGroupLabel', 'RadioButton'],
+  components: ['RadioGroup', 'RadioGroupLabel', 'RadioButton', 'RadioGroupSupporting'],
   summary: (
     <p>
       Lets people choose exactly one option from a short list. A <code>RadioGroup</code> holds the value and names its
@@ -130,10 +149,11 @@ export const radioButtonDoc: ComponentDoc = {
     tree: {
       name: 'RadioGroup',
       required: true,
-      note: 'value, name, disabled',
+      note: 'value, name, disabled, error',
       children: [
         { name: 'RadioGroupLabel', note: 'the name, first' },
         { name: 'RadioButton', required: true, note: 'one per option' },
+        { name: 'RadioGroupSupporting', note: 'supporting or error text, last' },
       ],
     },
     note: (
@@ -145,7 +165,7 @@ export const radioButtonDoc: ComponentDoc = {
         </p>
         <p>
           Radios don't need to be direct children: <code>useRadioGroup()</code> reads the group's{' '}
-          <code>{'{ name, value, disabled }'}</code> from any descendant. A radio with its own <code>checked</code>,{' '}
+          <code>{'{ name, value, disabled, error }'}</code> from any descendant. A radio with its own <code>checked</code>,{' '}
           <code>defaultChecked</code> or <code>name</code> doesn't take that from the group. A <code>RadioButton</code> also
           works alone, with native props.
         </p>
@@ -162,6 +182,19 @@ export const radioButtonDoc: ComponentDoc = {
     },
     { id: 'horizontal', title: 'In a row', file: ex.Horizontal!, stage: 'start' },
     { id: 'disabled', title: 'Disabled', file: ex.Disabled!, stage: 'start' },
+    {
+      id: 'with-error',
+      title: 'Supporting and error text',
+      description: (
+        <p>
+          <code>RadioGroupSupporting</code> goes last and describes the group. With <code>error</code>, it takes the error
+          color, every radio inside the error look and the group <code>aria-invalid</code>; change the text to say what to
+          fix. Leave the group without a choice to see it.
+        </p>
+      ),
+      file: ex.WithError!,
+      stage: 'start',
+    },
     { id: 'in-a-form', title: 'In a form', description: <p>With <code>required</code>, submitting without a choice is stopped by the browser.</p>, file: ex.InAForm!, stage: 'start' },
     {
       id: 'custom-option',
@@ -192,12 +225,24 @@ export const radioButtonDoc: ComponentDoc = {
         body: 'Safari drops :focus-visible on a radio reached with the arrows; matekit marks it so the focus ring still shows.',
       },
       { title: 'Disabled', body: 'disabled on the group is the fieldset’s: it disables every radio inside, also those that don’t read the group.' },
+      {
+        title: 'Error',
+        body: (
+          <>
+            <code>RadioGroupSupporting</code> is the group's description (<code>aria-describedby</code>), read when focus
+            enters the group. <code>error</code> puts <code>aria-invalid</code> on the radiogroup, where ARIA 1.2 allows it
+            (not on each radio), and the message is the supporting text: color alone doesn't say what is wrong.
+          </>
+        ),
+      },
     ],
   },
+  diagnostics: ['MK_PART_OUTSIDE_PARENT'],
   decisions: [
     { text: <>The value lives in the group (<code>value</code>, <code>defaultValue</code>, <code>onValueChange(value, event)</code>) and is shared by context, so both are Client components.</>, adrs: [12, 34] },
     { text: 'Native radios and fieldset: no roving focus of our own; keyboard and form submission are the browser’s.', adrs: [12] },
     { text: <><code>useRadioGroup()</code> is public, to compose custom options.</>, adrs: [12] },
+    { text: <>Supporting and error text like <code>CheckboxGroup</code>; the radios' error look is matekit's (the kit and Compose have none), by analogy with the kit's checkbox.</>, adrs: [12, 48] },
   ],
   testBench: TestBench,
 }
