@@ -105,7 +105,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  con `cursor: default` y `user-select: none`; `as="li"`); el aspecto de sección del
                  menú solo dentro de `.mk-menu` (ADR-0039, ADR-0036, ADR-0026, ADR-0029);
                  time-period.tsx y time-period.css: el selector de AM/PM (radiogroup) común a
-                 TimeInput y TimeScroll (ADR-0042, ADR-0043)
+                 TimeInput y TimeScroll (ADR-0042, ADR-0043); hidden.css: la regla del atributo
+                 `hidden` en la capa `matekit.hidden` (M28, ADR-0050)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja que importa la app: la fuente (src/fonts.css, generada) y styles-no-fonts.css
@@ -138,7 +139,8 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
 - **Lo que flota con la suite (ADR-0045):** una pieza que deba evitar la barra de la `NavigationSuite` lee
   `--mk-navigation-suite-bottom-inset`, `--mk-navigation-suite-fab-inset` (el lugar del FAB de la barra sobre ella;
   el `PaneScaffold` ya lo reserva al final de sus paneles) o `--mk-navigation-suite-layout` (`bar`, `rail`, o `none`
-  con la suite oculta) de `:root`; no repetir la media query.
+  con la suite oculta) de `:root`; no repetir la media query. Lo que va pegado debajo de una `TopAppBar` es un
+  hermano sticky en `var(--mk-top-app-bar-collapsed-height, 0px)`, que la barra publica en su padre (ADR-0024).
 - **Props:** se extienden los atributos del elemento nativo principal; `ref` como prop
   (React 19). Props opcionales tipadas como `T | undefined` (por `exactOptionalPropertyTypes`).
 - **Nombres de la API (ADR-0034):**
@@ -214,8 +216,10 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   en todas las paletas, niveles y temas. Si un par necesita otros roles en contraste medio o alto, leer
   `--mk-contrast-level` (lo escribe cada esquema) con `@container style(--mk-contrast-level: high)`, como
   el toggle Tonal (ADR-0031); no repetir los selectores de `data-contrast`.
-- El `[hidden]` del navegador pierde contra cualquier `display` de autor: un componente que fija `display`
-  en su raíz y debe poder ocultarse con `hidden` lleva `.mk-x[hidden] { display: none }` (NavigationSuite).
+- El atributo `hidden` lo resuelve una sola regla en la capa final `matekit.hidden` (`src/internal/hidden.css`,
+  ADR-0050) para toda clase `mk-`, salvo `hidden="until-found"`: no hace falta una regla por componente. Un
+  componente cuyas props nativas van a un control interno lleva `hidden` a su raíz, como `className` y `style`
+  (Checkbox, RadioButton, Switch, Slider).
 - Solo tokens `--md-sys-*` para color, tipografía, forma, elevación, estados, movimiento y
   espaciado (`gap`, `padding` y `margin` con `--md-sys-space-*`, ADR-0016); nada de colores,
   duraciones ni separaciones sueltos. `pnpm lint:css` lo verifica (también en CI); una
