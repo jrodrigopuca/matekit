@@ -52,7 +52,14 @@ export interface FabMenuItemDelay {
   exit: number
 }
 
-const StaggerContext = createContext<FabMenuItemDelay>({ enter: 0, exit: 0 })
+// Las demoras del elemento, y las del mismo lugar contado desde arriba (`below`): con la columna debajo
+// del FAB (en el encabezado de un rail, M40) el más cercano al FAB es el primero.
+interface StaggerValue {
+  delay: FabMenuItemDelay
+  below: FabMenuItemDelay
+}
+const NO_DELAY: FabMenuItemDelay = { enter: 0, exit: 0 }
+const StaggerContext = createContext<StaggerValue>({ delay: NO_DELAY, below: NO_DELAY })
 
 // Resorte SlowEffects (tokens/motion.json, igual en los esquemas expressive y standard): masa 1,
 // rigidez 800, amortiguación 1 (crítica). Compose anima con él la cantidad de elementos visibles.
@@ -191,7 +198,7 @@ export function FabMenuTrigger({
 export interface FabMenuContentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'color'> {
   /** Ref to the container (`role="menu"`, a popover). */
   ref?: Ref<HTMLDivElement> | undefined
-  /** The `FabMenuItem`s, from the top down to the FAB. */
+  /** The `FabMenuItem`s, from the top down (the last one is next to the FAB; in a rail header, the first). */
   children?: ReactNode
 }
 
@@ -200,6 +207,11 @@ export interface FabMenuContentProps extends Omit<HTMLAttributes<HTMLDivElement>
  * after the FAB), with no background or shadow, placed above the FAB and aligned to its end edge
  * (CSS anchor positioning), with 4 px between items and 8 to the FAB. Each item appears staggered,
  * from the FAB upwards, growing from the end edge.
+ *
+ * In the header of a rail (`NavigationRailHeader`, or `NavigationSuiteHeader` while the suite is a
+ * rail), where the FAB sits at the top, the column opens below the FAB, aligned to its start edge,
+ * and the items grow from the start edge, staggered from the FAB down (Compose's
+ * `horizontalAlignment = Start`). The DOM order, top to bottom, stays the arrow-key order.
  *
  * The items must be direct children (the stagger counts the children). Native props, `className`,
  * `style` and `ref` reach the container.
@@ -211,8 +223,10 @@ export function FabMenuContent({ className, children, ...props }: FabMenuContent
   let index = 0
   const staggered = Children.map(children, (child) => {
     if (!isValidElement(child)) return child
-    const delay = delays[index++] ?? { enter: 0, exit: 0 }
-    return <StaggerContext value={delay}>{child}</StaggerContext>
+    const delay = delays[index] ?? NO_DELAY
+    const below = delays[count - 1 - index] ?? NO_DELAY
+    index++
+    return <StaggerContext value={{ delay, below }}>{child}</StaggerContext>
   })
   return (
     <MenuContent {...props} data-settle-subtree="" className={cx('mk-fab-menu-content', className)}>
@@ -233,13 +247,21 @@ export type FabMenuItemProps = Omit<Extract<MenuItemProps, { type?: 'item' | und
  */
 export function FabMenuItem({ className, style, ...props }: FabMenuItemProps) {
   const color = useFabMenu('FabMenuItem')
-  const delay = use(StaggerContext)
+  const { delay, below } = use(StaggerContext)
   return (
     <MenuItem
       {...props}
       data-color={color}
       className={cx('mk-fab-menu-item', className)}
-      style={{ ...style, '--_enter-delay': `${delay.enter}ms`, '--_exit-delay': `${delay.exit}ms` } as CSSProperties}
+      style={
+        {
+          ...style,
+          '--_enter-delay': `${delay.enter}ms`,
+          '--_exit-delay': `${delay.exit}ms`,
+          '--_enter-delay-below': `${below.enter}ms`,
+          '--_exit-delay-below': `${below.exit}ms`,
+        } as CSSProperties
+      }
     />
   )
 }

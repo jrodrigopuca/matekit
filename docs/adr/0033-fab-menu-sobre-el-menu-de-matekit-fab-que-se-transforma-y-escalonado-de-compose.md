@@ -109,3 +109,34 @@
   - Prueba de falsación: con 8 entre elementos falla la medida de la columna; sin el margen `inline-start` del
     FAB abierto falla la del FAB en el flujo.
 - Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `FabMenu` pasa de `variant` (`primary`, `secondary`, `tertiary`) a `color` con los valores del `Fab` (`FabMenuColor`: `primary-container`, `secondary-container`, `tertiary-container`), el color del FAB cerrado: `<FabMenu variant="primary">` dibujaba `primary-container` y el mismo valor en un `Fab` dibujaba `primary`. `data-color` en el FAB y los elementos. `onOpenChange` recibe el `MenuOpenChangeReason`. El JSDoc de `FabMenuTrigger` repite que sus tamaños son los del FAB, no los del Button.
+- Actualización (2026-12-01, M40 del plan, hallado por mk-mail, para la 0.3.0): **en el encabezado de un rail la
+  columna se abre debajo del FAB, alineada a su borde inicial.** Con el FAB arriba de todo (`NavigationRailHeader`, o
+  `NavigationSuiteHeader` con la suite como rail) no hay lugar encima: el `position-try-fallbacks` del Menu la daba
+  vuelta hacia abajo, pero con el borde final alineado y el escalonado desde abajo, sobresaliendo hacia el inicio por
+  encima del rail y del contenido (captura de mk-mail a 1440).
+  - Fuentes: Compose `FloatingActionButtonMenu.kt` (commit `76990c62ac`, 2026-11-20): `horizontalAlignment`
+    (`Alignment.End` por defecto) alinea los elementos y el botón dentro de la disposición; la columna siempre va
+    encima del botón (el botón se ubica abajo). La demo `FloatingActionButtonMenuDemos.kt` prueba End, Center y Start
+    (FAB en `BottomStart` y abierto en `TopStart`). Ninguna fuente pone el menú en un encabezado arriba de la
+    pantalla, y el `NavigationSuiteScaffold` de Compose usa el mismo `primaryActionContent` en el encabezado del rail y
+    sobre la barra (ADR-0045), así que un FAB menu en el rail es un uso posible que Compose no resuelve aparte. Reply
+    usa un `Fab` simple en el rail.
+  - Decisión de matekit: el lado de la columna es el del contenido (abajo) y la alineación, la del FAB (`Start`): con
+    CSS sobre el contexto (`:is(.mk-navigation-rail-header, .mk-navigation-suite-header)`), `top: anchor(bottom)` y
+    `left: anchor(left)` (en RTL `right: anchor(right)`), 8 de separación, elementos alineados al inicio y recortados
+    desde el borde inicial, y el escalonado desde el FAB hacia abajo con las mismas demoras contadas desde arriba
+    (`FabMenuItem` escribe también `--_enter-delay-below` y `--_exit-delay-below`). El orden del DOM sigue siendo el de
+    arriba hacia abajo (las flechas no se invierten: el primero es el más cercano al FAB). Abierto en md o lg, el botón
+    de cerrar queda arriba al inicio (el `TopStart` de la demo), con el margen `inline-end` en lugar del `inline-start`.
+    Con la barra de la suite, el menú va en `NavigationSuiteBarFab` y se abre hacia arriba, como siempre.
+  - Descartado: documentar que el rail solo lleva un `Fab` (mk-mail necesitaba tres acciones en Groups y la suite
+    comparte el contenido del FAB entre rail y barra); invertir el orden visual con `column-reverse` (las flechas
+    irían al revés de lo que se ve, WCAG 2.4.3); detectar el vuelco del `position-try` (las consultas de anclado no
+    están en los tres motores).
+  - Pruebas en `FabMenu.test.tsx` ("en el encabezado de un rail"): debajo y alineada al inicio en los dos encabezados,
+    RTL, escalonado y recorte, y el botón de cerrar md arriba al inicio. Falsada quitando la regla de la columna
+    (fallan 3). Rodeo de mk-mail que se puede quitar: ninguno (no tenía; el `GroupsFabMenu` del rail se ve bien sin
+    cambios).
+  - Revisit if: Material publica cómo se abre un FAB menu desde un rail; o las consultas de anclado
+    (`@container anchored(fallback: …)`) llegan a los tres motores y la columna puede seguir al lado al que se dio
+    vuelta en cualquier lugar.

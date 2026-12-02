@@ -196,10 +196,49 @@
     opacity: 0;
   }
 
+  /* --- En el encabezado de un rail (M40, hallado por mk-mail) ---
+     El FAB del rail está arriba de todo (NavigationRailHeader, o NavigationSuiteHeader con la suite como
+     rail): encima no hay lugar y la columna se daba vuelta hacia abajo con el borde final alineado y el
+     escalonado desde abajo, sobresaliendo hacia el inicio por encima del rail. Compose
+     (FloatingActionButtonMenu, commit 76990c62ac) alinea los elementos al borde del FAB con
+     `horizontalAlignment` (su demo prueba End, Center y Start, con el FAB abierto en TopEnd, TopCenter o
+     TopStart) y pone la columna del lado del contenido; para un FAB arriba al inicio eso es abajo y al
+     inicio. Decisión de matekit (ADR-0033): debajo del FAB, alineada a su borde inicial, cada elemento
+     crece desde el inicio y el escalonado sale desde el FAB (el de arriba primero: las demoras contadas
+     desde arriba, --_enter-delay-below). El orden del DOM sigue siendo el de arriba hacia abajo (el de las
+     flechas). Abierto en md o lg, el botón de cerrar queda arriba al inicio. */
+  :is(.mk-navigation-rail-header, .mk-navigation-suite-header) .mk-menu.mk-fab-menu-content {
+    top: anchor(bottom);
+    right: auto;
+    bottom: auto;
+    left: anchor(left);
+    margin-block: var(--md-sys-space-100) 0;
+    align-items: flex-start;
+  }
+  :is(.mk-navigation-rail-header, .mk-navigation-suite-header) .mk-menu.mk-fab-menu-content:dir(rtl) {
+    right: anchor(right);
+    left: auto;
+  }
+  :is(.mk-navigation-rail-header, .mk-navigation-suite-header) .mk-menu-item.mk-fab-menu-item {
+    --_hidden: inset(0 100% 0 0 round var(--md-sys-shape-corner-extra-large));
+    --_delay: var(--_enter-delay-below, 0ms);
+  }
+  :is(.mk-navigation-rail-header, .mk-navigation-suite-header) .mk-menu-item.mk-fab-menu-item:dir(rtl) {
+    --_hidden: inset(0 0 0 100% round var(--md-sys-shape-corner-extra-large));
+  }
+  :is(.mk-navigation-rail-header, .mk-navigation-suite-header) .mk-fab-menu-content[data-closing] > .mk-fab-menu-item {
+    --_delay: var(--_exit-delay-below, 0ms);
+  }
+  :is(.mk-navigation-rail-header, .mk-navigation-suite-header) .mk-fab.mk-fab-menu-trigger[aria-expanded='true'] {
+    margin-inline-start: 0;
+    margin-inline-end: calc(var(--_height) - var(--md-sys-space-700));
+  }
+
   /* Movimiento reducido: los resortes espaciales ya valen 0; sin recorte, queda solo el fundido
-     escalonado (los effects se mantienen). */
+     escalonado (los effects se mantienen). También en el encabezado de un rail. */
   @media (prefers-reduced-motion: reduce) {
-    .mk-menu-item.mk-fab-menu-item {
+    .mk-menu-item.mk-fab-menu-item,
+    :is(.mk-navigation-rail-header, .mk-navigation-suite-header) .mk-menu-item.mk-fab-menu-item.mk-fab-menu-item {
       --_hidden: var(--_shown);
     }
   }

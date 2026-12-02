@@ -178,6 +178,19 @@ export const fabMenuDoc: ComponentDoc = {
     { id: 'colors', title: 'Colors', description: <p>Three color sets, named like the closed FAB.</p>, file: ex.Colors! },
     { id: 'sizes', title: 'Sizes', description: <p>The closed FAB takes the FAB sizes; open, the close button is 56 px at the top end corner of the FAB's place.</p>, file: ex.Sizes! },
     { id: 'controlled', title: 'Controlled', description: <p>The same open state and reasons as <code>Menu</code> (<code>MenuOpenChangeReason</code>).</p>, file: ex.Controlled! },
+    {
+      id: 'in-a-rail',
+      title: 'In a navigation rail',
+      description: (
+        <p>
+          In <code>NavigationRailHeader</code> (or <code>NavigationSuiteHeader</code> while the suite is a rail) the FAB is at
+          the top, so the column opens below it, aligned to its start edge, staggered from the FAB down. With the suite's bar,
+          put the menu in <code>NavigationSuiteBarFab</code>, at the bottom end corner, where it opens upwards.
+        </p>
+      ),
+      file: ex.InARail!,
+      stage: 'start',
+    },
   ],
   tryIt: TryIt,
   strings: ['fabMenu'],
@@ -207,6 +220,7 @@ export const fabMenuDoc: ComponentDoc = {
     { text: <>Built on matekit's <code>Menu</code>: popover, positioning, keyboard and returning focus come from there.</>, adrs: [33, 7] },
     { text: 'The item stagger is the one from Compose, computed during render from the SlowEffects spring; the rest of the motion is CSS.', adrs: [33] },
     { text: <><code>color</code> uses the same values as the <code>Fab</code>, and opening uses <code>open</code>/<code>onOpenChange(open, reason)</code>.</>, adrs: [34] },
+    { text: <>In a rail header the column opens below the FAB, aligned to its start edge (Compose's <code>horizontalAlignment = Start</code>).</>, adrs: [33] },
   ],
   testBench: TestBench,
 }

@@ -12,6 +12,20 @@ import {
   fabMenuStagger,
   type FabMenuColor,
 } from './FabMenu.tsx'
+import {
+  NavigationRail,
+  NavigationRailHeader,
+  NavigationRailItem,
+  NavigationRailItemIcon,
+  NavigationRailItemLabel,
+} from '../NavigationRail/NavigationRail.tsx'
+import {
+  NavigationSuite,
+  NavigationSuiteHeader,
+  NavigationSuiteItem,
+  NavigationSuiteItemIcon,
+  NavigationSuiteItemLabel,
+} from '../NavigationSuite/NavigationSuite.tsx'
 
 const q = <T extends Element = HTMLElement>(c: ParentNode, sel: string) => {
   const el = c.querySelector<T>(sel)
@@ -519,5 +533,97 @@ describe('deshabilitado', () => {
     expect(isOpen(c)).toBe(true)
     expect(style(share).backgroundColor).not.toBe(roleColor('primary-container'))
     expect(style(share).color).not.toBe(roleColor('on-primary-container'))
+  })
+})
+
+// M40 (hallado por mk-mail): en el encabezado del rail el FAB está arriba de todo y la columna, alineada
+// al borde final y escalonada desde abajo, se abría hacia abajo sobresaliendo hacia el inicio, encima
+// del rail y del contenido. Compose (FloatingActionButtonMenu) alinea los elementos al borde del FAB con
+// `horizontalAlignment` (End, Center o Start en su demo) y la columna siempre queda del lado donde hay
+// lugar, que en un encabezado arriba es abajo: abre hacia abajo, alineada al inicio del FAB, y el
+// escalonado sale desde el FAB (el de arriba primero).
+describe('en el encabezado de un rail (M40)', () => {
+  function InRail({ dir, suite = false }: { dir?: 'rtl'; suite?: boolean }) {
+    const menuEl = (
+      <FabMenu>
+        <FabMenuTrigger label="Crear"><AddIcon /></FabMenuTrigger>
+        <FabMenuContent>
+          <FabMenuItem><EditIcon />Nota</FabMenuItem>
+          <FabMenuItem><ShareIcon />Compartir</FabMenuItem>
+          <FabMenuItem><StarIcon />Favorito con un nombre largo</FabMenuItem>
+        </FabMenuContent>
+      </FabMenu>
+    )
+    return (
+      <div dir={dir} style={{ height: 600 }}>
+        {suite ? (
+          <NavigationSuite aria-label="Principal" layout="rail">
+            <NavigationSuiteHeader>{menuEl}</NavigationSuiteHeader>
+            <NavigationSuiteItem href="#a" current>
+              <NavigationSuiteItemIcon><StarIcon filled /></NavigationSuiteItemIcon>
+              <NavigationSuiteItemLabel>Inicio</NavigationSuiteItemLabel>
+            </NavigationSuiteItem>
+          </NavigationSuite>
+        ) : (
+          <NavigationRail aria-label="Principal">
+            <NavigationRailHeader>{menuEl}</NavigationRailHeader>
+            <NavigationRailItem href="#a" current>
+              <NavigationRailItemIcon><StarIcon filled /></NavigationRailItemIcon>
+              <NavigationRailItemLabel>Inicio</NavigationRailItemLabel>
+            </NavigationRailItem>
+          </NavigationRail>
+        )}
+      </div>
+    )
+  }
+
+  for (const suite of [false, true]) {
+    test(`${suite ? 'NavigationSuiteHeader' : 'NavigationRailHeader'}: abre debajo del FAB, alineada a su borde inicial`, async () => {
+      const c = await render(<InRail suite={suite} />)
+      await openWithClick(c)
+      const t = rect(trigger(c))
+      const list = items(c)
+      expect(rect(list[0]!).top - t.bottom).toBeCloseTo(8, 1)
+      for (const item of list) expect(rect(item).left).toBeCloseTo(t.left, 1)
+      // En el orden del DOM, de arriba hacia abajo: el primero es el más cercano al FAB.
+      for (let i = 1; i < list.length; i++) expect(rect(list[i]!).top).toBeGreaterThan(rect(list[i - 1]!).top)
+    })
+  }
+
+  test('RTL: alineada al borde derecho del FAB', async () => {
+    const c = await render(<InRail dir="rtl" />)
+    await openWithClick(c)
+    const right = rect(trigger(c)).right
+    for (const item of items(c)) expect(rect(item).right).toBeCloseTo(right, 1)
+  })
+
+  test('escalonado desde el FAB hacia abajo y recorte desde el borde inicial', async () => {
+    const c = await render(<InRail />)
+    await openWithClick(c)
+    const [first, , last] = items(c)
+    const read = (el: HTMLElement) =>
+      withMotion(() => ({ delays: style(el).transitionDelay, hidden: style(el).getPropertyValue('--_hidden').trim() }))
+    // El de arriba (junto al FAB) entra primero: las demoras de Compose, al revés.
+    expect(read(first!).delays.startsWith('0.042s')).toBe(true)
+    expect(read(last!).delays.startsWith('0.081s')).toBe(true)
+    expect(read(first!).hidden).toMatch(/^inset\(0(px)? 100% 0(px)? 0(px)?/)
+  })
+
+  test('abierto en md, el botón de cerrar queda arriba al inicio (TopStart de Compose)', async () => {
+    const c = await render(
+      <NavigationRail aria-label="Principal">
+        <NavigationRailHeader>
+          <FabMenu>
+            <FabMenuTrigger label="Crear" size="md"><AddIcon /></FabMenuTrigger>
+            <FabMenuContent><FabMenuItem><EditIcon />Nota</FabMenuItem></FabMenuContent>
+          </FabMenu>
+        </NavigationRailHeader>
+      </NavigationRail>,
+    )
+    const before = rect(trigger(c))
+    await openWithClick(c)
+    const after = rect(trigger(c))
+    expect(after.top).toBeCloseTo(before.top, 1)
+    expect(after.left).toBeCloseTo(before.left, 1)
   })
 })
