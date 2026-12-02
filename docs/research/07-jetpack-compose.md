@@ -1549,6 +1549,87 @@ picker`, revisado el 2026-11-29 y el 2026-11-30): la fuente es Compose. `ScrollF
   y la columna AM/PM/botón de 140): el botón lo compone la app en las acciones del `TimePickerDialog`, con los
   iconos `keyboard` y `swipe_vertical` sumados al juego de iconos.
 
+## Carousel
+
+Leído el 2026-12-02 (ítem 29 del plan, fase 1; ADR-0051). Carpeta
+`compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/carousel/` en `a139d58b4e` (2026-10-02,
+"Rework CarouselParallaxScrollEffect API"; antes `98c93887a0`, "Rename maxItemWidth to preferredItemWidth"):
+`Carousel.kt`, `Keylines.kt`, `Arrangement.kt`, `KeylineList.kt`, `Strategy.kt`, `KeylineSnapPosition.kt`,
+`CarouselState.kt`, `CarouselItemScope.kt`; muestras en `samples/CarouselSamples.kt`. Compose no tiene tokens de carrusel;
+`@material/web` tampoco tiene componente, solo `tokens/versions/latest/sass/_md-comp-carousel-item.scss` (contenedor
+`surface`, forma `corner-extra-large`, elevación 0 y 1 al pasar el puntero, capas de estado `on-surface`, foco
+`secondary`). MDC-Android (`lib/java/com/google/android/material/carousel/` y `docs/components/Carousel.md`) tiene las
+mismas estrategias más `FullScreenCarouselStrategy`. m3.material.io no se pudo leer (página armada con JavaScript).
+
+### Lo que confirma
+
+- Alto 221 del contenedor y 205 del ítem, separación 8 y relleno 16 a los lados: las muestras de Compose usan esos
+  números (`height(221.dp)`, `itemSpacing = 8.dp`, `PaddingValues(horizontal = 16.dp)`, ítem `height(205.dp)`) y el
+  recorte con `MaterialTheme.shapes.extraLarge` (28).
+- Hero 316 + 56 y hero centrado 56 + 252 + 56 en 380 de ancho útil: son lo que da el algoritmo de Compose con
+  `preferredItemWidth` 316 y 252 (cálculo abajo).
+
+### Cómo funciona (en palabras)
+
+- **Todos los ítems miden lo mismo** en el eje del desplazamiento: el tamaño del ítem grande (`itemMainAxisSize`, el
+  primer keyline focal). El `HorizontalPager` los ubica uno tras otro con `pageSpacing`; el desplazamiento total es el de
+  una fila de ítems grandes. Lo que cambia al desplazar es una **máscara** (`clip` con un rectángulo centrado en el ítem,
+  del ancho del keyline interpolado) y un **corrimiento** (`translationX = keyline.offset - centro sin ajustar`) que
+  junta los ítems recortados. El contenido no se vuelve a medir: se recorta por los dos lados alrededor del centro
+  (una imagen `ContentScale.Crop` se ve "por la mitad").
+- **Keylines:** posiciones fijas del contenedor, cada una con un tamaño (`Keyline(size, offset, unadjustedOffset,
+  isFocal, isAnchor, cutoff)`). Un ítem toma el tamaño y la posición interpolados entre el keyline anterior y el
+  siguiente a su centro. A cada lado hay un ancla de 10 (`AnchorSize`, fuera de la vista) hacia donde se achica el
+  ítem que sale.
+- **Arreglo** (`Arrangement.findLowestCostArrangement`): prueba combinaciones de cantidades de grandes, medianos y
+  chicos en orden de prioridad; para cada una ajusta primero el chico dentro de `[min, max]`, después calcula el grande
+  que entra (`(espacio - (chicos + medianos/2) × chico) / (grandes + medianos/2)`), el mediano es `(grande + chico) / 2`
+  y puede ceder o tomar un 10 % para devolverle al grande su tamaño; costo = `|grande pedido - grande obtenido| ×
+  prioridad`; con costo 0 corta.
+  - Multi-browse: grande pedido `min(preferred, ancho)`, chico pedido un tercio del grande dentro de `[40, 56]`
+    (`MinSmallItemSize`, `MaxSmallItemSize`), un mediano y un chico; si sobran keylines para la cantidad de ítems, saca
+    chicos y medianos (deja al menos un mediano).
+  - Uncontained: tantos ítems de `itemWidth + separación` como entren y, con lo que sobra, un mediano recortado de 1,5
+    veces el resto (mínimo el ancla, y no más del 85 % del grande, `MediumLargeItemDiffThreshold`).
+  - Hero: grande pedido `preferred` o todo el ancho, un chico (dos si es centrado y hay 3 o más ítems), sin medianos; si
+    el ancho no da para el chico más un grande 25 % mayor, sin chicos.
+- **Bordes** (`Strategy`): cerca del principio y del final, los keylines se corren de a uno (`startKeylineSteps`,
+  `endKeylineSteps`) para que el primero y los últimos ítems también lleguen a ser grandes; entre pasos, interpola. El
+  `contentPadding` suma un paso más. En RTL se espeja el corrimiento.
+- **Ajuste** (`KeylineSnapPosition`): cada ítem se ajusta con su primer keyline focal en su lugar de reposo; los de
+  los bordes, en el paso que les corresponde (un desplazamiento distinto por ítem). Lanzamiento: `singleAdvanceFlingBehavior`
+  (un ítem por gesto; por defecto en multi-browse y hero), `multiBrowseFlingBehavior` (según la velocidad) y
+  `noSnapFlingBehavior` (sin ajuste; por defecto en uncontained).
+- **Capas:** el ítem actual queda arriba (`zIndex = 1 / (1 + distancia)`).
+- **Contenido:** `CarouselItemScope.maskClip(shape)` y `maskBorder` recortan y bordean con la máscara;
+  `carouselItemDrawInfo` (tamaño, mínimo, máximo, rectángulo de la máscara) sirve para reaccionar. Compose no oculta
+  texto solo: la app lo hace con `carouselItemDrawInfo`. MDC documenta el patrón: el título se corre al borde izquierdo
+  de la máscara y se desvanece entre 0 y 80 px de máscara (`setOnMaskChangedListener`).
+- **Accesibilidad:** solo `semantics { role = Role.Carousel }` en el pager; los ítems son páginas (el lector las
+  recorre con sus acciones de desplazamiento). Sin teclado propio en `Carousel.kt` (el del pager).
+
+### Cálculos comprobados con un port (sonda del 2026-12-02)
+
+Con 380 de ancho útil (412 menos 16 y 16) y separación 8: multi-browse `preferred` 186 da **186 / 122 / 56**
+(prioridad 5: un grande, un mediano y un chico, costo 0); `preferred` 188 da 188 / 122 / 54. Hero `preferred` 316 da
+316 / 56; hero sin `preferred` da 332 / 40; hero centrado `preferred` 252 da 56 / 252 / 56. Uncontained 154: dos ítems
+enteros y un tercero que Compose recorta a 84.
+
+### Diferencias con el kit y cómo se resuelven (propuesta, ADR-0051)
+
+- **Multi-browse 188 / 120 / 56 (kit) frente a 186 / 122 / 56 o 188 / 122 / 54 (Compose):** el kit es un ejemplo fijo;
+  con las reglas de Compose (mediano = promedio, chico entre 40 y 56) no sale exacto. Se usa el algoritmo de Compose
+  (calcula para cualquier ancho) con `itemSize` 186 por defecto, que conserva el chico de 56 del kit; diferencia de 2.
+- **Ancho mínimo del chico:** el kit muestra 56 como el más chico; Compose permite de 40 a 56. Se toma el rango de
+  Compose (el kit no trae rango; a 56 fijo no hay arreglo posible en anchos chicos).
+- **Uncontained:** el kit corta el último ítem con el borde del contenedor (72 visibles, sin radio en el corte, sin
+  relleno al final); Compose además lo enmascara a 84. Se sigue al kit (manda en lo visual, ADR-0004): sin máscara,
+  solo el recorte del contenedor; así uncontained no necesita JavaScript para verse bien.
+- **Hero sin tamaño pedido:** Compose llena el ancho y deja el chico en 40 (332 / 40); el kit muestra 316 / 56. Por
+  defecto `itemSize` 316 (hero) y 252 (hero centrado), los números del kit.
+- **Separación por defecto:** Compose 0 (`ItemSpacing`) y relleno 0; el kit 8 y 16 (las muestras de Compose también).
+  Se sigue al kit.
+
 ## No revisado
 
 La tipografía (`TypeScaleTokens.kt`, descargado pero sin comparar).

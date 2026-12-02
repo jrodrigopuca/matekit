@@ -21,7 +21,7 @@ Los identificadores sirven para volver a consultar cada página con el conector 
 | Badges | 55141:14167 | no |
 | Buttons | 55141:14168 | sí |
 | Cards | 55141:14171 | sí |
-| Carousel | 55141:14172 | no |
+| Carousel | 55141:14172 | sí (medidas en 05-medidas.md) |
 | Checkboxes | 55141:14173 | sí |
 | Chips | 55141:14174 | sí |
 | Date & time pickers | 55141:14175 | sí (time picker de teclado) |

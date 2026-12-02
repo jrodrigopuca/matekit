@@ -168,6 +168,18 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   declaran dentro de la media query). El respaldo `@supports not (animation-timeline: scroll())` no se pudo probar: los
   tres la tienen.
 
+- Líneas de tiempo de desplazamiento desde JavaScript (Carousel, ADR-0051, sonda del 2026-12-02 en Chrome 158 del
+  sistema, Firefox 159 y WebKit 27.2 de Playwright): `new ScrollTimeline({ source, axis: 'inline' })` y `ViewTimeline`
+  existen en los tres, y `el.animate(keyframes, { timeline, fill: 'both', easing: 'linear' })` con keyframes por elemento
+  (`translate`, `clip-path: inset(… round 28px)` y una propiedad registrada `<number>`) da en cada posición el valor
+  interpolado exacto (error 0 contra el cálculo en JavaScript, en seis posiciones), también en RTL: el avance cuenta desde
+  el inicio de la línea (con `scrollLeft` negativo) y alcanza invertir el signo del corrimiento. El estilo calculado de
+  `clip-path` sale en notación científica para valores ínfimos (`1.46549e-14px`, Chrome): leerlo con una expresión que
+  acepte exponentes. **Firefox estable**: según `browser-compat-data` (`animation-timeline`, `scroll()`, `view()` y
+  `ScrollTimeline`, leído el 2026-12-02) están desde Firefox 159, que salió el 2026-10-27 (calendario de
+  whattrainisitnow.com; la estable del 2026-12-02 es la 161), Chrome 115 y Safari 26: dato de documentación, no corrido
+  en un Firefox estable. Esto responde la duda abierta de la entrada de la TopAppBar.
+
 ## Controles nativos y formularios
 
 - `<details>`/`<summary>` (List): `display: grid` en el `<summary>`, Enter, Espacio y `name` (uno
@@ -222,6 +234,38 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   `scroll-margin-block-start` del control lo corrige en Chrome, Firefox y WebKit de Playwright. Lo que hace Chrome de
   Android al achicarse la ventana con el teclado no se puede emular. `matchMedia('(height < 15rem)')` (sintaxis de rango)
   responde en los tres.
+
+## Desplazamiento horizontal y carruseles
+
+Sondas del 2026-12-02 para el Carousel (ADR-0051), en Chrome 158 del sistema, Firefox 159 y WebKit 27.2 de Playwright;
+fila de 380 con `scroll-snap-type: x mandatory`, ítems de 186 y separación 8.
+
+- **Punto de ajuste de un elemento transformado:** si el elemento con `scroll-snap-align` lleva `translate` (animado por
+  una línea de tiempo), Chrome y WebKit ajustan a su caja transformada (pedido 194, quedó en 189 y 193; al final, 523 y
+  937 en lugar de 1164) y Firefox a la caja sin transformar (194, 388, 582). Con el `translate` y el `clip-path` en un
+  hijo y el `scroll-snap-align` en el elemento quieto, los tres ajustan a la caja de diseño (194, 388, 582, 1164): el
+  elemento que ajusta no se transforma nunca.
+- `scroll-padding-inline` en el contenedor y `scroll-margin-inline-start` por ítem, también **negativo** (-60 px), mueven
+  el punto de ajuste igual en los tres (el ítem 2 ajustó en 448 en lugar de 388); en RTL el ajuste da `scrollLeft`
+  negativo (-194).
+- **Rueda vertical** (`mouse.wheel(0, 120)`) sobre una fila que solo se desplaza en horizontal: desplaza la página
+  (`scrollY` 120) y no la fila, en los tres. **Rueda horizontal** de 120: Chrome y WebKit avanzan un ítem (194); Firefox
+  vuelve a 0 (el paso de la rueda de Playwright no pasa la mitad del ítem y el ajuste obligatorio lo devuelve; no se
+  investigó más). La inercia del trackpad no se puede emular.
+- **Arrastre con el mouse sin JavaScript:** no desplaza la fila en ninguno. Por script: con `scroll-snap-type: none`
+  mientras se arrastra, `scrollLeft` queda donde se lo pone (250); al devolver el ajuste, los tres ajustan al punto más
+  cercano en los cuadros siguientes (194). Cada `scrollLeft` por script manda su `scrollend` (11 en 11 pasos): un
+  arrastre tiene que ignorarlos.
+- **Foco:** `focus()` en un enlace de un ítem que asoma por el borde desplaza hasta un punto de ajuste en los tres (194);
+  en uno lejano, a 970 en los tres. El navegador decide con la caja de diseño: un ítem que está entero en el diseño pero
+  dibujado chico con `clip-path` no desplaza nada.
+- **`clip-path` y el árbol de accesibilidad:** los ítems recortados (`inset(0 88px …)`) siguen en el árbol en los tres
+  (`ariaSnapshot` de Playwright: 8 de 8 grupos).
+- Un contenedor que se desplaza con enlaces adentro no queda con `tabIndex` 0 en ninguno (`tabIndex` -1 por defecto);
+  enfocado a mano (`tabindex="0"`), flecha derecha lo desplaza un ítem con el ajuste en los tres.
+- Lo nuevo de Chrome para carruseles solo con CSS (`::scroll-button()`, `::scroll-marker`, `scroll-marker-group`,
+  `scroll-initial-target`, el evento `scrollsnapchange` y `container-type: scroll-state`) existe solo en Chrome;
+  `interpolate-size` en Chrome y WebKit, no en Firefox.
 
 ## Ventana, servidor e hidratación
 

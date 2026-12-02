@@ -847,6 +847,24 @@ Leído el 2026-11-30 de la página Date & time pickers (`55141:14175`). El kit l
 - Acciones: relleno 0, 24, 20, 12; a la izquierda un icon button estándar con `schedule` (cambia al
   dial), a la derecha "Cancel" y "OK", botones de texto Small, separación 8.
 
+## Carousel
+
+Leído el 2026-12-02 de la página Carousel (`55141:14172`): `Carousel` (`53912:27480`) con `Context` Mobile o Tablet y
+`Layout` Multi-browse, Uncontained, Hero, Center-aligned hero y Multi-aspect ratio; `Carousel - Full screen`
+(`54577:26060`, solo Mobile); y los bloques `Building blocks/General item` (`58973:3158`, 316 × 204) y
+`Building blocks/Multi-ratio items/{16:9, 4:3, 1:1, 9:16, 3:4}` (de 362 a 116 de ancho, todos de 204 de alto).
+
+- Ítem: radio 28 (`Corner/Extra-large`), fondo `Surface Container High` (donde no hay imagen), alto 205 en el móvil.
+- Contenedor (móvil, 412 de ancho, alto 221): fila con relleno 8 arriba y abajo y 16 a los lados, separación 8 entre ítems.
+- Multi-browse (móvil): tres ítems de 188, 120 y 56 (grande, mediano, chico). El chico de 56 es el ancho mínimo de un ítem
+  en el kit.
+- Uncontained: relleno 16 solo al inicio (0 al final); ítems de un mismo ancho (154) y el último cortado por el borde del
+  contenedor (72 visibles), sin radio en el lado del corte.
+- Hero: un ítem grande (316) y uno chico (56) al final.
+- Center-aligned hero: chico (56), grande (252) y chico (56), centrado.
+- Full screen: un ítem que llena la vista (412 × 892 dentro de un marco de radio 16), sin relleno.
+- Multi-aspect ratio y la versión Tablet: no leídas en detalle (pedir si hacen falta).
+
 ## Diferencias con la especificación a revisar
 
 - El indicador con foco del campo de texto mide 3 en el kit. Confirmar en m3.material.io.

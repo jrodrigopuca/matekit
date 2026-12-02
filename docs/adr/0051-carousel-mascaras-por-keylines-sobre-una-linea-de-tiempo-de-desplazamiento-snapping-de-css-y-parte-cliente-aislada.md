@@ -1,0 +1,217 @@
+# ADR-0051: Carousel con máscaras por keylines animadas sobre una línea de tiempo de desplazamiento, scroll snapping de CSS, estructura universal y una parte cliente aislada
+
+- Status: proposed (2026-12-02; fase 1 del ítem 29, para revisar con el autor antes de escribir código)
+- Complementa: [ADR-0002](0002-api-por-composicion-con-capas-atomicas.md) (partes planas),
+  [ADR-0003](0003-componentes-universales-e-interactivos.md) (universal y cliente),
+  [ADR-0004](0004-fuentes-de-verdad-y-especificacion-de-color.md) (kit, Compose y sus diferencias),
+  [ADR-0024](0024-top-app-bar-sticky-en-su-contenedor-animaciones-por-desplazamiento-y-parte-cliente-aislada.md)
+  (parte cliente aislada y animaciones atadas al desplazamiento),
+  [ADR-0028](0028-diagnosticos-con-formato-unico-codigos-estables-y-catalogo.md) (textos y avisos),
+  [ADR-0043](0043-time-picker-rueda-scrollfield-spinbutton-con-scroll-snapping-y-timescroll-con-el-valor-de-timeinput.md)
+  (scroll snapping y `scrollend`).
+- Drivers:
+  - Ítem 29 del plan y **M35** (lo que pidió mk-mail, hallazgo 30): los tipos de Material 3 con sus keylines (ítems que
+    cambian de tamaño y recorte al desplazar), radio 28, texto que se oculta en los ítems chicos; una parada de Tab,
+    flechas, Inicio y Fin, el foco que lleva el ítem a la vista; `aria-roledescription` "carousel"/"slide" y "n of N"
+    traducible, los recortados sin ocultar al lector; anterior y siguiente que se deshabilitan en los extremos y respetan
+    RTL; arrastre con el mouse; rueda o trackpad sin capturar el desplazamiento vertical; movimiento reducido; una parte
+    cliente aislada como la `TopAppBar`.
+  - Kit (`docs/research/05-medidas.md` § Carousel): multi-browse 188 / 120 / 56, uncontained de ítems iguales cortados
+    por el borde, hero 316 + 56, hero centrado 56 + 252 + 56, full screen; ítem de radio 28, `Surface Container High`,
+    205 de alto; contenedor con relleno 8 / 16 y separación 8.
+  - Compose (`docs/research/07-jetpack-compose.md` § Carousel, `a139d58b4e`): todos los ítems miden lo que el grande; lo
+    que cambia es una **máscara** centrada y un **corrimiento** que es función del lugar del ítem respecto de los
+    keylines; el arreglo sale de un algoritmo de costo mínimo; los bordes corren los keylines para que los últimos ítems
+    también sean grandes; cada ítem se ajusta en su propia posición. Diferencias con el kit anotadas allí.
+  - APG (Carousel Pattern, leída el 2026-12-02): contenedor `region` o `group` con `aria-roledescription="carousel"` y
+    nombre sin la palabra "carousel"; cada ítem `group` con `aria-roledescription="slide"` y nombre propio ("3 of 10"
+    solo como respaldo cuando no hay nombres únicos, que en un `group` sí corresponde); anterior y siguiente son botones
+    que no mueven el foco; control de rotación solo si rota solo (acá nunca rota).
+  - Sondas del 2026-12-02 en los tres motores (`docs/motores.md` § Desplazamiento horizontal y carruseles y §
+    Animaciones): `ScrollTimeline` desde JavaScript con keyframes por elemento da los valores exactos en los tres, también
+    en RTL; **un elemento con `scroll-snap-align` que lleva `translate` ajusta a lugares distintos en cada motor** y con la
+    transformación en un hijo ajustan igual; `scroll-margin-inline-start` por ítem (también negativo) mueve el ajuste
+    igual en los tres; la rueda vertical no desplaza una fila horizontal; el mouse no arrastra sin JavaScript; el foco
+    desplaza solo por la caja de diseño; `clip-path` no saca nada del árbol de accesibilidad. Firefox estable tiene las
+    líneas de tiempo de desplazamiento desde la 159 (2026-10-27; dato de documentación).
+
+## Opciones consideradas
+
+| | A. Solo CSS (snapping, ítems fijos) | B. JavaScript en cada cuadro (`scroll` + rAF) | C. Híbrido: ítems fijos + máscaras con `ScrollTimeline` (recomendada) | D. Solo CSS con `view()` y keyframes compartidos |
+|---|---|---|---|---|
+| Keylines | No (lo que tiene mk-mail) | Sí, todas | Sí, todas (keyframes por ítem calculados al cambiar el tamaño) | Solo el tramo del medio: los pasos de los bordes dependen del índice |
+| Fluidez | Nativa | Un cuadro detrás del desplazamiento asincrónico; trabajo en el hilo principal por cuadro | La anima el motor con el desplazamiento; JavaScript solo al montar y al cambiar el tamaño | Nativa |
+| Sin JavaScript (HTML del servidor) | Igual que con JavaScript | Ítems sin máscara | Ítems sin máscara (aspecto uncontained) hasta hidratar | Con máscara si el ancho fuera fijo |
+| Costo | Bajo | Medio | Medio a alto (port del algoritmo) | Alto y frágil (arreglo discreto en CSS) |
+| Motores | Los tres | Los tres | Los tres estables actuales; sin la API, sin máscaras | Los tres, pero no alcanza |
+
+B se descarta por la fluidez (la técnica que ADR-0024 dejó solo como respaldo). D se descarta porque el arreglo es una
+elección discreta según el ancho y los bordes rompen la función compartida. A ya existe en mk-mail y no cumple M35.
+
+## Decisión (propuesta)
+
+1. **Técnica: la de Compose, traducida a la web.**
+   - Cada ítem es un `<li>` **quieto** del ancho del ítem grande, con `scroll-snap-align: start`; adentro, la superficie
+     del ítem (`.mk-carousel-item-surface`) lleva el radio 28, el fondo `surface-container-high`, el `clip-path:
+     inset(0 X 0 X round 28px)` de la máscara y el `translate` que junta los ítems. La transformación nunca va en el
+     elemento que ajusta (sonda: Chrome y WebKit ajustarían a la caja transformada).
+   - El desplazamiento es nativo (`overflow-x: auto` en el `<ul>`), con el mismo recorrido que el pager de Compose.
+   - La parte cliente porta el algoritmo de Compose a TypeScript puro en `src/internal/carousel-keylines.ts`
+     (`Arrangement`, `Keylines`, `KeylineList`, `Strategy`, `getSnapPositionOffset`; Apache 2.0 con aviso y commit de
+     origen, como `scripts/lib/shapes/`) y, con un `ResizeObserver`, calcula para cada ítem sus keyframes (los puntos de
+     quiebre donde su centro cruza un keyline, más el muestreo de los tramos de los bordes) y los anima con
+     `el.animate(…, { timeline: new ScrollTimeline({ source, axis: 'inline' }) })`. También escribe por ítem el
+     `scroll-margin-inline-start` que da su posición de ajuste de Compose y el ancho del ítem grande en `--_item-size`.
+   - Cada superficie anima además `--mk-carousel-item-focus` (registrada, `<number>`, de 0 en el chico a 1 en el
+     grande), pública: la usa `CarouselItemText` y la puede usar la app.
+2. **Layouts de la primera versión: `multi-browse`, `hero`, `center-aligned-hero` y `uncontained`** (los nombres del
+   kit). Uncontained no lleva máscaras: es la fila del kit (relleno solo al inicio, ítems iguales, el último cortado por
+   el borde) y se ve igual sin JavaScript. **Full screen queda para después** (ver "Fuera de la primera versión"):
+   Material la recomienda vertical, y eso es otro problema (desplazamiento anidado en la página, alto de la ventana).
+3. **Partes (ADR-0002) y qué es cliente (ADR-0003):**
+   - `Carousel` (universal): `<section>` con `aria-roledescription` y nombre obligatorio (`aria-label` o
+     `aria-labelledby`, con el aviso de nombre de ADR-0035), y adentro el `<ul>` que se desplaza. Reparte los hijos por
+     tipo: los `CarouselItem` van al `<ul>` (numerados en el render, como cuenta destinos `navigation-count.ts`); el
+     resto (un encabezado, los botones) va antes del `<ul>`, en el orden en que se escribieron. Por eso los `CarouselItem` van
+     como hijos directos (un arreglo o un fragmento sirven): uno envuelto en un componente de la app no se reconoce, y un aviso
+     en desarrollo lo dice (código por definir al implementar, ADR-0028). Dibuja su parte cliente
+     `CarouselScroll` (interna, un `<span hidden>`, como `TopAppBarScroll`).
+   - `CarouselItem` (universal): `<li role="group" aria-roledescription="slide">` con nombre propio si la app lo da
+     (`aria-label`, `aria-labelledby`) y "n of N" si no; adentro la superficie.
+   - `CarouselItemText` (universal): texto sobre el ítem que se pega al borde de inicio de la máscara y se desvanece
+     cuando el ítem se achica (el patrón de MDC), solo a la vista: sigue en el árbol de accesibilidad.
+   - `CarouselPrevious` y `CarouselNext` (cliente): `IconButton` con `chevron_left`/`chevron_right` espejados en RTL,
+     nombres por defecto en `strings.ts`, que buscan su carrusel con `closest('.mk-carousel')` y avanzan un ítem. En los
+     extremos quedan con `aria-disabled` (APG: el botón no sale del orden de Tab y el foco no se pierde al llegar al
+     final; `IconButton` ya dibuja `aria-disabled` igual que `disabled`).
+4. **Props de `Carousel`:** `layout` (`'multi-browse'` por defecto); `itemSize` (número en px, el ancho que busca el
+   ítem grande; por defecto 186 en multi-browse, 316 en hero, 252 en hero centrado y 154 en uncontained, ver 07);
+   `minSmallItemSize` y `maxSmallItemSize` (40 y 56, de Compose); los textos (`roleDescription`, `itemRoleDescription`,
+   `formatItemLabel(index, count)`), con sus claves en `src/molecules/Carousel/strings.ts` (o donde caiga por capa). La
+   separación (8) y los rellenos (8 / 16) son CSS (`--md-sys-space-*`) y la parte cliente los lee del estilo calculado:
+   una app que los cambia con CSS no rompe el cálculo. Sin `orientation` (solo horizontal), sin `snap` ni `fling` en la
+   primera versión: multi-browse y los hero ajustan con `mandatory` y `scroll-snap-stop: always` (el avance de a un ítem
+   de Compose); uncontained no ajusta (`noSnapFlingBehavior` de Compose).
+5. **Contenido:** lo que la app ponga dentro de `CarouselItem` llena la superficie; una imagen va con
+   `object-fit: cover` (la regla `.mk-carousel-item-surface > img` lo da) y se ve recortada por los dos lados, como en
+   Compose. Si el ítem es un enlace o un botón, la app pone **una** acción por ítem (un `<a>` o un `<button>` que lo
+   cubre, como `CardPrimaryAction`); la evaluación de una parte `CarouselItemAction` queda abierta (decisión 4).
+6. **Teclado:**
+   - **Una parada de Tab** para el carrusel: la parte cliente reparte el foco itinerante entre la primera parada de Tab
+     de cada ítem (la del ítem actual con `tabindex="0"`, las de los demás ítems con `-1`); Tab desde ahí sigue por los
+     otros controles de ese mismo ítem y sale.
+   - **Flechas izquierda y derecha** (invertidas en RTL) van al ítem anterior o siguiente, **Inicio y Fin** al primero y
+     al último; el foco se pone con `preventScroll` y la parte cliente desplaza hasta la posición de ajuste del ítem (lo
+     deja grande). Sin flechas arriba y abajo: el carrusel no las toma.
+   - **El foco que entra a un ítem** (Tab, clic, un lector) lo desplaza a su posición de ajuste: el navegador solo
+     desplaza si la caja de diseño asoma por el borde (sonda), y un ítem entero en el diseño puede verse chico.
+   - **Sin acciones en los ítems:** el `<ul>` queda con `tabindex="0"` y su nombre, y las flechas lo desplazan de a un
+     ítem (nativo, con el ajuste, en los tres).
+   - Anterior y siguiente no mueven el foco (APG).
+7. **Lector de pantalla:** `section` con `aria-roledescription="carousel"` (texto traducible) y su nombre; ítems `group`
+   con `aria-roledescription="slide"` y nombre; ningún ítem queda con `aria-hidden`, `inert` ni `visibility: hidden` por
+   estar recortado o fuera de la vista (sonda: `clip-path` no los saca del árbol); sin región viva (decisión 5). El
+   texto que `CarouselItemText` oculta a la vista sigue leyéndose.
+8. **Puntero:** el dedo y el lápiz desplazan solos. El **mouse** arrastra con la parte cliente: después de 4 px en
+   horizontal, captura el puntero, pone `scroll-snap-type: none` y mueve `scrollLeft`; al soltar decide el ítem con la
+   velocidad (`VelocityTracker` de `anchored-drag.ts`, de a un ítem como Compose), devuelve el ajuste y desplaza hasta
+   él; cancela el `click` que sigue a un arrastre y el arrastre nativo de imágenes y enlaces; ignora los `scrollend`
+   propios. La **rueda vertical** pasa a la página (no se toca); la horizontal y el trackpad desplazan solos.
+9. **HTML del servidor y JavaScript:** sin JavaScript, la fila se ve con los ítems a `min(itemSize, 100%)`, ajusta y se
+   desplaza (aspecto uncontained). Al hidratar, la parte cliente mide y pone las máscaras en un `useLayoutEffect` (antes
+   de pintar el primer cuadro del cliente). Es un cambio de recorte y corrimiento, no de diseño. Sin `ScrollTimeline`
+   (navegadores anteriores a Chrome 115, Firefox 159, Safari 26) queda igual que sin JavaScript, con el teclado, el
+   arrastre y los botones andando; sin respaldo en cada cuadro (decisión 2).
+10. **Movimiento reducido:** las máscaras siguen al desplazamiento que hace la persona (como el colapso de la
+    `TopAppBar` y el progreso por desplazamiento de M37) y se quedan; los desplazamientos propios (flechas, botones,
+    foco, el final del arrastre) son instantáneos. M35 pedía quitar la animación de keylines: decisión 3.
+11. **RTL:** la fila sigue al documento; la parte cliente invierte el signo del corrimiento y de `scrollLeft` (sonda:
+    el avance de la línea de tiempo cuenta desde el inicio también en RTL); flechas y botones siguen la dirección visual.
+12. **Alto contraste:** borde `CanvasText` en cada superficie (el fondo se pierde), foco del sistema; la máscara sigue
+    (es `clip-path`, no color).
+
+### Ejemplo
+
+```tsx
+<Carousel aria-labelledby="featured-title">
+  <Group>
+    <h2 id="featured-title">Featured</h2>
+    <CarouselPrevious />
+    <CarouselNext />
+  </Group>
+  {articles.map((a) => (
+    <CarouselItem key={a.slug} aria-label={a.title}>
+      <a href={`/articles/${a.slug}`} className="featured-link">
+        <img src={a.cover} alt="" />
+        <CarouselItemText>{a.title}</CarouselItemText>
+      </a>
+    </CarouselItem>
+  ))}
+</Carousel>
+
+<Carousel layout="center-aligned-hero" aria-label="Albums">…</Carousel>
+<Carousel layout="uncontained" itemSize={154} aria-label="Recent">…</Carousel>
+```
+
+## Fuera de la primera versión
+
+Full screen (y la orientación vertical), multi-aspect ratio (ítems de anchos distintos, otro algoritmo), el carrusel
+de Tablet sin medir del kit, rotación automática (y su botón), indicadores de página o "ver todo", un estado controlado
+(`currentItem`/`onCurrentItemChange`, como `CarouselState`) y el efecto de paralaje de Compose
+(`carouselParallaxScrollEffect`). Se suman si una app los pide.
+
+## Pruebas (lo que se puede medir en los tres motores)
+
+- **Node:** el port de los keylines contra los números de Compose (07: 186 → 186 / 122 / 56, hero 316 → 316 / 56, hero
+  centrado 252 → 56 / 252 / 56, uncontained, anchos chicos sin chicos, pocos ítems) y, si se puede, los casos de las
+  pruebas de Compose (`KeylinesTest`, `StrategyTest`).
+- **Navegador:** máscara y corrimiento de cada ítem en varias posiciones fijadas con `scrollLeft` y dos o tres cuadros
+  (estilo calculado contra el cálculo, `toBeCloseTo`), en LTR y RTL; posiciones de ajuste (`scrollTo`, rueda, flechas)
+  y las de los bordes por `scroll-margin`; teclado (Tab entra y sale con una parada, flechas, Inicio, Fin, el foco que
+  desplaza; las pruebas de Tab en WebKit de macOS fallan como siempre); anterior y siguiente con `aria-disabled` en los
+  extremos; arrastre con `commands.dragThrough` y `pressUp` (el problema conocido de Firefox en paralelo), clic
+  cancelado tras arrastrar; hidratación con `renderToString` y `hydrate` (región, grupos y nombres en el HTML del
+  servidor; máscaras después); movimiento reducido (desplazamientos instantáneos); `a11y.test.tsx`,
+  `contrast.test.tsx` (texto sobre `surface-container-high`) y `forced-colors.test.tsx`.
+- **No medible acá:** el lanzamiento con el dedo en un teléfono, la inercia del trackpad, VoiceOver y TalkBack, y la
+  fluidez real (que la animación vaya en el compositor de cada motor).
+
+## Esfuerzo y riesgos
+
+- Esfuerzo estimado (inferencia): port del algoritmo con sus pruebas, 2 días; parte cliente (medida, animaciones,
+  ajuste por ítem, foco itinerante, arrastre, botones), 3 días; partes, CSS, textos, avisos, página del playground y
+  pruebas en los tres motores, 3 días. **Unos 8 días de trabajo**, en dos entregas posibles: multi-browse y uncontained
+  primero, hero después.
+- Riesgos: (1) los pasos de los bordes de `Strategy` (lo menos lineal: se muestrean, y un error ahí se ve en los
+  primeros y últimos ítems); (2) el foco itinerante cambia `tabindex` de elementos de la app, que la app puede volver a
+  escribir en un render; (3) el arrastre con el mouse (clic cancelado, selección de texto, imágenes arrastrables) es el
+  área con más casos de motor; (4) muchos ítems (una animación por ítem; con cientos, medir); (5) imágenes que cargan
+  tarde no cambian la medida (todos los ítems miden el grande), pero un alto distinto por ítem sí: el alto es fijo por
+  CSS; (6) la evidencia de Firefox estable es de documentación.
+
+## Decisiones abiertas para el autor
+
+1. **Layouts de la primera versión:** multi-browse, hero, hero centrado y uncontained; full screen después.
+   Recomendación: así.
+2. **Respaldo sin `ScrollTimeline`:** ninguno (queda como uncontained, usable) o uno por cuadro como ADR-0024.
+   Recomendación: ninguno; los tres motores estables la tienen.
+3. **Movimiento reducido:** mantener las máscaras atadas al desplazamiento (recomendación, coherente con ADR-0024 y M37)
+   o quitarlas (M35, y WCAG 2.3.3, que es AAA, nombra el paralaje por desplazamiento): sin máscaras con movimiento
+   reducido, multi-browse se vería como uncontained.
+4. **Acción del ítem:** documentar "una acción por ítem que la app escribe" (recomendación para la primera versión) o
+   sumar `CarouselItemAction` (enlace, botón o `render`, que cubre el ítem, como `CardPrimaryAction`).
+5. **Región viva:** sin `aria-live` (recomendación: con varios ítems a la vista, anunciar al tocar "siguiente" es ruido
+   y el lector recorre los ítems) o `polite` como el carrusel básico de APG.
+6. **Una parada de Tab** (M35, recomendación) o todas las acciones de los ítems en el orden de Tab (el carrusel básico de
+   APG, sin JavaScript para el foco).
+7. **Tamaños por defecto:** `itemSize` 186 en multi-browse (Compose; el kit dice 188 / 120 / 56, que el algoritmo no da
+   exacto) y los del kit en hero (316), hero centrado (252) y uncontained (154). Recomendación: así.
+
+## Consecuencias
+
+- Revisar si: full screen o la orientación vertical se piden; una app necesita el ítem actual controlado; WebKit y
+  Firefox suman los carruseles de CSS de Chrome (`::scroll-button()`, `::scroll-marker`), que podrían reemplazar los
+  botones; la prueba en dispositivos muestra que un lector no anuncia el `group` con `aria-roledescription`; o Firefox
+  estable no tiene `ScrollTimeline` en alguna versión que las apps soporten.
+- Las sondas de esta fase están en el directorio temporal de la sesión (no versionadas); lo que comprobaron está en
+  `docs/motores.md` y en 07.

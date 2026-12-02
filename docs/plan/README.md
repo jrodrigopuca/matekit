@@ -796,7 +796,7 @@ y el dial solo si alguien lo pide. La rueda se hace como componente propio (`Scr
 como mejora futura de prioridad baja (el autor: "lo importante es tener la rueda de selección"); hoy solo el teclado da
 la vuelta, con un salto (ADR-0043). El kit no tiene la
 rueda (solo `Dial picker` e `Input`, revisado el 2026-11-29): la fuente es Compose (ADR-0004). Riesgo medio a alto.
-**29. Carousel**. Riesgo alto; se planifica en detalle cuando lleguemos (los requisitos que dejó mk-mail están en M35). **28a y 29 pasan a la próxima iteración**
+**29. Carousel**. Riesgo alto; se planifica en detalle cuando lleguemos (los requisitos que dejó mk-mail están en M35). **Fase 1 hecha: ADR propuesto** (2026-12-02, ADR-0051, status proposed: investigación de Compose, MDC, APG y sondas en los tres motores; API, teclado, lector, HTML del servidor y decisiones abiertas para el autor); la fase 2, el código, espera su revisión. **28a y 29 pasan a la próxima iteración**
 (decidido con el autor el 2026-11-30: los dos son de riesgo alto; primero publicar y probar la librería en una app).
 
 ### Lo que encontró mk-mail (anotado con el autor el 2026-11-30)
