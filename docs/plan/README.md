@@ -90,6 +90,13 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
 | TimeInput compacto (M26, hallado por mk-mail): declinado | documentación | Actualización del ADR-0042 (2026-11-30): ni el kit ni Compose (`TimeInputTokens`: 96 × 72, un tamaño) ni `@material/web` tienen uno; receta "Compact rows" en `#time-picker` (ítem de lista que abre `TimePickerDialog`, o `type="time"` en un `TextField`). Libera: mk-mail no tenía rodeo |
 | Switch y Playwright en una lista (M27, hallado por mk-mail, para `0.2.0`) | organismo | Actualización del ADR-0018 (2026-11-30): en una fila de selección, el control (Checkbox, Switch, RadioButton) sube sobre el `::after` de la etiqueta (`z-index: 2`) y su input recibe el puntero; antes el `click()` de Playwright esperaba "label intercepts pointer events" hasta el tiempo límite. Fuera de una lista ya andaba; `ListItemCheckbox` no cambia. 1 prueba nueva en `List.test.tsx` (`elementFromPoint` en los tres y `click()` sin `force`; fallaba antes). Libera: el `click({ force: true })` de quien prueba con Playwright |
 | NavigationBar sin etiquetas y NavigationSuite con `hidden` (extras de la tanda 1, para `0.2.0`) | organismo | Actualizaciones del ADR-0029 y del ADR-0045 (2026-11-30): `NavigationBar labels="hidden"` (`NavigationBarLabels`, el destino de 56 × 32 centrado de `ShortNavigationBarItem` con `label == null`, en las dos disposiciones; 3 pruebas, fallaban las 3, y un caso en `navigation-fit.test.tsx`); el atributo `hidden` oculta la suite como `layout="none"` (`:root` con `none`/`0px`, PaneScaffold como sin suite; 4 pruebas, fallaban las 4). Sin rodeo en mk-mail |
+| ListItemCheckbox: un hijo posicionado tapaba la marca (M30, hallado por mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0018 (2026-12-01): el contenido y el check son contextos de apilado en el nivel 0 (el check después): lo posicionado del contenido, aun con `z-index`, queda debajo del check, y el check debajo de la capa, el input y el anillo. 1 prueba en `ListItemCheckbox.test.tsx` con `elementsFromPoint` y una foto con `z-index: 5` (fallaba: quedaba arriba de todo, también del input). Libera: el avatar de mk-mail puede volver a apilar con `position` (`app/app.css:22-23`, comentario sobre `.avatar`; hoy usa grid y anda) |
+| List: elegido y actual se distinguen (M31, hallado por mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0018 (2026-12-01): la fila elegida con la casilla del inicio pasa a Primary Container con contenido, capas y anillo en On Primary Container (Reply de Compose: elegido `primaryContainer`, abierto `secondaryContainer`, elegido gana); la actual sigue en el Secondary Container del kit; las dos cosas se ve elegida; el `Checkbox` común del inicio marcado, caja On Primary Container. Criterio como M21: los X-container dan 1,0:1 entre sí en las 24 combinaciones (en la naranja clara estándar son el mismo color), así que lo que identifica al elegido es el check (3:1); el color es una pista más. Prueba "M31" en `contrast.test.tsx` (24 combinaciones; fallaban las 24 antes) y 1 en `ListItemCheckbox.test.tsx`; ejemplo "Selecting rows that are links" con el correo abierto. Libera: nada en mk-mail (no tenía rodeo) |
+| Toolbar: el campo de texto toma el espacio libre (M33, hallado en mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0027 (2026-12-01): `.mk-toolbar[aria-orientation='horizontal'] > .mk-text-field` con `flex: 1 1 auto; min-inline-size: 0` (la floating, sin sobrante, lo deja en 280; la vertical no cambia). 3 pruebas en `Toolbar.test.tsx` (docked de 390 y 640, vertical; fallaba la de 640: 108 px de hueco). Ejemplos "With a text field", "With content above" y la pantalla Chat sin `style={{ flex: 1, minWidth: 0 }}`. Libera: `.composer-field` en `mk-mail/app/app.css:380-383` |
+| Dialog a pantalla completa en una ventana muy baja (M34, hallado por el autor en Android, para `0.3.0`) | organismo | Actualización del ADR-0041 (2026-12-01): por debajo de 15rem de alto la cabecera queda encima del contenido y se esconde como la TopAppBar `enter-always` (`Dialog` lleva el corrimiento con `matchMedia`, `scroll` y `scrollend`; vuelve con el foco), con `scroll-padding` del alto de la cabecera en `DialogContent`; el control de un campo delineado con etiqueta lleva `scroll-margin-block-start: 8px` (la etiqueta flotante ya no se corta al llevarlo al borde de ningún contenedor; revisados sheets, paneles y página). 6 pruebas en `Dialog.test.tsx` (fallaban 4). Libera: en mk-mail, el `rows={8}` del mensaje (`components/compose/ComposeDialog.tsx:113`) puede pasar a `maxRows`, que es de la app y no un rodeo |
+| El final del contenido bajo el FAB de la barra (M39, hallado por mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0045 (2026-12-01): `--mk-navigation-suite-fab-inset` en `:root` (el FAB con 16 abajo y 16 arriba: 88, 112 o 128; `0px` sin FAB de la barra, como rail u oculta) y el `PaneScaffold` lo reserva al final de cada panel. 8 pruebas en `NavigationSuiteBarFab.test.tsx` (fallaban 7: el último botón quedaba 72 px debajo del borde del FAB). Libera: el relleno de `.groups, .email-list` en `mk-mail/app/app.css:844-852` ("matekit finding (34)") |
+| FabMenu en el encabezado del rail (M40, hallado por mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0033 (2026-12-01): en `NavigationRailHeader` o `NavigationSuiteHeader` la columna se abre debajo del FAB, alineada a su borde inicial (Compose `horizontalAlignment = Start`), con el recorte desde el inicio y el escalonado desde el FAB hacia abajo (`--_enter-delay-below`); abierto en md o lg, el botón de cerrar queda arriba al inicio. Ejemplo "In a navigation rail". 5 pruebas en `FabMenu.test.tsx` (fallaban 5). Libera: nada en mk-mail (no tenía rodeo; `GroupsFabMenu` en el rail se ve bien sin cambios) |
+| Aviso de DialogSupporting fuera de DialogContent (M41, hallado por mk-mail, para `0.3.0`) | organismo | Actualización del ADR-0035 (2026-12-01): aviso nuevo `MK_PART_MISPLACED` (en desarrollo, una vez por instancia, medido en el DOM con `closest`; `details.container`), entrada en `docs/diagnostics.md`, JSDoc y página de Dialog. 2 pruebas en `Dialog.test.tsx` (fallaba 1). Libera: nada en mk-mail (lo corrigió en `2adacfb`) |
 
 ## Orden y motivo
 
@@ -876,16 +883,16 @@ Hallados al armar Settings en mk-mail (2026-11-30, con 0.1.1; hallazgos 20–26 
 Hallados al actualizar mk-mail a `0.2.0` (2026-11-30; hallazgos 27–29 de `mk-mail/docs/matekit-findings.md` y uno visto
 en la revisión de las capturas). Para la próxima iteración, con M28 y M29:
 
-- **M30. `ListItemCheckbox`: un hijo posicionado tapa la marca.** Con un avatar que usa `position`, al marcar la fila
+- **M30. `ListItemCheckbox`: un hijo posicionado tapa la marca** (hecho el 2026-12-01 para `0.3.0`, ver "Hecho")**.** Con un avatar que usa `position`, al marcar la fila
   toma el aspecto de elegida pero sigue mostrando la foto (mk-mail apila el avatar con grid). Darle a la marca un
   `z-index` propio, con una prueba con un hijo posicionado.
-- **M31. Elegido y actual se ven igual** (los dos `secondary-container`): con dos paneles, el correo abierto solo se
+- **M31. Elegido y actual se ven igual** (hecho el 2026-12-01 para `0.3.0`, ver "Hecho"; los dos `secondary-container`): con dos paneles, el correo abierto solo se
   distingue de los elegidos por la marca del avatar. Reply usa `primaryContainer` para los elegidos; revisar contra el
   kit y Compose qué par corresponde a cada estado y el caso en que una fila es las dos cosas.
 - **M32. `Toolbar` y `SplitButton`:** con un campo, la toolbar da una parada de Tab por tramo (M15), así que el
   disparador del `SplitButton` se alcanza con flechas desde Enviar. Es lo decidido, pero documentarlo en la página del
   `SplitButton` y en la receta del composer.
-- **M33. El `TextField` no se estira dentro de una `Toolbar`:** en el composer de mk-mail (390 × 500) el campo ocupa
+- **M33. El `TextField` no se estira dentro de una `Toolbar`** (hecho el 2026-12-01 para `0.3.0`, ver "Hecho")**:** en el composer de mk-mail (390 × 500) el campo ocupa
   menos de la mitad del ancho y deja un hueco entre el campo y Enviar. Revisar el `flex` de un campo dentro de la toolbar
   (que tome el espacio libre) y el ejemplo "With a text field".
 
@@ -893,7 +900,7 @@ Hallado por el autor en Chrome de Android, con el teléfono acostado y el teclad
 1080 px de alto, la barra de Chrome toma ~160, la cabecera de "New message" ~150 y el campo queda en ~25 (solo se ven
 sus bordes).
 
-- **M34. Diálogo a pantalla completa en una ventana muy baja** (decidido con el autor el 2026-11-30):
+- **M34. Diálogo a pantalla completa en una ventana muy baja** (decidido con el autor el 2026-11-30; hecho el 2026-12-01 para `0.3.0`, ver "Hecho"):
   - La cabecera usa el comportamiento `enter-always` de la `TopAppBar` (ADR-0024: se esconde al desplazar hacia abajo y
     vuelve al subir; Compose `TopAppBarDefaults.enterAlwaysScrollBehavior`, de memoria) **solo por debajo de ~15rem de
     alto**. Ni el kit ni Compose tienen un diálogo a pantalla completa, y los tokens `md.comp.full-screen-dialog`
@@ -925,14 +932,14 @@ Hallados al armar Articles en mk-mail (2026-11-30, con 0.2.0; hallazgos 30–33 
 Hallados al armar Groups en mk-mail (2026-11-30, con 0.2.0; hallazgos 34–38 de `mk-mail/docs/matekit-findings.md`). Con
 Groups, mk-mail completó todas sus secciones:
 
-- **M39. El final del contenido queda debajo del `NavigationSuiteBarFab`:** a 390 × 844, desplazado al final, el último
+- **M39. El final del contenido queda debajo del `NavigationSuiteBarFab`** (hecho el 2026-12-01 para `0.3.0`, ver "Hecho")**:** a 390 × 844, desplazado al final, el último
   botón terminaba en y=724 y el FAB empieza en 708 (también en el inbox). mk-mail rellena a mano con
   `--mk-navigation-suite-bottom-inset` menos 64. Publicar una variable con el espacio del FAB, o que el scaffold lo
   reserve solo (ADR-0045).
-- **M40. `FabMenu` en el encabezado del rail:** la columna se abre hacia abajo, encima del rail y del contenido, con los
+- **M40. `FabMenu` en el encabezado del rail** (hecho el 2026-12-01 para `0.3.0`, ver "Hecho": se abre debajo, alineado al inicio)**:** la columna se abre hacia abajo, encima del rail y del contenido, con los
   ítems escalonados y alineados al final (tapa la primera tarjeta a 1440). Decidir cómo se abre desde el rail (Compose y
   la guía de Material, ADR-0033) o documentar que en el rail va un `Fab` y el menú solo con la barra.
-- **M41. Aviso para `DialogSupporting` fuera de `DialogContent`:** queda sin márgenes y matekit no avisa; es fácil de
+- **M41. Aviso para `DialogSupporting` fuera de `DialogContent`** (hecho el 2026-12-01 para `0.3.0`, ver "Hecho": `MK_PART_MISPLACED`)**:** queda sin márgenes y matekit no avisa; es fácil de
   cometer porque `DialogHeadline` sí va directo en el `Dialog`. Un `MK_*` en desarrollo (ADR-0028).
 - **M42. Receta para llegar al panel de apoyo en un teléfono** (`PaneScaffold variant="supporting"`): una URL propia o
   cambiar `pane`, con el atrás del navegador (mk-mail usa `/groups/<id>/about/`).
@@ -959,7 +966,7 @@ alto va después, cada uno con su planificación, para un `0.4.0`.
 Cada tanda sigue el mismo método: prueba que falla antes, ADR cuando cambia una decisión, la entrada en el CHANGELOG y,
 por ítem, el rodeo de mk-mail que libera (archivo y línea); al publicar, mk-mail se actualiza y quita esos rodeos.
 
-- **Tanda 1, errores y accesibilidad:**
+- **Tanda 1, errores y accesibilidad** (hecha el 2026-12-01)**:**
   - M30 (`ListItemCheckbox`: un hijo posicionado tapa la marca),
   - M31 (elegido y actual se ven igual en `List`),
   - M33 (el `TextField` no se estira en una `Toolbar`),

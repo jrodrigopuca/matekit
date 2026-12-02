@@ -33,6 +33,9 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
 - Etiqueta de un range (SliderLabel, M24, comprobado el 2026-11-30): en WebKit 27.2 de macOS, el clic en el
   `<label for>` de un `input type="range"` no lo enfoca; en Chrome y Firefox sí (la prueba se saltea en WebKit; el
   WebKit de Linux del CI no se comprobó).
+- Contenido que se desplaza como parada de Tab (Dialog, M34, comprobado el 2026-12-01): en Firefox, `DialogContent` con
+  desplazamiento es una parada de Tab aunque tenga campos adentro; Mayús+Tab desde el primer campo pasa por él antes de
+  llegar a la cabecera. Chrome y WebKit van directo al botón (WebKit de macOS, además, no llega a botones con Tab).
 
 ## Medidas y grilla
 
@@ -206,6 +209,12 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   Chrome 158, Firefox 159 y WebKit 27.2 de Playwright (`CSS.supports` verdadero, crece con el texto, `max-block-size`
   lo limita, con solo un placeholder mide una línea). Con `field-sizing: content`, `rows` deja de fijar el alto: darlo
   con `min-block-size` (`1lh` sirve en los tres). Versiones mínimas sin buscar.
+- Llevar un campo enfocado a la vista (Dialog y TextField, M34, comprobado el 2026-12-01): con `focus()` solo, Chrome
+  de escritorio deja un campo que estaba fuera de la vista con margen (no contra el borde) y la etiqueta flotante del
+  delineado no se corta; con `scrollIntoView({ block: 'start' })` queda contra el borde y la corta. El
+  `scroll-margin-block-start` del control lo corrige en Chrome, Firefox y WebKit de Playwright. Lo que hace Chrome de
+  Android al achicarse la ventana con el teclado no se puede emular. `matchMedia('(height < 15rem)')` (sintaxis de rango)
+  responde en los tres.
 
 ## Ventana, servidor e hidratación
 
@@ -275,4 +284,6 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
 - Ejemplos del playground en pruebas (Snackbar, M12, 2026-11-30): importado desde una prueba de `src/`, un ejemplo
   resuelve `@matekit/react` al `dist/` por autorreferencia del paquete (Vitest no tiene el alias del playground):
   probaría código compilado viejo. No importar ejemplos en pruebas.
-
+- Orden de pintado con `document.elementsFromPoint` (ListItemCheckbox, M30, comprobado el 2026-12-01 en los tres): devuelve
+  los elementos del punto de arriba hacia abajo, incluido un `<input>` transparente y las capas `aria-hidden`; sirve para
+  probar `z-index` y contextos de apilado sin capturas.

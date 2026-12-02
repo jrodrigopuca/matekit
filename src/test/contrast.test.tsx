@@ -573,6 +573,72 @@ for (const scheme of SCHEMES) {
       }
     })
 
+    // M31 (hallado por mk-mail): con dos paneles, el correo abierto (current) y los elegidos con la
+    // casilla del inicio se veían igual (los dos Secondary Container). Ahora el elegido es Primary
+    // Container (Reply: `isSelected`) y el actual sigue en Secondary Container; una fila que es las dos
+    // cosas se ve elegida (Reply). Criterio (WCAG 1.4.11, 3:1 a lo necesario para identificar un
+    // estado): los contenedores X-container comparten tono y dan 1,0:1 entre sí en las 24
+    // combinaciones (y Secondary Container contra la superficie, 1,2–2,0:1 en el estándar), así que
+    // ningún par de roles de contenedor llega a 3:1 en todas. Lo que identifica al elegido es el check
+    // (On Primary sobre Primary, a 3:1), que solo tienen las filas elegidas; el color del contenedor es
+    // una pista más (otro rol que el actual). Se mide: el check a 3:1 en el elegido y en el que es las dos
+    // cosas, ausente en el resto y el actual, el rol de cada contenedor, texto a
+    // 4,5:1 y anillo a 3:1 en las cuatro filas, y la casilla común del inicio marcada a 3:1.
+    test('List: elegido (casilla del inicio), actual y los dos se distinguen (M31)', async () => {
+      const row = (cls: string, checked: boolean, current: boolean) => (
+        <ListItem className={cls}>
+          <ListItemLeading variant="avatar">
+            <ListItemCheckbox label={`Select ${cls}`} defaultChecked={checked}>AB</ListItemCheckbox>
+          </ListItemLeading>
+          <ListItemHeadline><ListItemAction href="#" current={current}>Asunto</ListItemAction></ListItemHeadline>
+          <ListItemSupporting>Vista previa</ListItemSupporting>
+        </ListItem>
+      )
+      const c = await render(
+        <Themed scheme={scheme}>
+          <List>
+            {row('rest', false, false)}
+            {row('current', false, true)}
+            {row('checked', true, false)}
+            {row('both', true, true)}
+            <ListItem className="plain">
+              <ListItemLeading><Checkbox aria-label="Select plain" defaultChecked /></ListItemLeading>
+              <ListItemHeadline><ListItemAction href="#">Informe</ListItemAction></ListItemHeadline>
+            </ListItem>
+          </List>
+          <div className="role-pc" style={{ background: 'var(--md-sys-color-primary-container)' }} />
+          <div className="role-sc" style={{ background: 'var(--md-sys-color-secondary-container)' }} />
+        </Themed>,
+      )
+      const bg = (sel: string) => cs(q(c, sel)).backgroundColor
+      // Los roles de cada estado. Que los dos colores difieran depende de la paleta: en la naranja clara
+      // estándar Primary Container y Secondary Container son el mismo color (#ffdbc8), por eso el
+      // criterio es el check y no el contenedor.
+      expect(bg('.checked'), 'elegido: Primary Container').toBe(bg('.role-pc'))
+      expect(bg('.current'), 'actual: Secondary Container').toBe(bg('.role-sc'))
+      expect(bg('.both'), 'las dos cosas se ve elegida').toBe(bg('.checked'))
+      for (const li of ['.rest', '.current', '.checked', '.both']) {
+        for (const part of ['headline', 'supporting']) {
+          expect(textContrast(q(c, `${li} .mk-list-item-${part}`)), `${li} ${part}`).toBeGreaterThanOrEqual(TEXT)
+        }
+        const ring = q(c, `${li} a > .mk-focus-ring`)
+        expect(contrastRatio(cs(ring).outlineColor, effectiveBackground(q(c, li))), `${li} anillo`).toBeGreaterThanOrEqual(NON_TEXT)
+        const boxRing = q(c, `${li} .mk-list-item-checkbox > .mk-focus-ring`)
+        expect(contrastRatio(cs(boxRing).outlineColor, effectiveBackground(q(c, li))), `${li} anillo de la casilla`).toBeGreaterThanOrEqual(NON_TEXT)
+      }
+      for (const li of ['.checked', '.both']) {
+        const check = q(c, `${li} .mk-list-item-checkbox-check`)
+        expect(cs(check).opacity, `${li} check visible`).toBe('1')
+        expect(contrastRatio(cs(check).color, effectiveBackground(check)), `${li} check`).toBeGreaterThanOrEqual(NON_TEXT)
+      }
+      for (const li of ['.rest', '.current']) {
+        expect(cs(q(c, `${li} .mk-list-item-checkbox-check`)).opacity, `${li} sin check`).toBe('0')
+      }
+      expect(bg('.plain'), 'casilla común: la fila elegida').toBe(bg('.checked'))
+      const box = q(c, '.plain .mk-checkbox-box')
+      expect(contrastRatio(cs(box).backgroundColor, effectiveBackground(q(c, '.plain'))), 'casilla común marcada').toBeGreaterThanOrEqual(NON_TEXT)
+    })
+
     // Arrastrado ([data-dragged], Compose ReorderListTokens): todo el contenido en On Tertiary
     // Container sobre Tertiary Container, también la casilla y el radio, marcados o no, y el anillo.
     test('List arrastrada: texto, iconos, casilla, radio y anillo sobre tertiary-container', async () => {

@@ -5,6 +5,63 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.3.0] - Unreleased
+
+Fixes and accessibility found by building an app with 0.2.0 (a port of Compose's Reply), first batch. Visual and
+layout changes, listed under Changed: a list item selected with a leading checkbox is now `primary-container`; a
+`TextField` in a horizontal `Toolbar` takes the free space; panes of a `PaneScaffold` end with room for the bar's FAB;
+a `FabMenu` in a rail header opens below the FAB; and a full-screen `Dialog` in a very short window hides its header
+while scrolling.
+
+**Breaking (small, visual only; no API is removed or renamed):** a list item checked with `ListItemCheckbox` (or a
+`Checkbox` in `ListItemLeading`) changes from `secondary-container` to `primary-container`, and CSS that expected the
+old color needs updating. Panes of a `PaneScaffold` with a `NavigationSuiteBarFab` scroll 88 px further (more with a
+larger FAB): bottom padding an app added by hand to clear the FAB is now counted twice and should go.
+
+### Added
+
+- **`--mk-navigation-suite-fab-inset`:** while a `NavigationSuite` is on the page, `:root` also gets the room to leave
+  above the bar so the end of the content is not under the `NavigationSuiteBarFab`: the FAB plus 16 px below and above
+  it (88 px for a 56 px FAB, 112 and 128 for the larger ones), `0px` without a bar FAB, as a rail or hidden. Outside a
+  `PaneScaffold`, add it to your scrolling content: `padding-block-end: var(--mk-navigation-suite-fab-inset, 0px)`.
+- **`MK_PART_MISPLACED`** (development warning): `DialogSupporting` written outside `DialogContent` (for example
+  directly in the `Dialog`, next to `DialogHeadline`) has no side margins and does not scroll with the content; matekit
+  now warns once per instance. See `docs/diagnostics.md`.
+- **Docs:** a "In a navigation rail" example on the FabMenu page; the "Selecting rows that are links" example shows the
+  open email next to the selected ones.
+
+### Changed
+
+- **List: selected and current items look different.** A row checked with the leading checkbox (`ListItemCheckbox`, or
+  a `Checkbox` in `ListItemLeading`) is now `primary-container` with `on-primary-container` content, as the selected
+  emails in Compose's Reply; the current row (`ListItemAction current`, the open email) keeps the kit's
+  `secondary-container`; a row that is both looks selected. The checked plain `Checkbox` in the leading slot turns
+  `on-primary-container` (its `primary` box does not reach 3:1 on `primary-container` at medium and high contrast).
+  What identifies a selected row is its check (3:1 in every palette, contrast level and theme): the container roles
+  share a tone, and in some palettes (orange, light, standard contrast) both are the same color. Selection rows whose
+  control wraps the text (a trailing checkbox or radio) keep `secondary-container`.
+- **Toolbar: a text field fills the row.** In a horizontal `Toolbar`, a `TextField` takes the free space (it grows from
+  its 280 px and shrinks before overflowing), so a docked composer has no gaps around the field; `style={{ flex: 1,
+  minWidth: 0 }}` is no longer needed. A floating toolbar keeps the field at 280 px; a vertical one does not stretch it.
+- **PaneScaffold reserves the bar's FAB.** With a `NavigationSuiteBarFab` showing, each pane ends with
+  `--mk-navigation-suite-fab-inset` of room, so scrolled to the end its content is not under the FAB.
+- **FabMenu in a rail header.** In `NavigationRailHeader`, or `NavigationSuiteHeader` while the suite is a rail, the
+  column opens below the FAB (the FAB is at the top, with no room above), aligned to its start edge, with the items
+  growing from the start edge and staggered from the FAB down (Compose's `horizontalAlignment = Start`). Open at `md` or
+  `lg`, the close button stays at the top start. The DOM and arrow-key order are unchanged.
+- **Full-screen Dialog in a very short window.** Under 15rem (240 px) of height, such as a phone in landscape with the
+  on-screen keyboard open, the `DialogHeader` of a `full-screen` (or `auto`) dialog lies over the content and slides away
+  as the content scrolls down, coming back as it scrolls up or when focus enters it, like a `TopAppBar` with
+  `scrollBehavior="enter-always"`. Whatever the browser scrolls into view lands below it. Taller windows are unchanged.
+
+### Fixed
+
+- **ListItemCheckbox:** leading content with `position` (and even a `z-index`), such as initials and a photo stacked
+  with `position: absolute`, painted over the check of a checked item; the check now has its own stacking.
+- **TextField and Select (outlined):** when the browser brought a focused outlined field to the top edge of a scrolling
+  container (a dialog shrinking with the on-screen keyboard, `scrollIntoView`), its floating label, which sticks out
+  8 px above the border, was cut off. The control now has an 8 px `scroll-margin-block-start`, in any container.
+
 ## [0.2.0] - 2026-11-30
 
 API additions and accessibility fixes found by building an app with 0.1.1 (a port of Compose's Reply). Behavior
@@ -225,6 +282,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.3.0]: https://github.com/jrodrigopuca/matekit/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/jrodrigopuca/matekit/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/jrodrigopuca/matekit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/jrodrigopuca/matekit/releases/tag/v0.1.0

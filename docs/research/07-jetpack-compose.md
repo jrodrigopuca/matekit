@@ -866,6 +866,7 @@ contenedor `CornerLarge`, separación Space25 (2) y elementos `Surface`; acorde�
 | Selección: en el elemento de selección simple el rol es radio y `selected = checked`; en el múltiple, casilla y `selected = checked` | `ListItem(selected, onClick)` y `ListItem(checked, onCheckedChange)` | Casilla o radio marcados = seleccionado. El switch no (decisión de matekit: es un ajuste) |
 | El control final mide 20 dentro de la fila: el área táctil la da la fila | `TrailingDecorator` (`LocalMinimumInteractiveComponentSize` menos el relleno) | El control se mete en el relleno (casilla a 17 del borde) |
 | Alineación por defecto: centrada en los cortos y arriba en los altos | `ListItemDefaults.verticalAlignment()` | No se copia (CSS no conoce el alto final): `align="top"` explícito |
+| Elegido y abierto a la vez (dos paneles): elegido `primaryContainer`, abierto `secondaryContainer`, resto `surfaceVariant`; elegido gana | Reply de `android/compose-samples`, `ReplyEmailListItem.kt` (commit `080e78c54d`, 2025-07-03); `ListItemDefaults` tiene un solo seleccionado | M31 (2026-12-01): la casilla del inicio marcada en Primary Container, la actual en Secondary Container (ADR-0018) |
 
 ## Chips
 
@@ -1415,6 +1416,11 @@ así que no hay tercera fuente para lo que difiere.
   arriba), flecha arriba o Mayús+Tab desde el primero vuelven al FAB; los elementos son botones en el orden de
   recorrido (no un menú), el último con una acción "Close menu"; atrás (BackHandler) cierra. Sin scrim.
 - Con más elementos de los que entran, la columna se desplaza (`verticalScroll`).
+- **Alineación** (revisado el 2026-12-01 para M40, `FloatingActionButtonMenu.kt` en `76990c62ac`): `horizontalAlignment`
+  (`Alignment.End` por defecto) alinea los elementos y el botón; la columna siempre va encima del botón, que la
+  disposición ubica abajo. La demo (`FloatingActionButtonMenuDemos.kt`) prueba End, Center y Start (FAB en
+  `BottomStart`, abierto en `TopStart`). Ninguna fuente lo pone en un encabezado arriba de la pantalla: matekit, en
+  el encabezado de un rail, lo abre debajo y alineado al inicio (ADR-0033).
 
 ### Diferencias menores y cómo se resolvieron
 

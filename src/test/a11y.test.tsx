@@ -695,6 +695,12 @@ const GALLERIES: Record<string, ReactNode> = {
           <ListItemHeadline><ListItemAction href="#c2" current>Fotos</ListItemAction></ListItemHeadline>
         </ListItem>
         <ListItem>
+          <ListItemLeading variant="avatar">
+            <ListItemCheckbox label="Seleccionar Viaje" defaultChecked>VJ</ListItemCheckbox>
+          </ListItemLeading>
+          <ListItemHeadline><ListItemAction href="#c5" current>Viaje (abierto y elegido, M31)</ListItemAction></ListItemHeadline>
+        </ListItem>
+        <ListItem>
           <ListItemLeading>
             <ListItemCheckbox label="Seleccionar Archivo" disabled><StarIcon /></ListItemCheckbox>
           </ListItemLeading>
