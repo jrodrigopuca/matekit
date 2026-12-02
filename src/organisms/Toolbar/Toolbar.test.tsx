@@ -484,6 +484,40 @@ describe('medidas (kit y Compose)', () => {
     // Repartidos: la misma separación entre todos.
     expect(b2!.left - b1!.right).toBeCloseTo(b1!.left - b0!.right, 1)
   })
+
+  // M33 (hallado en mk-mail): el campo de un composer quedaba en sus 280 y la docked repartía el resto
+  // en huecos. Ahora el campo toma el espacio libre de la fila (las separaciones quedan en la mínima).
+  test.each([390, 640])('un TextField en la barra horizontal toma el espacio libre (docked de %i)', async (width) => {
+    const c = await render(
+      <div style={{ width }}>
+        <Toolbar label="Composer" variant="docked">
+          <IconButton className="adjuntar" label="Adjuntar"><AddIcon /></IconButton>
+          <TextField className="campo">
+            <TextFieldTextarea rows={1} maxRows={5} aria-label="Mensaje" />
+          </TextField>
+          <Button className="enviar">Enviar</Button>
+        </Toolbar>
+      </div>,
+    )
+    const [attach, field, send] = ['.adjuntar', '.campo', '.enviar'].map((s) => rect(q(c, s)))
+    const bar = rect(q(c, '.mk-toolbar'))
+    // 8 entre el campo y sus vecinos (el área de 48 del icon button suma 4 a cada lado).
+    expect(field!.left - attach!.right).toBeCloseTo(12, 1)
+    expect(send!.left - field!.right).toBeCloseTo(8, 1)
+    expect(bar.right - send!.right).toBeCloseTo(16, 1)
+  })
+
+  test('vertical: el campo no se estira a lo alto', async () => {
+    const c = await render(
+      <div style={{ height: 600, display: 'flex' }}>
+        <Toolbar label="Herramientas" orientation="vertical">
+          <IconButton label="Adjuntar"><AddIcon /></IconButton>
+          <TextField className="campo"><TextFieldInput aria-label="Buscar" /></TextField>
+        </Toolbar>
+      </div>,
+    )
+    expect(style(q(c, '.campo')).flexGrow).toBe('0')
+  })
 })
 
 describe('posición en el contenedor que se desplaza', () => {

@@ -118,7 +118,9 @@ const BOUNDARY = [
  * stop and splits the toolbar into runs: the buttons before it and the buttons after it get one Tab
  * stop each, so Tab reaches every action of a chat composer (attach, the field, send). The arrow keys
  * move among all the buttons and skip the field, which keeps them for its caret. Buttons inside the
- * field (a `TextFieldTrailing`) belong to the field.
+ * field (a `TextFieldTrailing`) belong to the field. In a horizontal toolbar, a `TextField` takes the
+ * free space of the row (it grows from its 280 px and shrinks before overflowing), so the docked
+ * composer has no gaps around it.
  *
  * It goes as the last child of the scrolling container (the window or a pane), except the vertical
  * one, which goes as the first child: `position: sticky` keeps it at the bottom (or on the side)

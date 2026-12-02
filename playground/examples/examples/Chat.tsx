@@ -71,7 +71,7 @@ export default function Chat() {
       <VisuallyHidden role="status">{announcement}</VisuallyHidden>
       <Toolbar label="Message composer" variant="docked">
         <IconButton label="Attach a file"><AddIcon /></IconButton>
-        <TextField style={{ flex: 1, minWidth: 0 }}>
+        <TextField>
           <TextFieldInput aria-label="Message Ana" placeholder="Message" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKeyDown} />
         </TextField>
         <Button disabled={text.trim() === ''} onClick={send}>Send</Button>

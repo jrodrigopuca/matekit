@@ -235,3 +235,15 @@
   - Revisit if: Material publica un accesorio para la docked; Firefox o WebKit dejan emular las zonas seguras (sumar
     los motores a la prueba); o una app pone la docked dentro de algo que no sea el contenido de la suite (un sheet,
     un panel aparte) y la regla de `:root` le quita una zona segura que sí necesita.
+- Actualización (2026-12-01, M33 del plan, hallado en mk-mail, para la 0.3.0): **un `TextField` en una barra horizontal
+  toma el espacio libre de la fila** (`flex: 1 1 auto; min-inline-size: 0` en `.mk-toolbar[aria-orientation='horizontal']
+  > .mk-text-field`): crece desde su ancho propio (280) y se achica antes que desbordar. Sin eso, en la docked
+  (`justify-content: space-between`) un campo de 280 dejaba el sobrante como huecos alrededor (a 640: 108 px entre
+  Adjuntar y el campo); el ejemplo "With a text field" y las pantallas del sitio lo arreglaban con `style={{ flex: 1,
+  minWidth: 0 }}`, que ya no hace falta. La floating mide lo que su contenido (no hay sobrante): el campo queda en 280.
+  En la vertical no cambia (no se estira a lo alto). `min-inline-size: 0` y no un mínimo: la barra sigue sin desbordar
+  la página (ADR-0027) y, si no entra, el campo se achica antes que esconder acciones detrás del desplazamiento.
+  Pruebas en `Toolbar.test.tsx` (docked de 390 y 640, y la vertical); falsada sin la regla (falla la de 640).
+  Rodeo de mk-mail que se puede quitar: `.composer-field { flex: 1; min-inline-size: 0 }` en `app/app.css`. A 390 en
+  Chrome el campo ya llenaba la fila con esa regla (72–255 de 390, con Adjuntar y el `SplitButton` de 110 a los
+  lados): el hueco que vio el autor no se reprodujo y puede venir de una ventana más ancha o de una regla que faltaba.

@@ -21,7 +21,7 @@ export default function WithContentAbove() {
         </ChipGroup>
         <Toolbar label="Message composer" variant="docked">
           <IconButton label="Attach a file"><AddIcon /></IconButton>
-          <TextField style={{ flex: 1, minWidth: 0 }}>
+          <TextField>
             <TextFieldInput aria-label="Message" placeholder="Message" value={text} onChange={(e) => setText(e.target.value)} />
           </TextField>
           <Button disabled={text.trim() === ''} onClick={() => setText('')}>Send</Button>

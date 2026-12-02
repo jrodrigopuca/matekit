@@ -110,6 +110,15 @@
     margin-block: var(--md-sys-space-50);
   }
 
+  /* Un campo de texto en la barra horizontal (M33, hallado en mk-mail: el composer de un chat) toma el
+     espacio libre de la fila: crece desde su ancho propio (280) y se achica hasta 0 antes que desbordar.
+     Sin esto la docked repartía el sobrante en huecos alrededor de un campo de 280. La floating mide lo
+     que su contenido (no hay sobrante): el campo queda en 280. En la vertical no se estira a lo alto. */
+  .mk-toolbar[aria-orientation='horizontal'] > .mk-text-field {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
   /* --- Docked: abajo de su contenedor, a todo el ancho, sin radio ni elevación --- */
   .mk-toolbar[data-variant='docked'] {
     position: sticky;

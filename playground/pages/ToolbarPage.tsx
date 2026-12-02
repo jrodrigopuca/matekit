@@ -285,7 +285,7 @@ export const toolbarDoc: ComponentDoc = {
         <p>
           A text field keeps its own Tab stop and its arrow keys, and splits the toolbar into runs: the buttons on each
           side of it get one Tab stop each, so every action of a composer is reachable with Tab. Disabled buttons are
-          skipped.
+          skipped. In a horizontal toolbar the field takes the free space of the row, with no styles of your own.
         </p>
       ),
       file: ex.WithATextField!,
