@@ -106,7 +106,9 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  menú solo dentro de `.mk-menu` (ADR-0039, ADR-0036, ADR-0026, ADR-0029);
                  time-period.tsx y time-period.css: el selector de AM/PM (radiogroup) común a
                  TimeInput y TimeScroll (ADR-0042, ADR-0043); hidden.css: la regla del atributo
-                 `hidden` en la capa `matekit.hidden` (M28, ADR-0050)
+                 `hidden` en la capa `matekit.hidden` (M28, ADR-0050); carousel-keylines.ts: el port puro
+                 de los keylines del carrusel de Compose (Arrangement, Keylines, Strategy, posición de
+                 ajuste y estado de cada ítem; Apache 2.0, ADR-0051), que usa la parte cliente del Carousel
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja que importa la app: la fuente (src/fonts.css, generada) y styles-no-fonts.css
@@ -280,6 +282,8 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
   `src/test/commands.d.ts`. No importar ejemplos del playground desde pruebas de `src/`: resuelven
   `@matekit/react` al `dist/`.
 - Orden de pintado y `z-index`: `document.elementsFromPoint` en el punto (los tres motores; `ListItemCheckbox`, M30).
+- Un elemento con `scroll-snap-align` no se transforma: Chrome y WebKit ajustan a su caja transformada (el Carousel
+  corre la superficie de adentro, `docs/motores.md`).
 - Probar: estructura y accesibilidad (roles, nombres, `aria-*`), teclado, medidas contra la
   fuente, colores por estado con `roleColor`, deshabilitado, y que las props nativas y `ref`
   lleguen al elemento.
