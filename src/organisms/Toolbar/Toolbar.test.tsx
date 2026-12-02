@@ -9,6 +9,7 @@ import { TextField, TextFieldInput, TextFieldTextarea } from '../../molecules/Te
 import { TextFieldTrailing } from '../../molecules/TextField/TextFieldSlots.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../Menu/Menu.tsx'
+import { SplitButton, SplitButtonAction, SplitButtonTrigger } from '../SplitButton/SplitButton.tsx'
 import { Toolbar, type ToolbarProps } from './Toolbar.tsx'
 import { ToolbarLayout, type ToolbarLayoutProps } from './ToolbarLayout.tsx'
 
@@ -305,6 +306,43 @@ describe('teclado (APG "Toolbar")', () => {
       // macOS, Firefox no lo mueve).
       await userEvent.keyboard('{Home}{End}')
       expect(document.activeElement).toBe(field)
+    })
+
+    // M32 (hallado por mk-mail): un SplitButton en el tramo de un campo pierde sus dos paradas de Tab
+    // (ADR-0032): Enviar es la parada del tramo y el disparador se alcanza con → (lo que documentan las
+    // páginas de SplitButton y Toolbar). Abre su menú con ↓ como siempre.
+    test('un SplitButton después del campo: Tab llega a la acción, → al disparador, ↓ abre el menú', async () => {
+      const c = await render(
+        <>
+          <Toolbar label="Composer" variant="docked">
+            <IconButton className="adjuntar" label="Adjuntar"><AddIcon /></IconButton>
+            <TextField>
+              <TextFieldInput className="campo" aria-label="Mensaje" defaultValue="hola" />
+            </TextField>
+            <SplitButton>
+              <SplitButtonAction className="enviar">Enviar</SplitButtonAction>
+              <Menu>
+                <SplitButtonTrigger className="mas" label="Más opciones de envío" />
+                <MenuContent>
+                  <MenuItem>Programar</MenuItem>
+                </MenuContent>
+              </Menu>
+            </SplitButton>
+          </Toolbar>
+          <button className="despues">después</button>
+        </>,
+      )
+      expect([q(c, '.enviar').tabIndex, q(c, '.mas').tabIndex]).toEqual([0, -1])
+      q(c, '.campo').focus()
+      await userEvent.tab()
+      expect(document.activeElement).toBe(q(c, '.enviar'))
+      await userEvent.tab()
+      expect(document.activeElement).toBe(q(c, '.despues'))
+      await userEvent.tab({ shift: true })
+      await userEvent.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(q(c, '.mas'))
+      await userEvent.keyboard('{ArrowDown}')
+      await expect.poll(() => q(c, '.mas').getAttribute('aria-expanded')).toBe('true')
     })
 
     test('un botón dentro del campo (TextFieldTrailing) es del campo: conserva su Tab y las flechas lo saltean', async () => {

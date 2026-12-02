@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { AddIcon, Button, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, MoreVertIcon, TextField, TextFieldInput, Toolbar } from '@matekit/react'
+import { AddIcon, IconButton, Menu, MenuContent, MenuItem, SplitButton, SplitButtonAction, SplitButtonTrigger, TextField, TextFieldInput, Toolbar } from '@matekit/react'
 
 // A chat composer. The field keeps its own Tab stop and its arrow keys (the caret), and splits the
-// toolbar in two runs: Tab goes Attach → field → Send, and the arrow keys move among the buttons of
-// both runs, skipping the field. A field with no visible label needs `aria-label`.
+// toolbar in two runs with one Tab stop each: Tab goes Attach → field → Send. The split button's two
+// buttons share the run's stop, so "More send options" is reached with → from Send (and ↓ opens its
+// menu). A field with no visible label needs `aria-label`.
 export default function WithATextField() {
   const [text, setText] = useState('')
   return (
@@ -12,16 +13,16 @@ export default function WithATextField() {
       <TextField>
         <TextFieldInput aria-label="Message" placeholder="Message" value={text} onChange={(e) => setText(e.target.value)} />
       </TextField>
-      <Button disabled={text.trim() === ''} onClick={() => setText('')}>Send</Button>
-      <Menu>
-        <MenuTrigger>
-          <IconButton label="More send options"><MoreVertIcon /></IconButton>
-        </MenuTrigger>
-        <MenuContent>
-          <MenuItem>Schedule send…</MenuItem>
-          <MenuItem>Send without notification</MenuItem>
-        </MenuContent>
-      </Menu>
+      <SplitButton disabled={text.trim() === ''}>
+        <SplitButtonAction onClick={() => setText('')}>Send</SplitButtonAction>
+        <Menu>
+          <SplitButtonTrigger label="More send options" />
+          <MenuContent>
+            <MenuItem>Schedule send…</MenuItem>
+            <MenuItem>Send without notification</MenuItem>
+          </MenuContent>
+        </Menu>
+      </SplitButton>
     </Toolbar>
   )
 }

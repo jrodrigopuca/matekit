@@ -232,13 +232,26 @@ export const splitButtonDoc: ComponentDoc = {
       stage: 'start',
     },
     { id: 'disabled', title: 'Disabled', file: ex.Disabled! },
+    {
+      id: 'in-a-toolbar',
+      title: 'In a toolbar',
+      description: (
+        <p>
+          In a <a href="#toolbar">Toolbar</a> the two buttons stop being two Tab stops: they join the toolbar's roving
+          focus, which gives each run of buttons one stop. Next to a text field (a chat composer), Tab goes from the field to
+          the action and the next Tab leaves the toolbar; the menu button is reached with → from the action. That is the
+          APG toolbar pattern, not a bug: name the menu button ("More send options") so it is found by arrow.
+        </p>
+      ),
+      file: ex.InAToolbar!,
+    },
   ],
   tryIt: TryIt,
   strings: ['splitButton'],
   accessibility: {
     keyboard: {
       rows: [
-        { keys: ['Tab'], actions: ['Moves to the action, then to the menu button: two Tab stops.'] },
+        { keys: ['Tab'], actions: ['Moves to the action, then to the menu button: two Tab stops. Inside a Toolbar, one: the toolbar\'s roving focus reaches the menu button with →.'] },
         { keys: ['Enter', 'Space'], actions: ['On the action, activates it. On the menu button, opens the menu and focuses the first item.'] },
         { keys: ['↓'], actions: ['On the menu button, opens the menu and focuses the first item.'] },
         { keys: ['↑'], actions: ['On the menu button, opens the menu and focuses the last item.'] },
@@ -270,6 +283,7 @@ export const splitButtonDoc: ComponentDoc = {
   diagnostics: ['MK_PART_OUTSIDE_PARENT'],
   decisions: [
     { text: 'Two buttons with two Tab stops, not a toolbar with arrows: the action is a button and the other one an APG menu button, as in Compose.', adrs: [32] },
+    { text: 'Inside a Toolbar its buttons are toolbar items: one Tab stop per run, the menu button by arrow.', adrs: [32, 27] },
     { text: "The menu is matekit's Menu around the trigger, so opening, keyboard and focus are the Menu's.", adrs: [32, 7] },
     { text: 'Style, size and disabled reach both parts by context; the shape is CSS over Group.', adrs: [32, 17] },
   ],

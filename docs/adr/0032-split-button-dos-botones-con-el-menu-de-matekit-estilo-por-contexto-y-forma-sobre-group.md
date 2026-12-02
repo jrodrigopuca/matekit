@@ -99,3 +99,10 @@
   - Prueba de falsación: con el disparador abierto leyendo el radio interior en reposo, falla la prueba
     del abierto.
 - Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `onOpenChange` del `Menu` que envuelve al disparador recibe el motivo (`MenuOpenChangeReason`).
+- Actualización (2026-12-02, M32 del plan, hallado por mk-mail, para la 0.3.0): **dentro de una `Toolbar`, una parada
+  de Tab por tramo.** Las dos paradas de arriba valen fuera de una barra; dentro, los dos botones son elementos del
+  foco itinerante de la `Toolbar` (ADR-0027): Tab llega a la acción y el disparador se alcanza con →; con un campo de
+  texto (un compositor), Tab va del campo a Enviar y el siguiente sale de la barra. Es el patrón de toolbar de APG y lo
+  decidido en M15; queda documentado en las páginas de SplitButton ("In a toolbar") y Toolbar ("With a text field", que
+  ahora usa un `SplitButton`). Prueba en `Toolbar.test.tsx` (Tab a la acción, Tab sale, → al disparador, ↓ abre el
+  menú); pasaba antes (documenta lo que ya hacía). Falsificada sacando el `SplitButton` del alcance de la barra (falla).
