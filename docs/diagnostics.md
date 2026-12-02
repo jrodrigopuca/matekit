@@ -48,6 +48,7 @@ way around.
 | [`MK_OPTION_TEXT_UNRESOLVED`](#mk_option_text_unresolved) | warning | Select |
 | [`MK_MENU_ITEM_OUTSIDE_GROUP`](#mk_menu_item_outside_group) | warning | MenuContent |
 | [`MK_TIME_VALUE_INVALID`](#mk_time_value_invalid) | warning | TimeInput, TimeScroll |
+| [`MK_PART_MISPLACED`](#mk_part_misplaced) | warning | DialogSupporting |
 
 ## MK_PART_OUTSIDE_PARENT
 
@@ -549,4 +550,35 @@ queue.show({ message: 'Saved', duration: 'short' })
 
 // Fixed
 <TimeInput value="19:05" hourCycle={12} />
+```
+
+## MK_PART_MISPLACED
+
+- **Kind:** warning (development only, once per mounted part).
+- **Components:** `DialogSupporting`.
+- **Details:** `container`, the part it belongs in (`DialogContent`).
+- **Cause:** the part is inside its component, so it works (no `MK_PART_OUTSIDE_PARENT`), but not inside the part that
+  lays it out. `DialogSupporting` written directly in the `Dialog`, next to `DialogHeadline`, gets none of the 24 px
+  side margins of `DialogContent`: the text touches the dialog's edges, and it does not scroll with the content. It is
+  an easy slip because `DialogHeadline` does go directly in the `Dialog`.
+- **Fix:** move it into `DialogContent` (first, before a list or a form). It stays the dialog's description either way.
+- **Limit:** the check runs on the DOM after rendering, so it also sees what your own components render: any
+  `DialogContent` ancestor counts, at any depth (inside a `<form>`, for example).
+- **Related:** [ADR-0035](adr/0035-dialog-descripcion-solo-a-pedido-y-avisos-de-nombre-accesible.md) and the JSDoc of
+  `DialogSupporting`.
+
+```tsx
+// Warns: [matekit] DialogSupporting: is not inside <DialogContent>, … (MK_PART_MISPLACED)
+<Dialog open={open} onClose={close}>
+  <DialogHeadline>Discard draft?</DialogHeadline>
+  <DialogSupporting>Your changes will be lost.</DialogSupporting>
+</Dialog>
+
+// Fixed
+<Dialog open={open} onClose={close}>
+  <DialogHeadline>Discard draft?</DialogHeadline>
+  <DialogContent>
+    <DialogSupporting>Your changes will be lost.</DialogSupporting>
+  </DialogContent>
+</Dialog>
 ```

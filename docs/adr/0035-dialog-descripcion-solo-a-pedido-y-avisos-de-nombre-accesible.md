@@ -99,3 +99,13 @@
   y WebKit.
 - Actualización (2026-11-30): el textarea que crece con el texto (`TextFieldTextarea maxRows`, M18) y el campo sin
   etiqueta visible pasaron a su propio ADR, [ADR-0049](0049-textfield-textarea-que-crece-con-field-sizing-y-campo-sin-etiqueta-visible.md).
+- Actualización (2026-12-01, M41 del plan, hallado por mk-mail, para la 0.3.0): **aviso `MK_PART_MISPLACED`** en
+  desarrollo cuando `DialogSupporting` no está dentro de `DialogContent` (mk-mail lo puso directo en el `Dialog`, al
+  lado de `DialogHeadline`, en Settings y Groups: el texto quedó pegado a los bordes, sin los 24 de `DialogContent`).
+  Sigue describiendo el diálogo (funciona, pero está mal: aviso, no error, ADR-0028). Se mide en el DOM después de
+  cada render (`closest('.mk-dialog-content')`, así ve lo que dibuja un componente propio y cualquier profundidad,
+  dentro de un `<form>`), una vez por instancia. El código nombra la causa (una parte dentro de su componente pero
+  fuera de la parte que la ubica) y no el componente, para reusarlo en el próximo caso igual; el contenedor esperado va
+  en `details.container`. Descartado darle márgenes propios fuera de `DialogContent`: no se desplazaría con el
+  contenido y taparía el error. Pruebas en `Dialog.test.tsx`; entrada en `docs/diagnostics.md`. Rodeo de mk-mail:
+  ninguno (lo corrigió en el commit `2adacfb`).

@@ -103,3 +103,38 @@
   hace falta la cabecera con la forma de la TopAppBar (medium o large al desplazar); o una app necesita
   saber en qué presentación está (`auto` no lo expone a JavaScript: se podría con `matchMedia` y el mismo
   corte).
+- Actualización (2026-12-01, M34 del plan, decidido con el autor el 2026-11-30, para la 0.3.0): **diálogo a pantalla
+  completa en una ventana muy baja.** El autor, en Chrome de Android con el teléfono acostado y el teclado abierto: de
+  unos 1080 px físicos, la barra de Chrome tomaba ~160, la cabecera ~150 y el campo quedaba en ~25 (solo sus bordes).
+  - **Por debajo de 15rem de alto (240 px), la cabecera se comporta como la TopAppBar `enter-always`** (ADR-0024; Compose
+    `TopAppBarDefaults.enterAlwaysScrollBehavior`): queda encima del contenido (`position: absolute` dentro del
+    `<dialog>`, debajo de la zona segura de arriba), el contenido empieza bajo ella (`padding-block-start` del alto real
+    más 8) y se desplaza por debajo, y la cabecera se corre hacia arriba lo que se baja y vuelve lo que se sube; al
+    soltar se acomoda (entera o escondida, la más cercana) con el resorte DefaultEffects, sin animación con movimiento
+    reducido; con el foco adentro (Mayús+Tab desde el contenido) vuelve entera. Vale para `full-screen` y para `auto`
+    (que con menos de 30rem de alto siempre es pantalla completa). Es decisión de matekit: ni el kit ni Compose tienen
+    el diálogo a pantalla completa y los tokens `md.comp.full-screen-dialog` suponen una cabecera fija. El corte de
+    15rem es el del autor ("~15rem"): deja afuera un teléfono acostado sin teclado (unos 360–412 de alto) y adentro la
+    franja que queda con el teclado.
+  - El corrimiento depende de la dirección del desplazamiento, que CSS no expone: lo lleva `Dialog` (cliente) en un
+    efecto que corre solo mientras `matchMedia('(height < 15rem)')` coincide, escribe `--_header-offset` y
+    `--_header-height` en el `<dialog>` y escucha el `scroll` y el `scrollend` de `DialogContent` (con una pausa de 150 ms
+    donde no hay `scrollend`), como `TopAppBarScroll.tsx`. El HTML del servidor no cambia (las variables tienen respaldo
+    en el CSS: sin JavaScript la cabecera queda entera encima). Con `interactive-widget=resizes-content` la ventana se
+    achica con el teclado y la media query lo ve; sin eso, el navegador desplaza el viewport visual y la ventana no
+    cambia de alto (la cabecera queda fija, como antes).
+  - **Lo que el navegador trae a la vista queda debajo:** `scroll-padding-block-start` del alto de la cabecera en
+    `DialogContent` (solo con la cabecera encima). Y **la etiqueta de un campo delineado no se corta en ningún
+    contenedor**: el control de un `TextField` (o `Select`) delineado con etiqueta lleva `scroll-margin-block-start: 8px`
+    (la etiqueta flotante sobresale 8 del borde, la mitad de su línea de 16). Va en el campo y no en cada contenedor
+    porque es lo que el navegador alinea, y así sirve en `DialogContent` con la cabecera fija, en `BottomSheetContent`,
+    `SideSheetContent`, un panel y la página (revisados: ninguno lo tenía). Reproducido a 844 × 170 con el campo
+    enfocado llevado contra el borde (`scrollIntoView({ block: 'start' })`, lo que hace el navegador al achicarse la
+    ventana): la etiqueta quedaba en y=48 con el contenido empezando en 56; ahora en 56. Chrome de escritorio, con el
+    foco solo, centra el campo y no lo corta: el caso de Android no se puede emular.
+  - Pruebas en `Dialog.test.tsx` (a 844 × 200 con `full-screen` y `auto`: se esconde al bajar 120 y vuelve al subir
+    40; vuelve con el foco; a 844 × 400 queda fija; y la etiqueta a 844 × 170 y 844 × 400). En mk-mail (no es de
+    matekit): el campo del mensaje con `maxRows` en lugar de `rows={8}`.
+  - Revisit if: Material publica el diálogo a pantalla completa o una cabecera que se esconde; los navegadores dan la
+    dirección del desplazamiento a CSS (`scroll-state(scrolled: …)` en los tres motores: la cabecera podría esconderse
+    sin JavaScript); o un uso necesita el corte configurable.

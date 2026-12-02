@@ -61,7 +61,8 @@ export interface DialogHeaderProps extends HTMLAttributes<HTMLDivElement> {
 /**
  * The header bar of a full-screen dialog (`view="full-screen"`, or `auto`): 56 px high, with `DialogClose` at the
  * start, the `DialogHeadline` (Title Large) and the confirming action at the end, usually a `text`
- * `Button` ("Save"). It stays fixed while `DialogContent` scrolls under it.
+ * `Button` ("Save"). It stays fixed while `DialogContent` scrolls under it; in a window shorter than
+ * 15rem it slides away while scrolling down and comes back while scrolling up.
  *
  * ```tsx
  * <DialogHeader>

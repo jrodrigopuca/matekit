@@ -21,8 +21,10 @@
 import {
   createContext,
   use,
+  useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type DialogHTMLAttributes,
@@ -32,7 +34,9 @@ import {
 import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
 import { CloseIcon } from '../../icons/icons.tsx'
 import { useModalDialog, useRegisteredId } from '../../internal/modal-dialog.ts'
-import { partOutsideParent } from '../../internal/diagnostics.ts'
+import { mkWarn, partOutsideParent } from '../../internal/diagnostics.ts'
+import { isDevelopment } from '../../internal/dev.ts'
+import { mergeRefs } from '../../internal/merge-refs.ts'
 import { dialogStrings } from './strings.ts'
 
 interface DialogContextValue {
@@ -182,7 +186,11 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
  *   ```
  *
  *   The header stays fixed while the content scrolls under it, and turns `surface-container` once
- *   there is content beneath. With `viewport-fit=cover` in the viewport meta tag, the dialog keeps
+ *   there is content beneath. In a very short window (under 15rem, 240 px: a phone in landscape with
+ *   the on-screen keyboard open), the header lies over the content and slides away as the content
+ *   scrolls down, coming back as it scrolls up or when focus enters it, like a `TopAppBar` with
+ *   `scrollBehavior="enter-always"`; whatever the browser scrolls into view (the focused field) lands
+ *   below it. With `viewport-fit=cover` in the viewport meta tag, the dialog keeps
  *   its content inside the safe areas (`env(safe-area-inset-*)`). With
  *   `interactive-widget=resizes-content`, it shrinks above the on-screen keyboard; otherwise the
  *   browser pans to the focused field.
@@ -208,11 +216,14 @@ export function Dialog({
   // El ciclo de vida modal (showModal, Escape, scrim, Tab, salida animada, devolución del foco)
   // es la base común de src/internal/modal-dialog.ts (ADR-0025).
   // Controlado: Escape, el scrim y el cierre nativo piden cerrar con su motivo (ADR-0034).
+  const dialogNode = useRef<HTMLDialogElement>(null)
+  const ownRef = useMemo(() => mergeRefs(dialogNode, ref), [ref])
+  useShortWindowHeader(dialogNode, open && view !== 'basic')
   const { setRef, requestClose, dialogProps } = useModalDialog<'close-button'>({
     open,
     onRequestClose: onClose,
     closeOnScrimClick,
-    ref,
+    ref: ownRef,
     contentSelector: '.mk-dialog-content',
     unnamed: {
       component: 'Dialog',
@@ -260,6 +271,111 @@ export function Dialog({
   )
 }
 
+// M34: por debajo de 15rem de alto (dialog.css), la cabecera de la pantalla completa queda encima del
+// contenido y se esconde como la TopAppBar enter-always (ADR-0024, TopAppBarScroll.tsx; Compose
+// enterAlwaysScrollBehavior): el corrimiento baja con lo que el contenido se desplaza hacia abajo, sube
+// con lo que se desplaza hacia arriba y, al terminar, se acomoda al estado más cercano. Solo corre con la
+// ventana baja (matchMedia con el mismo corte que el CSS); el CSS solo usa las variables ahí.
+const SHORT_WINDOW = '(height < 15rem)'
+// Sin `scrollend` (Safari, según conocimiento previo), el desplazamiento terminó tras esta pausa.
+const SCROLL_END_FALLBACK_MS = 150
+
+function useShortWindowHeader(dialogRef: { current: HTMLDialogElement | null }, active: boolean) {
+  useEffect(() => {
+    const node = dialogRef.current
+    if (!active || !node || typeof window.matchMedia !== 'function') return
+    const found = node.querySelector<HTMLElement>(':scope > .mk-dialog-header')
+    const next = found?.nextElementSibling
+    if (!found || !(next instanceof HTMLElement) || !next.classList.contains('mk-dialog-content')) return
+    const dialog: HTMLDialogElement = node
+    const header: HTMLElement = found
+    const content: HTMLElement = next
+    const query = window.matchMedia(SHORT_WINDOW)
+    let height = header.getBoundingClientRect().height
+    let offset = 0
+    let last = 0
+    let frame = 0
+    let endTimer: ReturnType<typeof setTimeout> | undefined
+    const supportsScrollEnd = 'onscrollend' in window
+
+    const readTop = () => Math.min(Math.max(content.scrollTop, 0), Math.max(content.scrollHeight - content.clientHeight, 0))
+    const write = () => dialog.style.setProperty('--_header-offset', `${offset}px`)
+    function update() {
+      const top = readTop()
+      offset = Math.min(Math.max(offset + top - last, 0), height)
+      last = top
+      write()
+    }
+    function settle() {
+      if (frame) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
+      update()
+      if (offset <= 0 || offset >= height) return
+      dialog.dataset['headerSettling'] = ''
+      offset = offset < height / 2 ? 0 : height
+      write()
+    }
+    function onScroll() {
+      delete dialog.dataset['headerSettling']
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0
+          update()
+        })
+      }
+      if (!supportsScrollEnd) {
+        clearTimeout(endTimer)
+        endTimer = setTimeout(settle, SCROLL_END_FALLBACK_MS)
+      }
+    }
+    // Con el foco en la cabecera (Tab hacia cerrar o la acción), vuelve entera.
+    function onFocusIn() {
+      if (offset <= 0) return
+      dialog.dataset['headerSettling'] = ''
+      offset = 0
+      last = readTop()
+      write()
+    }
+    const resize = new ResizeObserver(([entry]) => {
+      const box = entry?.borderBoxSize[0]
+      height = box ? box.blockSize : header.getBoundingClientRect().height
+      dialog.style.setProperty('--_header-height', `${height}px`)
+      offset = Math.min(offset, height)
+      write()
+    })
+
+    function start() {
+      offset = 0
+      last = readTop()
+      write()
+      resize.observe(header)
+      content.addEventListener('scroll', onScroll, { passive: true })
+      if (supportsScrollEnd) content.addEventListener('scrollend', settle)
+      header.addEventListener('focusin', onFocusIn)
+    }
+    function stop() {
+      resize.disconnect()
+      cancelAnimationFrame(frame)
+      frame = 0
+      clearTimeout(endTimer)
+      content.removeEventListener('scroll', onScroll)
+      content.removeEventListener('scrollend', settle)
+      header.removeEventListener('focusin', onFocusIn)
+      delete dialog.dataset['headerSettling']
+      for (const name of ['--_header-offset', '--_header-height']) dialog.style.removeProperty(name)
+    }
+    const onChange = () => (query.matches ? start() : stop())
+    if (query.matches) start()
+    query.addEventListener('change', onChange)
+    return () => {
+      query.removeEventListener('change', onChange)
+      stop()
+    }
+  }, [dialogRef, active])
+}
+
 export interface DialogHeadlineProps extends HTMLAttributes<HTMLHeadingElement> {
   /** Ref to the `<h2>`. */
   ref?: Ref<HTMLHeadingElement> | undefined
@@ -300,12 +416,34 @@ export interface DialogSupportingProps extends HTMLAttributes<HTMLDivElement> {
  * </DialogContent>
  * ```
  *
- * One per dialog. With your own `aria-describedby` on the `Dialog`, that one wins.
+ * One per dialog. With your own `aria-describedby` on the `Dialog`, that one wins. Written directly
+ * in the `Dialog` (next to `DialogHeadline`), it has no side margins: development builds warn
+ * (`MK_PART_MISPLACED`).
  */
-export function DialogSupporting({ id, className, ...props }: DialogSupportingProps) {
+export function DialogSupporting({ id, className, ref, ...props }: DialogSupportingProps) {
   const ctx = useDialog('DialogSupporting')
   const ownId = useRegisteredId(id, ctx.supportingId, ctx.setSupportingId)
-  return <div {...props} id={ownId} className={cx('mk-dialog-supporting', className)} />
+  const local = useRef<HTMLDivElement>(null)
+  const setRef = useMemo(() => mergeRefs(local, ref), [ref])
+  // M41: directo en el Dialog (como DialogHeadline) queda sin los márgenes de DialogContent y no se
+  // desplaza con el contenido. Se mira el DOM después de cada render (también ve lo que dibuja un
+  // componente propio); una vez por instancia.
+  useEffect(() => {
+    if (!isDevelopment()) return
+    const el = local.current
+    if (!el || el.closest('.mk-dialog-content')) return
+    mkWarn(
+      'MK_PART_MISPLACED',
+      {
+        component: 'DialogSupporting',
+        problem: 'is not inside <DialogContent>, so it has no side margins and does not scroll with the content',
+        fix: 'move it into <DialogContent>…</DialogContent>; DialogHeadline goes directly in the Dialog, the supporting text does not',
+      },
+      { container: 'DialogContent' },
+      { once: local },
+    )
+  })
+  return <div {...props} ref={setRef} id={ownId} className={cx('mk-dialog-supporting', className)} />
 }
 
 export interface DialogCloseProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {

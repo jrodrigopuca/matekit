@@ -271,6 +271,15 @@
     font-weight: var(--md-sys-typescale-body-large-weight);
     letter-spacing: var(--md-sys-typescale-body-large-tracking);
   }
+  /* La etiqueta flotante del delineado sobresale 8 del borde de arriba (la mitad de su línea de 16, centrada
+     en el borde): cuando el navegador lleva el campo enfocado contra el borde de su contenedor que se
+     desplaza (al achicarse la ventana con el teclado, o con scrollIntoView), la etiqueta quedaba cortada
+     (M34, reproducido a 844 × 170 en un Dialog a pantalla completa). El margen va en el control, que es
+     lo que el navegador alinea, y sirve en cualquier contenedor: DialogContent, los sheets, un panel, la
+     página. */
+  .mk-text-field[data-variant='outlined']:has(> .mk-text-field-label) :is(.mk-text-field-input, .mk-text-field-control) {
+    scroll-margin-block-start: var(--md-sys-space-100);
+  }
   .mk-text-field-input::placeholder {
     color: var(--md-sys-color-on-surface-variant);
     opacity: 1;

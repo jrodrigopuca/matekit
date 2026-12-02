@@ -404,7 +404,9 @@ export const dialogDoc: ComponentDoc = {
         </p>
         <p>
           Only <code>DialogSupporting</code> describes the dialog: <code>DialogContent</code> alone is not read on open, so a
-          list or a form inside is not announced in full.
+          list or a form inside is not announced in full. It goes inside <code>DialogContent</code> (unlike{' '}
+          <code>DialogHeadline</code>, which goes directly in the <code>Dialog</code>); outside, it loses its margins and development
+          builds warn (<code>MK_PART_MISPLACED</code>).
         </p>
         <p>
           A full-screen dialog (<code>view="full-screen"</code>) starts with a <code>DialogHeader</code> instead of the icon: <code>DialogClose</code>,
@@ -436,7 +438,9 @@ export const dialogDoc: ComponentDoc = {
         <p>
           <code>view="auto"</code> fills a compact window (narrower than 600 px or shorter than 480 px, like NavigationSuite) with a
           header bar: close, the headline and the confirming action. On a larger window it is a basic dialog with the same header. The switch is CSS, so the server
-          HTML matches. <code>DialogClose</code> asks to close with <code>onClose('close-button')</code>.
+          HTML matches. <code>DialogClose</code> asks to close with <code>onClose('close-button')</code>. In a window shorter than
+          15rem (a phone in landscape with the keyboard open) the header slides away while the content scrolls down and comes
+          back while it scrolls up, so the field keeps the room.
         </p>
       ),
       file: ex.FullScreen!,
@@ -460,12 +464,12 @@ export const dialogDoc: ComponentDoc = {
     ],
   },
   strings: ['dialog'],
-  diagnostics: ['MK_SURFACE_UNNAMED', 'MK_PART_OUTSIDE_PARENT'],
+  diagnostics: ['MK_SURFACE_UNNAMED', 'MK_PART_MISPLACED', 'MK_PART_OUTSIDE_PARENT'],
   decisions: [
     { text: <>The app opens it with <code>open</code> and the dialog asks to close with <code>onClose(reason)</code>, a request the app can refuse.</>, adrs: [34] },
-    { text: 'Described only on request (DialogSupporting), and warned in development when it has no name.', adrs: [35] },
+    { text: 'Described only on request (DialogSupporting, inside DialogContent), and warned in development when it has no name or the supporting text is misplaced.', adrs: [35] },
     { text: 'The modal lifecycle (showModal, focus, Escape, scrim, animated exit) is shared with the sheets and the modal rail.', adrs: [25] },
-    { text: <>Full screen is a prop of the same <code>Dialog</code> (<code>view="full-screen"</code>, or <code>'auto'</code> by a CSS media query), with its own header part rather than the TopAppBar.</>, adrs: [41, 25] },
+    { text: <>Full screen is a prop of the same <code>Dialog</code> (<code>view="full-screen"</code>, or <code>'auto'</code> by a CSS media query), with its own header part rather than the TopAppBar; in a very short window that header scrolls away like the TopAppBar's <code>enter-always</code>.</>, adrs: [41, 25, 24] },
   ],
   testBench: TestBench,
   testBenchNote: (

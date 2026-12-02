@@ -364,6 +364,38 @@
     }
   }
 
+  /* --- Ventana muy baja (M34, menos de 15rem de alto: un teléfono acostado con el teclado abierto) ---
+     La cabecera fija de 56 dejaba unos 10 px de campo (hallado por el autor en Chrome de Android). Por
+     debajo de 15rem la cabecera de la pantalla completa (`full-screen`, o `auto`, que ahí siempre lo es)
+     se comporta como la TopAppBar `enter-always` (ADR-0024): queda encima del contenido, que se desplaza
+     por debajo desde su borde de arriba, y se corre hacia arriba lo que se baja y vuelve lo que se sube
+     (el corrimiento, --_header-offset, lo lleva Dialog.tsx; el alto real, --_header-height). Decisión de
+     matekit (ADR-0041): ni el kit ni Compose tienen el diálogo a pantalla completa y los tokens
+     md.comp.full-screen-dialog suponen una cabecera fija. `scroll-padding` deja lo que el navegador trae
+     a la vista (el campo enfocado) debajo de la cabecera. Con interactive-widget=resizes-content la
+     ventana se achica con el teclado y la media query lo ve. */
+  @media (height < 15rem) {
+    .mk-dialog:is([data-view='full-screen'], [data-view='auto']) > .mk-dialog-header {
+      position: absolute;
+      top: env(safe-area-inset-top);
+      right: env(safe-area-inset-right);
+      left: env(safe-area-inset-left);
+      z-index: 1;
+      translate: 0 calc(-1 * var(--_header-offset, 0px));
+    }
+    .mk-dialog:is([data-view='full-screen'], [data-view='auto']) > .mk-dialog-header + .mk-dialog-content {
+      padding-block-start: calc(var(--_header-height, 56px) + var(--md-sys-space-100));
+      scroll-padding-block-start: var(--_header-height, 56px);
+    }
+  }
+  /* Al soltar, se acomoda (escondida o entera, la más cercana) con el resorte DefaultEffects, como la
+     TopAppBar (snapAnimationSpec de Compose). Con movimiento reducido, salta. */
+  @media (height < 15rem) and (prefers-reduced-motion: no-preference) {
+    .mk-dialog[data-header-settling] > .mk-dialog-header {
+      transition: translate var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects-easing);
+    }
+  }
+
   /* Movimiento reducido: solo fundido, sin desplazamiento (los resortes spatial ya valen 0,
      pero sin esto la salida saltaría 48 px, o la pantalla entera, antes de desvanecerse). Después
      de pantalla completa y con su especificidad, para ganarle a su desplazamiento. */

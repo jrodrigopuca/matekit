@@ -5,7 +5,7 @@ import { commands, page, userEvent } from 'vitest/browser'
 import { Dialog, DialogClose, DialogHeadline, DialogSupporting, type DialogCloseReason, type DialogProps } from './Dialog.tsx'
 import { DialogActions, DialogContent, DialogHeader, DialogIcon } from './DialogSlots.tsx'
 import { Button } from '../../molecules/Button/Button.tsx'
-import { TextField, TextFieldInput, TextFieldLabel } from '../../molecules/TextField/TextField.tsx'
+import { TextField, TextFieldInput, TextFieldLabel, TextFieldTextarea } from '../../molecules/TextField/TextField.tsx'
 import { DeleteIcon } from '../../icons/icons.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
 import { hydrate } from '../../test/hydrate.tsx'
@@ -21,6 +21,7 @@ const actions = (c: ParentNode) => q(c, '.mk-dialog-actions')
 const icon = (c: ParentNode) => q(c, '.mk-dialog-icon')
 const buttons = (c: ParentNode) => [...actions(c).querySelectorAll<HTMLButtonElement>('button')]
 const px = (n: number) => `${n}px`
+const rect = (el: Element) => el.getBoundingClientRect()
 
 /** Valor calculado de una propiedad con un token (los de tipografía están en rem). */
 function token(property: 'fontSize' | 'lineHeight', name: string): string {
@@ -469,6 +470,59 @@ describe('Dialog: aviso sin nombre (MK_SURFACE_UNNAMED)', () => {
     await frames()
     await frames()
     expect(surfaceWarnings(warn)).toHaveLength(0)
+    warn.mockRestore()
+  })
+})
+
+// M41 (hallado por mk-mail): DialogSupporting directo en el Dialog queda sin márgenes (los pone
+// DialogContent) y es fácil de cometer porque DialogHeadline sí va directo.
+describe('Dialog: DialogSupporting fuera de DialogContent (MK_PART_MISPLACED)', () => {
+  const misplaced = (warn: { mock: { calls: unknown[][] } }) =>
+    warn.mock.calls.filter(([, info]) => (info as { code?: string } | undefined)?.code === 'MK_PART_MISPLACED')
+  const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+
+  test('directo en el Dialog avisa una vez por instancia, con Fix y el contenedor esperado', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    let rerender: (n: number) => void = () => {}
+    function Misplaced() {
+      const [n, setN] = useState(0)
+      rerender = setN
+      return (
+        <Dialog open>
+          <DialogHeadline>Discard draft?</DialogHeadline>
+          <DialogSupporting>Your changes will be lost {n}.</DialogSupporting>
+          <DialogActions><Button variant="text">OK</Button></DialogActions>
+        </Dialog>
+      )
+    }
+    await render(<Misplaced />)
+    await expect.poll(() => misplaced(warn).length).toBe(1)
+    const [text, info] = misplaced(warn)[0]!
+    expect(text).toContain('Fix:')
+    expect(info).toMatchObject({ code: 'MK_PART_MISPLACED', component: 'DialogSupporting', container: 'DialogContent' })
+    rerender(1)
+    await frames()
+    expect(misplaced(warn)).toHaveLength(1)
+    warn.mockRestore()
+  })
+
+  test('dentro de DialogContent (también anidado en un formulario) no avisa', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await render(
+      <>
+        <Dialog open>
+          <DialogHeadline>Uno</DialogHeadline>
+          <DialogContent><DialogSupporting>Texto</DialogSupporting></DialogContent>
+        </Dialog>
+        <Dialog open={false}>
+          <DialogHeadline>Dos</DialogHeadline>
+          <DialogContent><form><DialogSupporting>Elegí</DialogSupporting></form></DialogContent>
+        </Dialog>
+      </>,
+    )
+    await frames()
+    await frames()
+    expect(misplaced(warn)).toHaveLength(0)
     warn.mockRestore()
   })
 })
@@ -1027,6 +1081,111 @@ describe('Dialog a pantalla completa (view)', () => {
     const b = await render(<Harness initialOpen view="basic" />)
     expect(dialog(b).hasAttribute('data-view')).toBe(false)
   })
+
+  // M34 (hallado por el autor en Chrome de Android, acostado y con el teclado abierto: la cabecera de
+  // ~57 px dejaba unos 10 px de campo). Por debajo de 15rem de alto la cabecera se comporta como la
+  // TopAppBar enter-always (ADR-0024): se esconde al desplazar hacia abajo y vuelve al subir.
+  function Compose({ view = 'full-screen' as const }: { view?: 'full-screen' | 'auto' }) {
+    return (
+      <Dialog open view={view}>
+        <DialogHeader>
+          <DialogClose />
+          <DialogHeadline>New message</DialogHeadline>
+          <Button id="save" variant="text">Send</Button>
+        </DialogHeader>
+        <DialogContent style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {['To', 'Subject'].map((l) => (
+            <TextField key={l} variant="outlined" className={`f-${l}`}>
+              <TextFieldLabel>{l}</TextFieldLabel>
+              <TextFieldInput />
+            </TextField>
+          ))}
+          <TextField variant="outlined" className="f-body">
+            <TextFieldLabel>Message</TextFieldLabel>
+            <TextFieldTextarea rows={8} />
+          </TextField>
+        </DialogContent>
+      </Dialog>
+    )
+  }
+  const scrollBy = async (el: HTMLElement, dy: number) => {
+    el.scrollTop += dy
+    el.dispatchEvent(new Event('scrollend'))
+    await frames(4)
+  }
+
+  for (const view of ['full-screen', 'auto'] as const) {
+    test(`ventana muy baja (844 × 200), ${view}: la cabecera se esconde al bajar y vuelve al subir (enter-always)`, async () => {
+      await page.viewport(844, 200)
+      await expect.poll(() => window.innerHeight).toBe(200)
+      const c = await render(<Compose view={view} />)
+      const d = dialog(c)
+      const h = header(c)
+      const body = content(c)
+      await expect.poll(() => d.getBoundingClientRect().height).toBeCloseTo(200, 0)
+      // Encima del contenido: el contenido empieza bajo la cabecera y se desplaza por debajo.
+      expect(rect(body).top).toBeCloseTo(rect(d).top, 1)
+      expect(rect(q(c, '.f-To')).top).toBeGreaterThanOrEqual(rect(h).bottom)
+      await scrollBy(body, 120)
+      await expect.poll(() => rect(h).bottom).toBeLessThanOrEqual(rect(d).top + 0.5)
+      // Un poco hacia arriba: vuelve lo que se sube y, al soltar con menos de la mitad escondida, entera.
+      await scrollBy(body, -40)
+      await expect.poll(() => rect(h).top).toBeCloseTo(rect(d).top, 0)
+    })
+  }
+
+  test('ventana muy baja: con el foco en la cabecera (Mayús+Tab desde el contenido), la cabecera escondida vuelve', async () => {
+    await page.viewport(844, 200)
+    await expect.poll(() => window.innerHeight).toBe(200)
+    const c = await render(<Compose />)
+    const h = header(c)
+    await scrollBy(content(c), 120)
+    await expect.poll(() => rect(h).bottom).toBeLessThanOrEqual(rect(dialog(c)).top + 0.5)
+    // Al abrir, el foco ya está en cerrar: pasa al contenido (sin desplazar) y vuelve con Mayús+Tab.
+    // Firefox hace del contenido que se desplaza una parada de Tab propia: Mayús+Tab pasa por él antes.
+    // WebKit de macOS no lleva el foco a los botones con Tab (CLAUDE.md): en local falla; la referencia es el CI.
+    q<HTMLInputElement>(c, '.f-To input').focus({ preventScroll: true })
+    for (let i = 0; i < 3 && !h.contains(document.activeElement); i++) await userEvent.tab({ shift: true })
+    expect(document.activeElement).toBe(save(c))
+    await expect.poll(() => rect(h).top).toBeCloseTo(rect(dialog(c)).top, 0)
+  })
+
+  test('con 15rem de alto o más la cabecera queda fija en su lugar (el contenido, debajo)', async () => {
+    await page.viewport(844, 400)
+    await expect.poll(() => window.innerHeight).toBe(400)
+    const c = await render(<Compose />)
+    const h = header(c)
+    const body = content(c)
+    expect(rect(body).top).toBeCloseTo(rect(h).bottom, 1)
+    await scrollBy(body, 120)
+    expect(rect(h).top).toBeCloseTo(rect(dialog(c)).top, 1)
+  })
+
+  // M34 (b): llevado al borde (el foco o el teclado lo traen), el campo delineado dejaba su etiqueta,
+  // que sobresale 8 px del borde, cortada bajo la cabecera (reproducido a 844 × 170).
+  for (const [w, hgt] of [[844, 170], [844, 400]] as const) {
+    test(`${w} × ${hgt}: un campo delineado llevado al borde de arriba muestra su etiqueta entera`, async () => {
+      await page.viewport(w, hgt)
+      await expect.poll(() => window.innerHeight).toBe(hgt)
+      const c = await render(<Compose />)
+      const body = content(c)
+      body.scrollTop = body.scrollHeight
+      await frames()
+      // Con el foco (la etiqueta flota sobre el borde del campo) y llevado contra el borde de arriba,
+      // como lo deja el navegador al achicarse la ventana con el teclado (Chrome de escritorio, con el
+      // foco solo, lo centra; Android lo alinea al borde: no se puede emular, se lo lleva a mano).
+      const field = q(c, '.f-Subject')
+      const input = q<HTMLInputElement>(field, 'input')
+      input.focus()
+      input.scrollIntoView({ block: 'start' })
+      await frames(4)
+      expect(body.scrollTop, 'quedó desplazado (no es el principio)').toBeGreaterThan(0)
+      const label = rect(q(field, '.mk-text-field-label'))
+      // Debajo de lo que se ve de la cabecera (o del borde del contenido).
+      const visibleTop = Math.max(rect(header(c)).bottom, rect(body).top)
+      expect(label.top).toBeGreaterThanOrEqual(visibleTop - 0.5)
+    })
+  }
 
   test('DialogHeader acepta ref y props nativas', async () => {
     const ref = createRef<HTMLDivElement>()
