@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 import { Button, type ButtonSize, type ButtonVariant } from './Button.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
+import { VisuallyHidden } from '../../atoms/VisuallyHidden/VisuallyHidden.tsx'
 
 const button = (c: HTMLElement) => c.querySelector('button') as HTMLButtonElement
 const px = (v: string) => parseFloat(v)
@@ -85,6 +86,24 @@ describe('Button: estructura y accesibilidad', () => {
     expect(b.id).toBe('b1')
     expect(b.name).toBe('accion')
     expect(b.dataset['foo']).toBe('bar')
+  })
+})
+
+// M43 (hallado por mk-mail): la receta del toggle cuyo texto cambia. El nombre empieza por el texto
+// visible (WCAG 2.5.3) y suma el contexto con VisuallyHidden; el estado sigue en aria-pressed.
+describe('Button: toggle cuyo texto cambia (M43)', () => {
+  test('el nombre es el texto visible seguido del contexto oculto, en los dos estados', async () => {
+    const c = await render(
+      <>
+        <Button className="off" variant="tonal" selected={false}>Join<VisuallyHidden> Mate lovers</VisuallyHidden></Button>
+        <Button className="on" variant="tonal" selected>Joined<VisuallyHidden> Mate lovers</VisuallyHidden></Button>
+      </>,
+    )
+    await expect.element(page.getByRole('button', { name: 'Join Mate lovers', exact: true, pressed: false })).toBeInTheDocument()
+    await expect.element(page.getByRole('button', { name: 'Joined Mate lovers', exact: true, pressed: true })).toBeInTheDocument()
+    // Lo visible es solo el texto: el contexto no ocupa lugar.
+    const hidden = c.querySelector('.on .mk-visually-hidden') as HTMLElement
+    expect(hidden.getBoundingClientRect().width).toBeLessThanOrEqual(1)
   })
 })
 

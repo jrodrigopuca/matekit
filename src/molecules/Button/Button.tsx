@@ -51,7 +51,10 @@ interface ButtonOwnProps {
  * Button props: its own plus one of three forms (ADR-0010).
  * - Without `href` or `render`: a `<button type="button">` with its native attributes, `ref` to
  *   the `<button>`, `disabled` and `selected`, which makes it a toggle (`aria-pressed`; when
- *   undefined, it is a plain button; the `text` style has no toggle version in Material 3).
+ *   undefined, it is a plain button; the `text` style has no toggle version in Material 3). Keep a
+ *   toggle's text fixed: the pressed state already says the rest. If it must change (Join → Joined),
+ *   the name should still start with the visible text (WCAG 2.5.3), with any context after it in a
+ *   `VisuallyHidden`, not in `aria-label`.
  * - With `href`: an `<a>` with its attributes (`target`, `download`…) and `ref` to the `<a>`.
  * - With `render`: the router's `Link`.
  * The two link forms don't accept `selected`, `disabled` or `aria-disabled`.

@@ -243,6 +243,20 @@ export const buttonDoc: ComponentDoc = {
       file: ex.Toggle!,
     },
     {
+      id: 'toggle-changing-text',
+      title: 'Toggle whose text changes',
+      description: (
+        <p>
+          A fixed text is best: <code>aria-pressed</code> already announces the state, and the WAI-ARIA APG asks that a
+          toggle's label not change. When it must (Join → Joined), the accessible name still starts with the visible text
+          (WCAG 2.5.3, Label in Name), and what it refers to goes after it in <code>VisuallyHidden</code>, so several "Join"
+          buttons on a screen are told apart. Don't name it with <code>aria-label</code>: it replaces the visible text and
+          would have to change with it.
+        </p>
+      ),
+      file: ex.ToggleWithChangingText!,
+    },
+    {
       id: 'as-a-link',
       title: 'As a link',
       description: (
@@ -283,7 +297,9 @@ export const buttonDoc: ComponentDoc = {
         title: 'Toggle',
         body: (
           <>
-            <code>selected</code> sets <code>aria-pressed</code>; leave it undefined for a plain button.
+            <code>selected</code> sets <code>aria-pressed</code>; leave it undefined for a plain button. Keep the text
+            fixed (the pressed state says the rest); if it changes, the name starts with the visible text and adds context
+            with <code>VisuallyHidden</code> (<a href="#button/toggle-changing-text">example</a>).
           </>
         ),
       },
