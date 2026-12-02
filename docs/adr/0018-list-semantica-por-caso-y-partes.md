@@ -176,3 +176,38 @@
   `List.test.tsx` ("el puntero sobre el control llega a su `<input>`": `elementFromPoint` en los tres controles y
   `click()` sin `force`), que fallaba antes con el aviso de Playwright. Rodeo de mk-mail: ninguno en la app (lo anotó
   para quien pruebe con Playwright); el `click({ force: true })` deja de hacer falta.
+- Actualización (2026-12-01, M30 y M31 del plan, hallados por mk-mail, para la 0.3.0):
+  - **M30, apilado de `ListItemCheckbox`:** el contenido y el check comparten la celda; un hijo posicionado del
+    contenido (el avatar de mk-mail apilaba iniciales y foto con `position`) se pintaba encima del check, que no tenía
+    posición. Ahora el contenido y el check son contextos de apilado en el nivel 0 (`position: relative; z-index: 0`),
+    el check después en el DOM: lo posicionado del contenido queda adentro, aun con `z-index`, y el check queda debajo
+    de la capa y la onda (1), el `<input>` (2) y el anillo (3). Prueba con `elementsFromPoint` y un hijo con
+    `z-index: 5` (fallaba: la foto quedaba arriba de todo, también del `<input>`).
+  - **M31, elegido y actual:** con dos paneles, el correo abierto (`ListItemAction current`) y los elegidos con la
+    casilla del inicio tenían el mismo Secondary Container. Fuentes: el kit tiene un solo "Selected" (Secondary
+    Container); Compose `ListItemDefaults` (commit `d70f2bdb44`) también (`ItemSelectedContainerColor`), sin el caso de
+    una fila actual y elegida a la vez; el Reply de Compose (`ReplyEmailListItem.kt` de `android/compose-samples`,
+    commit `080e78c54d`, 2025-07-03) pinta el elegido en `primaryContainer`, el abierto en `secondaryContainer` y el
+    resto en `surfaceVariant`, con el elegido ganando si es las dos cosas (`if (isSelected) … else if (isOpened)`).
+  - Decisión: **la fila elegida con la casilla del inicio (`ListItemCheckbox` o un `Checkbox` en `ListItemLeading`)
+    pasa a Primary Container con el contenido, las capas y el anillo en On Primary Container; la actual sigue en el
+    Secondary Container del kit; una fila que es las dos cosas se ve elegida (Reply).** El `Checkbox` común del inicio
+    marcado pasa a caja On Primary Container con la marca en Primary Container (su Primary sobre Primary Container no
+    llega a 3:1 en medio y alto). Las filas de selección con el control envolviendo el texto (casilla o radio al final)
+    siguen en Secondary Container: no pueden ser actuales (no llevan `ListItemAction`), y son el "Selected" del kit.
+  - Criterio, como el de M21 (ADR-0031): WCAG 1.4.11 pide 3:1 a la información visual necesaria para identificar un
+    estado. Medido en las 24 combinaciones: los roles X-container comparten tono y dan 1,00–1,01:1 entre sí (en la
+    paleta naranja clara estándar Primary Container y Secondary Container son el mismo color, `#ffdbc8`), y Secondary
+    Container contra la superficie da 1,2–2,0:1 en el estándar. Ningún par de contenedores garantizados llega a 3:1 en
+    todas, así que lo que identifica al elegido es el check (On Primary sobre Primary, 3:1 o más), que solo tienen las
+    filas elegidas; el color del contenedor es una pista más. `contrast.test.tsx` (prueba "M31") mide en las 24: el
+    check visible y a 3:1 en la elegida y en la que es las dos cosas, ausente en el resto y la actual, el rol de cada
+    contenedor, texto a 4,5:1 y los dos anillos a 3:1 en las cuatro filas, y la casilla común marcada a 3:1.
+  - Descartado: cambiar el actual en lugar del elegido (el actual es el "Selected" del kit y el indicador de los
+    destinos de navegación en Secondary Container); un rol con 3:1 contra Secondary Container en todo nivel (Secondary
+    da 5:1 en el estándar y 1,4–2,5:1 en medio y alto, como el toggle Tonal de M21; Surface Container Highest, al
+    revés); una forma propia para el actual (no hay fuente).
+  - Rodeo de mk-mail que se puede quitar: ninguno (M31 no tenía rodeo; con M30, el avatar con grid en `app/app.css`,
+    `.avatar`, puede volver a posicionar si quiere).
+  - Revisit if: el kit o Compose definen colores para una fila actual y elegida; o el autor prefiere una pista no
+    cromática en la fila actual (pregunta abierta de la 0.3.0).

@@ -358,7 +358,10 @@ export const listDoc: ComponentDoc = {
       description: (
         <p>
           A <code>ListItemCheckbox</code> in the leading slot selects the item while its <code>ListItemAction</code> still
-          opens it: the avatar turns into a check and the row takes the selected look.
+          opens it: the avatar turns into a check and the row takes the selected look, Primary Container (Reply's selected
+          email). The open email (<code>current</code>) keeps the kit's Secondary Container, so the two read apart; a row that
+          is both looks selected. The check is what identifies a selected row: in some palettes both containers are the same
+          color.
         </p>
       ),
       file: ex.MultiSelect!,
@@ -438,7 +441,7 @@ export const listDoc: ComponentDoc = {
     { text: 'Semantics by case (content, links or buttons with an extended area, selection with the control wrapping the text, accordion with details), phrasing parts and states derived from the controls.', adrs: [18] },
     { text: 'The item action extends its area like the card\'s primary action, and the items adapt to the list\'s own width with container queries.', adrs: [15] },
     { text: 'The segmented list is built on Group, which gives each item its corners by position.', adrs: [17] },
-    { text: 'Multi-selection of link rows with a checkbox in the leading slot (Reply\'s avatar), no aria-selected and no selected prop.', adrs: [18] },
+    { text: 'Multi-selection of link rows with a checkbox in the leading slot (Reply\'s avatar), no aria-selected and no selected prop; a selected row is Primary Container, apart from the current one.', adrs: [18] },
     { text: <>The action is an <code>&lt;a&gt;</code>, a <code>&lt;button&gt;</code> or your router's link through <code>render</code>.</>, adrs: [10, 20] },
   ],
   testBench: TestBench,

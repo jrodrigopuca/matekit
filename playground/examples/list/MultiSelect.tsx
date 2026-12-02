@@ -8,7 +8,8 @@ const EMAILS = [
 ]
 
 // Reply's inbox: the avatar is a checkbox that selects the email, and the rest of the row is the
-// link that opens it. Checked, the row looks selected; the count is text the app shows.
+// link that opens it. Checked, the row looks selected (primary container); the open email is
+// `current` (secondary container). The count is text the app shows.
 export default function MultiSelect() {
   const [selected, setSelected] = useState(new Set([2]))
   const toggle = (id: number) =>
@@ -29,7 +30,7 @@ export default function MultiSelect() {
               </ListItemCheckbox>
             </ListItemLeading>
             <ListItemOverline>{m.from} · 10 min ago</ListItemOverline>
-            <ListItemHeadline><ListItemAction href={`#list/email-${m.id}`}>{m.subject}</ListItemAction></ListItemHeadline>
+            <ListItemHeadline><ListItemAction href={`#list/email-${m.id}`} current={m.id === 1}>{m.subject}</ListItemAction></ListItemHeadline>
             <ListItemSupporting>{m.preview}</ListItemSupporting>
           </ListItem>
         ))}

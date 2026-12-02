@@ -391,6 +391,15 @@
     overflow: hidden;
     border-radius: inherit;
   }
+  /* Apilado propio (M30, hallado por mk-mail): el contenido es un contexto de apilado en el nivel 0,
+     así un hijo posicionado (un avatar que apila iniciales y foto con position, aun con z-index) queda
+     dentro y no se pinta encima del check; el check, también en 0 y después en el DOM, queda encima del
+     contenido y debajo de la capa y la onda (1), el input (2) y el anillo (3). */
+  .mk-list-item-checkbox-content,
+  .mk-list-item-checkbox-check {
+    position: relative;
+    z-index: 0;
+  }
   .mk-list-item-checkbox-content > :is(img, video, picture) {
     display: block;
     inline-size: 100%;
@@ -607,13 +616,12 @@
   }
 
   /* Seleccionado (kit: Secondary Container, con texto, iconos y capas en On Secondary Container):
-     el destino actual (aria-current), el control marcado de una casilla o un radio, o la casilla
-     marcada del inicio (ListItemCheckbox o un Checkbox, M4). Un switch encendido no selecciona el
-     elemento: es un ajuste, no una elección entre elementos. */
+     el destino actual (aria-current) y el control marcado de una casilla o un radio que envuelve la
+     fila. Un switch encendido no selecciona el elemento: es un ajuste, no una elección entre
+     elementos. */
   .mk-list-item:where(
       :has(.mk-list-item-action:is([aria-current]:not([aria-current='false']))),
-      :has(> :is(.mk-checkbox, .mk-radio-button) input:checked),
-      :has(> .mk-list-item-leading input[type='checkbox']:checked)
+      :has(> :is(.mk-checkbox, .mk-radio-button) input:checked)
     ) {
     --_container: var(--md-sys-color-secondary-container);
     --_headline: var(--md-sys-color-on-secondary-container);
@@ -624,6 +632,33 @@
     --_layer: var(--md-sys-color-on-secondary-container);
     --_ring: var(--md-sys-color-on-secondary-container);
     --_state-radius: var(--md-sys-shape-corner-large);
+  }
+  /* Elegido con la casilla del inicio (ListItemCheckbox o un Checkbox, M4): Primary Container con el
+     contenido en On Primary Container (M31, hallado por mk-mail). Es la única fila que puede ser a la
+     vez actual (un enlace con aria-current) y elegida: con el mismo Secondary Container, el correo
+     abierto y los elegidos no se distinguían. El Reply de Compose (ReplyEmailListItem, commit
+     080e78c54d de compose-samples): elegido Primary Container, abierto Secondary Container, y elegido
+     gana si es las dos cosas; esta regla va después y gana igual. El kit y Compose ListItem tienen un
+     solo seleccionado (Secondary Container), sin el caso de los dos. Los X-container comparten tono
+     (1,0:1 entre sí): lo que identifica al elegido para WCAG 1.4.11 es el check, el color es una pista
+     más (contrast.test.tsx). */
+  .mk-list-item:where(:has(> .mk-list-item-leading input[type='checkbox']:checked)) {
+    --_container: var(--md-sys-color-primary-container);
+    --_headline: var(--md-sys-color-on-primary-container);
+    --_supporting: var(--md-sys-color-on-primary-container);
+    --_overline: var(--md-sys-color-on-primary-container);
+    --_leading: var(--md-sys-color-on-primary-container);
+    --_trailing: var(--md-sys-color-on-primary-container);
+    --_layer: var(--md-sys-color-on-primary-container);
+    --_ring: var(--md-sys-color-on-primary-container);
+    --_state-radius: var(--md-sys-shape-corner-large);
+  }
+  /* El Checkbox común del inicio marcado, sobre la fila elegida: caja On Primary Container con la marca
+     en Primary Container (su Primary sobre Primary Container no llega a 3:1 en medio y alto). */
+  .mk-list-item > .mk-list-item-leading > .mk-checkbox .mk-checkbox-control:has(> .mk-checkbox-input:checked:enabled) {
+    --_outline: var(--md-sys-color-on-primary-container);
+    --_container: var(--md-sys-color-on-primary-container);
+    --_icon: var(--md-sys-color-primary-container);
   }
 
   /* La casilla y el radio marcados son contenido final del seleccionado: On Secondary Container

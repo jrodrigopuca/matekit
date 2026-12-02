@@ -200,7 +200,8 @@ export type ListItemCheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 
   AccessibleNameProps & {
     /**
      * What the leading content shows while unchecked: initials, an `<img>` or an icon. Decorative
-     * (hidden from screen readers): the checkbox is named by `label`.
+     * (hidden from screen readers): the checkbox is named by `label`. It may be positioned, even with
+     * a `z-index` (initials and a photo stacked with `position: absolute`): it stays under the check.
      */
     children?: ReactNode
     /** Ref to the native `<input>`. */
@@ -211,7 +212,10 @@ export type ListItemCheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 
  * A checkbox drawn as the item's leading content, for selecting several items whose row is a link
  * (Reply's avatar that turns into a check). It goes inside `ListItemLeading` (`avatar`, `image` or
  * `icon`): unchecked it shows its children; checked, a `primary` circle with a 20 px check in
- * `on-primary`, and the whole item looks selected (the kit's `secondary-container`). The item's
+ * `on-primary`, and the whole item looks selected: `primary-container` with `on-primary-container`
+ * content (Reply's selected email), apart from the current item (`ListItemAction current`, the open
+ * email: the kit's `secondary-container`). An item that is both looks selected. The check is what
+ * tells a selected item apart: in some palettes both containers are the same color. The item's
  * `ListItemAction` still covers the rest of the row.
  *
  * It is a native `<input type="checkbox">` over the leading content (at least 40 × 40, or the

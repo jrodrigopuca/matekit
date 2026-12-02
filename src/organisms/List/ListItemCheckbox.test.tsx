@@ -181,13 +181,13 @@ describe('ListItemCheckbox: semántica', () => {
   })
 })
 
-describe('ListItemCheckbox: la fila seleccionada (colores del kit)', () => {
-  test('marcada, la fila toma el seleccionado del kit: Secondary Container, contenido On Secondary Container y radio 16', async () => {
+describe('ListItemCheckbox: la fila elegida (Reply, M31)', () => {
+  test('marcada, la fila toma el elegido de Reply: Primary Container, contenido On Primary Container y radio 16 del kit', async () => {
     const c = await render(<Mail initial={[1]} />)
     const li = q(c, '#m1')
-    expect(style(li).backgroundColor).toBe(roleColor('secondary-container'))
+    expect(style(li).backgroundColor).toBe(roleColor('primary-container'))
     for (const part of ['headline', 'overline', 'supporting']) {
-      expect(style(q(li, `.mk-list-item-${part}`)).color, part).toBe(roleColor('on-secondary-container'))
+      expect(style(q(li, `.mk-list-item-${part}`)).color, part).toBe(roleColor('on-primary-container'))
     }
     expect(style(li).borderTopLeftRadius).toBe('16px')
     // La otra fila no.
@@ -205,11 +205,43 @@ describe('ListItemCheckbox: la fila seleccionada (colores del kit)', () => {
     expect(style(q(c, '#m2 .mk-list-item-checkbox-check')).opacity).toBe('0')
   })
 
+  // M30 (hallado por mk-mail): un avatar propio que apila iniciales y foto con position (y hasta con
+  // z-index) se pintaba encima del check, que compartía la celda sin posición propia.
+  test('un hijo posicionado (con z-index) queda debajo del check; el check, debajo de la capa y del input', async () => {
+    const c = await render(
+      <List>
+        <ListItem id="p">
+          <ListItemLeading variant="avatar">
+            <ListItemCheckbox label="Select email" defaultChecked>
+              <span className="avatar" style={{ position: 'relative', display: 'block', width: '100%', height: '100%' }}>
+                AB
+                <img
+                  className="photo"
+                  alt=""
+                  src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 5 }}
+                />
+              </span>
+            </ListItemCheckbox>
+          </ListItemLeading>
+          <ListItemHeadline><ListItemAction href="#p">Subject</ListItemAction></ListItemHeadline>
+        </ListItem>
+      </List>,
+    )
+    const box = rect(q(c, '#p .mk-list-item-checkbox'))
+    // Orden de pintado en el centro del avatar, de arriba hacia abajo (elementsFromPoint).
+    const stack = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    const at = (sel: string) => stack.indexOf(q(c, sel))
+    expect(at('#p .mk-list-item-checkbox-check')).toBeGreaterThanOrEqual(0)
+    expect(at('#p .photo'), 'la foto debajo del check').toBeGreaterThan(at('#p .mk-list-item-checkbox-check'))
+    expect(at('#p .mk-list-item-checkbox-input'), 'el input arriba de todo').toBeLessThan(at('#p .mk-list-item-checkbox-check'))
+  })
+
   test('el aspecto sigue al estado: al marcar con el clic la fila cambia', async () => {
     const c = await render(<Mail />)
     expect(style(q(c, '#m2')).backgroundColor).toBe('rgba(0, 0, 0, 0)')
     await page.getByRole('checkbox', { name: 'Select email 2' }).click()
-    await expect.poll(() => style(q(c, '#m2')).backgroundColor).toBe(roleColor('secondary-container'))
+    await expect.poll(() => style(q(c, '#m2')).backgroundColor).toBe(roleColor('primary-container'))
   })
 
   test('un Checkbox común en el inicio también selecciona la fila (el patrón de una casilla al inicio)', async () => {
@@ -223,7 +255,39 @@ describe('ListItemCheckbox: la fila seleccionada (colores del kit)', () => {
         </ListItem>
       </List>,
     )
-    expect(style(q(c, '#r')).backgroundColor).toBe(roleColor('secondary-container'))
+    expect(style(q(c, '#r')).backgroundColor).toBe(roleColor('primary-container'))
+    // La caja marcada pasa a On Primary Container (su Primary no llega a 3:1 sobre Primary Container).
+    expect(style(q(c, '#r .mk-checkbox-box')).backgroundColor).toBe(roleColor('on-primary-container'))
+  })
+
+  // M31: el correo abierto (current) sigue en el Secondary Container del kit; el elegido es Primary
+  // Container, y una fila que es las dos cosas se ve elegida (Reply).
+  test('actual, elegido y los dos: Secondary Container, Primary Container y Primary Container', async () => {
+    const c = await render(
+      <List>
+        {[
+          ['cur', false, true],
+          ['sel', true, false],
+          ['both', true, true],
+        ].map(([id, checked, current]) => (
+          <ListItem key={String(id)} id={String(id)}>
+            <ListItemLeading variant="avatar">
+              <ListItemCheckbox label={`Select ${id}`} defaultChecked={Boolean(checked)}>AB</ListItemCheckbox>
+            </ListItemLeading>
+            <ListItemHeadline><ListItemAction href="#x" current={Boolean(current)}>Subject</ListItemAction></ListItemHeadline>
+          </ListItem>
+        ))}
+      </List>,
+    )
+    expect(style(q(c, '#cur')).backgroundColor).toBe(roleColor('secondary-container'))
+    expect(style(q(c, '#cur .mk-list-item-headline')).color).toBe(roleColor('on-secondary-container'))
+    expect(style(q(c, '#sel')).backgroundColor).toBe(roleColor('primary-container'))
+    expect(style(q(c, '#both')).backgroundColor).toBe(roleColor('primary-container'))
+    expect(style(q(c, '#both .mk-list-item-headline')).color).toBe(roleColor('on-primary-container'))
+    expect(style(q(c, '#both a > .mk-focus-ring')).outlineColor).toBe(roleColor('on-primary-container'))
+    // El check es lo que identifica al elegido (los dos contenedores pueden coincidir en una paleta).
+    expect(style(q(c, '#both .mk-list-item-checkbox-check')).opacity).toBe('1')
+    expect(style(q(c, '#cur .mk-list-item-checkbox-check')).opacity).toBe('0')
   })
 
   test('hover y foco del control: capa de estado sobre el avatar y anillo de foco visible', async () => {
