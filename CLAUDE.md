@@ -136,8 +136,9 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   WCAG 2.4.3). Si el uso puede escribir las partes en cualquier orden, el componente las reparte por
   tipo, como `SearchBar` (M1, ADR-0026).
 - **Lo que flota con la suite (ADR-0045):** una pieza que deba evitar la barra de la `NavigationSuite` lee
-  `--mk-navigation-suite-bottom-inset` o `--mk-navigation-suite-layout` (`bar`, `rail`, o `none` con la suite
-  oculta) de `:root`; no repetir la media query.
+  `--mk-navigation-suite-bottom-inset`, `--mk-navigation-suite-fab-inset` (el lugar del FAB de la barra sobre ella;
+  el `PaneScaffold` ya lo reserva al final de sus paneles) o `--mk-navigation-suite-layout` (`bar`, `rail`, o `none`
+  con la suite oculta) de `:root`; no repetir la media query.
 - **Props:** se extienden los atributos del elemento nativo principal; `ref` como prop
   (React 19). Props opcionales tipadas como `T | undefined` (por `exactOptionalPropertyTypes`).
 - **Nombres de la API (ADR-0034):**
@@ -274,6 +275,7 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
   con el motivo) y `commands.safeArea(null)` las saca en `afterEach`. Están en `vitest.config.ts` y sus tipos en
   `src/test/commands.d.ts`. No importar ejemplos del playground desde pruebas de `src/`: resuelven
   `@matekit/react` al `dist/`.
+- Orden de pintado y `z-index`: `document.elementsFromPoint` en el punto (los tres motores; `ListItemCheckbox`, M30).
 - Probar: estructura y accesibilidad (roles, nombres, `aria-*`), teclado, medidas contra la
   fuente, colores por estado con `roleColor`, deshabilitado, y que las props nativas y `ref`
   lleguen al elemento.
