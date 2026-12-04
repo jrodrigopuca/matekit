@@ -113,7 +113,9 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  date.ts: la aritmética del date picker sobre `Temporal`, el primer día de la semana del
                  idioma y los formatos de `Intl` gregorianos con 0–9 (ADR-0052); temporal.ts:
                  `requireTemporal`, que lanza `MK_TEMPORAL_UNAVAILABLE` (nunca tocar `Temporal` al cargar
-                 un módulo)
+                 un módulo); date-input.ts: la lectura flexible del `DateInput` (orden y separador del idioma,
+                 cualquier separador, 8 dígitos, ISO, año de dos dígitos con la ventana de 80 años antes a 19
+                 después), pura y sin `Temporal` (ADR-0052)
 src/date-value.ts las funciones públicas de conversión del valor `"YYYY-MM-DD"` (ADR-0052)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
