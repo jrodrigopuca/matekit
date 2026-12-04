@@ -16,6 +16,7 @@ import { TimePickerPage, timePickerDoc } from './pages/TimePickerPage.tsx'
 import { DialogPage, dialogDoc } from './pages/DialogPage.tsx'
 import { CardPage, cardDoc } from './pages/CardPage.tsx'
 import { CarouselPage, carouselDoc } from './pages/CarouselPage.tsx'
+import { DatePickerPage, datePickerDoc } from './pages/DatePickerPage.tsx'
 import { CheckboxPage, checkboxDoc } from './pages/CheckboxPage.tsx'
 import { ChipsPage, chipsDoc } from './pages/ChipsPage.tsx'
 import { SheetsPage, sheetsDoc } from './pages/SheetsPage.tsx'
@@ -121,6 +122,7 @@ export const PAGES: PageEntry[] = [
 
   component('text-field', 'TextField', 'inputs', TextFieldPage, textFieldDoc, ['input', 'textarea', 'form', 'password', 'text input']),
   component('select', 'Select', 'inputs', SelectPage, selectDoc, ['dropdown', 'combobox', 'listbox', 'exposed dropdown menu']),
+  component('date-picker', 'Date picker', 'inputs', DatePickerPage, datePickerDoc, ['DatePicker', 'DatePickerDialog', 'calendar', 'date', 'day', 'month', 'year', 'picker', 'input type date', 'Temporal']),
   component('time-picker', 'Time picker', 'inputs', TimePickerPage, timePickerDoc, ['TimeInput', 'TimeScroll', 'ScrollField', 'TimePickerDialog', 'time', 'clock', 'hour', 'minute', 'AM PM', 'wheel', 'scroll', 'picker', 'input type time']),
   component('checkbox', 'Checkbox', 'inputs', CheckboxPage, checkboxDoc, ['check box', 'indeterminate', 'select all', 'form']),
   component('radio-button', 'RadioButton', 'inputs', RadioButtonPage, radioButtonDoc, ['radio', 'RadioGroup', 'useRadioGroup', 'option', 'choice']),

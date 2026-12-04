@@ -37,6 +37,7 @@ way around.
 | [`MK_SNACKBAR_HOST_MISSING`](#mk_snackbar_host_missing) | error | useSnackbar |
 | [`MK_SNACKBAR_DURATION_INVALID`](#mk_snackbar_duration_invalid) | error | Snackbar (`createSnackbarQueue().show`) |
 | [`MK_INTERNAL_INVARIANT`](#mk_internal_invariant) | error (matekit bug) | BottomSheet, ModalNavigationRail |
+| [`MK_TEMPORAL_UNAVAILABLE`](#mk_temporal_unavailable) | error | DatePicker, DatePickerHeadline, `dateValueToPlainDate`, `dateValueToTimestamp` |
 | [`MK_TAB_UNNAMED`](#mk_tab_unnamed) | warning | Tab, TabLink |
 | [`MK_TOOLBAR_EXPAND_IGNORED`](#mk_toolbar_expand_ignored) | warning | ToolbarLayout |
 | [`MK_NAVIGATION_TOO_MANY_DESTINATIONS`](#mk_navigation_too_many_destinations) | warning | NavigationBar, NavigationRail (collapsed), NavigationSuite |
@@ -49,6 +50,7 @@ way around.
 | [`MK_MENU_ITEM_OUTSIDE_GROUP`](#mk_menu_item_outside_group) | warning | MenuContent |
 | [`MK_TIME_VALUE_INVALID`](#mk_time_value_invalid) | warning | TimeInput, TimeScroll |
 | [`MK_PART_MISPLACED`](#mk_part_misplaced) | warning | DialogSupporting |
+| [`MK_DATE_VALUE_INVALID`](#mk_date_value_invalid) | warning | DatePicker |
 
 ## MK_PART_OUTSIDE_PARENT
 
@@ -203,6 +205,24 @@ queue.show({ message: 'Saved', duration: 'short' })
 - **Related:** [ADR-0025](adr/0025-sheets-sobre-dialog-base-modal-comun-arrastre-con-puntero-y-desplazamiento-anidado.md)
   and [ADR-0028](adr/0028-diagnosticos-con-formato-unico-codigos-estables-y-catalogo.md) (why an
   internal failure is a `MatekitError` too).
+
+## MK_TEMPORAL_UNAVAILABLE
+
+- **Kind:** error.
+- **Components:** `DatePicker` and `DatePickerHeadline` (once the page has hydrated: the server render does not use
+  it), and the functions `dateValueToPlainDate` and `dateValueToTimestamp`.
+- **Cause:** the date picker does its date arithmetic with `Temporal`, and the JavaScript engine has none: a browser
+  older than Chrome or Edge 144, Firefox 139 or Safari 27.3, or Node older than 26.
+- **Fix:** update the browser (or Node). If the app has to support those browsers, load a Temporal polyfill that
+  defines `globalThis.Temporal` before the date picker renders. `parseDateValue` and `dateValueToDate` do not need
+  `Temporal`.
+- **Related:** [ADR-0052](adr/0052-date-picker-calendario-con-grilla-apg-valor-yyyy-mm-dd-entrada-de-texto-con-mascara-e-intl-despues-de-hidratar.md)
+  (the owner chose `Temporal` and accepted this risk) and the README, § Browser support.
+
+```tsx
+// Throws in a browser without Temporal: [matekit] DatePicker: this JavaScript engine has no Temporal, … (MK_TEMPORAL_UNAVAILABLE)
+<DatePicker aria-label="Delivery date" />
+```
 
 ## MK_TAB_UNNAMED
 
@@ -601,3 +621,25 @@ queue.show({ message: 'Saved', duration: 'short' })
 - **Related:** [ADR-0051](adr/0051-carousel-mascaras-por-keylines-sobre-una-linea-de-tiempo-de-desplazamiento-snapping-de-css-y-parte-cliente-aislada.md)
   and the APG Carousel pattern.
 
+## MK_DATE_VALUE_INVALID
+
+- **Kind:** warning (development only, once per mounted date picker).
+- **Components:** `DatePicker`.
+- **Details:** `prop`, the prop (`value`, `min`, `max`, `today`, `month` or `defaultMonth`), and `value`, the text
+  that was passed.
+- **Cause:** date props are the value of a native `<input type="date">`: `"YYYY-MM-DD"` with a four-digit year and
+  two-digit month and day, and a real date (`"2026-02-30"` is not); `month` and `defaultMonth` are `"YYYY-MM"`. The
+  text passed is something else (`"2026-2-3"`, `"12/02/2026"`, an ISO date with time), so it is ignored: no day is
+  chosen for `value`, and `min`, `max` and `today` fall back to their defaults.
+- **Fix:** pass `"YYYY-MM-DD"` (`value="2026-12-02"`), or `""` for no date. From a `Temporal.PlainDate`, pass
+  `plainDate.toString()`; to read the value, use `parseDateValue` or `dateValueToPlainDate`.
+- **Related:** [ADR-0052](adr/0052-date-picker-calendario-con-grilla-apg-valor-yyyy-mm-dd-entrada-de-texto-con-mascara-e-intl-despues-de-hidratar.md)
+  and the JSDoc of `value`.
+
+```tsx
+// Warns: [matekit] DatePicker: a date prop is not a date in "YYYY-MM-DD" format … (MK_DATE_VALUE_INVALID)
+<DatePicker value="12/02/2026" />
+
+// Fixed
+<DatePicker value="2026-12-02" />
+```

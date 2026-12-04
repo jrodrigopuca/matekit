@@ -1,0 +1,299 @@
+/* DatePicker: el calendario del date picker modal de Material 3 (ADR-0052).
+
+   Fuentes:
+   - Kit de Figma (docs/research/05-medidas.md § Date picker): fila de selección de 56 con relleno 4, 12, 4, 16;
+     "menu button" de 40 de alto, radio completo, relleno 10, 4, 10, 8, mes y año en Label Large On Surface
+     Variant y flecha de 18; grilla con relleno 12 a los lados, fila de los días de la semana de 48 (Body Large On
+     Surface) y siempre 6 semanas de 48; celda de 48 con contenedor de 40 de radio completo, número en Body Large;
+     elegida Primary / On Primary; hoy con borde de 1 Primary y número Primary; capa On Surface al 8 % (hover) y
+     10 % (foco); deshabilitada al 38 %. Vista de años: tres por fila, cada año de 52 de alto con 8 entre filas y,
+     elegido, una píldora Primary de 72 × 36 con el año en Title Medium On Primary.
+   - Compose (DatePicker.kt, tokens/DatePickerModalTokens.kt): el año sin elegir en Body Large On Surface
+     Variant; el año actual con el borde de hoy; la vista de años con el alto de la grilla de días (no salta).
+   El alto de la grilla sale del contenido (7 filas de 48): el kit suma 288 para la grilla en su alto de 524, que
+   no alcanza para sus 6 semanas de 48 (anotado en el ADR). */
+
+@layer matekit.components {
+  .mk-date-picker {
+    --_cell: 48px;
+    --_container: 40px;
+
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    /* El ancho del contenido (360: 7 celdas de 48 más 12 a cada lado) y menos si no entra: las filas son grillas de
+       columnas minmax(0, 48px), que aportan 0 al mínimo y 48 al máximo, así el calendario se achica dentro de un
+       contenedor que se mide por su contenido (la grilla de una página, una pila). Con un ancho fijo de 360 (o una
+       tabla), el mínimo era 360 y desbordaba a 320 px (comprobado en el sitio). */
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  /* --- Fila de selección: menu button al inicio, mes anterior y siguiente al final --- */
+  .mk-date-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    block-size: 56px;
+    padding: var(--md-sys-space-50) var(--md-sys-space-150) var(--md-sys-space-50) var(--md-sys-space-200);
+  }
+
+  .mk-date-picker-menu-button {
+    --mk-icon-size: 18px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-sys-space-50);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: 40px;
+    margin: var(--md-sys-space-0);
+    padding-block: var(--md-sys-space-125);
+    padding-inline: var(--md-sys-space-100) var(--md-sys-space-50);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mk-date-picker-menu-button > .mk-icon {
+    transition: rotate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+  }
+  .mk-date-picker-menu-button[aria-expanded='true'] > .mk-icon {
+    rotate: 180deg;
+  }
+  .mk-date-picker-menu-button:focus-visible {
+    outline: none;
+  }
+  /* El nombre del mes no ocupa lugar hasta que se conoce (HTML del servidor): el botón mantiene su alto. */
+  .mk-date-picker-month-label:empty {
+    min-inline-size: 7em;
+  }
+
+  .mk-date-picker-nav {
+    display: flex;
+    flex: none;
+  }
+  /* En la vista de años no se cambia de mes (Compose oculta las flechas). */
+  .mk-date-picker[data-view='year'] .mk-date-picker-nav {
+    visibility: hidden;
+  }
+  /* La flecha apunta al mes anterior o siguiente: en RTL se espeja, como en el Carousel. */
+  .mk-date-picker-nav > .mk-icon-button:dir(rtl) > .mk-icon {
+    scale: -1 1;
+  }
+
+  /* --- Grilla de días --- */
+  .mk-date-picker-grid {
+    display: block;
+    box-sizing: border-box;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0) var(--md-sys-space-150);
+  }
+  .mk-date-picker-grid > thead,
+  .mk-date-picker-grid > tbody {
+    display: block;
+  }
+  /* Cada fila es una grilla con las mismas columnas: quedan alineadas sin el algoritmo de la tabla. */
+  .mk-date-picker-grid tr {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, var(--_cell)));
+    justify-content: center;
+  }
+
+  .mk-date-picker-grid th,
+  .mk-date-picker-grid td {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--_cell);
+    padding: var(--md-sys-space-0);
+  }
+
+  .mk-date-picker-grid th {
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    font-weight: var(--md-sys-typescale-body-large-weight);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  }
+
+  .mk-date-picker-day {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: min(var(--_container), 100%);
+    aspect-ratio: 1;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    font-weight: var(--md-sys-typescale-body-large-weight);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mk-date-picker-day:focus-visible {
+    outline: none;
+  }
+  .mk-date-picker-day[data-today] {
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+    color: var(--md-sys-color-primary);
+  }
+  .mk-date-picker-day[data-selected] {
+    box-shadow: none;
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  /* --- Vista de años: del alto de la grilla de días (7 filas), con su propio desplazamiento --- */
+  .mk-date-picker-years {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-sys-space-100);
+    box-sizing: border-box;
+    block-size: calc(7 * var(--_cell));
+    padding: var(--md-sys-space-0) var(--md-sys-space-250);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mk-date-picker-year-row {
+    display: grid;
+    flex: none;
+    /* Tres columnas que llenan el ancho (312) y aportan 0 al mínimo: la vista no cambia el ancho del calendario. */
+    grid-template-columns: repeat(3, minmax(0, 104px));
+    justify-content: center;
+    block-size: 52px;
+  }
+  .mk-date-picker-year-row > [role='gridcell'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mk-date-picker-year {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: 72px;
+    max-inline-size: 100%;
+    block-size: 36px;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    font-weight: var(--md-sys-typescale-body-large-weight);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mk-date-picker-year:focus-visible {
+    outline: none;
+  }
+  .mk-date-picker-year[data-current] {
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+    color: var(--md-sys-color-primary);
+  }
+  .mk-date-picker-year[data-selected] {
+    box-shadow: none;
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    font-family: var(--md-sys-typescale-title-medium-font);
+    font-size: var(--md-sys-typescale-title-medium-size);
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+    font-weight: var(--md-sys-typescale-title-medium-weight);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  }
+
+  /* --- Región viva y campo del formulario: fuera de la vista --- */
+  .mk-date-picker-announcer,
+  .mk-date-picker-native {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px; /* lint-css-allow: patrón de texto solo para el lector (VisuallyHidden) */
+    padding: var(--md-sys-space-0);
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mk-date-picker {
+    position: relative;
+  }
+
+  /* --- Deshabilitado: el día no elegible y todo el calendario deshabilitado, al 38 % --- */
+  .mk-date-picker-day[aria-disabled='true'] {
+    cursor: default;
+  }
+  .mk-date-picker-day[aria-disabled='true']:not([data-selected]) {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  }
+  .mk-date-picker-day[aria-disabled='true'][data-today]:not([data-selected]) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  }
+  .mk-date-picker[data-disabled] .mk-date-picker-menu-button,
+  .mk-date-picker[data-disabled] .mk-date-picker-day,
+  .mk-date-picker[data-disabled] .mk-date-picker-grid th {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    cursor: default;
+  }
+  .mk-date-picker[data-disabled] .mk-date-picker-day[data-selected] {
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+  .mk-date-picker[data-disabled] .mk-date-picker-day[data-today] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  }
+
+  /* --- Alto contraste: elegido en Highlight/HighlightText, hoy con borde CanvasText, lo deshabilitado en
+     GrayText. El borde de hoy es una sombra interior, que el modo quita: se dibuja con outline. --- */
+  @media (forced-colors: active) {
+    .mk-date-picker-day[data-today],
+    .mk-date-picker-year[data-current] {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .mk-date-picker-day[data-selected],
+    .mk-date-picker-year[data-selected] {
+      forced-color-adjust: none;
+      outline: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .mk-date-picker-day[aria-disabled='true']:not([data-selected]),
+    .mk-date-picker[data-disabled] .mk-date-picker-day,
+    .mk-date-picker[data-disabled] .mk-date-picker-menu-button {
+      color: GrayText;
+    }
+  }
+}

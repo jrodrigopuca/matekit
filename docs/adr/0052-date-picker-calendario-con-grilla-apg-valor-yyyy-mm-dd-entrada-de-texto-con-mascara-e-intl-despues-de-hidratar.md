@@ -354,6 +354,27 @@ Props comunes de `DatePicker` y `DateInput`: `value`, `defaultValue`, `onValueCh
   `dateValueToTimestamp(value, timeZone)` → milisegundos con la zona a la vista. Con `Temporal` disponible,
   `Temporal.PlainDate.from(value)` sirve directo.
 
+## Decisiones del autor (2026-12-03, durante la entrega A)
+
+- **El date picker se construye sobre `Temporal`** (`Temporal.PlainDate`, `PlainYearMonth`, `Now.plainDateISO()` y
+  `toZonedDateTime` para el instante), no sobre una aritmética propia con enteros. El autor acepta el riesgo de que un
+  Safari sin `Temporal` deje sin date picker ("Temporal es a donde JS va a apuntar"). Datos (MDN browser-compat-data,
+  revisado por el coordinador): Chrome 144, Firefox 139, Safari 27.3, Node 26.0; Safari de iOS sin dato. Los tres
+  motores de Playwright (Chrome 158, Firefox 159, WebKit 27.2) y Node 26.11 lo tienen.
+  - Sin `Temporal` en un navegador, el `DatePicker` (al hidratar), `DatePickerHeadline` y las funciones que lo usan
+    lanzan `MK_TEMPORAL_UNAVAILABLE` con el motivo y el arreglo (actualizar el navegador o cargar un polyfill), no un
+    `ReferenceError`. Ningún módulo toca `Temporal` al cargarse; el HTML del servidor no lo necesita (el marco vacío,
+    que sigue por los textos de `Intl`).
+  - Tradeoff: una sola aritmética de fechas, la del lenguaje (bisiestos, recorte de meses, zonas horarias con sus saltos
+    a la medianoche), sin código propio que mantener; a cambio, el componente no anda en Safari anterior a 27.3 ni en
+    Chrome anterior a 144.
+  - Revisit if: una app que use matekit necesita esos navegadores y no puede cargar un polyfill, o Safari de iOS
+    resulta sin `Temporal` en versiones que las apps soportan (volver a enteros: la primera versión de
+    `src/date-value.ts`, con `days_from_civil`, pasaba contra `Temporal` 59 454 fechas en 18 zonas).
+- **El piso de Node pasa a 26** para quien instala el paquete y para el repositorio (actualización del ADR-0044): así el
+  servidor también tiene `Temporal`. El servidor igual dibuja el marco vacío: los textos del idioma no pueden salir
+  distintos en el servidor y en el cliente.
+
 ## Consecuencias
 
 - Una sola forma de fecha en toda la app: el texto del estado, el del formulario y el de `<input type="date">` son el
@@ -366,3 +387,38 @@ Props comunes de `DatePicker` y `DateInput`: `value`, `defaultValue`, `onValueCh
   la grilla, o el kit trae medidas que contradicen las de Compose usadas acá.
 - Las sondas de esta fase están en el directorio temporal de la sesión (no versionadas); lo que comprobaron está en
   `docs/motores.md` y en 07.
+
+## Actualización (2026-12-03): entrega A, el calendario y el diálogo
+
+Hecho para la `0.4.0`: `DatePicker`, `DatePickerDialog`, `DatePickerHeader` y `DatePickerHeadline`, las funciones de
+conversión, `MK_DATE_VALUE_INVALID` y `MK_TEMPORAL_UNAVAILABLE`, los textos `datePicker` y `datePickerHeadline`, el icono
+`today` y la página "Date picker" (grupo inputs). La entrada de texto (`DateInput`) es la entrega B. Lo que cambió al
+implementar respecto de la decisión de arriba:
+
+- **Funciones de conversión** (nombres finales, `src/date-value.ts`, exportadas): `parseDateValue(value)` →
+  `{ year, month, day }` o `null` y `dateValueToDate(value)` → `Date` a las 00:00 locales, puras (sin `Temporal`: sirven
+  en cualquier Node); `dateValueToPlainDate(value)` → `Temporal.PlainDate` y `dateValueToTimestamp(value, timeZone)` →
+  milisegundos del primer instante del día en esa zona (`toZonedDateTime`), que piden `Temporal`. No hay
+  `formatDateValue` ni una de vuelta desde `Date`: con `Temporal`, `plainDate.toString()` ya es el valor.
+- **`min` y `max` solo aceptan texto**, no `Temporal.PlainDate`: un tipo `Temporal` en las props haría depender las
+  declaraciones publicadas de una biblioteca de tipos con `Temporal` (TypeScript 6 o más) para todos los componentes;
+  `plainDate.toString()` alcanza. `dateValueToPlainDate` sí lo devuelve (es para quien ya lo usa).
+- **La grilla son filas de grilla de CSS dentro de la `<table>`**, con los roles explícitos (`grid`, `rowgroup`, `row`,
+  `columnheader`, `gridcell`): una tabla (y un ancho fijo de 360) aportaba 360 al tamaño mínimo y el calendario
+  desbordaba a 320 px dentro de un contenedor que se mide por su contenido (la grilla de una página del sitio). Las
+  columnas `minmax(0, 48px)` aportan 0 al mínimo y 48 al máximo: el calendario mide 360 si entra y se achica si no.
+- **El alto sale del contenido** (fila de 56 y 7 filas de 48): el kit suma 288 para la grilla en su alto de 524, que no
+  alcanza para sus 6 semanas más la fila de días (pregunta abierta al autor). La vista de años tiene el mismo alto (sin
+  salto), filas de 52 con 8 entre ellas y tres columnas de 104 (el ancho no cambia al pasar a los años).
+- **Los días de otros meses quedan vacíos**, como Compose. El kit los dibuja con el número al 38 % (celdas `Prev/Next`); el
+  autor decidió el 2026-12-03 dejarlos vacíos (sin dudas de foco ni de anuncio para el lector).
+- **Chevrones:** `chevron_left` y `chevron_right` espejados en RTL, como el Carousel, en lugar de sumar `chevron_backward`
+  y `chevron_forward` del kit (el mismo dibujo).
+- **La fila de acciones** (Clear, Cancel, OK del kit) la compone la app en `DialogActions`; el ejemplo empuja Clear al
+  inicio con `margin-inline-end: auto`.
+- **El año sin elegir va en Body Large** (Compose) y el elegido en Title Medium (el kit): el kit solo dio el elegido.
+- Pruebas: 28 de componente (estructura, teclado con Re Pág y Mayús, recorte de meses, RTL, `min`/`max`, fechas no
+  elegibles, vista de años, anuncio del mes, formulario, hidratación, sin `Temporal`, diálogo con foco al abrir y al
+  cerrar, 320 px), 9 de Node (`tests/date.test.ts`), y las galerías de axe, contraste y alto contraste. En el diálogo,
+  las pruebas abren con el clic del DOM y el foco en el disparador: en Firefox, el clic de Playwright sobre ese
+  disparador no llegó a la página (sin `pointerdown`; el mismo árbol en otro archivo sí abría, causa sin encontrar).

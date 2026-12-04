@@ -27,6 +27,7 @@ export const MATEKIT_ERROR_CODES = [
   'MK_SNACKBAR_HOST_MISSING',
   'MK_SNACKBAR_DURATION_INVALID',
   'MK_INTERNAL_INVARIANT',
+  'MK_TEMPORAL_UNAVAILABLE',
 ] as const
 
 // Códigos de aviso (solo en desarrollo), con las mismas reglas que los de error.
@@ -44,6 +45,7 @@ export const MATEKIT_WARNING_CODES = [
   'MK_TIME_VALUE_INVALID',
   'MK_PART_MISPLACED',
   'MK_REGION_UNNAMED',
+  'MK_DATE_VALUE_INVALID',
 ] as const
 
 /** Code of a `MatekitError`: stable, to tell the error apart with `error.code`. */

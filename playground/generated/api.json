@@ -7792,6 +7792,318 @@
       },
       "cssVariables": []
     },
+    "DatePicker": {
+      "name": "DatePicker",
+      "summary": "Material 3 date picker calendar (Compose `DatePicker` in picker mode, without its header): a month grid with the previous and next month buttons and a month and year button that opens a year grid.",
+      "description": "Material 3 date picker calendar (Compose `DatePicker` in picker mode, without its header): a month grid\nwith the previous and next month buttons and a month and year button that opens a year grid. Inline in a\npage or a form, or inside a `DatePickerDialog` with Cancel and OK. It submits with `name` in a `<form>` as\n`\"YYYY-MM-DD\"`, like `<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DatePicker aria-label=\"Delivery date\" value={date} onValueChange={setDate} min=\"2026-01-01\" />\n```\n\n- **Keyboard** (the date grid of WAI-ARIA APG): one Tab stop in the grid. Arrow keys move by day and week,\n  Home and End go to the start and end of the week, Page Up and Page Down to the previous and next month\n  (with Shift, year), Enter and Space choose. Focus stays within `min`–`max`.\n- **Screen readers:** each day is named by its full date; today has `aria-current=\"date\"`; the chosen day\n  is `aria-selected`; a month changed with the buttons or the year view is announced.\n- Dates use `Temporal` (Chrome 144, Firefox 139, Safari 27.3 or later): without it the calendar throws a\n  `MatekitError` with code `MK_TEMPORAL_UNAVAILABLE` once it hydrates. Server HTML does not need it.\n- Native props, `className`, `style` and `ref` go to the container (`role=\"group\"`): name it with\n  `aria-label` or `aria-labelledby` when it is inline (inside `DatePickerDialog`, the dialog names it).",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/DatePicker/DatePicker.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The chosen date, controlled: `\"YYYY-MM-DD\"` (the value of `<input type=\"date\">`), or `''` for none. Any\nother text counts as `''` and warns in development (`MK_DATE_VALUE_INVALID`)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The initial date when uncontrolled, and the one `form.reset()` restores.",
+          "default": "''"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string, event: DatePickerChangeEvent) => void",
+          "required": false,
+          "description": "A day was chosen: the new value (`\"YYYY-MM-DD\"`) and the click event. Not called by `form.reset()`."
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "required": false,
+          "description": "The visible month, controlled: `\"YYYY-MM\"`. Without it, the calendar keeps its own: the month of `value`,\nelse `defaultMonth`, else the month of `today`."
+        },
+        {
+          "name": "defaultMonth",
+          "type": "string",
+          "required": false,
+          "description": "The initial visible month when `month` is not controlled (`\"YYYY-MM\"`)."
+        },
+        {
+          "name": "onMonthChange",
+          "type": "(month: string, reason: DatePickerMonthChangeReason) => void",
+          "required": false,
+          "description": "The visible month changed (`\"YYYY-MM\"`) and why. Useful to load the busy days of that month.",
+          "refs": [
+            {
+              "name": "DatePickerMonthChangeReason",
+              "values": [
+                "'previous'",
+                "'next'",
+                "'year'",
+                "'keyboard'",
+                "'value'"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "description": "The first date that can be chosen (`\"YYYY-MM-DD\"`, like `<input type=\"date\" min>`).",
+          "default": "\"1900-01-01\""
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "description": "The last date that can be chosen (`\"YYYY-MM-DD\"`).",
+          "default": "\"2100-12-31\""
+        },
+        {
+          "name": "isDateDisabled",
+          "type": "(date: string) => boolean",
+          "required": false,
+          "description": "Days that cannot be chosen inside `min`–`max` (weekends, holidays, busy days): return `true` for them.\nThey stay reachable with the arrow keys, marked `aria-disabled`. Called for every visible day: keep it cheap."
+        },
+        {
+          "name": "firstDayOfWeek",
+          "type": "DayOfWeek",
+          "required": false,
+          "description": "The first day of the week. Without it, the one of `locale` (`Intl.Locale.prototype.getWeekInfo`), or\nMonday when the browser does not tell.",
+          "values": [
+            "'mon'",
+            "'tue'",
+            "'wed'",
+            "'thu'",
+            "'fri'",
+            "'sat'",
+            "'sun'"
+          ],
+          "alias": "DayOfWeek"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 language tag (`\"en-US\"`, `\"es-AR\"`) for the month and day names (`Intl`, Gregorian calendar,\ndigits `0`–`9`). Without it, the browser's language. The names are written once the page has\nhydrated: server HTML has the frame of the calendar only."
+        },
+        {
+          "name": "today",
+          "type": "string",
+          "required": false,
+          "description": "Today's date (`\"YYYY-MM-DD\"`), outlined in the grid. Pass it when the app keeps its own time zone for the user.",
+          "default": "today in the time zone of the browser, known once the page has hydrated"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disabled: no day, button or year can be focused or chosen, and the value is not submitted."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "A date is required to submit the form (native validation of the hidden input)."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the value (`\"YYYY-MM-DD\"`) is submitted under."
+        },
+        {
+          "name": "form",
+          "type": "string",
+          "required": false,
+          "description": "The `id` of the `<form>` the value belongs to, when the calendar is outside it."
+        },
+        {
+          "name": "onInvalid",
+          "type": "(event: FormEvent<HTMLInputElement>) => void",
+          "required": false,
+          "description": "The hidden native `<input>` failed validation (the form was submitted without a date)."
+        },
+        {
+          "name": "inputRef",
+          "type": "Ref<HTMLInputElement>",
+          "required": false,
+          "description": "Ref to the hidden native `<input>` that takes part in the form (its value is the `\"YYYY-MM-DD\"` text), for\nits validity API (`setCustomValidity`, `validity`, `reportValidity`)."
+        },
+        {
+          "name": "previousMonthLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the previous month button.",
+          "default": "\"Previous month\""
+        },
+        {
+          "name": "nextMonthLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the next month button.",
+          "default": "\"Next month\""
+        },
+        {
+          "name": "yearsLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the year grid.",
+          "default": "\"Years\""
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the container (`role=\"group\"`)."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": [
+          "color",
+          "onChange",
+          "role"
+        ]
+      },
+      "cssVariables": []
+    },
+    "DatePickerDialog": {
+      "name": "DatePickerDialog",
+      "summary": "The modal date picker of Material 3 (the kit's \"Modal date picker\", Compose `DatePickerDialog`): a `Dialog` 360 wide with the date picker header and no padding around its content.",
+      "description": "The modal date picker of Material 3 (the kit's \"Modal date picker\", Compose `DatePickerDialog`): a\n`Dialog` 360 wide with the date picker header and no padding around its content. It takes the `Dialog`\nparts and props (`open`, `onClose(reason)`) and `DatePickerHeader`; keep the chosen date in your own state\nand commit it on OK.\n\n```tsx\n<DatePickerDialog open={open} onClose={() => setOpen(false)}>\n  <DatePickerHeader>\n    <DialogHeadline>Select date</DialogHeadline>\n    <DatePickerHeadline value={draft} />\n  </DatePickerHeader>\n  <DialogContent>\n    <DatePicker value={draft} onValueChange={setDraft} />\n  </DialogContent>\n  <DialogActions>\n    <Button variant=\"text\" onClick={() => setOpen(false)}>Cancel</Button>\n    <Button variant=\"text\" onClick={() => { setDate(draft); setOpen(false) }}>OK</Button>\n  </DialogActions>\n</DatePickerDialog>\n```\n\nThe `DialogHeadline` names the dialog. Focus starts on the chosen day (or today) of the `DatePicker`.\nAt 320 px the calendar cells shrink to fit.",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/DatePickerDialog/DatePickerDialog.tsx",
+      "element": "dialog",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Open (modal) or closed. Controlled: the app opens the dialog (it has no trigger of its own) and\nthe dialog only changes when `open` changes."
+        },
+        {
+          "name": "onClose",
+          "type": "(reason: DialogCloseReason) => void",
+          "required": false,
+          "description": "A **close request**, with the reason (`DialogCloseReason`): `DialogClose`, Escape, the scrim or a\nnative close.\nThe dialog does not close by itself: the app decides by passing `open={false}`, or refuses by\nkeeping `open` (the dialog stays open and modal), for example to confirm before discarding a\nform only when the reason is `'scrim'`.",
+          "refs": [
+            {
+              "name": "DialogCloseReason",
+              "values": [
+                "'close-button'",
+                "'escape'",
+                "'scrim'",
+                "'native'"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "closeOnScrimClick",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether a click on the scrim asks to close (`onClose('scrim')`). As in Compose (`DialogProperties.dismissOnClickOutside`) and `@material/web`. With `false`, only\nEscape or the actions close it; useful for alerts that demand an answer.",
+          "default": "true"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDialogElement>",
+          "required": false,
+          "description": "Ref to the native `<dialog>`."
+        }
+      ],
+      "inherits": {
+        "element": "dialog",
+        "attributes": "DialogHTMLAttributes",
+        "omit": [
+          "view",
+          "alert"
+        ]
+      },
+      "cssVariables": []
+    },
+    "DatePickerHeader": {
+      "name": "DatePickerHeader",
+      "summary": "The date picker header (120 tall, with a divider below): it places a `DialogHeadline` (the title, Label Large) on top, a `DatePickerHeadline` (the date, Headline Large) below it, and anything else (the `IconButton` that switches to text input, with the `edit` icon) at the end of the date row.",
+      "description": "The date picker header (120 tall, with a divider below): it places a `DialogHeadline` (the title, Label\nLarge) on top, a `DatePickerHeadline` (the date, Headline Large) below it, and anything else (the\n`IconButton` that switches to text input, with the `edit` icon) at the end of the date row.",
+      "client": false,
+      "layer": "organism",
+      "file": "src/organisms/DatePickerDialog/DatePickerDialog.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the header `<div>`."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "DatePickerHeadline": {
+      "name": "DatePickerHeadline",
+      "summary": "The chosen date in the date picker header (Headline Large, `on-surface`), formatted for the locale once the page has hydrated.",
+      "description": "The chosen date in the date picker header (Headline Large, `on-surface`), formatted for the locale once\nthe page has hydrated. Put it in a `DatePickerHeader`, after the `DialogHeadline`.",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/DatePickerDialog/DatePickerHeadline.tsx",
+      "element": "p",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The date to show (`\"YYYY-MM-DD\"`), usually the draft of the dialog; `''` shows `placeholder`."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 language tag for the date (`Intl`). Without it, the browser's language."
+        },
+        {
+          "name": "formatHeadline",
+          "type": "(value: string) => string",
+          "required": false,
+          "description": "Writes the date: return the text for a `\"YYYY-MM-DD\"` value.",
+          "default": "weekday, month and day (`\"Wed, Dec 2\"`)"
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "What it shows with no date.",
+          "default": "\"Selected date\""
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLParagraphElement>",
+          "required": false,
+          "description": "Ref to the `<p>`."
+        }
+      ],
+      "inherits": {
+        "element": "p",
+        "attributes": "HTMLAttributes",
+        "omit": [
+          "children"
+        ]
+      },
+      "cssVariables": []
+    },
     "Pane": {
       "name": "Pane",
       "summary": "A pane of the `PaneScaffold`: a `<div>` that scrolls on its own (or the `render` element, usually a named `<section aria-label=\"…\" />`, with `role=\"main\"` while it is the scaffold's `pane`: see Landmarks in `PaneScaffold`).",

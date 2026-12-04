@@ -15,6 +15,8 @@ export const es: MatekitStrings = {
     previousLabel: 'Elemento anterior',
     nextLabel: 'Elemento siguiente',
   },
+  datePicker: { previousMonthLabel: 'Mes anterior', nextMonthLabel: 'Mes siguiente', yearsLabel: 'Años' },
+  datePickerHeadline: { placeholder: 'Fecha elegida' },
   dialog: { closeLabel: 'Cerrar' },
   fabMenu: { label: 'Más acciones' },
   inputChip: { removeLabel: 'Quitar' },

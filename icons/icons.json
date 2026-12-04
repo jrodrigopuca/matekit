@@ -19,7 +19,8 @@
       "download",
       "refresh",
       "keyboard",
-      "swipe_vertical"
+      "swipe_vertical",
+      "today"
     ],
     "Navigation": [
       "arrow_back",

@@ -181,6 +181,10 @@ import {
   TimeScrollSupporting,
   ScrollField,
   TimePickerDialog,
+  DatePicker,
+  DatePickerDialog,
+  DatePickerHeader,
+  DatePickerHeadline,
   ArrowBackIcon,
   BottomSheet,
   BottomSheetContent,
@@ -1629,6 +1633,63 @@ describe('Accesibilidad automática (axe-core): TimeScroll y ScrollField', () =>
               <Button variant="text">Aceptar</Button>
             </DialogActions>
           </TimePickerDialog>
+        </Themed>,
+      )
+      await expect.poll(() => (c.querySelector('dialog') as HTMLDialogElement).open).toBe(true)
+      expect(await a11yViolations(c)).toEqual([])
+    })
+  }
+})
+
+describe('Accesibilidad automática (axe-core): DatePicker y DatePickerDialog', () => {
+  for (const theme of THEMES) {
+    const themeName = theme === 'light' ? 'claro' : 'oscuro'
+    test(`calendario con elegido, hoy y fechas no elegibles; vista de años, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <DatePicker
+            aria-label="Entrega"
+            locale="en-US"
+            today="2026-12-02"
+            defaultValue="2026-12-15"
+            min="2026-12-05"
+            isDateDisabled={(d) => d === '2026-12-20'}
+            name="entrega"
+            required
+          />
+          <DatePicker aria-label="Años" locale="en-US" today="2026-12-02" className="years" />
+        </Themed>,
+      )
+      ;(c.querySelector('.mk-date-picker-day[data-date="2026-12-16"]') as HTMLElement).focus()
+      await userEvent.click(c.querySelector('.years .mk-date-picker-menu-button') as HTMLElement)
+      expect(await a11yViolations(c)).toEqual([])
+    })
+    // Deshabilitado, sin color-contrast: WCAG 1.4.3 exime el texto de un componente inactivo.
+    test(`deshabilitado, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <DatePicker aria-label="Deshabilitado" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" disabled />
+        </Themed>,
+      )
+      expect(await a11yViolations(c, { disable: ['color-contrast'] })).toEqual([])
+    })
+    test(`DatePickerDialog abierto, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <DatePickerDialog open>
+            <DatePickerHeader>
+              <DialogHeadline>Elegí la fecha</DialogHeadline>
+              <DatePickerHeadline value="2026-12-15" locale="en-US" />
+              <IconButton label="Ingresar con el teclado"><EditIcon /></IconButton>
+            </DatePickerHeader>
+            <DialogContent>
+              <DatePicker locale="en-US" today="2026-12-02" defaultValue="2026-12-15" />
+            </DialogContent>
+            <DialogActions>
+              <Button variant="text">Cancelar</Button>
+              <Button variant="text">Aceptar</Button>
+            </DialogActions>
+          </DatePickerDialog>
         </Themed>,
       )
       await expect.poll(() => (c.querySelector('dialog') as HTMLDialogElement).open).toBe(true)

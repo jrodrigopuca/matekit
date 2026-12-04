@@ -212,6 +212,18 @@ export function SwipeVerticalIcon({ filled = false, ...props }: FillableIconProp
   )
 }
 
+/** Material Symbols "today". With `filled`, the filled version (active or selected state). */
+export function TodayIcon({ filled = false, ...props }: FillableIconProps) {
+  return (
+    <Icon {...props}>
+      <svg viewBox={VIEWBOX} focusable="false">
+        <path className="mk-icon-grade-0" d={filled ? 'M360-300q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Z' : 'M360-300q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z'} />
+        <path className="mk-icon-grade-n25" d={filled ? 'M362-307q-40.74 0-68.87-28.13Q265-363.26 265-404q0-40.74 28.13-68.87Q321.26-501 362-501q40.74 0 68.87 28.13Q459-444.74 459-404q0 40.74-28.13 68.87Q402.74-307 362-307ZM204-90q-30.94 0-52.97-22.03Q129-134.06 129-165v-552q0-30.94 22.03-52.97Q173.06-792 204-792h45v-80h75v80h312v-80h75v80h45q30.94 0 52.97 22.03Q831-747.94 831-717v552q0 30.94-22.03 52.97Q786.94-90 756-90H204Zm0-75h552v-393H204v393Z' : 'M362-307q-40.74 0-68.87-28.13Q265-363.26 265-404q0-40.74 28.13-68.87Q321.26-501 362-501q40.74 0 68.87 28.13Q459-444.74 459-404q0 40.74-28.13 68.87Q402.74-307 362-307ZM204-90q-30.94 0-52.97-22.03Q129-134.06 129-165v-552q0-30.94 22.03-52.97Q173.06-792 204-792h45v-80h75v80h312v-80h75v80h45q30.94 0 52.97 22.03Q831-747.94 831-717v552q0 30.94-22.03 52.97Q786.94-90 756-90H204Zm0-75h552v-393H204v393Zm0-468h552v-84H204v84Zm0 0v-84 84Z'} />
+      </svg>
+    </Icon>
+  )
+}
+
 /** Material Symbols "arrow_back". It has no distinct filled version: `filled` does not change it. */
 export function ArrowBackIcon({ filled: _filled, ...props }: FillableIconProps) {
   return (
@@ -607,6 +619,7 @@ export const ICONS: ReadonlyArray<{
   { name: 'refresh', component: RefreshIcon, group: 'Actions', fillable: false },
   { name: 'keyboard', component: KeyboardIcon, group: 'Actions', fillable: true },
   { name: 'swipe_vertical', component: SwipeVerticalIcon, group: 'Actions', fillable: true },
+  { name: 'today', component: TodayIcon, group: 'Actions', fillable: true },
   { name: 'arrow_back', component: ArrowBackIcon, group: 'Navigation', fillable: false },
   { name: 'arrow_forward', component: ArrowForwardIcon, group: 'Navigation', fillable: false },
   { name: 'chevron_left', component: ChevronLeftIcon, group: 'Navigation', fillable: false },

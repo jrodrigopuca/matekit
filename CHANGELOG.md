@@ -8,7 +8,16 @@ changes, always listed here).
 ## [0.4.0] - Unreleased
 
 The Carousel (plan item 29, ADR-0051): the multi-browse, uncontained, hero and center-aligned hero layouts. Full screen
-comes later.
+comes later. The date picker, first delivery (plan item 28a, ADR-0052): the calendar and the modal dialog; the text input
+mode comes next.
+
+**Breaking: Node.js 26 or later.** The package's `engines` moves from `>=22.12` to `>=26` (ADR-0044): the date picker
+computes dates with `Temporal`, which Node has from version 26, so server rendering can use it too. Installing with
+`engine-strict` on Node 22 or 24 fails; nothing else in the API changes.
+
+**Browser requirement of the date picker:** `DatePicker` and `DatePickerDialog` need `Temporal` (Chrome and Edge 144,
+Firefox 139, Safari 27.3 or later). Without it they throw a `MatekitError` with code `MK_TEMPORAL_UNAVAILABLE` once the
+page hydrates; the rest of the library does not use `Temporal`. See the README, § Browser support.
 
 ### Added
 
@@ -37,6 +46,33 @@ comes later.
 - **`MK_REGION_UNNAMED`** (development warning): a `Carousel` without an accessible name. `MK_PART_MISPLACED` also
   covers a `CarouselItem` rendered inside another component (it is not recognized as an item). See
   `docs/diagnostics.md`.
+- **`DatePicker`:** the Material 3 date picker calendar (the modal date picker's day view): a month grid of 6 weeks, a
+  month and year button that opens a year grid (three per row), and the previous and next month buttons. The value is
+  `"YYYY-MM-DD"` or `''`, the text of `<input type="date">` (`value`, `defaultValue`, `onValueChange(value, event)`);
+  `month`, `defaultMonth` and `onMonthChange(month, reason)` control the visible month (`"YYYY-MM"`); `min` and `max`
+  (1900–2100 by default) bound it and `isDateDisabled` marks days that cannot be chosen (they stay reachable with the
+  arrow keys, with `aria-disabled`); `firstDayOfWeek` overrides the locale's first day (`Intl.Locale` week info);
+  `locale` sets the month and day names (Gregorian calendar, digits 0–9); `today` fixes the outlined day. Keyboard of
+  the WAI-ARIA APG date grid: one Tab stop, arrows by day and week (mirrored right to left), Home and End by week, Page
+  Up and Page Down by month and, with Shift, by year; Escape closes the year view. Each day is named by its full date,
+  today has `aria-current="date"`, the chosen day `aria-selected`, and a month changed with the buttons or the year view
+  is announced in a polite live region. `name`, `required`, `form` and `form.reset()` work through a hidden input, as
+  in `TimeInput`. Server HTML is the frame of the calendar at its final height; the locale texts and today are written
+  once the page hydrates, so they never mismatch. New types `DatePickerProps`, `DatePickerChangeEvent`,
+  `DatePickerMonthChangeReason` and `DayOfWeek`.
+- **`DatePickerDialog`, `DatePickerHeader` and `DatePickerHeadline`:** the modal date picker (360 px): the `Dialog`
+  parts plus a 120 px header with the title (`DialogHeadline`, Label Large), the chosen date (`DatePickerHeadline`,
+  Headline Large, `"Wed, Dec 2"` by default, `formatHeadline` to change it) and room for an icon button. Focus starts on
+  the chosen day, or today. At 320 px the calendar cells shrink to fit.
+- **`parseDateValue`, `dateValueToDate`, `dateValueToPlainDate` and `dateValueToTimestamp`:** conversion functions for
+  the date value, so it can stay `"YYYY-MM-DD"` in state and forms: its parts, a `Date` at local midnight, a
+  `Temporal.PlainDate`, and the instant the day starts in a time zone you name. The first two need no `Temporal`.
+  New type `DateParts`.
+- **`TodayIcon`** (`today`), the icon of the date picker's switch back to the calendar.
+- **`MK_DATE_VALUE_INVALID`** (development warning): a date prop of `DatePicker` that is not `"YYYY-MM-DD"` (or
+  `"YYYY-MM"` for the month). **`MK_TEMPORAL_UNAVAILABLE`** (error): the date picker in an engine without `Temporal`.
+  New default strings `datePicker` (`previousMonthLabel`, `nextMonthLabel`, `yearsLabel`) and `datePickerHeadline`
+  (`placeholder`).
 
 ## [0.3.0] - 2026-12-02
 

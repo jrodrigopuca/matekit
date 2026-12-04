@@ -1,0 +1,83 @@
+/* DatePickerDialog: el Dialog con las medidas del "Modal date picker" del kit (ADR-0052).
+
+   Fuentes: kit de Figma (docs/research/05-medidas.md § Date picker): 360 de ancho, radio 28, Surface Container
+   High (los del Dialog); encabezado de 120 con relleno 16, 12, 12, 24 y borde inferior Outline Variant, "Select
+   date" en Label Large On Surface Variant y la fecha en Headline Large On Surface (Compose usa On Surface
+   Variant: se sigue al kit); fila de acciones con relleno 4, 12, 8, 12 y separación 8. El contenido va sin
+   relleno: el calendario trae el suyo. A 320 px el diálogo es más angosto (el máximo del Dialog) y el
+   calendario achica sus celdas. */
+
+@layer matekit.components {
+  .mk-dialog.mk-date-picker-dialog {
+    width: 360px;
+    padding-block-start: var(--md-sys-space-0);
+  }
+
+  .mk-date-picker-header-block {
+    display: grid;
+    flex-shrink: 0;
+    grid-template-areas:
+      'title title'
+      'headline trailing';
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    align-items: end;
+    column-gap: var(--md-sys-space-100);
+    box-sizing: border-box;
+    min-block-size: 120px;
+    padding: var(--md-sys-space-200) var(--md-sys-space-150) var(--md-sys-space-150) var(--md-sys-space-300);
+    border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .mk-date-picker-header-block > * {
+    grid-area: trailing;
+  }
+
+  .mk-date-picker-header-block > .mk-dialog-headline {
+    grid-area: title;
+    align-self: start;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  }
+
+  .mk-date-picker-headline {
+    grid-area: headline;
+    align-self: center;
+    margin: var(--md-sys-space-0);
+    overflow: hidden;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-headline-large-font);
+    font-size: var(--md-sys-typescale-headline-large-size);
+    line-height: var(--md-sys-typescale-headline-large-line-height);
+    font-weight: var(--md-sys-typescale-headline-large-weight);
+    letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .mk-date-picker-dialog > .mk-dialog-content {
+    padding: var(--md-sys-space-0);
+    overflow-x: hidden;
+  }
+
+  .mk-date-picker-dialog .mk-date-picker {
+    inline-size: 100%;
+  }
+
+  .mk-date-picker-dialog > .mk-dialog-actions {
+    padding: var(--md-sys-space-50) var(--md-sys-space-150) var(--md-sys-space-100);
+  }
+
+  /* Alto contraste: el borde del encabezado es un borde (sobrevive), en el color del texto. */
+  @media (forced-colors: active) {
+    .mk-date-picker-header-block {
+      border-block-end-color: CanvasText;
+    }
+  }
+}

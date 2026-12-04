@@ -64,6 +64,12 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   `position: absolute` de una grilla, una línea `auto` (`grid-row: 1`) es el borde de la grilla, no la
   línea siguiente: escribir las dos (`1 / 2`). El reparto de pistas `minmax(0, X)` antes que las `fr`
   (agrandar por igual hasta el tope) da lo mismo en los tres.
+- Una `<table>` con `inline-size` fijo o `max-inline-size: 100%` (DatePicker, comprobado el 2026-12-03): WebKit no la
+  achica por su máximo a 320 px (Chrome y Firefox sí), y en los tres una tabla (o un elemento con ancho fijo) aporta
+  ese ancho a su tamaño mínimo, así que desborda un contenedor que se mide por su contenido (una grilla con
+  `place-items: start`). Filas con `display: grid` y columnas `minmax(0, 48px)` aportan 0 al mínimo y 48 al máximo:
+  el calendario mide 360 si entra y se achica si no, igual en los tres. Con `border-collapse: collapse`, la tabla
+  ignora su `padding` (regla de CSS, no del motor).
 
 ## Capas: popover, anchor positioning y diálogos
 
@@ -350,6 +356,11 @@ Node 26.11 (ICU 78.3) para comparar con el servidor:
 - `<input type="date">`: existe en los tres; `value = '2026-02-30'` queda `''`; `min` marca `rangeUnderflow`.
 - El WebKit de Playwright resuelve `en-GB` como idioma del navegador y Chrome y Firefox `en-US` (como ya se vio con
   los nombres de AM/PM de `TimeInput`): fijar `locale` en las pruebas.
+- `Temporal` en uso (DatePicker, ADR-0052, comprobado el 2026-12-03 en los tres de Playwright y Node 26.11):
+  `PlainDate.add({ months })` recorta al último día del mes (31 de enero → 28 o 29 de febrero), `toZonedDateTime(zona)`
+  da el primer instante del día también cuando el cambio de horario salta la medianoche (America/Santiago), y formatear
+  `toZonedDateTime('UTC').epochMilliseconds` con `timeZone: 'UTC'` da la fecha civil en Intl. Quitar
+  `globalThis.Temporal` en una prueba simula un motor sin él (lo usan las pruebas de `MK_TEMPORAL_UNAVAILABLE`).
 
 ## Herramientas de prueba
 
@@ -392,3 +403,7 @@ Node 26.11 (ICU 78.3) para comparar con el servidor:
 - Orden de pintado con `document.elementsFromPoint` (ListItemCheckbox, M30, comprobado el 2026-12-01 en los tres): devuelve
   los elementos del punto de arriba hacia abajo, incluido un `<input>` transparente y las capas `aria-hidden`; sirve para
   probar `z-index` y contextos de apilado sin capturas.
+- Clic de Playwright que no llega (DatePickerDialog, 2026-12-03, Firefox 159 de Playwright): en un archivo de pruebas,
+  `userEvent.click` sobre el botón que abre el diálogo no produjo ningún `pointerdown` en la página (el elemento en ese
+  punto era el botón, `elementsFromPoint` lo confirmó), y el mismo árbol en un archivo aparte sí abría. Causa sin
+  encontrar; las pruebas del diálogo enfocan el disparador y usan el `click()` del DOM.

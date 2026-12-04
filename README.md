@@ -28,7 +28,8 @@ pnpm add @matekit/react
 # or: npm install @matekit/react
 ```
 
-Requires `react` and `react-dom` 19.
+Requires `react` and `react-dom` 19, and Node.js 26 or later (for the server render and the build tools; the
+date picker uses `Temporal`, which Node has from version 26).
 
 ## Usage
 
@@ -109,6 +110,11 @@ in a production build they are removed.
 matekit relies on modern platform features (`light-dark()`, the Popover API, `<dialog>`, CSS anchor
 positioning with a JavaScript fallback, `@starting-style`). It targets current versions of Chrome,
 Edge, Firefox and Safari, and its tests run on the three engines.
+
+The date picker (`DatePicker`, `DatePickerDialog`) also needs `Temporal`: Chrome and Edge 144, Firefox 139 and
+Safari 27.3 or later. In a browser without it, the date picker throws a `MatekitError` with code
+`MK_TEMPORAL_UNAVAILABLE` (update the browser, or load a Temporal polyfill that defines `globalThis.Temporal`);
+the rest of the library does not use it.
 
 ## License
 

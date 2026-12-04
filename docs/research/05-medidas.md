@@ -887,9 +887,11 @@ y Full-screen (range)), `Docked input date picker [desktop]` (`51954:18567`, Day
   - En medio de un rango: banda `Secondary Container` (40 de alto, que se extiende de celda a celda) y número
     `On Secondary Container`.
   - Estados Hover, Focused, Pressed y Disabled en el conjunto (no leídos en detalle).
-- Alto del modal: 120 (encabezado) + 56 (fila de selección) + 288 (grilla) + 60 (acciones) = 524. La grilla tiene
-  siempre **6 semanas** de 48 más la fila de días de la semana (los días de otros meses son celdas `Type=Prev/Next`; las
-  vacías, `Type=Null`).
+- Alto del modal: 120 (encabezado) + 56 (fila de selección) + 288 (grilla) + 60 (acciones) = 524. **El marco de la grilla
+  mide 288 pero su contenido mide 336** (fila de días + 6 semanas de 48; la sexta empieza en y = 288 y el marco no recorta):
+  un descuido del kit. El alto real sale del contenido, 120 + 56 + 336 + 60 = 572 (revisado el 2026-12-03). La grilla tiene
+  siempre **6 semanas** de 48 más la fila de días de la semana. Los días de otros meses son celdas `Type=Prev/Next`, con el
+  número en Body Large `On Surface` al 38 % de opacidad; las vacías son `Type=Null`, sin número.
 - Acciones: fila de 60, relleno 4, 12, 8, 12, separación 8; a la izquierda "Clear" y a la derecha "Cancel" y "OK",
   botones de texto Small en `Primary` (Label Large).
 - Celda: hover capa `On Surface` 8 %, focus 10 % (con radio completo), deshabilitada al 38 % de opacidad.
@@ -898,7 +900,8 @@ y Full-screen (range)), `Docked input date picker [desktop]` (`51954:18567`, Day
   flecha gira con la vista de años abierta.
 - La fecha del encabezado es `On Surface` en el kit (Compose usa `OnSurfaceVariant`).
 - Vista de años (modal, Type=Year): contenedor de 280 de alto; filas de 312 con separación 8 y tres años por fila; cada
-  año ocupa 52 de alto y, elegido, es una píldora `Primary` de 72 × 36 con el año en Title Medium `On Primary`. Las
+  año ocupa 52 de alto y, elegido, es una píldora `Primary` de 72 × 36 con el año en Title Medium `On Primary`; sin elegir,
+  el año va en Body Large `On Surface Variant`. Las
   acciones llevan un borde superior `Outline Variant` en esta vista.
 - Entrada de texto (`Input date picker`, Single input): 328 × 278, radio 28, `Surface Container High`; encabezado de 128
   (relleno 16, 12, 8, 24, separación 36) con "Select date" y "Enter date" en Headline Large `On Surface`, y un icon

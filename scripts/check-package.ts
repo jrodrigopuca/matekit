@@ -231,11 +231,11 @@ for (const [name, value] of Object.entries({ Button, Checkbox, TextField, AddIco
 }
 assert.equal(typeof defaultStrings, 'object')
 // Un nombre de cada capa y de cada reexportación de src/index.ts.
-for (const name of ['Stack', 'Interactive', 'Button', 'Select', 'Dialog', 'createSnackbarQueue', 'StarIcon', 'SHAPES', 'SPACE', 'WINDOW_WIDTH']) {
+for (const name of ['Stack', 'Interactive', 'Button', 'Select', 'Dialog', 'createSnackbarQueue', 'StarIcon', 'SHAPES', 'SPACE', 'WINDOW_WIDTH', 'DatePicker', 'parseDateValue']) {
   assert.ok(name in mk, 'el índice no exporta ' + name)
 }
 
-// require de ESM (Node 22.12+): apps CommonJS y Jest.
+// require de ESM: apps CommonJS y Jest.
 const required = createRequire(import.meta.url)('@matekit/react')
 assert.equal(required.Button, Button)
 
@@ -255,11 +255,17 @@ const html = renderToString(
     createElement(Button, null, createElement(AddIcon), 'Create'),
     createElement(Checkbox, { 'aria-label': 'Accept', defaultChecked: true }),
     createElement(TextField, null, createElement(TextFieldLabel, null, 'Name'), createElement(TextFieldInput, { name: 'name' })),
+    createElement(mk.DatePicker, { 'aria-label': 'When', name: 'when', defaultValue: '2026-12-02' }),
   ),
 )
 assert.match(html, /class="[^"]*mk-button/)
 assert.match(html, /type="checkbox"/)
 assert.match(html, /<label[^>]*>Name<\\/label>|>Name</)
+// El DatePicker sale como marco (la grilla sin días: los textos del idioma llegan al hidratar) con el valor del formulario.
+assert.match(html, /role="grid"/)
+assert.match(html, /name="when"[^>]*value="2026-12-02"|value="2026-12-02"[^>]*name="when"/)
+assert.equal(mk.parseDateValue('2026-12-02')?.day, 2)
+assert.equal(mk.dateValueToPlainDate('2026-12-02')?.add({ months: 3 }).toString(), '2027-03-02')
 console.log('  NODE_ENV=' + (process.env.NODE_ENV ?? '(sin definir)') + ': ' + Object.keys(mk).length + ' exportaciones, HTML de ' + html.length + ' caracteres')
 `,
   )

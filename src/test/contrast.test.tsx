@@ -80,6 +80,7 @@ import {
   TimeScrollLabel,
   TimeScrollSupporting,
   TimePickerDialog,
+  DatePicker,
   EditIcon,
   ExtendedFab,
   Fab,
@@ -515,6 +516,31 @@ for (const scheme of SCHEMES) {
       ;(link.focus as (o: object) => void)({ focusVisible: true })
       const ring = cs(link).outlineColor
       expect(contrastRatio(ring, effectiveBackground(q(c, '.mk-carousel-item-surface')))).toBeGreaterThanOrEqual(NON_TEXT)
+    })
+
+    // DatePicker sobre la superficie del diálogo (Surface Container High): números On Surface, hoy en Primary, el
+    // elegido On Primary sobre Primary, las iniciales y el mes y año a 4,5:1; las flechas del mes a 3:1. En la vista
+    // de años, el elegido On Primary sobre Primary y los demás On Surface Variant.
+    test('DatePicker: días, hoy, elegido, iniciales, mes y año y vista de años', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <div style={{ background: 'var(--md-sys-color-surface-container-high)' }}>
+            <DatePicker aria-label="Fecha" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" />
+            <DatePicker aria-label="Años" className="years" locale="en-US" today="2026-12-02" />
+          </div>
+        </Themed>,
+      )
+      const day = (date: string) => q(c, `.mk-date-picker-day[data-date="${date}"]`)
+      expect(textContrast(day('2026-12-16')), 'día').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(day('2026-12-02')), 'hoy').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(day('2026-12-15')), 'elegido').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.mk-date-picker-grid th')), 'inicial').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.mk-date-picker-month-label')), 'mes y año').toBeGreaterThanOrEqual(TEXT)
+      const arrow = q(c, '.mk-date-picker-next')
+      expect(contrastRatio(cs(arrow).color, effectiveBackground(arrow)), 'flecha').toBeGreaterThanOrEqual(NON_TEXT)
+      await userEvent.click(q(c, '.years .mk-date-picker-menu-button'))
+      expect(textContrast(q(c, '.years .mk-date-picker-year[data-selected]')), 'año elegido').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.years .mk-date-picker-year:not([data-selected]):not([data-current])')), 'año').toBeGreaterThanOrEqual(TEXT)
     })
 
     // List: el texto (overline, principal, apoyo y final) a 4,5:1, y los iconos de inicio y final,

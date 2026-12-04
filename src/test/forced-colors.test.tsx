@@ -144,6 +144,7 @@ import {
   SideSheetHeader,
   SideSheetTitle,
   ListItemCheckbox,
+  DatePicker,
 } from '../index.ts'
 import { render, style } from './render.tsx'
 import { near, pixelsOf } from './pixels.ts'
@@ -463,6 +464,32 @@ describe('TextField', () => {
     const c = await render(field({ disabled: true }))
     expect(style(q(c, '.mk-text-field-container')).outlineColor).toBe(systemColor('GrayText'))
     expect(style(q(c, '.mk-text-field-label')).color).toBe(systemColor('GrayText'))
+  })
+})
+
+describe('DatePicker', () => {
+  test('elegido en Highlight/HighlightText, hoy con contorno CanvasText, no elegibles y deshabilitado en GrayText', async () => {
+    const c = await render(
+      <>
+        <DatePicker className="on" aria-label="Fecha" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" isDateDisabled={(d) => d === '2026-12-20'} />
+        <DatePicker className="off" aria-label="Off" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" disabled />
+      </>,
+    )
+    const day = (root: string, date: string) => q(c, `.${root} .mk-date-picker-day[data-date="${date}"]`)
+    expect(style(day('on', '2026-12-15')).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(day('on', '2026-12-15')).color).toBe(systemColor('HighlightText'))
+    expect(style(day('on', '2026-12-02')).outlineColor).toBe(systemColor('CanvasText'))
+    expect(style(day('on', '2026-12-02')).outlineWidth).toBe('1px')
+    expect(style(day('on', '2026-12-20')).color).toBe(systemColor('GrayText'))
+    expect(style(day('off', '2026-12-16')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off .mk-date-picker-menu-button')).color).toBe(systemColor('GrayText'))
+  })
+
+  test('vista de años: el elegido en Highlight y el actual con contorno CanvasText', async () => {
+    const c = await render(<DatePicker aria-label="Fecha" locale="en-US" today="2026-12-02" defaultMonth="2028-05" />)
+    await userEvent.click(q(c, '.mk-date-picker-menu-button'))
+    expect(style(q(c, '.mk-date-picker-year[data-selected]')).backgroundColor).toBe(systemColor('Highlight'))
+    expect(style(q(c, '.mk-date-picker-year[data-current]')).outlineColor).toBe(systemColor('CanvasText'))
   })
 })
 
