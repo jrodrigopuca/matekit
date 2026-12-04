@@ -20,7 +20,8 @@ Antes de decidir algo que cueste revertir, leer `docs/adr/README.md` y aplicar l
   `tests/jsdoc-language.test.ts` (Node) falla si un `/** … */` de esos archivos tiene letras del
   español o una palabra muy común del español fuera del código entre comillas invertidas. Los
   generadores (`scripts/build-icons.ts`, `build-shapes.ts`, `build-tokens.ts`) siguen la misma regla.
-- **Herramientas:** pnpm (no npm), Node 24 o superior, TypeScript 7 en modo estricto.
+- **Herramientas:** pnpm (no npm), Node 26 o superior (el paquete pide `>=26` desde la 0.4.0, por `Temporal`),
+  TypeScript 7 en modo estricto.
 - **Dependencias:** no agregar ninguna sin pedirlo. Si hace falta una, versión exacta con al
   menos dos semanas de publicada.
 
@@ -108,7 +109,12 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  TimeInput y TimeScroll (ADR-0042, ADR-0043); hidden.css: la regla del atributo
                  `hidden` en la capa `matekit.hidden` (M28, ADR-0050); carousel-keylines.ts: el port puro
                  de los keylines del carrusel de Compose (Arrangement, Keylines, Strategy, posición de
-                 ajuste y estado de cada ítem; Apache 2.0, ADR-0051), que usa la parte cliente del Carousel
+                 ajuste y estado de cada ítem; Apache 2.0, ADR-0051), que usa la parte cliente del Carousel;
+                 date.ts: la aritmética del date picker sobre `Temporal`, el primer día de la semana del
+                 idioma y los formatos de `Intl` gregorianos con 0–9 (ADR-0052); temporal.ts:
+                 `requireTemporal`, que lanza `MK_TEMPORAL_UNAVAILABLE` (nunca tocar `Temporal` al cargar
+                 un módulo)
+src/date-value.ts las funciones públicas de conversión del valor `"YYYY-MM-DD"` (ADR-0052)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja que importa la app: la fuente (src/fonts.css, generada) y styles-no-fonts.css
