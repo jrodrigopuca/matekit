@@ -481,6 +481,12 @@ h3.site-heading {
   padding: var(--md-sys-space-400) var(--md-sys-space-300);
   background: var(--md-sys-color-surface-container-low);
 }
+/* Centrado en la grilla, un envoltorio (Stack, form) toma el ancho natural de su contenido: un campo de ancho
+   fijo (TextField de 280) lo empujaba fuera del escenario a 320 px. Con el tope, el campo se achica por su
+   max-width: 100%. */
+.site-example-stage > * {
+  max-width: 100%;
+}
 .site-example-stage[data-align='start'] {
   place-items: center start;
 }
