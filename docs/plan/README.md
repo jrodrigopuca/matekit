@@ -796,8 +796,11 @@ autor decidió construirlo sobre `Temporal` (riesgo de Safari aceptado) y subir 
 **Entrega A hecha (2026-12-03, para `0.4.0`): `DatePicker`, `DatePickerDialog`, `DatePickerHeader`,
 `DatePickerHeadline`**, las funciones `parseDateValue`, `dateValueToDate`, `dateValueToPlainDate` y
 `dateValueToTimestamp`, `MK_DATE_VALUE_INVALID` y `MK_TEMPORAL_UNAVAILABLE`, el icono `today` y la página
-`#date-picker` (lo que cambió al implementar está en la actualización del ADR-0052). **Pendiente: entrega B
-(`DateInput`** con la entrada flexible y el botón de modo en el diálogo).
+`#date-picker` (lo que cambió al implementar está en la actualización del ADR-0052). **Entrega B hecha (2026-12-03, para
+`0.4.0`): `DateInput`, `DateInputLabel` y `DateInputSupporting`** (entrada flexible con cualquier separador, el año de dos
+dígitos en una ventana de 80 años antes a 19 después, validación con textos propios) y el modo de texto en el
+`DatePickerDialog` con el botón de modo que compone la app (actualización del ADR-0052). Pendiente: el rango
+(`DateRangePicker`, pantalla completa) y el docked, cada uno con su fase.
 **28b. Time picker** (`TimePickerTokens.kt`, `TimePicker.kt`; decidido con el autor el 2026-11-29; **fase 1, la entrada por teclado, hecha el 2026-11-30**: ver "Hecho" y ADR-0042; **fase 2, la rueda, hecha el 2026-11-30**: `ScrollField` y `TimeScroll`, ADR-0043, con el mismo valor y las mismas props, dentro del mismo `TimePickerDialog` con el botón de modo que compone la app; **pendiente, prioridad baja: la vuelta infinita** de la rueda, de 59 a 00, y el dial si alguien lo pide). Compose tiene
 tres modos: dial (`Picker`), texto (`Input`) y la rueda nueva (`Scroll`, `TimeScroll` sobre el componente genérico
 `ScrollField`, `4f86826719` del 2026-04-10 y `ab1c0f3800` del 2026-06-30). Orden: **texto primero, después la rueda**

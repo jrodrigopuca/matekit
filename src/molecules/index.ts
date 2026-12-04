@@ -79,6 +79,15 @@ export {
   type TimeScrollProps,
   type TimeScrollSupportingProps,
 } from './TimeScroll/TimeScroll.tsx'
+export {
+  DateInput,
+  DateInputLabel,
+  DateInputSupporting,
+  type DateInputChangeEvent,
+  type DateInputLabelProps,
+  type DateInputProps,
+  type DateInputSupportingProps,
+} from './DateInput/DateInput.tsx'
 export { Badge, type BadgeProps } from './Badge/Badge.tsx'
 export { LoadingIndicator, type LoadingIndicatorProps } from './LoadingIndicator/LoadingIndicator.tsx'
 export {

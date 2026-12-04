@@ -2066,6 +2066,233 @@
       },
       "cssVariables": []
     },
+    "DateInput": {
+      "name": "DateInput",
+      "summary": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an outlined text field with the locale's format as a hint.",
+      "description": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an\noutlined text field with the locale's format as a hint. Inline in a form, or inside a `DatePickerDialog` with a\nbutton that switches to the `DatePicker`. It submits with `name` in a `<form>` as `\"YYYY-MM-DD\"`, like\n`<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DateInput value={date} onValueChange={setDate} name=\"start\" max=\"2027-12-31\" required>\n  <DateInputLabel>Start date</DateInputLabel>\n  <DateInputSupporting>Within the next year</DateInputSupporting>\n</DateInput>\n```\n\n- **Typing is flexible:** day, month and year go in the locale's order, separated by `/`, `-`, `.` or spaces\n  (any of them), or as 8 digits in a row; a pasted ISO date (`2026-12-02`) works in any locale. A two-digit year\n  is read in a window around today (80 years back, 19 ahead: `26` is 2026, `85` is 1985), choosing the other\n  century when only that one is within `min`–`max`. On leaving the field, the text is rewritten as the full date\n  in the locale's format, so people see how it was read.\n- **Validation:** a date that does not exist, is outside `min`–`max` or is rejected by `isDateDisabled` shows an\n  error message (in `DateInputSupporting`, or below the field) and blocks the form; your own `error` wins.\n- Native props, `className`, `style` and `ref` go to the container (the `TextField`, 280 wide).",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/DateInput/DateInput.tsx",
+      "element": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The date, controlled: `\"YYYY-MM-DD\"` (the value of `<input type=\"date\">`), or `''` while the text is not a\ncomplete date. Any other text counts as `''` and warns in development (`MK_DATE_VALUE_INVALID`)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The initial date when uncontrolled, and the one `form.reset()` restores.",
+          "default": "''"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string, event: DateInputChangeEvent) => void",
+          "required": false,
+          "description": "The date changed: the new value (`\"YYYY-MM-DD\"`, or `''`) and the event (`DateInputChangeEvent`). Called while\ntyping once the text is a complete date with a four-digit year, and on leaving the field or pressing Enter\n(when a two-digit year is resolved). Not called by `form.reset()`."
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "description": "The first valid date (`\"YYYY-MM-DD\"`); an earlier one shows an error.",
+          "default": "\"1900-01-01\""
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "description": "The last valid date (`\"YYYY-MM-DD\"`); a later one shows an error.",
+          "default": "\"2100-12-31\""
+        },
+        {
+          "name": "isDateDisabled",
+          "type": "(date: string) => boolean",
+          "required": false,
+          "description": "Dates that cannot be chosen (return `true`): typing one shows an error. The same function as in `DatePicker`."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 language tag (`\"en-US\"`, `\"es-AR\"`) for the order of day, month and year and their separator. With it,\nserver HTML already has the format; without it, the browser's language once the page has hydrated (until then,\nyear-month-day)."
+        },
+        {
+          "name": "today",
+          "type": "string",
+          "required": false,
+          "description": "Today's date (`\"YYYY-MM-DD\"`): its year centers the window that reads a two-digit year (from 80 years before to\n19 after).",
+          "default": "today where the browser is"
+        },
+        {
+          "name": "error",
+          "type": "boolean",
+          "required": false,
+          "description": "Error state set by the app: error colors and `aria-invalid`; the `DateInputSupporting` text is the app's message."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disabled: not focusable, not submitted and not validated."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "A date is required to submit the form (native validation of the hidden input, `aria-required` on the field)."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the value (`\"YYYY-MM-DD\"`) is submitted under."
+        },
+        {
+          "name": "form",
+          "type": "string",
+          "required": false,
+          "description": "The `id` of the `<form>` the value belongs to, when the field is outside it."
+        },
+        {
+          "name": "onInvalid",
+          "type": "(event: FormEvent<HTMLInputElement>) => void",
+          "required": false,
+          "description": "The hidden native `<input>` failed validation (no date, or an invalid one)."
+        },
+        {
+          "name": "inputRef",
+          "type": "Ref<HTMLInputElement>",
+          "required": false,
+          "description": "Ref to the hidden native `<input>` that takes part in the form (its value is the `\"YYYY-MM-DD\"` text), for its\nvalidity API."
+        },
+        {
+          "name": "fieldRef",
+          "type": "Ref<HTMLInputElement>",
+          "required": false,
+          "description": "Ref to the text field the person types in."
+        },
+        {
+          "name": "autoComplete",
+          "type": "string",
+          "required": false,
+          "description": "`autocomplete` of the text field (`\"bday\"` for a birth date).",
+          "default": "\"off\""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "The label when there is no `DateInputLabel`.",
+          "default": "\"Date\""
+        },
+        {
+          "name": "dayPlaceholder",
+          "type": "string",
+          "required": false,
+          "description": "The letters for the day in the format hint.",
+          "default": "\"dd\""
+        },
+        {
+          "name": "monthPlaceholder",
+          "type": "string",
+          "required": false,
+          "description": "The letters for the month in the format hint.",
+          "default": "\"mm\""
+        },
+        {
+          "name": "yearPlaceholder",
+          "type": "string",
+          "required": false,
+          "description": "The letters for the year in the format hint.",
+          "default": "\"yyyy\""
+        },
+        {
+          "name": "formatInvalidDate",
+          "type": "(format: string) => string",
+          "required": false,
+          "description": "The error for text that is not a date. With the format.",
+          "default": "\"Enter a valid date (mm/dd/yyyy)\""
+        },
+        {
+          "name": "formatOutOfRange",
+          "type": "(min: string, max: string) => string",
+          "required": false,
+          "description": "The error for a date outside `min`–`max`.",
+          "default": "\"Enter a date from 01/01/1900 to 12/31/2100\""
+        },
+        {
+          "name": "formatDisabledDate",
+          "type": "(date: string) => string",
+          "required": false,
+          "description": "The error for a date `isDateDisabled` rejects.",
+          "default": "\"12/25/2026 is not available\""
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref to the container (the `TextField`)."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The optional parts: `DateInputLabel` and `DateInputSupporting`."
+        }
+      ],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": [
+          "color",
+          "onChange"
+        ]
+      },
+      "cssVariables": []
+    },
+    "DateInputLabel": {
+      "name": "DateInputLabel",
+      "summary": "The field's label (it floats above the text, as in every text field).",
+      "description": "The field's label (it floats above the text, as in every text field). Without it, the label is `\"Date\"`\n(`label` changes it).",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/DateInput/DateInput.tsx",
+      "element": "label",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The label text. In the outlined field it is repeated, hidden, to open the border's notch."
+        }
+      ],
+      "inherits": {
+        "element": "label",
+        "attributes": "LabelHTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "DateInputSupporting": {
+      "name": "DateInputSupporting",
+      "summary": "Supporting text below the field (Body Small), the field's description.",
+      "description": "Supporting text below the field (Body Small), the field's description. While the typed date is invalid, it\nshows the error message instead (unless the app sets `error`, which keeps this text as its own message).",
+      "client": true,
+      "layer": "molecule",
+      "file": "src/molecules/DateInput/DateInput.tsx",
+      "element": "div",
+      "props": [],
+      "inherits": {
+        "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
     "Badge": {
       "name": "Badge",
       "summary": "Material 3 badge: without children it is the small one, a 6 px dot; with children (a short number, \"99+\") it is the large one, 16 px tall.",

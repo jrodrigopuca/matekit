@@ -145,6 +145,7 @@ import {
   SideSheetTitle,
   ListItemCheckbox,
   DatePicker,
+  DateInput,
 } from '../index.ts'
 import { render, style } from './render.tsx'
 import { near, pixelsOf } from './pixels.ts'
@@ -490,6 +491,14 @@ describe('DatePicker', () => {
     await userEvent.click(q(c, '.mk-date-picker-menu-button'))
     expect(style(q(c, '.mk-date-picker-year[data-selected]')).backgroundColor).toBe(systemColor('Highlight'))
     expect(style(q(c, '.mk-date-picker-year[data-current]')).outlineColor).toBe(systemColor('CanvasText'))
+  })
+})
+
+describe('DateInput', () => {
+  test('deshabilitado: etiqueta y texto en GrayText', async () => {
+    const c = await render(<DateInput locale="en-US" defaultValue="2026-12-02" disabled />)
+    expect(style(q(c, '.mk-text-field-label')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.mk-date-input-input')).color).toBe(systemColor('GrayText'))
   })
 })
 

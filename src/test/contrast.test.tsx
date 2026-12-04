@@ -81,6 +81,7 @@ import {
   TimeScrollSupporting,
   TimePickerDialog,
   DatePicker,
+  DateInput,
   EditIcon,
   ExtendedFab,
   Fab,
@@ -541,6 +542,22 @@ for (const scheme of SCHEMES) {
       await userEvent.click(q(c, '.years .mk-date-picker-menu-button'))
       expect(textContrast(q(c, '.years .mk-date-picker-year[data-selected]')), 'año elegido').toBeGreaterThanOrEqual(TEXT)
       expect(textContrast(q(c, '.years .mk-date-picker-year:not([data-selected]):not([data-current])')), 'año').toBeGreaterThanOrEqual(TEXT)
+    })
+
+    // DateInput sobre la superficie del diálogo: el texto escrito, la etiqueta y el mensaje de error propio a 4,5:1
+    // (el resto del campo es el TextField delineado, medido arriba).
+    test('DateInput: texto, etiqueta y mensaje de error propio sobre Surface Container High', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <div style={{ background: 'var(--md-sys-color-surface-container-high)', padding: 24 }}>
+            <DateInput className="ok" locale="en-US" defaultValue="2026-12-02" />
+            <DateInput className="err" locale="en-US" max="2026-12-31" defaultValue="2027-01-05" />
+          </div>
+        </Themed>,
+      )
+      expect(textContrast(q(c, '.ok .mk-date-input-input')), 'texto').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.ok .mk-text-field-label')), 'etiqueta').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.err .mk-text-field-supporting')), 'error').toBeGreaterThanOrEqual(TEXT)
     })
 
     // List: el texto (overline, principal, apoyo y final) a 4,5:1, y los iconos de inicio y final,

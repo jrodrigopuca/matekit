@@ -975,9 +975,11 @@ h3.site-heading {
   }
 }
 
-/* Un valor por defecto en código no se corta a mitad de palabra (`filled`). */
+/* Un valor por defecto en código no se corta a mitad de palabra (`filled`), pero uno largo con espacios (los
+   mensajes de DateInput) parte en los espacios: con `nowrap`, la tabla desbordaba a 320 px. */
 .site-props td[data-label='Default'] code {
-  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
 /* Los ajustes con el mismo margen que el título del sheet (16: el SideSheet deja el contenido libre,

@@ -51,6 +51,7 @@
 @import './organisms/Carousel/carousel.css';
 /* Después de dialog.css: el diálogo del time picker ajusta sus medidas. */
 @import './organisms/TimePickerDialog/time-picker-dialog.css';
+@import './molecules/DateInput/date-input.css';
 @import './organisms/DatePicker/date-picker.css';
 @import './organisms/DatePickerDialog/date-picker-dialog.css';
 @import './organisms/BottomSheet/bottom-sheet.css';

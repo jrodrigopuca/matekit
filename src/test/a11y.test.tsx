@@ -182,6 +182,10 @@ import {
   ScrollField,
   TimePickerDialog,
   DatePicker,
+  DateInput,
+  DateInputLabel,
+  DateInputSupporting,
+  TodayIcon,
   DatePickerDialog,
   DatePickerHeader,
   DatePickerHeadline,
@@ -1684,6 +1688,49 @@ describe('Accesibilidad automática (axe-core): DatePicker y DatePickerDialog', 
             </DatePickerHeader>
             <DialogContent>
               <DatePicker locale="en-US" today="2026-12-02" defaultValue="2026-12-15" />
+            </DialogContent>
+            <DialogActions>
+              <Button variant="text">Cancelar</Button>
+              <Button variant="text">Aceptar</Button>
+            </DialogActions>
+          </DatePickerDialog>
+        </Themed>,
+      )
+      await expect.poll(() => (c.querySelector('dialog') as HTMLDialogElement).open).toBe(true)
+      expect(await a11yViolations(c)).toEqual([])
+    })
+  }
+})
+
+describe('Accesibilidad automática (axe-core): DateInput y el modo de texto del DatePickerDialog', () => {
+  for (const theme of THEMES) {
+    const themeName = theme === 'light' ? 'claro' : 'oscuro'
+    test(`con valor, vacío, con su etiqueta y ayuda y con el error propio, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <DateInput locale="en-US" defaultValue="2026-12-02" name="d1" required />
+          <DateInput locale="en-US">
+            <DateInputLabel>Inicio</DateInputLabel>
+            <DateInputSupporting>Dentro del año</DateInputSupporting>
+          </DateInput>
+          <DateInput locale="en-US" className="bad" max="2026-12-31" defaultValue="2027-01-05" />
+        </Themed>,
+      )
+      await userEvent.click(c.querySelector('.mk-date-input-input') as HTMLElement)
+      expect(c.querySelector('.bad .mk-text-field-supporting')?.textContent).toContain('Enter a date')
+      expect(await a11yViolations(c)).toEqual([])
+    })
+    test(`DatePickerDialog en el modo de texto, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <DatePickerDialog open>
+            <DatePickerHeader>
+              <DialogHeadline>Elegí la fecha</DialogHeadline>
+              <DatePickerHeadline value="2026-12-15" locale="en-US" />
+              <IconButton width="wide" label="Volver al calendario"><TodayIcon /></IconButton>
+            </DatePickerHeader>
+            <DialogContent>
+              <DateInput locale="en-US" defaultValue="2026-12-15" />
             </DialogContent>
             <DialogActions>
               <Button variant="text">Cancelar</Button>

@@ -119,6 +119,13 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   saca el foco del documento en Firefox: para probar que un componente no atrapa una tecla, despachar
   el evento a mano y mirar `defaultPrevented`. Para disparar `onPointerEnter`/`onPointerLeave` de
   React a mano, despachar `pointerover`/`pointerout` (React no escucha `pointerenter`).
+- `width` puesto por `:has()` según un descendiente que se quita (DatePickerDialog con DateInput, comprobado el
+  2026-12-03): con `.mk-date-picker-dialog:has(> .mk-dialog-content .mk-date-input) { width: 328px }`, WebKit dejó el
+  `<dialog>` abierto en 328 al cambiar el `DateInput` por el calendario (Chrome y Firefox volvieron a 360); el alto del
+  encabezado, puesto por una regla con el mismo `:has()`, volvió en una corrida y quedó en 128 en otra. Se resolvió sin
+  `:has()` (`width: fit-content`, el ancho del contenido, y el mismo encabezado en los dos modos).
+- El borde de un `<fieldset>` en el modo de colores forzados (TextField delineado, 2026-12-03): Chrome lo pinta
+  `CanvasText` y Firefox con otro gris del sistema (`rgb(233, 233, 237)`): no comparar ese borde contra `CanvasText`.
 
 ## Animaciones
 

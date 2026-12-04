@@ -30,7 +30,7 @@ way around.
 
 | Code | Kind | Components |
 |---|---|---|
-| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, Select, TimeInput, TimeScroll, SideSheet, BottomSheet, ModalNavigationRail, NavigationRail, RichTooltip, RangeSlider and ButtonGroup |
+| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, Select, TimeInput, TimeScroll, DateInput, SideSheet, BottomSheet, ModalNavigationRail, NavigationRail, RichTooltip, RangeSlider and ButtonGroup |
 | [`MK_RENDER_NOT_ELEMENT`](#mk_render_not_element) | error | every component with `render` |
 | [`MK_TRIGGER_NOT_ELEMENT`](#mk_trigger_not_element) | error | Tooltip, RichTooltipTrigger, MenuTrigger |
 | [`MK_TOOLTIP_NO_TEXT`](#mk_tooltip_no_text) | error | Tooltip |
@@ -50,7 +50,7 @@ way around.
 | [`MK_MENU_ITEM_OUTSIDE_GROUP`](#mk_menu_item_outside_group) | warning | MenuContent |
 | [`MK_TIME_VALUE_INVALID`](#mk_time_value_invalid) | warning | TimeInput, TimeScroll |
 | [`MK_PART_MISPLACED`](#mk_part_misplaced) | warning | DialogSupporting |
-| [`MK_DATE_VALUE_INVALID`](#mk_date_value_invalid) | warning | DatePicker |
+| [`MK_DATE_VALUE_INVALID`](#mk_date_value_invalid) | warning | DatePicker, DateInput |
 
 ## MK_PART_OUTSIDE_PARENT
 
@@ -58,7 +58,7 @@ way around.
 - **Components:** the parts that read their component state from context: `DialogHeadline` and
   `DialogSupporting` (Dialog); `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup` and `MenuSub` (Menu), `MenuSub` (outside a `MenuContent` or `MenuSubContent`), `MenuGroupLabel` (outside a `MenuGroup`), `MenuItemSupporting` (outside a `MenuItem`), and `MenuSubTrigger` and `MenuSubContent` (outside a `MenuSub`; inside a `MenuSubContent`, a nested trigger needs its own `MenuSub`); `TabList`, `Tab` and
   `TabPanel` (Tabs); `TextFieldInput`, `TextFieldLabel` and `TextFieldSupporting` (TextField);
-  `SearchBar`, `SearchView` and `SearchSuggestion` (Search), `SearchSuggestionGroupLabel` (outside a `SearchSuggestionGroup`); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select), `SelectGroupLabel` (outside a `SelectGroup`); `TimeInputLabel` and `TimeInputSupporting` (TimeInput); `TimeScrollLabel` and `TimeScrollSupporting` (TimeScroll); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`; `NavigationRailSectionLabel` (outside a `NavigationRailSection`);
+  `SearchBar`, `SearchView` and `SearchSuggestion` (Search), `SearchSuggestionGroupLabel` (outside a `SearchSuggestionGroup`); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select), `SelectGroupLabel` (outside a `SelectGroup`); `TimeInputLabel` and `TimeInputSupporting` (TimeInput); `DateInputLabel` and `DateInputSupporting` (DateInput); `TimeScrollLabel` and `TimeScrollSupporting` (TimeScroll); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`; `NavigationRailSectionLabel` (outside a `NavigationRailSection`);
   `BottomSheetTitle` and `BottomSheetHandle`; `RichTooltipTrigger`, `RichTooltipContent`,
   `RichTooltipSubhead`, `RichTooltipSupporting` and `RichTooltipActions`; `RangeSliderStart` and
   `RangeSliderEnd`; `ButtonGroupItem` and `ButtonGroupIconItem`.
@@ -624,8 +624,8 @@ queue.show({ message: 'Saved', duration: 'short' })
 ## MK_DATE_VALUE_INVALID
 
 - **Kind:** warning (development only, once per mounted date picker).
-- **Components:** `DatePicker`.
-- **Details:** `prop`, the prop (`value`, `min`, `max`, `today`, `month` or `defaultMonth`), and `value`, the text
+- **Components:** `DatePicker` and `DateInput` (they share the value and the limits).
+- **Details:** `prop`, the prop (`value`, `min`, `max`, `today`, and in `DatePicker` `month` or `defaultMonth`), and `value`, the text
   that was passed.
 - **Cause:** date props are the value of a native `<input type="date">`: `"YYYY-MM-DD"` with a four-digit year and
   two-digit month and day, and a real date (`"2026-02-30"` is not); `month` and `defaultMonth` are `"YYYY-MM"`. The

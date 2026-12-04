@@ -8,8 +8,12 @@
    calendario achica sus celdas. */
 
 @layer matekit.components {
+  /* El ancho del contenido: 360 con el calendario y 328 (280 del campo más 24 a cada lado) con el DateInput, sin
+     :has(): con `width` puesto por `:has(… .mk-date-input)`, WebKit dejaba el diálogo en 328 al volver al calendario
+     (comprobado el 2026-12-03). */
   .mk-dialog.mk-date-picker-dialog {
-    width: 360px;
+    width: fit-content;
+    min-width: 0;
     padding-block-start: var(--md-sys-space-0);
   }
 
@@ -72,6 +76,16 @@
 
   .mk-date-picker-dialog > .mk-dialog-actions {
     padding: var(--md-sys-space-50) var(--md-sys-space-150) var(--md-sys-space-100);
+  }
+
+  /* --- Modo de texto (con un DateInput adentro): el "Input date picker" del kit, 328 de ancho (lo da el contenido) y
+     el campo con 18, 24, 16, 24 alrededor (280 de ancho en 328). El encabezado queda en 120: el kit lo dibuja de 128,
+     pero cambiarlo con :has() no es confiable en WebKit (quedaba en 128 al volver al calendario en una corrida y no en
+     otra, comprobado el 2026-12-03), y un alto que cambia con el modo tampoco suma. --- */
+  .mk-date-picker-dialog > .mk-dialog-content > .mk-date-input {
+    box-sizing: border-box;
+    max-width: calc(100% - 2 * var(--md-sys-space-300));
+    margin: 18px var(--md-sys-space-300) var(--md-sys-space-200); /* lint-css-allow: el 18 de arriba del kit, fuera de la escala */
   }
 
   /* Alto contraste: el borde del encabezado es un borde (sobrevive), en el color del texto. */

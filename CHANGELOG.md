@@ -8,16 +8,15 @@ changes, always listed here).
 ## [0.4.0] - Unreleased
 
 The Carousel (plan item 29, ADR-0051): the multi-browse, uncontained, hero and center-aligned hero layouts. Full screen
-comes later. The date picker, first delivery (plan item 28a, ADR-0052): the calendar and the modal dialog; the text input
-mode comes next.
+comes later. The date picker (plan item 28a, ADR-0052): the calendar, the text input and the modal dialog with both modes.
 
 **Breaking: Node.js 26 or later.** The package's `engines` moves from `>=22.12` to `>=26` (ADR-0044): the date picker
 computes dates with `Temporal`, which Node has from version 26, so server rendering can use it too. Installing with
 `engine-strict` on Node 22 or 24 fails; nothing else in the API changes.
 
-**Browser requirement of the date picker:** `DatePicker` and `DatePickerDialog` need `Temporal` (Chrome and Edge 144,
+**Browser requirement of the date picker:** `DatePicker` and `DatePickerHeadline` need `Temporal` (Chrome and Edge 144,
 Firefox 139, Safari 27.3 or later). Without it they throw a `MatekitError` with code `MK_TEMPORAL_UNAVAILABLE` once the
-page hydrates; the rest of the library does not use `Temporal`. See the README, § Browser support.
+page hydrates; `DateInput` and the rest of the library do not use it. See the README, § Browser support.
 
 ### Added
 
@@ -68,6 +67,19 @@ page hydrates; the rest of the library does not use `Temporal`. See the README, 
   the date value, so it can stay `"YYYY-MM-DD"` in state and forms: its parts, a `Date` at local midnight, a
   `Temporal.PlainDate`, and the instant the day starts in a time zone you name. The first two need no `Temporal`.
   New type `DateParts`.
+- **`DateInput`, `DateInputLabel` and `DateInputSupporting`:** the date picker's text mode, an outlined text field
+  (280 px) labeled "Date" by default, with the locale's format (`mm/dd/yyyy`, `dd/mm/yyyy`…) as a hint. Typing is
+  flexible: day, month and year in the locale's order separated by `/`, `-`, `.` or spaces, or 8 digits in a row; a
+  pasted or autofilled ISO date works in any locale; a two-digit year is read from 80 years before to 19 after the
+  current year (`26` is 2026, `85` is 1985), or in the other century when only that one fits `min`–`max`. Leaving the
+  field (or Enter) rewrites the full date. Separators are never inserted while typing, so the caret, input methods and
+  autofill behave as in any field. The value is `"YYYY-MM-DD"`, shared with `DatePicker` (same `min`, `max`,
+  `isDateDisabled`, `today` and `locale`); a date that does not exist, is out of range or is unavailable shows its
+  message (`formatInvalidDate`, `formatOutOfRange`, `formatDisabledDate`) and blocks the form, and the app's `error`
+  wins. `name`, `required` and `form.reset()` work through a hidden input. With `locale`, server HTML already has the
+  format. Inside a `DatePickerDialog` it takes the kit's text-mode layout (328 px wide, the field with 24 px at the sides); the app composes
+  the mode switch (`edit` / `today`). `DateInput` does not need `Temporal`. New types `DateInputProps`,
+  `DateInputChangeEvent`, `DateInputLabelProps` and `DateInputSupportingProps`; new default strings `dateInput`.
 - **`TodayIcon`** (`today`), the icon of the date picker's switch back to the calendar.
 - **`MK_DATE_VALUE_INVALID`** (development warning): a date prop of `DatePicker` that is not `"YYYY-MM-DD"` (or
   `"YYYY-MM"` for the month). **`MK_TEMPORAL_UNAVAILABLE`** (error): the date picker in an engine without `Temporal`.

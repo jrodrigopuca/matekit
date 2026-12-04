@@ -422,3 +422,50 @@ implementar respecto de la decisión de arriba:
   cerrar, 320 px), 9 de Node (`tests/date.test.ts`), y las galerías de axe, contraste y alto contraste. En el diálogo,
   las pruebas abren con el clic del DOM y el foco en el disparador: en Firefox, el clic de Playwright sobre ese
   disparador no llegó a la página (sin `pointerdown`; el mismo árbol en otro archivo sí abría, causa sin encontrar).
+
+## Actualización (2026-12-03): entrega B, la entrada de texto
+
+Hecho para la `0.4.0`: `DateInput`, `DateInputLabel` y `DateInputSupporting`, los textos `dateInput`, el modo de texto
+dentro de `DatePickerDialog` y los ejemplos de la página "Date picker". Lo que quedó decidido al implementar:
+
+- **Un `TextField` delineado de matekit, compuesto** (contenedor, etiqueta con el corte del borde, input y ayuda): las
+  partes son `TextFieldLabel` y `TextFieldSupporting` con lo propio de la fecha. Sin `DateInputLabel`, la etiqueta es
+  "Date" (`label`); el formato del idioma es el `placeholder` (se ve con el foco, como en todo campo de Material 3) y
+  la descripción del campo (un texto oculto por `aria-describedby`).
+- **No se insertan separadores mientras se escribe** (decisión de la entrega, la pregunta del coordinador): lo escrito
+  queda como se escribió, así el cursor no salta, un IME no pelea con el texto y el autocompletado y los teclados de
+  Android (que mandan palabras enteras) se comportan como en cualquier campo. Al salir del campo o con Enter, el
+  texto se reescribe completo en el formato del idioma ("2.12.26" → "02/12/2026" en `es-AR`). `inputmode="numeric"`:
+  sin separador en el teclado numérico, valen los 8 dígitos seguidos.
+- **Lectura** (`src/internal/date-input.ts`, pura y probada en Node): separadores `/`, `-`, `.` o espacios en
+  cualquier idioma; 8 dígitos seguidos (o 6 con el año de dos) en el orden del idioma; un primer tramo de cuatro dígitos
+  es ISO (pegar o autocompletar `2026-12-02` anda en cualquier idioma); letras u otros signos, inválido.
+- **Ventana del año de dos dígitos: deslizante, de 80 años antes a 19 después del año de hoy** (la regla de ICU y de
+  `SimpleDateFormat`): con 2026, `26` → 2026, `45` → 2045, `46` → 1946, `85` → 1985. Si esa fecha cae fuera de
+  `min`–`max` y la del otro siglo no, gana la del otro (una fecha de nacimiento con `max` hoy: `30` → 1930). El año de
+  referencia es el de `today` o el del navegador. El año de dos dígitos se resuelve **solo al salir o con Enter**: si
+  no, escribir "2026" haría pasar el valor por 2020.
+- **El valor cambia mientras se escribe** en cuanto el texto es una fecha completa con el año de cuatro dígitos (como
+  `<input type="date">`); `onValueChange` recibe el `change`, el `blur` o el `keydown` de Enter.
+- **Validación propia**, derivada de lo escrito: una fecha que no existe (`formatInvalidDate`, con el formato), fuera de
+  `min`–`max` (`formatOutOfRange`, con los dos límites escritos en el formato) o no elegible (`formatDisabledDate`).
+  Un texto incompleto no es error mientras se escribe, sí al salir. El mensaje va en `DateInputSupporting` (en lugar de
+  su texto) o, sin ella, debajo del campo; el input oculto lleva `setCustomValidity` y frena el formulario. Una fecha
+  fuera de rango o no elegible igual es el valor, como en el nativo. El `error` de la app gana: con él, la ayuda es la
+  de la app.
+- **Sin Temporal:** la lectura es pura y el año de referencia sale de `Date`; `DateInput` anda donde no hay `Temporal`.
+- **HTML del servidor:** con `locale`, el formato y el texto del valor ya salen del servidor; sin él, año-mes-día hasta
+  hidratar (el texto cambia al del navegador sin error de hidratación).
+- **RTL:** sin `dir="ltr"` en el campo (cambio respecto de la decisión 8): los dígitos con `/` ya se leen de izquierda a
+  derecha por el algoritmo bidireccional, y el texto queda alineado como el resto del campo.
+- **En el diálogo** (el `Input date picker` del kit): el diálogo mide lo que su contenido, 360 con el calendario y 328
+  (el campo de 280 con 24 a los lados) con el `DateInput`, y el campo lleva 18, 24, 16, 24 alrededor. **El encabezado
+  queda en 120 en los dos modos** (el kit lo dibuja de 128 en el de texto): sin `:has()`, porque WebKit no volvía a
+  evaluarlo de forma confiable al cambiar de modo (el ancho quedaba en 328, y el alto en 128 en algunas corridas; ver
+  `docs/motores.md`).
+  El botón de modo lo compone la app (`edit` para escribir, `today` ancho para volver), y `DatePickerHeadline` toma
+  `placeholder="Enter date"` en el modo de texto.
+- Pruebas: 21 de componente (estructura, escritura flexible, año de dos dígitos al salir y con Enter, siglo por
+  `max`, pegar, validación y sus textos, error de la app, formulario, controlado, servidor, RTL y los dos modos en el
+  diálogo), 7 de Node (`tests/date-input.test.ts`) y las galerías de axe, contraste y alto contraste.
+

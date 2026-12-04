@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DatePicker, type DayOfWeek } from '@matekit/react'
+import { DateInput, DateInputSupporting, DatePicker, type DayOfWeek } from '@matekit/react'
 import { ComponentPage, type ComponentDoc } from '../site/ComponentPage.tsx'
 import { exampleFiles } from '../site/Example.tsx'
 import { BoolKnob, EnumKnob, Knobs, TryItStage } from '../site/Knobs.tsx'
@@ -73,22 +73,34 @@ function TestBench() {
         <DatePicker aria-label="Chosen, today and unavailable days" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" isDateDisabled={weekend} min="2026-12-04" />
         <DatePicker aria-label="Disabled" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" disabled />
       </div>
+      <h3>Text input states</h3>
+      <div id="pg-date-input-matrix" className="pg-grid" style={{ gridTemplateColumns: 'repeat(2, max-content)', alignItems: 'start' }}>
+        <DateInput locale="en-US" />
+        <DateInput locale="en-US" defaultValue="2026-12-15" />
+        <DateInput locale="en-US" max="2026-12-31" defaultValue="2027-01-05" />
+        <DateInput locale="en-US" defaultValue="2026-12-15" error>
+          <DateInputSupporting>Error set by the app</DateInputSupporting>
+        </DateInput>
+        <DateInput locale="en-US" defaultValue="2026-12-15" disabled />
+      </div>
       <h3>Right to left</h3>
       <div dir="rtl" className="pg-stage" style={{ placeItems: 'center start', padding: 24 }}>
         <DatePicker aria-label="التاريخ" locale="ar-EG" today="2026-12-02" defaultValue="2026-12-15" />
+        <DateInput locale="ar-EG" label="التاريخ" defaultValue="2026-12-15" />
       </div>
     </>
   )
 }
 
 export const datePickerDoc: ComponentDoc = {
-  components: ['DatePicker', 'DatePickerDialog', 'DatePickerHeader', 'DatePickerHeadline'],
+  components: ['DatePicker', 'DateInput', 'DateInputLabel', 'DateInputSupporting', 'DatePickerDialog', 'DatePickerHeader', 'DatePickerHeadline'],
   summary: (
     <p>
       Lets people pick a date from a month calendar: <code>DatePicker</code> is the calendar (a grid of days, the previous
       and next month buttons and a year view), inline in a page or a form, or in a <code>DatePickerDialog</code> with
-      Cancel and OK. The value is <code>"YYYY-MM-DD"</code>, the same text as <code>&lt;input type="date"&gt;</code>. The
-      text input mode (<code>DateInput</code>) comes next.
+      Cancel and OK. <code>DateInput</code> is the text mode: an outlined text field that reads the date typed in the
+      locale's order, with any separator and two-digit years. Both share the value, <code>"YYYY-MM-DD"</code>, the same
+      text as <code>&lt;input type="date"&gt;</code>, and the dialog can offer both with a button that switches them.
     </p>
   ),
   specUrl: 'https://m3.material.io/components/date-pickers/overview',
@@ -101,7 +113,7 @@ export const datePickerDoc: ComponentDoc = {
       'Confirming a date in a dialog, with Cancel and OK.',
     ],
     instead: [
-      <>A <a href="#text-field">TextField</a> with <code>type="date"</code> for a date people know by heart and far from today (a birthday), until <code>DateInput</code> arrives.</>,
+      <><code>DateInput</code> (below) for a date people know by heart and far from today, such as a birth date: typing beats paging through decades.</>,
       <><a href="#select">Select</a> or <a href="#chips">chips</a> for a few fixed dates.</>,
     ],
   },
@@ -110,7 +122,7 @@ export const datePickerDoc: ComponentDoc = {
       name: 'DatePickerDialog',
       children: [
         { name: 'DatePickerHeader', children: [{ name: 'DialogHeadline', note: 'names the dialog' }, { name: 'DatePickerHeadline', note: 'the chosen date' }] },
-        { name: 'DialogContent', children: [{ name: 'DatePicker', required: true }] },
+        { name: 'DialogContent', children: [{ name: 'DatePicker', note: 'or DateInput, with DateInputLabel and DateInputSupporting' }] },
         { name: 'DialogActions', note: 'Clear, Cancel, OK' },
       ],
     },
@@ -118,11 +130,17 @@ export const datePickerDoc: ComponentDoc = {
       <p>
         <code>DatePicker</code> draws its own month and year button, month buttons, grid and year view: it has no parts.
         <code> DatePickerDialog</code> takes the <a href="#dialog">Dialog</a> parts plus <code>DatePickerHeader</code>,
-        which places the title, the date and an optional icon button (the switch to text input, once it exists).
+        which places the title, the date and an optional icon button (the switch between the calendar and the text
+        mode). <code>DateInput</code> is a <a href="#text-field">TextField</a>: <code>DateInputLabel</code> (defaults to
+        "Date") and <code>DateInputSupporting</code> are its label and supporting text.
       </p>
     ),
   },
   examples: [
+    { id: 'date-input', title: 'Text input', description: <p><code>DateInput</code> on its own: the day, month and year in the locale's order; the format shows as a hint once the field has focus.</p>, file: ex.DateInputInline!, stage: 'start' },
+    { id: 'flexible-typing', title: 'Flexible typing', description: <p>Any of <code>/</code>, <code>-</code>, <code>.</code> or a space separates the fields; 8 digits in a row work too, and so does a pasted ISO date. A two-digit year is read from 80 years back to 19 ahead (with 2026: <code>26</code> is 2026, <code>45</code> is 2045, <code>46</code> is 1946), or in the other century when only that one fits <code>min</code>–<code>max</code>. Leaving the field rewrites the full date.</p>, file: ex.FlexibleTyping!, stage: 'start' },
+    { id: 'dialog-with-modes', title: 'Dialog with both modes', description: <p>One draft for both modes and an icon button in the header that switches them (<code>edit</code> to type, <code>today</code> to go back, wide in the text mode), as in the kit. The app composes it: there is no mode prop.</p>, file: ex.DialogWithModes! },
+    { id: 'date-input-in-a-form', title: 'Text input in a form', description: <p>A birth date with <code>max</code> today: a missing, invalid or future date shows its message and stops the form.</p>, file: ex.DateInputInAForm!, stage: 'start' },
     { id: 'in-a-dialog', title: 'In a dialog', description: <p>The modal date picker of Material 3: the dialog edits a draft, OK commits it, Clear empties it.</p>, file: ex.InADialog! },
     { id: 'min-max-and-disabled', title: 'Limits and unavailable days', description: <p><code>min</code> and <code>max</code> bound the calendar and the year view; <code>isDateDisabled</code> marks days that cannot be chosen.</p>, file: ex.MinMaxAndDisabled!, stage: 'start' },
     { id: 'first-day-and-locale', title: 'First day of the week and locale', description: <p>Month and day names come from <code>Intl</code> (Gregorian calendar, digits 0–9); the first day of the week from the locale or <code>firstDayOfWeek</code>.</p>, file: ex.FirstDayAndLocale!, stage: 'start' },
@@ -130,7 +148,7 @@ export const datePickerDoc: ComponentDoc = {
     { id: 'converting-the-value', title: 'Converting the value', description: <p><code>parseDateValue</code>, <code>dateValueToPlainDate</code>, <code>dateValueToTimestamp</code> (with the time zone) and <code>dateValueToDate</code> convert the value at the edges of the app.</p>, file: ex.ConvertingTheValue!, stage: 'start' },
   ],
   tryIt: TryIt,
-  strings: ['datePicker', 'datePickerHeadline'],
+  strings: ['datePicker', 'dateInput', 'datePickerHeadline'],
   accessibility: {
     keyboard: {
       columns: ['Day grid', 'Year view'],
@@ -150,6 +168,7 @@ export const datePickerDoc: ComponentDoc = {
       { title: 'Names', body: 'Each day is a button named by its full date ("Wednesday, December 2, 2026"); today has aria-current="date"; days that cannot be chosen have aria-disabled and stay reachable with the arrows. The weekday header is hidden from screen readers: each day already says it.' },
       { title: 'Announcements', body: 'A month changed with the month buttons or the year view is announced in a polite live region; with focus in the grid, the day names already say the month.' },
       { title: 'Forms', body: 'A hidden native <input> carries name, required and reset: FormData gets "YYYY-MM-DD".' },
+      { title: 'Text input (DateInput)', body: 'An outlined text field named by its label ("Date" by default), described by the format ("mm/dd/yyyy") and by DateInputSupporting. An invalid, out-of-range or unavailable date sets aria-invalid and its message in the supporting text, and blocks the form. Separators are not inserted while typing, so the caret, input methods and autofill behave as in any text field; leaving the field (or Enter) rewrites the full date.' },
       { title: 'Server rendering', body: 'The server sends the frame of the calendar (same height, no names or days); the locale texts and today are written once the page hydrates, so they never mismatch.' },
       { title: 'Temporal', body: 'Dates are computed with Temporal (Chrome and Edge 144, Firefox 139, Safari 27.3 or later). Without it, the calendar throws MK_TEMPORAL_UNAVAILABLE once it hydrates.' },
     ],
@@ -160,6 +179,7 @@ export const datePickerDoc: ComponentDoc = {
     { text: 'The calendar is the APG date grid with one Tab stop; disabled days stay focusable; months changed by buttons are announced.', adrs: [52] },
     { text: 'Locale texts are written after hydration (Gregorian calendar, digits 0–9); the server sends the frame.', adrs: [52, 42] },
     { text: 'DatePickerDialog is a Dialog with the kit measures, the Dialog parts and DatePickerHeader.', adrs: [52, 25] },
+    { text: 'DateInput is one outlined TextField with flexible typing (any separator, two-digit years in a sliding window), its own validation messages and the same value and limits as DatePicker.', adrs: [52] },
   ],
   testBench: TestBench,
 }
