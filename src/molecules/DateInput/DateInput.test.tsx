@@ -255,8 +255,10 @@ describe('formulario', () => {
     }
     const c = await render(<Controlled />)
     expect(field(c).value).toBe('02/12/2026')
-    await userEvent.click(q(c, '#set'))
-    expect(field(c).value).toBe('10/03/2027')
+    // El click() del DOM y no userEvent: en el Firefox de Linux del CI, el clic de Playwright sobre este botón no
+    // llegaba a la página (docs/motores.md, "Clic de Playwright que no llega"); acá se prueba el valor, no el puntero.
+    q<HTMLButtonElement>(c, '#set').click()
+    await expect.poll(() => field(c).value).toBe('10/03/2027')
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     try {
       await render(<Field value="12/02/2026" />)

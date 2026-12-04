@@ -414,3 +414,5 @@ Node 26.11 (ICU 78.3) para comparar con el servidor:
   `userEvent.click` sobre el botón que abre el diálogo no produjo ningún `pointerdown` en la página (el elemento en ese
   punto era el botón, `elementsFromPoint` lo confirmó), y el mismo árbol en un archivo aparte sí abría. Causa sin
   encontrar; las pruebas del diálogo enfocan el disparador y usan el `click()` del DOM.
+  Volvió a pasar el 2026-12-04 en el Firefox de Linux del CI (DateInput, "controlado"): el clic sobre un `<button>` común
+  junto al campo no cambió el estado, dos veces seguidas, y en el Firefox de macOS pasaba siempre; mismo arreglo.
