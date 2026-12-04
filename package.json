@@ -75,7 +75,7 @@
   "publishConfig": {
     "access": "public",
     "engines": {
-      "node": ">=22.12"
+      "node": ">=26"
     }
   },
   "packageManager": "pnpm@10.33.0",
@@ -98,7 +98,7 @@
     "test:browser": "vitest run"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "devDependencies": {
     "@material/material-color-utilities": "0.4.0",

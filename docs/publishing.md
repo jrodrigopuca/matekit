@@ -7,9 +7,10 @@ paquete está decidida en el [ADR-0044](adr/0044-paquete-publicado-tsc-por-archi
 ## Por qué pnpm y no npm
 
 - `publishConfig.engines` reemplaza el `engines` de la raíz al empaquetar: el paquete publicado pide Node
-  `>=22.12` a quien lo instala, mientras el repositorio sigue exigiendo `>=24` para desarrollar. pnpm hace ese
-  reemplazo (también con `exports`, `types` y otros campos de `publishConfig`); `npm publish` no, y publicaría
-  `>=24`. La prueba de humo lo comprueba en el `package.json` que sale en el tarball.
+  `>=26` a quien lo instala (desde la `0.4.0`, por `Temporal`; antes `>=22.12`, actualización del ADR-0044). Hoy
+  coincide con el `engines` del repositorio, pero el campo sigue separado para poder distinguirlos. pnpm hace ese
+  reemplazo (también con `exports`, `types` y otros campos de `publishConfig`); `npm publish` no. La prueba de
+  humo lo comprueba en el `package.json` que sale en el tarball.
 - `publishConfig.access: "public"` alcanza para el paquete con ámbito: no hace falta `--access public`.
 - `prepublishOnly` corre con `pnpm publish` y con `pnpm publish --dry-run`; con `--dry-run`, pnpm le pasa
   `npm_config_dry_run=true` a los scripts, y la prueba de humo lo saca para que su `pnpm pack` escriba el tarball.

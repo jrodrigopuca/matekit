@@ -95,3 +95,15 @@
   destino explícitos y probar con la suite); hace falta una subruta para un caso que el índice no resuelve;
   `@matekit/theme` u otro paquete se suman y la publicación pasa a varios paquetes (monorepo y herramientas de
   versionado, ADR-0001).
+
+## Actualización (2026-12-03, `0.4.0`): piso de Node 26
+
+- Decisión del autor (etapa beta, riesgo aceptado): el `engines` publicado pasa de `>=22.12` a **`>=26`**, y el del
+  repositorio de `>=24` a `>=26`; el CI y el sitio corren con Node 26. Motivo: el date picker se construye sobre
+  `Temporal` (ADR-0052), que Node trae desde la 26.0 (Node 22 y 24 no lo tienen); con el piso en 26, el servidor
+  también puede usarlo. Es un cambio que rompe para quien instala en Node 22 o 24 (`engine-strict`), anotado en
+  el CHANGELOG de la `0.4.0`.
+- Tradeoff: se pierde Node 22 y 24 (24 todavía con soporte) a cambio de una sola aritmética de fechas, sin código
+  propio que mantener ni dos caminos (con y sin Temporal) en el servidor.
+- Revisit if: una app que use matekit no puede pasar a Node 26 y lo pide (volver a `>=22.12` exige que ningún
+  módulo toque `Temporal` en el servidor, que el DatePicker ya cumple con su marco vacío antes de hidratar).
