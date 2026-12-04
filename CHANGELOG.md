@@ -5,7 +5,7 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-12-04
 
 The Carousel (plan item 29, ADR-0051): the multi-browse, uncontained, hero and center-aligned hero layouts. Full screen
 comes later. The date picker (plan item 28a, ADR-0052): the calendar, the text input and the modal dialog with both modes.
@@ -399,7 +399,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
-[0.4.0]: https://github.com/jrodrigopuca/matekit/compare/v0.3.0...HEAD
+[0.4.0]: https://github.com/jrodrigopuca/matekit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/jrodrigopuca/matekit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jrodrigopuca/matekit/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/jrodrigopuca/matekit/compare/v0.1.0...v0.1.1
