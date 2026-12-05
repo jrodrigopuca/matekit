@@ -17,7 +17,8 @@
 //    ESM), resolver cada hoja y fuente por `exports`, y renderizar en el servidor un componente
 //    universal y uno cliente con react-dom/server.
 // 6. Tipos: un consumidor TSX compila contra los .d.ts instalados con el tsc del repositorio, con
-//    resolución `bundler` y `nodenext` y sin skipLibCheck; un uso equivocado tiene que fallar.
+//    resolución `bundler` y `nodenext` y sin skipLibCheck; un uso equivocado tiene que fallar. Y una app con `lib`
+//    hasta es2023 (Next.js) usa `Temporal` sin "esnext.temporal": los tipos llegan con el paquete (0.4.1).
 // 7. Vite: una app mínima importa styles.css y un componente; el CSS sale con el orden de las capas
 //    primero, sus url() apuntan a los woff2 emitidos y `process.env.NODE_ENV` quedó reemplazado.
 
@@ -349,6 +350,53 @@ export const wrong = <Button variant="nope">x</Button>
       const err = e as { stdout?: string; stderr?: string }
       check(false, `tsc (${name}) falló contra los tipos instalados:\n${err.stdout ?? ''}${err.stderr ?? ''}`)
     }
+  }
+
+  // Los tipos de Temporal llegan con el paquete (0.4.1): una app con `lib` hasta es2023 y skipLibCheck, como la de
+  // Next.js, usa Temporal y dateValueToPlainDate sin sumar "esnext.temporal" a su tsconfig.
+  step('tipos: Temporal sin "esnext.temporal" en la app')
+  check(
+    readFileSync(join(installed, 'dist/date-value.d.ts'), 'utf8').startsWith('/// <reference lib="esnext.temporal" preserve="true" />'),
+    'dist/date-value.d.ts no empieza con la referencia a esnext.temporal (¿falta preserve="true"?)',
+  )
+  writeFileSync(
+    join(fixture, 'consumer-temporal.ts'),
+    `import { dateValueToPlainDate } from '@matekit/react'
+
+export const today: string = Temporal.Now.plainDateISO().toString()
+export const next: string | undefined = dateValueToPlainDate('2026-12-05')?.add({ days: 1 }).toString()
+// Si Temporal.PlainDate llegara sin resolver (any), esto no fallaría.
+// @ts-expect-error: un PlainDate no es un número
+export const wrongDate: number | undefined = dateValueToPlainDate('2026-12-05') ?? undefined
+`,
+  )
+  const temporalConfig = join(fixture, 'tsconfig.temporal.json')
+  writeFileSync(
+    temporalConfig,
+    JSON.stringify(
+      {
+        compilerOptions: {
+          strict: true,
+          noEmit: true,
+          skipLibCheck: true,
+          lib: ['dom', 'dom.iterable', 'es2023'],
+          target: 'es2022',
+          module: 'esnext',
+          moduleResolution: 'bundler',
+          types: [],
+        },
+        files: ['consumer-temporal.ts'],
+      },
+      null,
+      2,
+    ),
+  )
+  try {
+    run(tsc, ['-p', temporalConfig], fixture)
+    console.log('  lib es2023: sin errores')
+  } catch (e) {
+    const err = e as { stdout?: string; stderr?: string }
+    check(false, `tsc (lib es2023) no encontró Temporal en los tipos instalados:\n${err.stdout ?? ''}${err.stderr ?? ''}`)
   }
 
   // --- 7. Vite -----------------------------------------------------------------------------------

@@ -116,6 +116,9 @@ Edge 144, Firefox 139 and Safari 27.3 or later. In a browser without it, it thro
 `MK_TEMPORAL_UNAVAILABLE` (update the browser, or load a Temporal polyfill that defines `globalThis.Temporal`);
 the text input (`DateInput`) and the rest of the library do not use it.
 
+TypeScript gets the types of `Temporal` from the package: importing `@matekit/react` adds them to your project, so
+`Temporal` and the return type of `dateValueToPlainDate` work without adding `esnext.temporal` to your `tsconfig.json`.
+
 ## License
 
 [Apache-2.0](LICENSE). The package includes third-party content: the Roboto Flex font (SIL Open Font

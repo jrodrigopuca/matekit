@@ -1,3 +1,8 @@
+/// <reference lib="esnext.temporal" preserve="true" />
+// La referencia de arriba lleva los tipos de `Temporal` a la app que importa el paquete (este módulo sale por el
+// índice): sin ella, una app con `lib` hasta es2023 (Next.js) da "Cannot find name 'Temporal'" y, con
+// skipLibCheck, el `Temporal.PlainDate` de dateValueToPlainDate queda sin resolver (hallazgo 40 de mk-mail, 0.4.1).
+// `preserve="true"` hace que tsc la copie al .d.ts (desde TypeScript 5.5 las borra); pnpm check-package lo prueba.
 // Funciones públicas y universales del valor de fecha (ADR-0052, decisiones del autor del 2026-12-02): el
 // valor de DatePicker (y del DateInput futuro) es el texto de `<input type="date">`, "YYYY-MM-DD", sin zona
 // horaria. Sin React ni `window`, y sin `Temporal` al cargar: el paquete se importa en Node 22 y 24, que no lo

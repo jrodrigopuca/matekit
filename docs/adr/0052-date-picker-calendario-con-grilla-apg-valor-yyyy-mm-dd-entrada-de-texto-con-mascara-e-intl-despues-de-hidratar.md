@@ -469,3 +469,25 @@ dentro de `DatePickerDialog` y los ejemplos de la página "Date picker". Lo que 
   `max`, pegar, validación y sus textos, error de la app, formulario, controlado, servidor, RTL y los dos modos en el
   diálogo), 7 de Node (`tests/date-input.test.ts`) y las galerías de axe, contraste y alto contraste.
 
+## Actualización (2026-12-05): los tipos de `Temporal` llegan con el paquete (`0.4.1`)
+
+Hallazgo 40 de mk-mail (M45): una app de Next.js tiene `lib: ["dom", "dom.iterable", "es2023"]`, sin los tipos de
+`Temporal`. Usar `Temporal` en la app, como el ejemplo "DateInputInAForm", daba `Cannot find name 'Temporal'`, y con
+`skipLibCheck` (el valor de Next.js) el `Temporal.PlainDate` que devuelve `dateValueToPlainDate` quedaba sin resolver,
+sin ningún error.
+
+- **Decisión:** `src/date-value.ts` empieza con `/// <reference lib="esnext.temporal" preserve="true" />`. El módulo sale
+  por el índice, así que toda app que importa `@matekit/react` recibe los tipos de `Temporal` sin tocar su
+  `tsconfig.json` (como los globales de `@types/node`). `preserve="true"` es necesario: desde TypeScript 5.5, tsc borra
+  las referencias al emitir el `.d.ts` (comprobado con TypeScript 7.0.2).
+- **Costo:** los tipos de `Temporal` quedan en toda la app que usa matekit, use o no el date picker. Se acepta: la
+  librería ya depende de `Temporal` en el navegador, y un motor sin él es el mismo caso que una API del DOM que el
+  navegador todavía no tiene. Un TypeScript que no conozca `esnext.temporal` no puede leer los tipos (sin comprobar:
+  solo está instalada la 7.0.2).
+- **Prueba:** `pnpm check-package` comprueba que `dist/date-value.d.ts` empieza con la referencia y compila contra el
+  paquete instalado una app con `lib` hasta es2023 y `skipLibCheck` que usa `Temporal.Now` y `dateValueToPlainDate`,
+  con un `@ts-expect-error` que falla si el tipo llega como `any`. Sin la referencia, las dos fallan.
+
+**Revisar si:** TypeScript pasa los tipos de `Temporal` a una librería `es20xx` que incluyan los valores por defecto de
+Next.js y Vite, o si una app reporta un choque con otros tipos de `Temporal` (un polyfill con los suyos).
+

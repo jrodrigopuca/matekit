@@ -964,6 +964,18 @@ Groups, mk-mail completó todas sus secciones:
   cambiar `pane`, con el atrás del navegador (mk-mail usa `/groups/<id>/about/`).
 - **M43. Nombre de un `Button` toggle cuyo texto cambia** (Join → Joined; hecho el 2026-12-02 para `0.3.0`, ver "Hecho"): documentar cómo nombrarlo sin romper WCAG 2.5.3
   (mk-mail suma el nombre del grupo con `VisuallyHidden`).
+- **M44. `DateInput` con un ícono al final** (hallado por mk-mail el 2026-12-05 en "New event" de Groups, hallazgo 39;
+  pendiente, sin versión asignada): el patrón de Compose para una fecha en un formulario es un `OutlinedTextField` con
+  el ícono de calendario al final que abre el `DatePickerDialog`. El `TextField` tiene `TextFieldTrailing`, pero
+  `DateInput` solo acepta `DateInputLabel` y `DateInputSupporting`, así que mk-mail pone el `IconButton` al lado del
+  campo (`components/groups/EventDialog.tsx`, `.event-date` en `app/app.css`). Pedido: una parte `DateInputTrailing`
+  (o un `IconButton` como hijo) ubicada como el ícono final del `TextField`, con su foco y el estado de error del
+  campo. Libera: la fila `.event-date` de mk-mail.
+- **M45. Los tipos de `Temporal` llegan con el paquete** (hallado por mk-mail el 2026-12-05, hallazgo 40; hecho el
+  2026-12-05 para `0.4.1`, actualización del ADR-0052): una app con `lib` hasta es2023 (la de Next.js) daba
+  `Cannot find name 'Temporal'`, y con `skipLibCheck` el `Temporal.PlainDate` de `dateValueToPlainDate` quedaba sin
+  resolver. `src/date-value.ts` lleva `/// <reference lib="esnext.temporal" preserve="true" />`, y `pnpm check-package`
+  compila una app con `lib` es2023 que usa `Temporal`. Libera: `"esnext.temporal"` en el `tsconfig.json` de mk-mail.
 
 **Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
 
