@@ -5,6 +5,15 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.4.1] - 2026-12-05
+
+### Fixed
+
+- **The types of `Temporal` come with the package.** An app whose `tsconfig.json` has a `lib` up to `es2023` (the
+  default in Next.js) failed with `Cannot find name 'Temporal'` when using it, and with `skipLibCheck` the
+  `Temporal.PlainDate` returned by `dateValueToPlainDate` was left unresolved without an error. The package's types now
+  reference the `esnext.temporal` library, so importing `@matekit/react` is enough. Found by mk-mail.
+
 ## [0.4.0] - 2026-12-04
 
 The Carousel (plan item 29, ADR-0051): the multi-browse, uncontained, hero and center-aligned hero layouts. Full screen
@@ -399,6 +408,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.4.1]: https://github.com/jrodrigopuca/matekit/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/jrodrigopuca/matekit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/jrodrigopuca/matekit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jrodrigopuca/matekit/compare/v0.1.1...v0.2.0
