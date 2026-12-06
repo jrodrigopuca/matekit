@@ -1054,7 +1054,7 @@ Groups, mk-mail completó todas sus secciones:
     "A form in a side sheet" en Sheets, con los JSDoc de `SideSheetContent`, `DateInput` `inputRef` y
     `ListItemCheckbox`. `WINDOW_WIDTH.expanded` ya lo nombra el JSDoc de `PaneScaffold`.
 
-- **M48. El hero del `Carousel` con pocos ítems** (hallazgo 42 de mk-mail, 2026-12-06; prioridad baja): con 3 ítems a
+- **M48. El hero del `Carousel` con pocos ítems** (documentación hecha el 2026-12-06, en `Unreleased`: página del Carousel, sección Hero, y JSDoc de `CarouselLayout`; medido, 3 ítems a 1300 usan 929; el modo que reparta el ancho sigue sin decidir) (hallazgo 42 de mk-mail, 2026-12-06; prioridad baja): con 3 ítems a
   1440, el hero deja vacío lo que sobra, como Compose (`heroKeylineList`), y para llenar la fila la app tendría que medir
   y pasar `itemSize` en px (no acepta un valor relativo). mk-mail destacó un cuarto artículo. **Por ahora, documentación:**
   qué pasa con pocos ítems en una ventana ancha. Un modo que reparta el ancho cuando todo entra se aparta de Compose y se

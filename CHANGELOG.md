@@ -17,6 +17,8 @@ changes, always listed here).
 
 - **List, "Acting on the selection":** with the focus on an action that has a `Tooltip`, the first Escape closes the
   tooltip (WCAG 1.4.13) and the second one clears the selection.
+- **Carousel, hero with few items:** in a wide row the items keep their size and the rest of the row stays empty, as
+  in Compose; to fill it, show more items or pass a larger `itemSize`.
 - **Chips, "Attachments as rows":** inside `CardContent` or the content of a `ListItemDetails`, the rows add their own
   16 px; pull the list out by that amount on the sides that double.
 

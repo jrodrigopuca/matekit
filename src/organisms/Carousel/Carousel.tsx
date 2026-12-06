@@ -38,7 +38,8 @@ import { carouselStrings } from './strings.ts'
  * - `uncontained`: items of one width that run past the end edge, without resizing or snapping
  *   (the kit's uncontained layout).
  * - `hero`: a large item at the start and a small one after it, for featured content (Compose's
- *   `HorizontalCenteredHeroCarousel` aligned to the start); snaps one item at a time.
+ *   `HorizontalCenteredHeroCarousel` aligned to the start); snaps one item at a time. In a wide row
+ *   with few items, the items keep their size and the rest of the row stays empty, as in Compose.
  * - `center-aligned-hero`: a large item in the middle with a small one on each side; the first and
  *   last items become large at the start and the end of the row. With fewer than 3 items it is
  *   aligned to the start, like `hero`.

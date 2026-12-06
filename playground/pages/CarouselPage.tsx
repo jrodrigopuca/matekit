@@ -179,7 +179,17 @@ export const carouselDoc: ComponentDoc = {
     {
       id: 'hero',
       title: 'Hero',
-      description: <p>One large item and a small one after it, for featured content; it snaps one item at a time.</p>,
+      description: (
+        <>
+          <p>One large item and a small one after it, for featured content; it snaps one item at a time.</p>
+          <p>
+            In a wide row, the hero fits as many large items as the width allows, each close to <code>itemSize</code>. With
+            fewer items than that, they keep their size and the rest of the row stays empty, as in Compose (three items at
+            1300 px use 929 px); nothing scrolls, so <code>CarouselPrevious</code> and <code>CarouselNext</code> hide. To fill a
+            wide row, show more items or pass a larger <code>itemSize</code> (in px).
+          </p>
+        </>
+      ),
       file: ex.Hero!,
     },
     {
