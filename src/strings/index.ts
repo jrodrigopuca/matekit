@@ -10,6 +10,7 @@ import { inputChipStrings, type InputChipStrings } from '../molecules/Chip/strin
 import { bottomSheetStrings, type BottomSheetStrings } from '../organisms/BottomSheet/strings.ts'
 import { carouselStrings, type CarouselStrings } from '../organisms/Carousel/strings.ts'
 import { dateInputStrings, type DateInputStrings } from '../molecules/DateInput/strings.ts'
+import { dateInputCalendarStrings, type DateInputCalendarStrings } from '../organisms/DateInputCalendar/strings.ts'
 import { datePickerStrings, type DatePickerStrings } from '../organisms/DatePicker/strings.ts'
 import { datePickerHeadlineStrings, type DatePickerHeadlineStrings } from '../organisms/DatePickerDialog/strings.ts'
 import { dialogStrings, type DialogStrings } from '../organisms/Dialog/strings.ts'
@@ -26,6 +27,7 @@ export interface MatekitStrings {
   bottomSheet: BottomSheetStrings
   carousel: CarouselStrings
   dateInput: DateInputStrings
+  dateInputCalendar: DateInputCalendarStrings
   datePicker: DatePickerStrings
   datePickerHeadline: DatePickerHeadlineStrings
   dialog: DialogStrings
@@ -53,6 +55,7 @@ export const defaultStrings: MatekitStrings = {
   bottomSheet: bottomSheetStrings,
   carousel: carouselStrings,
   dateInput: dateInputStrings,
+  dateInputCalendar: dateInputCalendarStrings,
   datePicker: datePickerStrings,
   datePickerHeadline: datePickerHeadlineStrings,
   dialog: dialogStrings,

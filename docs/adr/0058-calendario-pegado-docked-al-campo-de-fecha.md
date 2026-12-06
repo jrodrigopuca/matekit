@@ -126,3 +126,47 @@ son los de siempre.
   del elegido al 10 %. Comparado con la captura del kit: "Aug" en x 56, el `check` en 28, el texto de los ítems en 56, el
   borde y el 8 + 336 + 20 de las listas coinciden.
 
+## Actualización (2026-12-06): implementación de la entrega B
+
+`DateInputCalendar`, un organismo que es parte del `DateInput`: el `DateInput` (molécula) no puede importarlo (ADR-0002),
+así que su módulo se registra al cargarse (`registerDateInputTrailingPart`) y el campo lo pone justo después del input
+en el DOM, como a `DateInputTrailing`, escrito en el orden que sea. Del campo lee, por un contexto interno, el valor, los
+límites (`min`, `max`, `isDateDisabled`), `locale`, `today`, `disabled`, el id de la etiqueta y el ancla. El registro
+sobrevive al tree shaking: el paquete marca como efectos solo el CSS, pero el módulo entra al bundle cuando la app usa
+`DateInputCalendar` y la llamada corre al evaluarlo (comprobado en `dist/`).
+
+- **Botón:** `IconButton` estándar con `calendar_today` en el lugar de 48 de `DateInputTrailing` (su clase: color de error
+  incluido), `aria-haspopup="dialog"`, `aria-expanded` y `aria-controls`; un campo deshabilitado lo deshabilita, y si se
+  deshabilita con la capa abierta, la cierra.
+- **Capa docked:** `popover="manual"` con `role="dialog"`, no modal, nombrada por la etiqueta del campo (`aria-labelledby`;
+  el `<label>` del `DateInput` lleva siempre un id). Anclada al contenedor del campo como el `Menu` (`position-area:
+  block-end span-inline-end`, `flip-block` y `flip-inline`), con `margin-block-start: 7px` con anchor positioning y, sin
+  él, `placeNextTo` con `gap: 7`. La capa es la tarjeta (360, radio 16, `Surface Container High`, sin sombra): anula la
+  superficie del calendario docked y pone Cancel y OK (56, relleno 4, 12, separación 8, botones de texto Small), ocultos con
+  `:has()` fuera de la vista de días: 460 y 428, como el kit. Un fundido con el resorte rápido de efectos (el kit no dibuja
+  movimiento).
+- **Borrador:** arranca en el valor al abrir (el calendario se monta de nuevo en cada apertura); OK lo pasa al campo con el
+  `onValueChange` del `DateInput` y el clic (`DateInputChangeEvent` suma `MouseEvent<HTMLButtonElement>`, en el
+  CHANGELOG); Cancel, Escape, un clic afuera y Tab fuera de la capa cierran sin cambiarlo. Escape en una lista vuelve a los
+  días (no se propaga).
+- **Foco:** al abrir, la parada de Tab de la grilla (la fecha elegida o hoy); al cerrar, el botón, salvo que la persona lo
+  haya llevado a otro control (Tab fuera, o un clic en un control enfocable), que se respeta: devolverlo le robaría el foco
+  a lo que eligió. El botón se enfoca antes de abrir, así el modal le devuelve el foco también en el WebKit de macOS.
+- **Ventana compacta:** menos de 600 de ancho **o de 480 de alto** (`WINDOW_WIDTH.medium` y `WINDOW_HEIGHT.medium`, los
+  cortes de `Dialog view="auto"` y del `NavigationSuite`; el alto se sumó porque la tarjeta de 460 no entra en un teléfono
+  acostado), por media query y decidido al abrir (docked contra modal cambia la estructura, popover o `showModal`, y no
+  cambia con la capa abierta para no perder el borrador): un `DatePickerDialog` modal con "Select date", el
+  `DatePickerHeadline` del borrador, el calendario `modal`, Cancel y OK; sin el botón de modo de texto (el campo ya lo es).
+- **API:** `open`, `defaultOpen`, `onOpenChange(open, reason)` con `DateInputCalendarOpenChangeReason` (`trigger`,
+  `confirm`, `cancel`, `escape`, `outside`, `focus-out`, `scrim`, `native`); `firstDayOfWeek`; textos `label`,
+  `cancelLabel`, `confirmLabel` y `headline` en `strings.ts`.
+- **Ejemplos:** "Docked calendar" es el camino recomendado; el de antes pasa a "Your own calendar button" (mismo id), para
+  quien quiere siempre el modal con su modo de texto.
+- **Diferencias con el kit:** el campo no queda en su estado Focused mientras la capa está abierta (el foco está en la
+  grilla); días vecinos vacíos (ADR-0052); sin Clear (oculto en el kit).
+- **Pruebas:** 27 en `DateInputCalendar.test.tsx` y las galerías de axe (docked y modal), contraste y alto contraste con la
+  capa abierta, en los tres motores. Se escribieron junto con el código, no antes: contra una versión vacía del componente
+  fallaban 24 de las 25 de entonces (la otra comprueba algo que también es cierto sin la parte). Falsificado con el margen
+  en 8 y con las acciones visibles en las listas. Comparado con la captura del kit en el sitio construido a 1440 (capa a 7,0
+  de la ayuda, 360 × 460) y a 390 (el modal).
+

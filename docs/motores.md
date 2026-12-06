@@ -124,6 +124,19 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   `<dialog>` abierto en 328 al cambiar el `DateInput` por el calendario (Chrome y Firefox volvieron a 360); el alto del
   encabezado, puesto por una regla con el mismo `:has()`, volvió en una corrida y quedó en 128 en otra. Se resolvió sin
   `:has()` (`width: fit-content`, el ancho del contenido, y el mismo encabezado en los dos modos).
+- Capa anclada al contenedor de un campo con margen y `flip-block` (DateInputCalendar, comprobado el 2026-12-06): los tres
+  motores de las pruebas (Chrome, Firefox y WebKit de Playwright) tienen anchor positioning (`supportsAnchorPositioning()`
+  da `true`); `margin-block-start: 7px` con `position-area: block-end span-inline-end` deja la capa 7 debajo del
+  contenedor, y cerca del borde inferior `flip-block` la sube con el margen dado vuelta (7 por encima), igual en los tres.
+  El respaldo en JavaScript no corre en ninguno: se prueba como función (`fallbackPosition` con `gap`).
+- `display: none` puesto por `:has()` según un atributo de un hijo directo que cambia (las acciones de DateInputCalendar
+  con `:has(> .mk-date-picker:not([data-view='day']))`, comprobado el 2026-12-06): se aplica y se quita bien en los tres,
+  también en WebKit (a diferencia del `width` del `<dialog>` de arriba), al pasar de los días a una lista y volver.
+- Foco devuelto por un `<dialog>` modal abierto desde un botón (DateInputCalendar en una ventana compacta, comprobado el
+  2026-12-06): en el WebKit de macOS un clic no enfoca el botón, así que el elemento enfocado al abrir era `<body>` y el
+  foco volvía ahí. El componente enfoca su botón antes de abrir: vuelve al botón en los tres.
+- `matchMedia('(width < 37.5rem), (height < 30rem)')` (sintaxis de rango, en rem; DateInputCalendar, comprobado el
+  2026-12-06): responde igual que la media query del CSS en los tres, también con `page.viewport` cambiado en la prueba.
 - El borde de un `<fieldset>` en el modo de colores forzados (TextField delineado, 2026-12-03): Chrome lo pinta
   `CanvasText` y Firefox con otro gris del sistema (`rgb(233, 233, 237)`): no comparar ese borde contra `CanvasText`.
 

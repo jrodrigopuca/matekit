@@ -13,7 +13,8 @@ export interface DateInputTrailingProps extends HTMLAttributes<HTMLSpanElement> 
 
 /**
  * Trailing icon or button of the date field, in the 48 × 48 area of a text field's trailing icon (the field stays 280
- * wide; the text area gets narrower). Usually an `IconButton` that opens a `DatePickerDialog`. In error (an invalid
+ * wide; the text area gets narrower). For the calendar below the field, use `DateInputCalendar` instead; this part is
+ * for a button of your own, such as an `IconButton` that always opens a `DatePickerDialog`. In error (an invalid
  * date, the browser's message after a failed submission, or your own `error`), an icon or a standard `IconButton`
  * takes the error color. If the field is disabled, pass `disabled` to the `IconButton` too.
  *

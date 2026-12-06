@@ -124,7 +124,7 @@ export const PAGES: PageEntry[] = [
 
   component('text-field', 'TextField', 'inputs', TextFieldPage, textFieldDoc, ['input', 'textarea', 'form', 'password', 'text input']),
   component('select', 'Select', 'inputs', SelectPage, selectDoc, ['dropdown', 'combobox', 'listbox', 'exposed dropdown menu']),
-  component('date-picker', 'Date picker', 'inputs', DatePickerPage, datePickerDoc, ['DatePicker', 'DatePickerDialog', 'calendar', 'date', 'day', 'month', 'year', 'picker', 'input type date', 'Temporal']),
+  component('date-picker', 'Date picker', 'inputs', DatePickerPage, datePickerDoc, ['DatePicker', 'DatePickerDialog', 'DateInputCalendar', 'calendar', 'docked', 'date', 'day', 'month', 'year', 'picker', 'input type date', 'Temporal']),
   component('time-picker', 'Time picker', 'inputs', TimePickerPage, timePickerDoc, ['TimeInput', 'TimeScroll', 'ScrollField', 'TimePickerDialog', 'time', 'clock', 'hour', 'minute', 'AM PM', 'wheel', 'scroll', 'picker', 'input type time']),
   component('checkbox', 'Checkbox', 'inputs', CheckboxPage, checkboxDoc, ['check box', 'indeterminate', 'select all', 'form']),
   component('radio-button', 'RadioButton', 'inputs', RadioButtonPage, radioButtonDoc, ['radio', 'RadioGroup', 'useRadioGroup', 'option', 'choice']),

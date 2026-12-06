@@ -82,6 +82,8 @@ import {
   TimePickerDialog,
   DatePicker,
   DateInput,
+  DateInputCalendar,
+  DateInputLabel,
   DateInputTrailing,
   TodayIcon,
   EditIcon,
@@ -583,6 +585,42 @@ for (const scheme of SCHEMES) {
         expect(contrastRatio(cs(q(selected, '.mk-date-picker-list-item-text')).color, over), `${view} elegido`).toBeGreaterThanOrEqual(TEXT)
         expect(contrastRatio(cs(q(selected, '.mk-date-picker-list-item-leading')).color, over), `${view} check`).toBeGreaterThanOrEqual(NON_TEXT)
         expect(textContrast(q(c, `.${view} .mk-date-picker-menu-button[aria-expanded="true"] .mk-date-picker-menu-text`)), `${view} menu activo`).toBeGreaterThanOrEqual(TEXT)
+      }
+    })
+
+    // DateInputCalendar (ADR-0058, entrega B): la capa es la tarjeta (Surface Container High) y el calendario docked
+    // no pone la suya; el texto de los menu buttons, los días, el elegido y Cancel y OK (Primary) a 4,5:1, las flechas a
+    // 3:1, medidos sobre el fondo de la capa.
+    test('DateInputCalendar abierto: menu buttons, días, flechas y acciones sobre la capa', async () => {
+      await page.viewport(1280, 900)
+      await expect.poll(() => window.innerWidth).toBe(1280)
+      try {
+        const c = await render(
+          <Themed scheme={scheme}>
+            <DateInput locale="en-US" today="2026-12-02" defaultValue="2026-12-15">
+              <DateInputLabel>Fecha</DateInputLabel>
+              <DateInputCalendar defaultOpen />
+            </DateInput>
+          </Themed>,
+        )
+        await expect.poll(() => document.querySelector('.mk-date-input-calendar')?.matches(':popover-open')).toBe(true)
+        ;(document.activeElement as HTMLElement).blur()
+        const l = q(c, '.mk-date-input-calendar')
+        for (const part of ['month', 'year']) {
+          expect(textContrast(q(l, `.mk-date-picker-menu-button[data-part="${part}"] .mk-date-picker-menu-text`)), `menu ${part}`).toBeGreaterThanOrEqual(TEXT)
+        }
+        for (const arrow of ['previous', 'next', 'previous-year', 'next-year']) {
+          const el = q(l, `.mk-date-picker-${arrow}`)
+          expect(contrastRatio(cs(el).color, effectiveBackground(el)), arrow).toBeGreaterThanOrEqual(NON_TEXT)
+        }
+        expect(textContrast(q(l, '.mk-date-picker-day[data-date="2026-12-16"]')), 'día').toBeGreaterThanOrEqual(TEXT)
+        expect(textContrast(q(l, '.mk-date-picker-day[data-date="2026-12-15"]')), 'elegido').toBeGreaterThanOrEqual(TEXT)
+        for (const b of l.querySelectorAll<HTMLElement>('.mk-date-input-calendar-actions .mk-button')) {
+          expect(textContrast(b), b.textContent ?? '').toBeGreaterThanOrEqual(TEXT)
+        }
+      } finally {
+        await page.viewport(414, 896)
+        await expect.poll(() => window.innerWidth).toBe(414)
       }
     })
 

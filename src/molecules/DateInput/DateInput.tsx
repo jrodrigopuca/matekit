@@ -7,7 +7,10 @@
 // - Se compone del TextField de matekit (contenedor, etiqueta con el corte del borde, input y ayuda): las partes
 //   DateInputLabel y DateInputSupporting son TextFieldLabel y TextFieldSupporting con lo propio de la fecha, y
 //   DateInputTrailing (universal, DateInputSlots.tsx, ADR-0056) lleva la clase de TextFieldTrailing y va justo después
-//   del input en el DOM (splitTrailing), escrita en el orden que sea.
+//   del input en el DOM (splitTrailing), escrita en el orden que sea. DateInputCalendar (ADR-0058, entrega B) es un
+//   organismo que esta molécula no puede importar (ADR-0002): se registra al cargar su módulo como parte final
+//   (registerDateInputTrailingPart) y lee de DateInputCalendarContext lo que necesita del campo (valor, límites,
+//   idioma, nombre, ancla).
 // - Lectura flexible (decisión del autor del 2026-12-02, src/internal/date-input.ts): separadores `-`, `/`,
 //   `.` o espacios, 8 dígitos seguidos, ISO pegado y el año de dos dígitos con una ventana deslizante. El
 //   componente **no inserta separadores** mientras se escribe: lo escrito queda como se escribió (sin mover el
@@ -37,6 +40,7 @@ import {
   use,
   useEffect,
   useId,
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -47,9 +51,11 @@ import {
   type FormEvent,
   type HTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactElement,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from 'react'
 import { DEFAULT_MAX, DEFAULT_MIN, isDateValue } from '../../internal/date.ts'
 import {
@@ -78,17 +84,56 @@ import {
 import { DateInputTrailing } from './DateInputSlots.tsx'
 import { dateInputStrings } from './strings.ts'
 
-/** The event that changed the value: typing (`change`), leaving the field (`blur`) or Enter (`keydown`). */
-export type DateInputChangeEvent = ChangeEvent<HTMLInputElement> | FocusEvent<HTMLInputElement> | KeyboardEvent<HTMLInputElement>
+/**
+ * The event that changed the value: typing (`change`), leaving the field (`blur`), Enter (`keydown`), or the OK
+ * button of a `DateInputCalendar` (`click`).
+ */
+export type DateInputChangeEvent =
+  | ChangeEvent<HTMLInputElement>
+  | FocusEvent<HTMLInputElement>
+  | KeyboardEvent<HTMLInputElement>
+  | MouseEvent<HTMLButtonElement>
 
 interface DateInputContextValue {
   // El mensaje de la validación propia (null sin error, o con el `error` de la app).
   message: string | null
+  // El id por defecto del <label> (lo usa DateInputCalendar para nombrar su capa).
+  labelId: string
   setHasLabel: (has: boolean) => void
   setHasSupporting: (has: boolean) => void
 }
 
 const DateInputContext = createContext<DateInputContextValue | null>(null)
+
+// Lo que DateInputCalendar (organismo, ADR-0058) lee del campo: no es API pública (no está en el índice).
+export interface DateInputCalendarContextValue {
+  // El valor del formulario ("YYYY-MM-DD" o '').
+  value: string
+  // Pasa una fecha elegida al campo (onValueChange con el evento, y el texto reescrito en el formato del idioma).
+  setValue: (value: string, event: MouseEvent<HTMLButtonElement>) => void
+  min: string | undefined
+  max: string | undefined
+  isDateDisabled: ((date: string) => boolean) | undefined
+  locale: string | undefined
+  today: string | undefined
+  disabled: boolean
+  // El id del <label> del campo, que nombra la capa del calendario.
+  labelId: string
+  // El contenedor del campo (el TextField), ancla de la capa, y su anchor-name.
+  rootRef: RefObject<HTMLDivElement | null>
+  anchorName: string
+}
+
+export const DateInputCalendarContext = createContext<DateInputCalendarContextValue | null>(null)
+
+// Partes de otros módulos que van al final del campo como DateInputTrailing (DateInputCalendar).
+const trailingParts = new Set<unknown>()
+
+// Registra una parte que el DateInput pone justo después del input en el DOM, como DateInputTrailing. La llama el
+// módulo de la parte al cargarse (no está en el índice público).
+export function registerDateInputTrailingPart(type: unknown): void {
+  trailingParts.add(type)
+}
 
 function useDateInput(part: string): DateInputContextValue {
   const ctx = use(DateInputContext)
@@ -102,11 +147,12 @@ const serverSnapshot = () => false
 
 // Busca las partes entre los hijos directos (y los de fragmentos) sin renderizar, para el HTML del servidor; una
 // parte envuelta en un componente propio se registra al montar.
-function scanParts(children: ReactNode, found: { label: boolean; supporting: boolean }) {
+function scanParts(children: ReactNode, found: { label: boolean; supporting: boolean; anchored: boolean }) {
   Children.forEach(children, (child) => {
     if (!isValidElement<{ children?: ReactNode }>(child)) return
     if (child.type === DateInputLabel) found.label = true
     else if (child.type === DateInputSupporting) found.supporting = true
+    else if (trailingParts.has(child.type)) found.anchored = true
     else if (typeof child.type === 'symbol') scanParts(child.props.children, found)
   })
 }
@@ -124,7 +170,7 @@ function splitTrailing(children: ReactNode, trailing: ReactNode[] = [], rest: Re
     const keyed = prefix ? cloneElement(child, { key: `${prefix}${String(child.key)}` }) : child
     if (child.type === Fragment) {
       splitTrailing((child as ReactElement<{ children?: ReactNode }>).props.children, trailing, rest, `${prefix}${String(child.key)}/`)
-    } else if (child.type === DateInputTrailing) {
+    } else if (child.type === DateInputTrailing || trailingParts.has(child.type)) {
       trailing.push(keyed)
     } else {
       rest.push(keyed)
@@ -209,7 +255,7 @@ export interface DateInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   formatDisabledDate?: ((date: string) => string) | undefined
   /** Ref to the container (the `TextField`). */
   ref?: Ref<HTMLDivElement> | undefined
-  /** The optional parts: `DateInputLabel`, `DateInputSupporting` and `DateInputTrailing`. */
+  /** The optional parts: `DateInputLabel`, `DateInputSupporting`, and `DateInputTrailing` or `DateInputCalendar`. */
   children?: ReactNode
 }
 
@@ -228,8 +274,8 @@ export interface DateInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
  * </DateInput>
  * ```
  *
- * For a calendar button inside the field, put an `IconButton` in `DateInputTrailing` and open a `DatePickerDialog`
- * from it.
+ * For a calendar button inside the field, add a `DateInputCalendar`: it opens the docked calendar below the field
+ * (a modal date picker in a compact window). For another button, use `DateInputTrailing`.
  *
  * - **Typing is flexible:** day, month and year go in the locale's order, separated by `/`, `-`, `.` or spaces
  *   (any of them), or as 8 digits in a row; a pasted ISO date (`2026-12-02`) works in any locale. A two-digit year
@@ -273,7 +319,11 @@ export function DateInput({
   ref,
   ...props
 }: DateInputProps) {
-  const hintId = `${useId()}hint`
+  const baseId = useId()
+  const hintId = `${baseId}hint`
+  const labelId = `${baseId}label`
+  // anchor-name tiene que ser un <dashed-ident>: sin los caracteres que pone useId.
+  const anchorName = `--mk-date-input-${baseId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const hydrated = useSyncExternalStore(subscribeToLocale, hydratedSnapshot, serverSnapshot)
   const browserLocale = useSyncExternalStore(subscribeToLocale, clientLocale, () => undefined)
   const resolvedLocale = locale ?? (hydrated ? browserLocale : undefined)
@@ -329,6 +379,8 @@ export function DateInput({
 
   const nativeRef = useRef<HTMLInputElement | null>(null)
   const fieldInput = useRef<HTMLInputElement | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const setRootRef = useMemo(() => mergeRefs<HTMLDivElement>(rootRef, ref), [ref])
   const setNativeRef = useMemo(() => mergeRefs<HTMLInputElement>(nativeRef, inputRef), [inputRef])
   const setFieldRef = useMemo(() => mergeRefs<HTMLInputElement>(fieldInput, fieldRef), [fieldRef])
 
@@ -417,26 +469,38 @@ export function DateInput({
 
   const [registeredLabel, setHasLabel] = useState(false)
   const [registeredSupporting, setHasSupporting] = useState(false)
-  const found = { label: false, supporting: false }
+  const found = { label: false, supporting: false, anchored: false }
   scanParts(children, found)
   const hasLabel = found.label || registeredLabel
   const hasSupporting = found.supporting || registeredSupporting
   const shownMessage = error ? null : (message ?? native.message)
   const parts = splitTrailing(children)
 
-  const ctx = useMemo<DateInputContextValue>(() => ({ message: shownMessage, setHasLabel, setHasSupporting }), [shownMessage])
+  const ctx = useMemo<DateInputContextValue>(() => ({ message: shownMessage, labelId, setHasLabel, setHasSupporting }), [shownMessage, labelId])
+
+  // Lo que lee DateInputCalendar. `update` cambia en cada render: se lee de una ref para que el contexto no cambie.
+  const latestUpdate = useRef(update)
+  latestUpdate.current = update
+  const setValue = useCallback((next: string, event: MouseEvent<HTMLButtonElement>) => latestUpdate.current(next, event), [])
+  const calendarCtx = useMemo<DateInputCalendarContextValue>(
+    () => ({ value: formValue, setValue, min, max, isDateDisabled, locale, today, disabled, labelId, rootRef, anchorName }),
+    [formValue, setValue, min, max, isDateDisabled, locale, today, disabled, labelId, anchorName],
+  )
 
   return (
     <DateInputContext value={ctx}>
+     <DateInputCalendarContext value={calendarCtx}>
       <TextField
         {...props}
-        ref={ref}
+        ref={setRootRef}
+        // El ancla de la capa de DateInputCalendar (ADR-0058), solo con la parte: el HTML de siempre no cambia.
+        style={found.anchored ? { ...props.style, anchorName } : props.style}
         variant="outlined"
         error={error || message !== null || native.message !== null}
         disabled={disabled}
         className={cx('mk-date-input', className)}
       >
-        {!hasLabel && <TextFieldLabel>{label}</TextFieldLabel>}
+        {!hasLabel && <TextFieldLabel id={labelId}>{label}</TextFieldLabel>}
         <TextFieldInput
           ref={setFieldRef}
           className="mk-date-input-input"
@@ -480,6 +544,7 @@ export function DateInput({
           onFocus={() => fieldInput.current?.focus()}
         />
       </TextField>
+     </DateInputCalendarContext>
     </DateInputContext>
   )
 }
@@ -505,7 +570,7 @@ export function DateInputLabel(props: DateInputLabelProps) {
     setHasLabel(true)
     return () => setHasLabel(false)
   }, [setHasLabel])
-  return <TextFieldLabel {...props} />
+  return <TextFieldLabel id={ctx.labelId} {...props} />
 }
 
 export interface DateInputSupportingProps extends TextFieldSupportingProps {}

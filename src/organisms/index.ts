@@ -309,6 +309,11 @@ export {
 } from './DatePickerDialog/DatePickerDialog.tsx'
 export { DatePickerHeadline, type DatePickerHeadlineProps } from './DatePickerDialog/DatePickerHeadline.tsx'
 export {
+  DateInputCalendar,
+  type DateInputCalendarOpenChangeReason,
+  type DateInputCalendarProps,
+} from './DateInputCalendar/DateInputCalendar.tsx'
+export {
   Pane,
   PaneScaffold,
   type ListDetailPaneName,

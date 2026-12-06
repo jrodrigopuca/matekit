@@ -185,6 +185,7 @@ import {
   DateInput,
   DateInputLabel,
   DateInputSupporting,
+  DateInputCalendar,
   DateInputTrailing,
   TodayIcon,
   DatePickerDialog,
@@ -1696,6 +1697,38 @@ describe('Accesibilidad automática (axe-core): DatePicker y DatePickerDialog', 
         </Themed>,
       )
       expect(await a11yViolations(c, { disable: ['color-contrast'] })).toEqual([])
+    })
+    // DateInputCalendar (ADR-0058, entrega B): la capa docked abierta (ventana de escritorio), un diálogo no modal
+    // nombrado por la etiqueta del campo, con el calendario docked y Cancel y OK; y el modal de la ventana compacta.
+    test(`DateInputCalendar abierto (docked y modal), tema ${themeName}`, async () => {
+      await page.viewport(1280, 900)
+      await expect.poll(() => window.innerWidth).toBe(1280)
+      try {
+        const c = await render(
+          <Themed theme={theme}>
+            <DateInput locale="en-US" today="2026-12-02" defaultValue="2026-12-15">
+              <DateInputLabel>Fecha de inicio</DateInputLabel>
+              <DateInputCalendar defaultOpen />
+              <DateInputSupporting>MM/DD/YYYY</DateInputSupporting>
+            </DateInput>
+          </Themed>,
+        )
+        await expect.poll(() => document.querySelector('.mk-date-input-calendar')?.matches(':popover-open')).toBe(true)
+        expect(await a11yViolations(c)).toEqual([])
+      } finally {
+        await page.viewport(414, 896)
+        await expect.poll(() => window.innerWidth).toBe(414)
+      }
+      const m = await render(
+        <Themed theme={theme}>
+          <DateInput locale="en-US" today="2026-12-02" defaultValue="2026-12-15">
+            <DateInputLabel>Fecha de inicio</DateInputLabel>
+            <DateInputCalendar defaultOpen />
+          </DateInput>
+        </Themed>,
+      )
+      await expect.poll(() => document.querySelector('dialog.mk-date-picker-dialog')?.matches(':modal')).toBe(true)
+      expect(await a11yViolations(m)).toEqual([])
     })
     test(`DatePickerDialog abierto, tema ${themeName}`, async () => {
       const c = await render(

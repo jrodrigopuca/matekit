@@ -146,6 +146,8 @@ import {
   ListItemCheckbox,
   DatePicker,
   DateInput,
+  DateInputCalendar,
+  DateInputLabel,
   DateInputTrailing,
   TodayIcon,
 } from '../index.ts'
@@ -551,6 +553,32 @@ describe('DatePicker', () => {
     await expect.poll(() => c.querySelector('.mk-date-picker-supporting')?.textContent).toBe((q(c, '.mk-date-picker-native') as HTMLInputElement).validationMessage)
     if (autoForced) expect(style(q(c, '.mk-date-picker-supporting')).color).toBe(systemColor('CanvasText'))
     expect(style(q(c, '.mk-date-picker-supporting')).display).not.toBe('none')
+  })
+})
+
+describe('DateInputCalendar', () => {
+  // ADR-0058, entrega B: la capa es la tarjeta y su fondo desaparece en el modo: un contorno CanvasText (lo pone el CSS,
+  // también en WebKit); el calendario de adentro ya no dibuja el suyo. El elegido sigue en Highlight.
+  test('capa abierta: contorno CanvasText en la capa, ninguno en el calendario; el elegido en Highlight', async () => {
+    await page.viewport(1280, 900)
+    await expect.poll(() => window.innerWidth).toBe(1280)
+    try {
+      const c = await render(
+        <DateInput locale="en-US" today="2026-12-02" defaultValue="2026-12-15">
+          <DateInputLabel>Fecha</DateInputLabel>
+          <DateInputCalendar defaultOpen />
+        </DateInput>,
+      )
+      await expect.poll(() => document.querySelector('.mk-date-input-calendar')?.matches(':popover-open')).toBe(true)
+      const l = q(c, '.mk-date-input-calendar')
+      expect(style(l).outlineStyle).toBe('solid')
+      expect(style(l).outlineColor).toBe(systemColor('CanvasText'))
+      expect(style(q(l, '.mk-date-picker')).outlineStyle).toBe('none')
+      expect(style(q(l, '.mk-date-picker-day[data-date="2026-12-15"]')).backgroundColor).toBe(systemColor('Highlight'))
+    } finally {
+      await page.viewport(414, 896)
+      await expect.poll(() => window.innerWidth).toBe(414)
+    }
   })
 })
 

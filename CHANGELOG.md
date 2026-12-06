@@ -17,7 +17,26 @@ changes, always listed here).
   `check` and an 8 % layer, and months outside `min`–`max`, or with no day `isDateDisabled` lets through, are
   disabled. Five new default strings, each with its prop: `previousYearLabel`, `nextYearLabel`, `monthsLabel`,
   `formatMonthMenuLabel` and `formatYearMenuLabel`; month names come from `Intl`. `variant="modal"` is the default and
-  does not change. The `DateInput` part that opens it under the field, with Cancel and OK, comes next.
+  does not change.
+- **`DateInputCalendar`** (ADR-0058, second delivery): a part of `DateInput` that puts the calendar button
+  (`calendar_today`, in the 48 px place of `DateInputTrailing`, after the input in the DOM whatever order it is written
+  in) at the end of the field and opens the docked calendar right below it, aligned with its start, 7 px under the
+  supporting text (above the field when there is no room below). The layer is a non-modal `role="dialog"` popover named
+  by the field's label, anchored like `Menu` (CSS anchor positioning, with the JavaScript fallback); it is the card
+  (360 px, 16 px corners, Surface Container High, no shadow) with the docked `DatePicker` and a 56 px row of Cancel and
+  OK in the day view. Choosing a day changes a draft: OK puts it in the field through the `DateInput`'s
+  `onValueChange` (with the click event) and closes; Cancel, Escape or a click outside close without changing the date.
+  Focus goes to the chosen day (or today) on opening and back to the button on closing, unless Tab or a click took it
+  to another control. The field's `min`, `max`, `isDateDisabled`, `locale` and `today` apply to the calendar; a
+  disabled field disables the button. In a compact window (less than 600 px wide or 480 px tall, the breakpoints of
+  `Dialog view="auto"`) the same button opens a modal `DatePickerDialog` with the header, the modal calendar, Cancel and
+  OK. `open`, `defaultOpen` and `onOpenChange(open, reason)`, with `DateInputCalendarOpenChangeReason` (`trigger`,
+  `confirm`, `cancel`, `escape`, `outside`, `focus-out`, `scrim`, `native`). Four new default strings, each with its
+  prop: `label` ("Choose from calendar"), `cancelLabel`, `confirmLabel` and `headline` ("Select date"), in
+  `defaultStrings.dateInputCalendar`.
+- **`DateInputChangeEvent`** adds `MouseEvent<HTMLButtonElement>`: the click on the OK button of a `DateInputCalendar`.
+  A handler typed with only the old events needs the new one. The label of every `DateInput` now has an `id` (it names
+  the calendar).
 - **`DatePickerMonthChangeReason`** adds `'previous-year'`, `'next-year'` and `'month'`, the reasons from the docked
   calendar. A `switch` over the reasons that checks every case needs the three new ones.
 - **`MarkEmailUnreadIcon`**, the pair of `MarkEmailReadIcon` (Material Symbols Outlined, with its filled version and the

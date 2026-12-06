@@ -24,6 +24,12 @@ export const es: MatekitStrings = {
     formatOutOfRange: (min, max) => `Ingresá una fecha del ${min} al ${max}`,
     formatDisabledDate: (date) => `El ${date} no está disponible`,
   },
+  dateInputCalendar: {
+    label: 'Elegir en el calendario',
+    cancelLabel: 'Cancelar',
+    confirmLabel: 'Aceptar',
+    headline: 'Elegí una fecha',
+  },
   datePicker: {
     previousMonthLabel: 'Mes anterior',
     nextMonthLabel: 'Mes siguiente',

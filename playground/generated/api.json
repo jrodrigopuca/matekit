@@ -2077,7 +2077,7 @@
     "DateInput": {
       "name": "DateInput",
       "summary": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an outlined text field with the locale's format as a hint.",
-      "description": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an\noutlined text field with the locale's format as a hint. Inline in a form, or inside a `DatePickerDialog` with a\nbutton that switches to the `DatePicker`. It submits with `name` in a `<form>` as `\"YYYY-MM-DD\"`, like\n`<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DateInput value={date} onValueChange={setDate} name=\"start\" max=\"2027-12-31\" required>\n  <DateInputLabel>Start date</DateInputLabel>\n  <DateInputSupporting>Within the next year</DateInputSupporting>\n</DateInput>\n```\n\nFor a calendar button inside the field, put an `IconButton` in `DateInputTrailing` and open a `DatePickerDialog`\nfrom it.\n\n- **Typing is flexible:** day, month and year go in the locale's order, separated by `/`, `-`, `.` or spaces\n  (any of them), or as 8 digits in a row; a pasted ISO date (`2026-12-02`) works in any locale. A two-digit year\n  is read in a window around today (80 years back, 19 ahead: `26` is 2026, `85` is 1985), choosing the other\n  century when only that one is within `min`–`max`. On leaving the field, the text is rewritten as the full date\n  in the locale's format, so people see how it was read.\n- **Validation:** a date that does not exist, is outside `min`–`max` or is rejected by `isDateDisabled` shows an\n  error message (in `DateInputSupporting`, or below the field) and blocks the form. A failed form submission also\n  shows the browser's `validationMessage` for what the field does not check itself (`required` with no date), in\n  the field instead of the browser's bubble, and focuses the first invalid field; it goes away once the date is\n  valid, and `form.reset()` clears it. Your own `error` wins.\n- Native props, `className`, `style` and `ref` go to the container (the `TextField`, 280 wide).",
+      "description": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an\noutlined text field with the locale's format as a hint. Inline in a form, or inside a `DatePickerDialog` with a\nbutton that switches to the `DatePicker`. It submits with `name` in a `<form>` as `\"YYYY-MM-DD\"`, like\n`<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DateInput value={date} onValueChange={setDate} name=\"start\" max=\"2027-12-31\" required>\n  <DateInputLabel>Start date</DateInputLabel>\n  <DateInputSupporting>Within the next year</DateInputSupporting>\n</DateInput>\n```\n\nFor a calendar button inside the field, add a `DateInputCalendar`: it opens the docked calendar below the field\n(a modal date picker in a compact window). For another button, use `DateInputTrailing`.\n\n- **Typing is flexible:** day, month and year go in the locale's order, separated by `/`, `-`, `.` or spaces\n  (any of them), or as 8 digits in a row; a pasted ISO date (`2026-12-02`) works in any locale. A two-digit year\n  is read in a window around today (80 years back, 19 ahead: `26` is 2026, `85` is 1985), choosing the other\n  century when only that one is within `min`–`max`. On leaving the field, the text is rewritten as the full date\n  in the locale's format, so people see how it was read.\n- **Validation:** a date that does not exist, is outside `min`–`max` or is rejected by `isDateDisabled` shows an\n  error message (in `DateInputSupporting`, or below the field) and blocks the form. A failed form submission also\n  shows the browser's `validationMessage` for what the field does not check itself (`required` with no date), in\n  the field instead of the browser's bubble, and focuses the first invalid field; it goes away once the date is\n  valid, and `form.reset()` clears it. Your own `error` wins.\n- Native props, `className`, `style` and `ref` go to the container (the `TextField`, 280 wide).",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/DateInput/DateInput.tsx",
@@ -2249,7 +2249,7 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "The optional parts: `DateInputLabel`, `DateInputSupporting` and `DateInputTrailing`."
+          "description": "The optional parts: `DateInputLabel`, `DateInputSupporting`, and `DateInputTrailing` or `DateInputCalendar`."
         }
       ],
       "inherits": {
@@ -2304,7 +2304,7 @@
     "DateInputTrailing": {
       "name": "DateInputTrailing",
       "summary": "Trailing icon or button of the date field, in the 48 × 48 area of a text field's trailing icon (the field stays 280 wide; the text area gets narrower).",
-      "description": "Trailing icon or button of the date field, in the 48 × 48 area of a text field's trailing icon (the field stays 280\nwide; the text area gets narrower). Usually an `IconButton` that opens a `DatePickerDialog`. In error (an invalid\ndate, the browser's message after a failed submission, or your own `error`), an icon or a standard `IconButton`\ntakes the error color. If the field is disabled, pass `disabled` to the `IconButton` too.\n\n```tsx\n<DateInput name=\"date\" value={date} onValueChange={setDate} disabled={locked}>\n  <DateInputLabel>Date</DateInputLabel>\n  <DateInputTrailing>\n    <IconButton label=\"Choose from calendar\" aria-haspopup=\"dialog\" disabled={locked} onClick={openPicker}>\n      <TodayIcon />\n    </IconButton>\n  </DateInputTrailing>\n</DateInput>\n```\n\nWrite it as a direct child of `DateInput` (or inside a fragment), in any order: the field renders it right after\nthe input in the DOM, so Tab and screen readers reach the field first. Wrapped in a component of your own it is not\nrecognized and stays where it was written, still after the input.",
+      "description": "Trailing icon or button of the date field, in the 48 × 48 area of a text field's trailing icon (the field stays 280\nwide; the text area gets narrower). For the calendar below the field, use `DateInputCalendar` instead; this part is\nfor a button of your own, such as an `IconButton` that always opens a `DatePickerDialog`. In error (an invalid\ndate, the browser's message after a failed submission, or your own `error`), an icon or a standard `IconButton`\ntakes the error color. If the field is disabled, pass `disabled` to the `IconButton` too.\n\n```tsx\n<DateInput name=\"date\" value={date} onValueChange={setDate} disabled={locked}>\n  <DateInputLabel>Date</DateInputLabel>\n  <DateInputTrailing>\n    <IconButton label=\"Choose from calendar\" aria-haspopup=\"dialog\" disabled={locked} onClick={openPicker}>\n      <TodayIcon />\n    </IconButton>\n  </DateInputTrailing>\n</DateInput>\n```\n\nWrite it as a direct child of `DateInput` (or inside a fragment), in any order: the field renders it right after\nthe input in the DOM, so Tab and screen readers reach the field first. Wrapped in a component of your own it is not\nrecognized and stays where it was written, still after the input.",
       "client": false,
       "layer": "molecule",
       "file": "src/molecules/DateInput/DateInputSlots.tsx",
@@ -8431,6 +8431,114 @@
         "attributes": "HTMLAttributes",
         "omit": [
           "children"
+        ]
+      },
+      "cssVariables": []
+    },
+    "DateInputCalendar": {
+      "name": "DateInputCalendar",
+      "summary": "The calendar button of a `DateInput` (the kit's \"Docked input date picker\"): an icon button with `calendar_today` at the end of the field that opens the calendar right below it, aligned with its start (above it when there is no room below).",
+      "description": "The calendar button of a `DateInput` (the kit's \"Docked input date picker\"): an icon button with `calendar_today` at\nthe end of the field that opens the calendar right below it, aligned with its start (above it when there is no room\nbelow). The calendar is a non-modal dialog, named by the field's label, with the docked `DatePicker` and Cancel and\nOK.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DateInput name=\"start\" value={date} onValueChange={setDate} min=\"2026-01-01\">\n  <DateInputLabel>Start date</DateInputLabel>\n  <DateInputCalendar />\n</DateInput>\n```\n\n- **Draft:** choosing a day changes a draft; OK puts it in the field (the `DateInput`'s `onValueChange`, with the\n  click event) and closes; Cancel, Escape or a click outside close without changing the date. The field's `min`,\n  `max`, `isDateDisabled`, `locale` and `today` also apply to the calendar, so what can be chosen is what can be\n  typed. A disabled field disables the button.\n- **Focus:** opening moves focus to the chosen date (or today) in the grid; closing returns it to the button,\n  unless Tab or a click took it somewhere else. Tab from the button enters the calendar; Tab out of it closes it.\n- **Compact window** (less than 600 px wide or 480 px tall, as `Dialog view=\"auto\"`): the same button opens a modal\n  `DatePickerDialog` with the `modal` calendar, its header, Cancel and OK. The choice is made on opening.\n- Write it as a direct child of `DateInput` (or inside a fragment), in any order, instead of `DateInputTrailing`: the\n  field renders it right after the input. Native props, `className` and `ref` go to the button.",
+      "client": true,
+      "layer": "organism",
+      "file": "src/organisms/DateInputCalendar/DateInputCalendar.tsx",
+      "element": "button",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Open or closed, controlled. Without it, the calendar keeps its own state from `defaultOpen`."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Initial state when uncontrolled.",
+          "default": "false"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean, reason: DateInputCalendarOpenChangeReason) => void",
+          "required": false,
+          "description": "The person asked to open or close, with the reason (`DateInputCalendarOpenChangeReason`). Controlled, the\ncalendar only changes when `open` does.",
+          "refs": [
+            {
+              "name": "DateInputCalendarOpenChangeReason",
+              "values": [
+                "'trigger'",
+                "'confirm'",
+                "'cancel'",
+                "'escape'",
+                "'outside'",
+                "'focus-out'",
+                "'scrim'",
+                "'native'"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "firstDayOfWeek",
+          "type": "DayOfWeek",
+          "required": false,
+          "description": "The first day of the week in the calendar. Without it, the one of the field's `locale`.",
+          "values": [
+            "'mon'",
+            "'tue'",
+            "'wed'",
+            "'thu'",
+            "'fri'",
+            "'sat'",
+            "'sun'"
+          ],
+          "alias": "DayOfWeek"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Name of the calendar button.",
+          "default": "\"Choose from calendar\""
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button that closes without changing the date.",
+          "default": "\"Cancel\""
+        },
+        {
+          "name": "confirmLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button that puts the chosen date in the field.",
+          "default": "\"OK\""
+        },
+        {
+          "name": "headline",
+          "type": "string",
+          "required": false,
+          "description": "Title of the modal date picker opened in a compact window.",
+          "default": "\"Select date\""
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false,
+          "description": "Ref to the calendar button."
+        }
+      ],
+      "inherits": {
+        "element": "button",
+        "attributes": "ButtonHTMLAttributes",
+        "omit": [
+          "children",
+          "type",
+          "aria-label",
+          "aria-haspopup",
+          "aria-expanded",
+          "aria-controls"
         ]
       },
       "cssVariables": []

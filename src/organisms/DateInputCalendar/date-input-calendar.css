@@ -1,0 +1,117 @@
+/* DateInputCalendar: el botón de calendario del DateInput y la capa del "Docked input date picker [desktop]" del kit
+   (ADR-0058, entrega B).
+
+   Fuente: kit de Figma (docs/research/05-medidas.md § Date picker, "Docked input date picker [desktop]"): la tarjeta
+   arranca 7 debajo del texto de ayuda del campo, mide 360, radio 16 (Corner/Large), Surface Container High y sin
+   elevación; la vista de días mide 460 (64 de la fila de selección, 340 de la grilla y 56 de acciones) y las listas
+   428, sin acciones. Acciones: 56 de alto, relleno 4, 12, 4, 12, separación 8, Cancel y OK como botones de texto Small.
+   El botón es el lugar de 48 de DateInputTrailing (lleva su clase: text-field.css lo ubica y le da el color de error).
+
+   Posición: CSS anchor positioning (ADR-0007), como el Menu: el contenedor del campo lleva anchor-name (lo pone el
+   DateInput) y la capa position-anchor (--_anchor), debajo y desde el borde inicial; si no entra, arriba (flip-block)
+   o alineada al borde final (flip-inline). Sin anchor positioning, DateInputCalendar.tsx calcula top y left con la
+   misma separación (src/internal/anchor-position.ts).
+
+   Movimiento: el kit no lo dibuja; un fundido con el resorte rápido de efectos, entrada con @starting-style y salida con
+   data-closing (que DateInputCalendar.tsx espera antes de ocultar el popover), como el Menu sin su escala. */
+
+@layer matekit.components {
+  /* La capa es la tarjeta. El popover del navegador ya es position: fixed con inset: 0 y margin: auto. */
+  .mk-date-input-calendar {
+    inset: auto;
+    position-anchor: var(--_anchor);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+
+    box-sizing: border-box;
+    inline-size: 360px;
+    max-inline-size: 100vw;
+    margin: var(--md-sys-space-0);
+    padding: var(--md-sys-space-0);
+    border: none;
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--md-sys-color-surface-container-high);
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface);
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
+
+    /* Lo que el lugar del icono final del campo hereda (el color de error del IconButton, el tamaño de icono) no es de
+       la capa, que está dentro del campo en el DOM. */
+    --mk-icon-button-color: initial;
+    --mk-icon-size: initial;
+  }
+
+  /* La separación del kit va como margen solo con anchor positioning: flip-block lo da vuelta con la capa. Sin él, el
+     respaldo en JavaScript la suma al calcular top. */
+  @supports (anchor-name: --mk-a) and (position-area: bottom) {
+    .mk-date-input-calendar {
+      margin-block-start: 7px; /* lint-css-allow: el 7 del kit entre el texto de ayuda y la tarjeta, fuera de la escala */
+    }
+  }
+
+  /* display solo abierto: un display propio le ganaría al display: none del navegador para el popover cerrado. */
+  .mk-date-input-calendar:popover-open {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+  }
+
+  @starting-style {
+    .mk-date-input-calendar:popover-open {
+      opacity: 0;
+    }
+  }
+
+  .mk-date-input-calendar:popover-open[data-closing] {
+    opacity: 0;
+  }
+
+  /* Un clic en la tarjeta fuera de un control la enfoca (tabindex="-1"): sin anillo, no es una parada de Tab. */
+  .mk-date-input-calendar:focus {
+    outline: none;
+  }
+
+  /* La capa anula la superficie del calendario docked (ADR-0058: la pone el calendario porque se usa suelto). */
+  .mk-date-input-calendar > .mk-date-picker[data-variant='docked'] {
+    inline-size: 100%;
+    border-radius: var(--md-sys-shape-corner-none);
+    background-color: transparent;
+  }
+
+  /* Acciones del kit, solo en la vista de días (en las listas, la tarjeta mide 428). */
+  .mk-date-input-calendar-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--md-sys-space-100);
+    box-sizing: border-box;
+    block-size: 56px;
+    padding: var(--md-sys-space-50) var(--md-sys-space-150);
+  }
+  .mk-date-input-calendar:has(> .mk-date-picker:not([data-view='day'])) > .mk-date-input-calendar-actions {
+    display: none;
+  }
+
+  /* El modal de la ventana compacta, también dentro del campo en el DOM. */
+  .mk-date-input-calendar-dialog {
+    --mk-icon-button-color: initial;
+    --mk-icon-size: initial;
+  }
+
+  /* Alto contraste: la tarjeta se distingue de la página solo por su fondo, que el modo quita: un contorno, como el
+     Dialog; el calendario de adentro ya no dibuja el suyo. */
+  @media (forced-colors: active) {
+    .mk-date-input-calendar {
+      outline: 1px solid CanvasText;
+    }
+    .mk-date-input-calendar:focus {
+      outline: 1px solid CanvasText;
+    }
+    .mk-date-input-calendar > .mk-date-picker[data-variant='docked'] {
+      outline: none;
+    }
+  }
+}
