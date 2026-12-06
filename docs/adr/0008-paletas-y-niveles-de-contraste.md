@@ -83,3 +83,25 @@
   sin repetir los selectores (el toggle Tonal sin elegir del ADR-0031). Pública y de solo lectura (una app puede
   leerla igual), como `--mk-navigation-suite-layout` del ADR-0045. El generador de `@matekit/theme` (ADR-0009) la
   escribe también.
+
+## Actualización (2026-12-05): `outline` no es color de texto
+
+La regla para los componentes decía "el contenido (`on-surface`, `on-surface-variant`, `primary`, `outline`) sobre las
+superficies", sin decir cuánto garantiza cada rol. El generador comprobaba 4,5:1 para `on-surface` y
+`on-surface-variant`, y solo 3:1 para `primary` y `outline` (`tests/palettes.test.ts`). mk-mail usó `outline` como
+color de texto ("to me" del hilo de correo, siguiendo la regla) y dio 3,51:1 en claro y 3,87:1 en oscuro (revisión de
+UX/UI del 2026-12-05).
+
+- **Medido:** con el umbral en 4,5, `primary` cumple en todas las paletas, niveles, temas y superficies; `outline` no
+  (4,33:1 sobre `surface`, el primer caso que encuentra la prueba).
+- **Decisión:** texto en `on-surface`, `on-surface-variant` o `primary`, 4,5:1, y la prueba exige ahora 4,5 también a
+  `primary` (antes se cumplía sin estar garantizado). `outline` sigue en 3:1: bordes, iconos y texto grande (24 px, o
+  18,66 en negrita), no texto de cuerpo. Es lo que dice Compose: "outline: Subtle color used for boundaries"
+  (`ColorScheme.kt`).
+- **En matekit:** el único texto en `outline` es el número sin elegir del `ScrollField`, en Display Medium (45 px):
+  texto grande, al que le alcanza 3:1, y el mismo color que Compose (`ScrollFieldDefaults.Item`). No cambia.
+- Actualizados `CLAUDE.md` § CSS y la guía Theming.
+
+**Revisar si:** el generador de `@matekit/theme` (ADR-0009) admite semillas que bajen `primary` de 4,5 sobre una
+superficie: la prueba lo detecta, y la regla tendría que pasar `primary` a 3:1 como `outline`.
+

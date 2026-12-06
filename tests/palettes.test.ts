@@ -139,7 +139,10 @@ test('el texto sobre las superficies cumple 4,5:1 y el contorno 3:1 en todos los
       for (const theme of ['light', 'dark'] as const) {
         const c = s[level][theme]
         for (const bg of surfaces) {
-          for (const [fg, min] of [['on-surface', 4.5], ['on-surface-variant', 4.5], ['primary', 3], ['outline', 3]] as const) {
+          // Texto: on-surface, on-surface-variant y primary, 4,5:1 (primary cumplía 4,5 en todas las combinaciones,
+          // medido el 2026-12-05; antes se exigía 3). outline, 3:1: bordes, iconos y texto grande, no texto de cuerpo
+          // (baja a 4,33:1 sobre surface; Compose: "Subtle color used for boundaries", ColorScheme.kt).
+          for (const [fg, min] of [['on-surface', 4.5], ['on-surface-variant', 4.5], ['primary', 4.5], ['outline', 3]] as const) {
             const r = ratio(c[fg] ?? '', c[bg] ?? '')
             assert.ok(r >= min, `${name} ${level} ${theme}: ${fg} sobre ${bg} ${r.toFixed(2)} < ${min}`)
           }

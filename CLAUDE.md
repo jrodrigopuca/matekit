@@ -220,8 +220,9 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   con `--_` y variables públicas de personalización con `--mk-`.
 - Todo dentro de `@layer matekit.components` (o `matekit.atoms`).
 - **Color con contraste garantizado (ADR-0008):** combinar solo `on-X` sobre `X`, y el
-  contenido (`on-surface`, `on-surface-variant`, `primary`, `outline`) sobre las superficies.
-  Otro par (por ejemplo `tertiary` sobre `tertiary-container`) puede cumplir en el nivel
+  contenido sobre las superficies: texto en `on-surface`, `on-surface-variant` o `primary` (4,5:1);
+  `outline` garantiza solo 3:1, así que es para bordes, iconos y texto grande (24 px, o 18,66 en negrita),
+  no para texto de cuerpo (`tests/palettes.test.ts`). Otro par (por ejemplo `tertiary` sobre `tertiary-container`) puede cumplir en el nivel
   estándar y fallar en el medio o el alto. `src/test/contrast.test.tsx` mide cada componente
   en todas las paletas, niveles y temas. Si un par necesita otros roles en contraste medio o alto, leer
   `--mk-contrast-level` (lo escribe cada esquema) con `@container style(--mk-contrast-level: high)`, como

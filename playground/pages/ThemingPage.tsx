@@ -179,9 +179,10 @@ export function ThemingPage() {
           </p>
           <p>
             In your own CSS, combine only pairs whose contrast is guaranteed in every level: <code>on-X</code> over{' '}
-            <code>X</code>, and content colors (<code>on-surface</code>, <code>on-surface-variant</code>,{' '}
-            <code>primary</code>, <code>outline</code>) over the surfaces. Another pair, such as <code>tertiary</code> over{' '}
-            <code>tertiary-container</code>, can pass at standard and fail at medium or high.
+            <code>X</code>, and content colors over the surfaces. For text, use <code>on-surface</code>,{' '}
+            <code>on-surface-variant</code> or <code>primary</code> (4.5:1). <code>outline</code> only guarantees 3:1: use it
+            for borders, icons and large text (24 px, or 18.66 px bold), not for body text. Another pair, such as{' '}
+            <code>tertiary</code> over <code>tertiary-container</code>, can pass at standard and fail at medium or high.
           </p>
           <p>
             Every scheme also sets <code>--mk-contrast-level</code> (<code>standard</code>, <code>medium</code> or{' '}

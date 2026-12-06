@@ -5,7 +5,7 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [0.4.2] - Unreleased
+## [0.5.0] - Unreleased
 
 ### Fixed
 
@@ -13,6 +13,18 @@ changes, always listed here).
   `TopAppBarLeading` with `display: none` (the `PaneScaffold` recipe that removes the back button in a wide window) or
   `hidden` left the title and subtitle 8 px from the edge instead of 16, out of line with the pane's content. The title
   now follows the icon that is actually shown, like Compose: 56 px with it, 16 px without it. Found by mk-mail.
+- **`Tabs` and `TabNav` in a `PaneScaffold` pane with a surface:** the tab row kept the `surface` color and painted a
+  band across the pane (`surface-container-lowest` from 600 px). It now takes the pane's color, as the `TopAppBar`
+  already did (Compose's `containerColor` on `TabRow`); alone, it stays on `surface`. Found by mk-mail's UX review.
+- **`CarouselItemText` with its own padding:** the text's maximum width did not count the padding an app adds (for a
+  panel behind the text), so a long title ran 8 px past the item and was cut. It now uses `box-sizing: border-box`.
+  Found by mk-mail's UX review.
+
+### Documentation
+
+- **`outline` is not a text color.** The theming rule listed it with the content colors; the palettes only guarantee
+  3:1 for it (4.33:1 over `surface` in the worst case found). Text goes in `on-surface`, `on-surface-variant` or
+  `primary`, which are now all guaranteed 4.5:1 over every surface; `outline` is for borders, icons and large text.
 
 ## [0.4.1] - 2026-12-05
 
@@ -417,7 +429,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
-[0.4.2]: https://github.com/jrodrigopuca/matekit/compare/v0.4.1...HEAD
+[0.5.0]: https://github.com/jrodrigopuca/matekit/compare/v0.4.1...HEAD
 [0.4.1]: https://github.com/jrodrigopuca/matekit/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/jrodrigopuca/matekit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/jrodrigopuca/matekit/compare/v0.2.0...v0.3.0

@@ -977,11 +977,34 @@ Groups, mk-mail completó todas sus secciones:
   resolver. `src/date-value.ts` lleva `/// <reference lib="esnext.temporal" preserve="true" />`, y `pnpm check-package`
   compila una app con `lib` es2023 que usa `Temporal`. Libera: `"esnext.temporal"` en el `tsconfig.json` de mk-mail.
 - **M46. El título de la `TopAppBar` con el inicio oculto** (hallado por mk-mail el 2026-12-05, hallazgo 41; para la
-  `0.4.2`, el conjunto de arreglos chicos; actualización del ADR-0024): con el botón de volver oculto por la receta de
+  `0.5.0`: iba a una `0.4.2` de arreglos chicos, pero el autor decidió el 2026-12-05 sacarlos con la `0.5.0`;
+  actualización del ADR-0024): con el botón de volver oculto por la receta de
   `PaneScaffold` (`display: none` en una ventana ancha), el título y el subtítulo quedaban a 8 y no a 16, desalineados
   del contenido (correo abierto, conversación y "About this group" en dos paneles). El título lleva siempre los 8 de más
   y el inicio los descuenta con un margen negativo, como el `max()` de Compose. Libera: nada en mk-mail (se arregla
   solo al actualizar).
+- **M47. Lo que encontró la revisión de UX/UI de mk-mail** (2026-12-05; informes del agente de UX/UI y la evaluación
+  técnica del senior-dev, con la fuente de Compose y del kit en cada propuesta). Decidido con el autor:
+  - **Arreglos sin API nueva (hechos el 2026-12-05; salen con la `0.5.0`, sin una `0.4.2` aparte):** las pestañas toman el color del panel con superficie (B3; variable
+    `--_tab-list-container`, que el `PaneScaffold` reescribe como `--_top-app-bar-flat`; Compose `TabRow`
+    `containerColor`); `box-sizing: border-box` en `CarouselItemText` (hallazgo 12: el relleno de la app lo sacaba
+    de la superficie); la regla de `outline` (texto en `on-surface`, `on-surface-variant` o `primary` con 4,5:1, que la
+    prueba de paletas exige ahora también a `primary`; `outline` 3:1, para bordes, iconos y texto grande;
+    actualización del ADR-0008). El `ScrollField` no cambia: su texto en `outline` es Display Medium, texto grande,
+    como en Compose.
+  - **Para la `0.5.0`, en este orden:** (1) el `PaneScaffold` informa cuántos paneles muestra (una variable de CSS y un
+    hook; ADR; confirmar antes el `ThreePaneScaffoldValue` de Compose), que resuelve la navegación de mk-mail en un
+    teléfono acostado, el ítem "abierto" sin detalle y el FAB extendido; (2) `TextField` que muestra los errores de
+    validación del navegador como error de Material (material-web `text-field.md`); (3) valores con tipo en los grupos
+    (`RadioGroup`, `ButtonGroup`; que `required` angoste el tipo); (4) `DateInputTrailing` (M44; confirmar la cita de
+    Compose y el kit); (5) el `Carousel` avisa cuando todos los ítems entran (`data-scrollable`); (6) el landmark `main`
+    automático en el panel visible; (7) iconos `ArchiveIcon`, `MarkEmailReadIcon`, `PersonAddIcon`, `GroupAddIcon` y
+    `EventIcon`.
+  - **Después (sin versión):** `Avatar` (antes, extraer la página Avatars del kit) y navegación con flechas entre filas
+    de `List`.
+  - **Documentación:** el caso del teléfono acostado en "Hiding it" y en el JSDoc de `compactLayout`; recetas de
+    validación de formularios y de selección múltiple; `WINDOW_WIDTH.expanded` como corte de dos paneles; ejemplos de
+    Attachments y de un formulario en la SideSheet; por qué unos controles usan `onChange` y otros `onValueChange`.
 
 **Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
 
