@@ -410,6 +410,24 @@ describe('ventana compacta: el modal', () => {
     await expect.poll(() => document.activeElement).toBe(button(c))
   })
 
+  // Hallado al usarlo en mk-mail (0.6.0): una fecha del campo fuera de `min` (escrita a mano, con su error) llegaba al
+  // borrador, y la cabecera del modal mostraba una fecha que el calendario no deja elegir.
+  test('una fecha del campo que no se puede elegir no pasa al borrador: la cabecera queda vacía y OK no la escribe', async () => {
+    const onValueChange = vi.fn()
+    const c = await render(<Picker value="2026-01-05" min="2026-12-02" onValueChange={onValueChange} />)
+    await userEvent.click(button(c))
+    const dialog = q<HTMLDialogElement>(document, 'dialog.mk-date-picker-dialog')
+    await expect.poll(() => dialog.matches(':modal')).toBe(true)
+    expect(q(dialog, '.mk-date-picker-headline').textContent).not.toContain('Jan')
+    // El calendario abre en el mes de hoy, con el foco en hoy.
+    expect(document.activeElement).toBe(q(dialog, '.mk-date-picker-day[data-date="2026-12-02"]'))
+    const ok = [...dialog.querySelectorAll<HTMLButtonElement>('.mk-dialog-actions .mk-button')].find((b) => b.textContent === 'OK')!
+    await userEvent.click(ok)
+    await expect.poll(() => dialog.open).toBe(false)
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(field(c).value).toBe('01/05/2026')
+  })
+
   test('Escape cierra el modal sin cambiar el valor y el foco vuelve al botón', async () => {
     const onOpenChange = vi.fn()
     const c = await render(<Picker value="2026-12-15" onOpenChange={onOpenChange} />)

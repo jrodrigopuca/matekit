@@ -170,3 +170,13 @@ sobrevive al tree shaking: el paquete marca como efectos solo el CSS, pero el m�
   en 8 y con las acciones visibles en las listas. Comparado con la captura del kit en el sitio construido a 1440 (capa a 7,0
   de la ayuda, 360 × 460) y a 390 (el modal).
 
+## Actualización (2026-12-06): dos arreglos al usarlo en mk-mail (para la 0.6.1)
+
+- **El borrador arranca en el valor solo si se puede elegir:** una fecha del campo fuera de `min`–`max` o rechazada por
+  `isDateDisabled` (escrita a mano, con su error) llegaba al borrador; la cabecera del modal la mostraba y el calendario
+  abría en un mes sin días elegibles. Ahora abre en el mes de hoy, sin fecha elegida, y OK no escribe nada. Prueba en
+  `DateInputCalendar.test.tsx` (fallaba: la cabecera decía "Mon, Jan 5").
+- **El modal de la ventana compacta, dentro de un formulario de un `Dialog`, le pedía cerrar al `Dialog` de afuera** al
+  cerrarse (React propaga el `onClose` del `<dialog>` por el árbol de componentes). Arreglado en `useModalDialog`
+  (`src/internal/modal-dialog.ts`, actualización del ADR-0025), no acá: valía para cualquier diálogo modal anidado.
+

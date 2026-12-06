@@ -177,8 +177,8 @@ export function DateInputCalendar({
   const closeReason = useRef<DateInputCalendarOpenChangeReason | null>(null)
   const closing = useRef<object | null>(null)
   const sessions = useRef(0)
-  const latest = useRef({ value: field.value, labelId: field.labelId })
-  latest.current = { value: field.value, labelId: field.labelId }
+  const latest = useRef({ value: field.value, labelId: field.labelId, min: field.min, max: field.max, isDateDisabled: field.isDateDisabled })
+  latest.current = { value: field.value, labelId: field.labelId, min: field.min, max: field.max, isDateDisabled: field.isDateDisabled }
   const { rootRef, setValue } = field
 
   const close = useCallback(
@@ -202,7 +202,12 @@ export function DateInputCalendar({
     // El modal devuelve el foco al elemento que lo tenía al abrir: tiene que ser el botón, también donde un clic no
     // enfoca botones (WebKit de macOS) o si se abrió desde afuera (controlado).
     buttonRef.current?.focus({ preventScroll: true })
-    setDraft(latest.current.value)
+    // El borrador arranca en el valor solo si el calendario lo deja elegir: una fecha fuera de `min`–`max` o rechazada
+    // por `isDateDisabled` (escrita a mano, con su error en el campo) abriría el calendario en un mes sin días
+    // elegibles y la cabecera del modal mostraría una fecha que no se puede elegir. Así abre en el mes de hoy.
+    const { value: current, min: lo, max: hi, isDateDisabled: rejects } = latest.current
+    const selectable = current !== '' && (!lo || current >= lo) && (!hi || current <= hi) && !rejects?.(current)
+    setDraft(selectable ? current : '')
     setSession({
       id: sessions.current,
       presentation: isCompactWindow() ? 'modal' : 'docked',

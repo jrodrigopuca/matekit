@@ -5,6 +5,19 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [Unreleased]
+
+### Fixed
+
+- **Closing a modal dialog nested in another one no longer asks the outer one to close.** React passes a `<dialog>`'s
+  `close` event up the component tree, so closing, for example, the modal date picker of a `DateInputCalendar` inside a
+  form in a `Dialog` called the outer `Dialog`'s `onClose` with `native`; an app that clears its form there lost the
+  chosen date. Found by mk-mail. Applies to `Dialog`, `DatePickerDialog`, `TimePickerDialog`, the modal sheets and
+  `ModalNavigationRail`.
+- **`DateInputCalendar` does not carry a date it cannot select into the calendar.** A date typed in the field outside
+  `min`–`max` (or rejected by `isDateDisabled`) used to start the draft: the modal's header showed it and the calendar
+  opened on a month with no day to choose. Now the calendar opens on today's month with no date chosen.
+
 ## [0.6.0] - 2026-12-06
 
 The kit's docked date picker (ADR-0058): `DatePicker variant="docked"` and `DateInputCalendar`, the calendar right below
@@ -593,6 +606,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[Unreleased]: https://github.com/jrodrigopuca/matekit/compare/v0.6.0...HEAD
 [0.6.0]: https://github.com/jrodrigopuca/matekit/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/jrodrigopuca/matekit/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/jrodrigopuca/matekit/compare/v0.4.0...v0.4.1
