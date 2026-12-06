@@ -20,6 +20,17 @@ changes, always listed here).
   during hydration and before the first measure. For app logic such as marking a list row `current` only while its
   detail is on screen (Compose's per-pane `PaneAdaptedValue`). Outside a scaffold it throws `MK_PART_OUTSIDE_PARENT`.
   The scaffold gains a small client part for it (like `TopAppBar`) and still renders from a Server Component.
+- **Typed values in the selection components** (ADR-0055): `RadioGroup`, `ButtonGroup`, `ChipGroup`, `Tabs` and `Select`
+  are generic in the type of the value, `T extends string`, so `onValueChange` receives your app's union instead of
+  `string` and the `as` casts go away. `T` comes from `value` (or from an annotated `onValueChange`), never from
+  `defaultValue`. `onValueChange` receives `T` (`T | null` in single selection, `T[]` in multiple). In a single-selection
+  `ButtonGroup`, `required` narrows it: with `required` it receives `T`, never `null`, so a `useState` setter fits as is:
+  `<ButtonGroup selectionMode="single" required value={view} onValueChange={setView}>`. The props types
+  (`RadioGroupProps<T>`, `ButtonGroupProps<T, R>`, `ChipGroupProps<T>`, `TabsProps<T>`, `SelectProps<T>`) take the same
+  parameter. The items (`RadioButton`, `ButtonGroupItem`, `FilterChip`, `Tab`, `SelectOption`) keep `value: string`, which
+  has to be one of the values of `T`; `useRadioGroup()`, `useButtonGroup()` and `useChipGroup()` still give `string`.
+  **Existing code does not change:** without `value` or an annotation, `T` is `string`, as before, and
+  `<Tabs defaultValue="inbox" onValueChange={(v) => v === 'sent'}>` still compiles. Found by mk-mail, which had six casts.
 
 ### Changed
 

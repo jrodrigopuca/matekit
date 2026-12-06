@@ -17,7 +17,8 @@
 //    ESM), resolver cada hoja y fuente por `exports`, y renderizar en el servidor un componente
 //    universal y uno cliente con react-dom/server.
 // 6. Tipos: un consumidor TSX compila contra los .d.ts instalados con el tsc del repositorio, con
-//    resolución `bundler` y `nodenext` y sin skipLibCheck; un uso equivocado tiene que fallar. Y una app con `lib`
+//    resolución `bundler` y `nodenext` y sin skipLibCheck; un uso equivocado tiene que fallar, y un grupo de
+//    selección recibe la unión de la app (ADR-0055), no `string`. Y una app con `lib`
 //    hasta es2023 (Next.js) usa `Temporal` sin "esnext.temporal": los tipos llegan con el paquete (0.4.1).
 // 7. Vite: una app mínima importa styles.css y un componente; el CSS sale con el orden de las capas
 //    primero, sus url() apuntan a los woff2 emitidos y `process.env.NODE_ENV` quedó reemplazado.
@@ -281,9 +282,12 @@ console.log('  NODE_ENV=' + (process.env.NODE_ENV ?? '(sin definir)') + ': ' + O
     join(fixture, 'consumer.tsx'),
     `import '@matekit/react/styles.css'
 import '@matekit/react/palettes/green.css'
+import { useState } from 'react'
 import {
   AddIcon,
   Button,
+  ButtonGroup,
+  ButtonGroupItem,
   type ButtonProps,
   Dialog,
   DialogActions,
@@ -325,6 +329,31 @@ export const isMatekit = (e: unknown): MatekitErrorCode | null => (e instanceof 
 // Los tipos tienen que rechazar un uso equivocado (si llegaran como any, esto no fallaría).
 // @ts-expect-error: no existe esa variante
 export const wrong = <Button variant="nope">x</Button>
+
+// Valor con tipo (ADR-0055): con required, onValueChange recibe la unión, sin null ni conversión.
+type View = 'joined' | 'discover'
+export function ViewSwitch() {
+  const [view, setView] = useState<View>('joined')
+  return (
+    <ButtonGroup
+      variant="connected"
+      label="View"
+      selectionMode="single"
+      required
+      value={view}
+      onValueChange={(next) => {
+        const typed: View = next
+        setView(typed)
+        // Si el valor llegara como string (o any), comparar con un texto fuera de la unión no fallaría.
+        // @ts-expect-error: 'archived' no está en View
+        return next === 'archived'
+      }}
+    >
+      <ButtonGroupItem value="joined">Joined</ButtonGroupItem>
+      <ButtonGroupItem value="discover">Discover</ButtonGroupItem>
+    </ButtonGroup>
+  )
+}
 `,
   )
   const tsBase = {

@@ -88,7 +88,11 @@ export function useRadioGroup(): RadioGroupState | null {
 
 export type RadioGroupOrientation = 'vertical' | 'horizontal'
 
-export interface RadioGroupProps
+/**
+ * Props of `RadioGroup`. `T` is the type of the value: a union of strings of the app (`'light' | 'dark'`), or
+ * `string`. See `RadioGroup`.
+ */
+export interface RadioGroupProps<T extends string = string>
   extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 'role' | 'name' | 'defaultValue'> {
   /**
    * `RadioGroupLabel` (optional, if `aria-label` or `aria-labelledby` is used), the `RadioButton`s
@@ -97,12 +101,12 @@ export interface RadioGroupProps
   children?: ReactNode
   /** `name` of the radios, for the form. If missing, one is generated. */
   name?: string | undefined
-  /** Selected value (controlled). `null`: none. */
-  value?: string | null | undefined
-  /** Initially selected value (uncontrolled). */
-  defaultValue?: string | undefined
-  /** Called when the user picks an option, with its `value` and the radio's event. */
-  onValueChange?: ((value: string, event: ChangeEvent<HTMLInputElement>) => void) | undefined
+  /** Selected value (controlled). `null`: none. Its type sets `T`. */
+  value?: T | null | undefined
+  /** Initially selected value (uncontrolled). It does not set `T`: it has to be one of its values. */
+  defaultValue?: NoInfer<T> | undefined
+  /** Called when the user picks an option, with its `value` (typed as `T`) and the radio's event. */
+  onValueChange?: ((value: T, event: ChangeEvent<HTMLInputElement>) => void) | undefined
   /** Disables all the options. */
   disabled?: boolean | undefined
   /** Requires picking an option to submit the form. */
@@ -134,6 +138,22 @@ export interface RadioGroupProps
  * Uncontrolled: `defaultValue="pickup"`. A radio with its own `checked`, `defaultChecked` or `name`
  * does not take that data from the group.
  *
+ * Typed value: the group is generic in `T`, the type of the value, which comes from `value` (or from
+ * an annotated `onValueChange`); without them it is `string`. `onValueChange` then receives your union,
+ * without a cast. The `value` of each `RadioButton` stays a `string` and has to be one of the values of `T`:
+ *
+ * ```tsx
+ * type Theme = 'system' | 'light' | 'dark'
+ * const [theme, setTheme] = useState<Theme>('system')
+ *
+ * <RadioGroup value={theme} onValueChange={setTheme}>
+ *   <RadioGroupLabel>Theme</RadioGroupLabel>
+ *   <RadioButton value="system">System</RadioButton>
+ *   <RadioButton value="light">Light</RadioButton>
+ *   <RadioButton value="dark">Dark</RadioButton>
+ * </RadioGroup>
+ * ```
+ *
  * Supporting or error text goes last, in `RadioGroupSupporting`, which describes the group:
  *
  * ```tsx
@@ -144,8 +164,11 @@ export interface RadioGroupProps
  *   <RadioGroupSupporting>{value ? 'How often we write to you' : 'Pick an option'}</RadioGroupSupporting>
  * </RadioGroup>
  * ```
+ *
+ * @typeParam T - The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from
+ *   `value` or from an annotated `onValueChange` (never from `defaultValue`).
  */
-export function RadioGroup({
+export function RadioGroup<T extends string = string>({
   children,
   className,
   name: nameProp,
@@ -158,7 +181,7 @@ export function RadioGroup({
   orientation = 'vertical',
   ref,
   ...props
-}: RadioGroupProps) {
+}: RadioGroupProps<T>) {
   const [supportingId, setSupportingId] = useState<string | undefined>(undefined)
   const generatedName = useId()
   const name = nameProp ?? generatedName
@@ -176,7 +199,8 @@ export function RadioGroup({
       setSupportingId,
       onRadioChange(event) {
         if (!controlled) setUncontrolled(event.target.value)
-        onValueChange?.(event.target.value, event)
+        // El DOM da texto; que el valor de cada radio esté en `T` es el contrato documentado (ADR-0055).
+        onValueChange?.(event.target.value as T, event)
       },
     }),
     [name, value, disabled, error, required, controlled, onValueChange],

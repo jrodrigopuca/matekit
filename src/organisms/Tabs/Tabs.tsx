@@ -79,7 +79,7 @@ function useTabsContext(name: string): TabsContextValue {
   return ctx
 }
 
-interface TabsBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
+interface TabsBaseProps<T extends string> extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   /** `TabList` and the `TabPanel`s. */
   children?: ReactNode
   /**
@@ -90,25 +90,28 @@ interface TabsBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultVal
   /**
    * Called when another tab is selected, with its value and the event: a click or a key on a tab,
    * or `beforematch` when find in page reveals a `findable` panel. Controlled, leaving `value` as
-   * it is vetoes the change, and a revealed panel is hidden again.
+   * it is vetoes the change, and a revealed panel is hidden again. The value is typed as `T`.
    */
-  onValueChange?: ((value: string, event: TabsChangeEvent) => void) | undefined
+  onValueChange?: ((value: T, event: TabsChangeEvent) => void) | undefined
   /** Ref to the `<div>` that contains the list and the panels. */
   ref?: Ref<HTMLDivElement> | undefined
 }
 
-interface ControlledTabs {
-  /** Value of the selected tab (controlled). */
-  value: string
+interface ControlledTabs<T extends string> {
+  /** Value of the selected tab (controlled). Its type sets `T`. */
+  value: T
   defaultValue?: undefined
 }
-interface UncontrolledTabs {
+interface UncontrolledTabs<T extends string> {
   value?: undefined
-  /** Value of the initially selected tab (uncontrolled). */
-  defaultValue: string
+  /** Value of the initially selected tab (uncontrolled). It does not set `T`: it has to be one of its values. */
+  defaultValue: NoInfer<T>
 }
 
-export type TabsProps = TabsBaseProps & (ControlledTabs | UncontrolledTabs)
+/**
+ * Props of `Tabs`. `T` is the type of the value: a union of strings of the app, or `string`. See `Tabs`.
+ */
+export type TabsProps<T extends string = string> = TabsBaseProps<T> & (ControlledTabs<T> | UncontrolledTabs<T>)
 
 // Un `id` válido a partir del valor (sin espacios, que romperían las listas de `aria-controls`).
 const idPart = (value: string) => encodeURIComponent(value)
@@ -130,11 +133,33 @@ const idPart = (value: string) => encodeURIComponent(value)
  *
  * To navigate between pages (each tab is a URL), use `TabNav` with `TabLink`: they are links, not
  * tabs.
+ *
+ * Typed value: `Tabs` is generic in `T`, the type of the value, which comes from `value` (or from an
+ * annotated `onValueChange`); with only `defaultValue` it is `string`. `onValueChange` then receives
+ * your union, without a cast. The `value` of each `Tab` and `TabPanel` stays a `string` and has to be
+ * one of the values of `T`:
+ *
+ * ```tsx
+ * type Folder = 'inbox' | 'sent' | 'drafts'
+ * const [folder, setFolder] = useState<Folder>('inbox')
+ *
+ * <Tabs value={folder} onValueChange={setFolder}>
+ *   <TabList aria-label="Folders">
+ *     <Tab value="inbox">Inbox</Tab>
+ *     <Tab value="sent">Sent</Tab>
+ *     <Tab value="drafts">Drafts</Tab>
+ *   </TabList>
+ *   …
+ * </Tabs>
+ * ```
+ *
+ * @typeParam T - The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from
+ *   `value` or from an annotated `onValueChange` (never from `defaultValue`).
  */
-export function Tabs(props: TabsProps) {
+export function Tabs<T extends string = string>(props: TabsProps<T>) {
   const { value: valueProp, defaultValue, onValueChange, activation = 'automatic', className, ...rest } = props
   const baseId = useId()
-  const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '')
+  const [uncontrolled, setUncontrolled] = useState<string>(defaultValue ?? '')
   const controlled = valueProp !== undefined
   const value = controlled ? valueProp : uncontrolled
 
@@ -142,7 +167,8 @@ export function Tabs(props: TabsProps) {
     (next: string, event: TabsChangeEvent) => {
       if (next === value) return
       if (!controlled) setUncontrolled(next)
-      onValueChange?.(next, event)
+      // El contexto trabaja con texto; que el valor de cada Tab esté en `T` es el contrato documentado (ADR-0055).
+      onValueChange?.(next as T, event)
     },
     [value, controlled, onValueChange],
   )

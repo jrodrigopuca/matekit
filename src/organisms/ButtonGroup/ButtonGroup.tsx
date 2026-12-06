@@ -101,34 +101,53 @@ interface NoSelection {
   onValueChange?: undefined
   required?: undefined
 }
-interface SingleSelection {
+// `required` angosta lo que recibe `onValueChange` con `R` y no con dos ramas (`required: true` y
+// `required?: false`): con dos ramas, `required={flag}` (un boolean) deja el handler en línea sin tipo de
+// contexto (`implicit any`), y eso hoy compila. Con `R`: `required` -> `true` -> `T`; `required={flag}` ->
+// `boolean` -> `T | null`; sin `required` -> el valor por defecto de `R`, `boolean` -> `T | null` (ADR-0055).
+interface SingleSelection<T extends string, R extends boolean> {
   /** One ButtonGroupItem selected at a time. */
   selectionMode: 'single'
-  /** Selected value (controlled); `null`, none. */
-  value?: string | null | undefined
-  /** Initially selected value (uncontrolled). */
-  defaultValue?: string | null | undefined
-  /** Called on selecting or deselecting, with the new value and the button's event. */
-  onValueChange?: ((value: string | null, event: MouseEvent<HTMLButtonElement>) => void) | undefined
+  /** Selected value (controlled); `null`, none (also with `required`, before the first choice). Its type sets `T`. */
+  value?: T | null | undefined
+  /** Initially selected value (uncontrolled). It does not set `T`: it has to be one of its values. */
+  defaultValue?: NoInfer<T> | null | undefined
+  /**
+   * Called on selecting or deselecting, with the new value and the button's event. The value is `T`
+   * with `required` (the group never becomes empty) and `T | null` without it.
+   */
+  onValueChange?: ((value: R extends true ? T : T | null, event: MouseEvent<HTMLButtonElement>) => void) | undefined
   /**
    * Always one selected: pressing the selected one again does not deselect it (`required` in
-   * @material/web, and Compose's single-selection examples). Defaults to `false`.
+   * @material/web, and Compose's single-selection examples). With `required` (literally `true`),
+   * `onValueChange` receives `T` instead of `T | null`. Defaults to `false`.
    */
-  required?: boolean | undefined
+  required?: R | undefined
 }
-interface MultipleSelection {
+interface MultipleSelection<T extends string> {
   /** Any number of ButtonGroupItem selected. */
   selectionMode: 'multiple'
-  /** Selected values (controlled). */
-  value?: readonly string[] | undefined
-  /** Initially selected values (uncontrolled). */
-  defaultValue?: readonly string[] | undefined
+  /** Selected values (controlled). Their type sets `T`. */
+  value?: readonly T[] | undefined
+  /** Initially selected values (uncontrolled). They do not set `T`: they have to be among its values. */
+  defaultValue?: readonly NoInfer<T>[] | undefined
   /** Called on selecting or deselecting, with the new list (in click order) and the event. */
-  onValueChange?: ((value: string[], event: MouseEvent<HTMLButtonElement>) => void) | undefined
+  onValueChange?: ((value: T[], event: MouseEvent<HTMLButtonElement>) => void) | undefined
   required?: undefined
 }
 
-export type ButtonGroupProps = ButtonGroupBaseProps & AccessibleNameProps & (NoSelection | SingleSelection | MultipleSelection)
+/**
+ * Props of `ButtonGroup`. `T` is the type of the value: a union of strings of the app, or `string`. `R`
+ * is the type of `required`, which narrows what single selection's `onValueChange` receives: `true`
+ * gives `T`, anything else `T | null`. Both are inferred; to write them, `ButtonGroupProps<View, true>`.
+ */
+export type ButtonGroupProps<T extends string = string, R extends boolean = boolean> = ButtonGroupBaseProps &
+  AccessibleNameProps &
+  (NoSelection | SingleSelection<T, R> | MultipleSelection<T>)
+
+// Lo que el componente llama por dentro: el contexto trabaja con texto (el tipo es de la API pública).
+type SingleChange = (value: string | null, event: MouseEvent<HTMLButtonElement>) => void
+type MultipleChange = (value: string[], event: MouseEvent<HTMLButtonElement>) => void
 
 // Paradas: botones y enlaces del grupo, sin los de un menú, tooltip, diálogo u otro grupo anidado.
 const ROVING_STOP = ':is(button, a[href])'
@@ -223,8 +242,29 @@ function pressWiden(root: HTMLElement, pressed: HTMLElement) {
  *   <Button variant="tonal">Paste</Button>
  * </ButtonGroup>
  * ```
+ *
+ * Typed value: the group is generic in `T`, the type of the value, which comes from `value` (or from
+ * an annotated `onValueChange`); without them it is `string`. `onValueChange` receives `T` in single
+ * selection with `required`, `T | null` without `required`, and `T[]` in multiple selection. The
+ * `value` of each `ButtonGroupItem` stays a `string` and has to be one of the values of `T`:
+ *
+ * ```tsx
+ * type View = 'day' | 'week' | 'month'
+ * const [view, setView] = useState<View>('week')
+ *
+ * <ButtonGroup variant="connected" label="View" selectionMode="single" required value={view} onValueChange={setView}>
+ *   <ButtonGroupItem value="day">Day</ButtonGroupItem>
+ *   <ButtonGroupItem value="week">Week</ButtonGroupItem>
+ *   <ButtonGroupItem value="month">Month</ButtonGroupItem>
+ * </ButtonGroup>
+ * ```
+ *
+ * @typeParam T - The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from
+ *   `value` or from an annotated `onValueChange` (never from `defaultValue`).
+ * @typeParam R - The type of `required`, inferred from it: with `required` (`true`), single selection's
+ *   `onValueChange` receives `T`; otherwise `T | null`.
  */
-export function ButtonGroup(props: ButtonGroupProps) {
+export function ButtonGroup<T extends string = string, R extends boolean = boolean>(props: ButtonGroupProps<T, R>) {
   const {
     variant = 'standard',
     orientation = 'horizontal',
@@ -260,11 +300,11 @@ export function ButtonGroup(props: ButtonGroupProps) {
         if (on && required) return
         const next = on ? null : item
         if (!controlled) setUncontrolled(toArray(next))
-        ;(onValueChange as SingleSelection['onValueChange'])?.(next, event)
+        ;(onValueChange as SingleChange | undefined)?.(next, event)
       } else {
         const next = on ? value.filter((v) => v !== item) : [...value, item]
         if (!controlled) setUncontrolled(next)
-        ;(onValueChange as MultipleSelection['onValueChange'])?.(next, event)
+        ;(onValueChange as MultipleChange | undefined)?.(next, event)
       }
     },
     [selectionMode, value, controlled, required, onValueChange],

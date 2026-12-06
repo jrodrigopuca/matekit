@@ -167,7 +167,10 @@ function scanChildren(children: ReactNode, value: string, ids: { label: string; 
   })
 }
 
-export interface SelectProps
+/**
+ * Props of `Select`. `T` is the type of the value: a union of strings of the app, or `string`. See `Select`.
+ */
+export interface SelectProps<T extends string = string>
   extends Omit<
     HTMLAttributes<HTMLDivElement>,
     'color' | 'defaultValue' | 'onChange' | 'onInvalid' | 'role' | 'placeholder'
@@ -179,15 +182,18 @@ export interface SelectProps
    * (focus), as in Material 3. Not a name.
    */
   placeholder?: ReactNode
-  /** The chosen option's `value`, controlled. `''` means none. */
-  value?: string | undefined
-  /** The initial value when uncontrolled, and the one `form.reset()` restores. Defaults to `''`. */
-  defaultValue?: string | undefined
+  /** The chosen option's `value`, controlled. `''` means none. Its type sets `T`. */
+  value?: T | '' | undefined
   /**
-   * The user chose an option with a different value: the value and the event (`SelectChangeEvent`).
-   * Not called by `form.reset()`, like the native `change`.
+   * The initial value when uncontrolled, and the one `form.reset()` restores. It does not set `T`: it has to be
+   * one of its values, or `''`. Defaults to `''`.
    */
-  onValueChange?: ((value: string, event: SelectChangeEvent) => void) | undefined
+  defaultValue?: NoInfer<T> | '' | undefined
+  /**
+   * The user chose an option with a different value: the value (typed as `T`, never `''`) and the event
+   * (`SelectChangeEvent`). Not called by `form.reset()`, like the native `change`.
+   */
+  onValueChange?: ((value: T, event: SelectChangeEvent) => void) | undefined
   /** The list open or closed, controlled. Without it, the select keeps its own state. */
   open?: boolean | undefined
   /** Initial open state when uncontrolled. Defaults to `false`. */
@@ -263,8 +269,28 @@ export interface SelectProps
  * - The field shows the chosen option's text already in the server HTML when the option is a
  *   `SelectOption` written inside `SelectContent` (or a `SelectGroup`) with plain-text children or
  *   `textValue`.
+ * - **Typed value:** `Select` is generic in `T`, the type of the value, which comes from `value` (or from an
+ *   annotated `onValueChange`); without them it is `string`. `onValueChange` then receives your union, without
+ *   a cast. The `value` of each `SelectOption` stays a `string` and has to be one of the values of `T`:
+ *
+ * ```tsx
+ * type Palette = 'baseline' | 'green' | 'violet'
+ * const [palette, setPalette] = useState<Palette>('baseline')
+ *
+ * <Select name="palette" value={palette} onValueChange={setPalette}>
+ *   <SelectLabel>Palette</SelectLabel>
+ *   <SelectContent>
+ *     <SelectOption value="baseline">Baseline</SelectOption>
+ *     <SelectOption value="green">Green</SelectOption>
+ *     <SelectOption value="violet">Violet</SelectOption>
+ *   </SelectContent>
+ * </Select>
+ * ```
+ *
+ * @typeParam T - The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from
+ *   `value` or from an annotated `onValueChange` (never from `defaultValue`).
  */
-export function Select({
+export function Select<T extends string = string>({
   variant = 'filled',
   placeholder,
   value: controlledValue,
@@ -287,7 +313,7 @@ export function Select({
   onKeyDown,
   onBlur,
   ...props
-}: SelectProps) {
+}: SelectProps<T>) {
   const id = useId()
   const comboboxId = props.id ?? `${id}combobox`
   const defaultLabelId = `${id}label`
@@ -296,7 +322,7 @@ export function Select({
   // anchor-name tiene que ser un <dashed-ident>: sin los caracteres que pone useId.
   const anchorName = `--mk-select-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
 
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
+  const [uncontrolledValue, setUncontrolledValue] = useState<string>(defaultValue)
   const controlled = controlledValue !== undefined
   const value = controlled ? controlledValue : uncontrolledValue
   const { isOpen, setOpen } = useOpenState<SelectOpenChangeReason>({ open, defaultOpen, onOpenChange })
@@ -367,7 +393,8 @@ export function Select({
     (next: string, event: SelectChangeEvent) => {
       if (next === value) return
       if (!controlled) setUncontrolledValue(next)
-      onValueChange?.(next, event)
+      // El valor sale del `data-value` de la opción (texto); que esté en `T` es el contrato documentado (ADR-0055).
+      onValueChange?.(next as T, event)
     },
     [value, controlled, onValueChange],
   )

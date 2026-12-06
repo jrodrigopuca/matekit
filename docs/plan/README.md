@@ -1008,7 +1008,15 @@ Groups, mk-mail completó todas sus secciones:
     las galerías de axe, contraste y alto contraste, en los tres motores; ejemplo "Browser validation" en la página
     de TextField. Quedan con la burbuja, fuera del alcance del ADR, `TimeScroll` y `DatePicker` (también tienen un
     input oculto con `required`); (3) valores con tipo en los grupos
-    (`RadioGroup`, `ButtonGroup`; que `required` angoste el tipo); (4) `DateInputTrailing` (M44; confirmar la cita de
+    (`RadioGroup`, `ButtonGroup`; que `required` angoste el tipo). **Hecho el 2026-12-06 (ADR-0055):** `RadioGroup`,
+    `ButtonGroup`, `ChipGroup`, `Tabs` y `Select` genéricos en `T extends string = string` (también sus tipos de props),
+    con la inferencia desde `value` y `onValueChange` y `defaultValue` en `NoInfer`; en `ButtonGroup` de una selección,
+    `required` angosta con un segundo parámetro `R extends boolean` (`true` da `T`; un `boolean` o nada, `T | null`), para
+    que `required={flag}` siga compilando con un handler en línea; los ítems y los hooks (`useRadioGroup`,
+    `useButtonGroup`, `useChipGroup`) siguen con `string`. Pruebas de tipos en `src/test/selection-value.test-d.tsx`
+    (las compila `pnpm typecheck`) y un `ButtonGroup` tipado en el consumidor de `pnpm check-package`; `pnpm docs:api`
+    muestra `T`, `T | null` y `T[]` y los parámetros de tipo arriba de la tabla (`@typeParam`); ejemplos tipados en
+    ButtonGroup (Overview) y RadioButton (Controlled); (4) `DateInputTrailing` (M44; confirmar la cita de
     Compose y el kit); (5) el `Carousel` avisa cuando todos los ítems entran (`data-scrollable`); (6) el landmark `main`
     automático en el panel visible; (7) iconos `ArchiveIcon`, `MarkEmailReadIcon`, `PersonAddIcon`, `GroupAddIcon` y
     `EventIcon`.

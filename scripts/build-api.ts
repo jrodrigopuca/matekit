@@ -16,7 +16,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseDts, type DtsModule, type TypeNode } from './lib/api/dts.ts'
+import { parseDts, type DtsModule, type TypeNode, type TypeParam } from './lib/api/dts.ts'
 import { dtsPath, isNever, Resolver, withoutUndefined, type Branch, type Inherit, type RMember } from './lib/api/resolve.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -51,10 +51,20 @@ export interface ApiForm {
   notes: string
   inherits: ApiInherits | null
 }
+/** Un parámetro de tipo del componente (ADR-0055: `T`, el tipo del valor de los grupos de selección). */
+export interface ApiTypeParameter {
+  name: string
+  constraint?: string
+  default?: string
+  /** El texto de `@typeParam` en el JSDoc del componente. */
+  description: string
+}
 export interface ApiComponent {
   name: string
   summary: string
   description: string
+  /** Solo en los componentes genéricos. */
+  typeParameters?: ApiTypeParameter[]
   client: boolean
   layer: 'atom' | 'molecule' | 'organism'
   file: string
@@ -184,12 +194,72 @@ const clean = (text: string) =>
     .replace(/;\s*\}/g, ' }')
     .trim()
 
+// --- Parámetros de tipo (ADR-0055) -----------------------------------------------------------------
+
+/**
+ * Separa los `@typeParam NAME - texto` del JSDoc (TSDoc; el editor los muestra junto a la firma). Cada uno
+ * sigue hasta una línea en blanco u otra etiqueta. Devuelve el JSDoc sin ellos y los textos por nombre.
+ */
+export function splitTypeParamDocs(doc: string): { doc: string; params: Map<string, string> } {
+  const params = new Map<string, string>()
+  const kept: string[] = []
+  let current: string | null = null
+  for (const line of doc.split('\n')) {
+    const tag = /^@typeParam\s+(\w+)\s*(?:-\s*)?(.*)$/.exec(line)
+    if (tag) {
+      current = tag[1]!
+      params.set(current, tag[2]!.trim())
+    } else if (current && line.trim() && !line.startsWith('@')) {
+      params.set(current, `${params.get(current)} ${line.trim()}`.trim())
+    } else {
+      current = null
+      kept.push(line)
+    }
+  }
+  return { doc: kept.join('\n').trim(), params }
+}
+
+// Saca el `NoInfer<…>` de un tipo: solo cambia la inferencia, no lo que se puede pasar.
+function withoutNoInfer(text: string): string {
+  let out = text
+  for (let at = out.indexOf('NoInfer<'); at !== -1; at = out.indexOf('NoInfer<')) {
+    let depth = 0
+    let end = at + 'NoInfer'.length
+    for (; end < out.length; end++) {
+      if (out[end] === '<') depth++
+      else if (out[end] === '>' && --depth === 0) break
+    }
+    out = out.slice(0, at) + out.slice(at + 'NoInfer<'.length, end) + out.slice(end + 1)
+  }
+  return out
+}
+
+/**
+ * Cómo se lee un tipo en la tabla: lo que se puede pasar, sin la maquinaria de la inferencia.
+ * - `NoInfer<T>` es `T`.
+ * - Un parámetro restringido a `boolean` (el `R` de `required` en ButtonGroup) se lee como `boolean`, y un
+ *   condicional sobre él (`R extends true ? T : T | null`), como la unión de sus ramas (`T | null`); la
+ *   descripción de la prop dice cuándo es cada una.
+ * Los demás parámetros (`T`) quedan con su nombre: la sección los explica arriba de la tabla.
+ */
+export function displayType(text: string, typeParams: readonly TypeParam[]): string {
+  let out = withoutNoInfer(text)
+  for (const { name } of typeParams.filter((tp) => tp.constraint === 'boolean')) {
+    const cond = new RegExp(`\\b${name} extends (?:true|false) \\? ([^:]+?) : ([^,)]+)`, 'g')
+    out = out.replace(cond, (_, a: string, b: string) =>
+      [...new Set([...a.split('|'), ...b.split('|')].map((t) => t.trim()))].join(' | '),
+    )
+    out = out.replace(new RegExp(`^${name}$`), 'boolean')
+  }
+  return out
+}
+
 // --- Props ----------------------------------------------------------------------------------------
 
 const isReal = (m: RMember | undefined): m is RMember =>
   !!m && !isNever(m) && withoutUndefined(m.type).length > 0
 
-function propOf(resolver: Resolver, variants: RMember[], requiredEverywhere: boolean): ApiProp {
+function propOf(resolver: Resolver, variants: RMember[], requiredEverywhere: boolean, typeParams: readonly TypeParam[]): ApiProp {
   const m = { ...variants[0]!, doc: variants.find((v) => v.doc)?.doc ?? '' }
   // En ramas distintas, el mismo nombre puede tener otro tipo (`modal?: true` y `modal: false`).
   let texts = [...new Set(variants.filter(isReal).flatMap((v) => withoutUndefined(v.type).map((t) => clean(t.text))))]
@@ -201,6 +271,7 @@ function propOf(resolver: Resolver, variants: RMember[], requiredEverywhere: boo
   const single = parts.length === 1 && texts.length <= 1 ? parts[0]! : null
   // `((a: T) => void)`: sin los paréntesis que solo separaban la función del `| undefined`.
   if (single?.k === 'paren') type = clean(single.type.text)
+  type = displayType(type, typeParams)
   const { description, default: def } = splitDefault(m.doc)
   const prop: ApiProp = { name: m.name, type, required: !m.optional && requiredEverywhere, description }
   if (def !== undefined) prop.default = def
@@ -355,8 +426,15 @@ export function buildApi(): ApiData {
             const o = b.members.get(name)
             return isReal(o) && !o.optional
           }),
+          decl.typeParams,
         ),
       )
+      const { doc, params: typeParamDocs } = splitTypeParamDocs(decl.doc)
+      const typeParameters: ApiTypeParameter[] = decl.typeParams.map((tp) => {
+        const description = typeParamDocs.get(tp.name)
+        if (!description) throw new Error(`${name}: falta \`@typeParam ${tp.name}\` en el JSDoc del componente`)
+        return { ...tp, description }
+      })
       // Formas: solo si las ramas dibujan elementos distintos (ADR-0010, modal o standard). Las
       // uniones con el mismo elemento (nombre accesible por label o aria-label, modo de selección)
       // quedan en una sola tabla. Las ramas del mismo elemento se juntan en una forma.
@@ -371,8 +449,9 @@ export function buildApi(): ApiData {
       const inherits = forms ? null : inheritsOf([...groups.values()][0]!)
       const component: ApiComponent = {
         name,
-        summary: summaryOf(decl.doc),
-        description: decl.doc,
+        summary: summaryOf(doc),
+        description: doc,
+        ...(typeParameters.length ? { typeParameters } : {}),
         client: /^\s*['"]use client['"]/.test(readFileSync(srcFile, 'utf8')),
         layer: LAYERS[layerDir],
         file: relative(root, srcFile),
@@ -383,7 +462,7 @@ export function buildApi(): ApiData {
         cssVariables: [],
       }
       components[name] = component
-      docs.set(name, [decl.doc, ...props.map((p) => p.description)].join('\n\n'))
+      docs.set(name, [doc, ...props.map((p) => p.description)].join('\n\n'))
     }
 
     // Variables CSS: en el componente que las nombra, salvo que su dueño (el componente cuyo nombre

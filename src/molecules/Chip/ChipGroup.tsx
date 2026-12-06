@@ -89,28 +89,38 @@ interface NoSelection {
   defaultValue?: undefined
   onValueChange?: undefined
 }
-interface SingleSelection {
+interface SingleSelection<T extends string> {
   /** One FilterChip selected at a time (or none: tapping it again deselects it). */
   selectionMode: 'single'
-  /** Selected value (controlled); `null`, none. */
-  value?: string | null | undefined
-  /** Initially selected value (uncontrolled). */
-  defaultValue?: string | null | undefined
-  /** Called on selecting or deselecting, with the new value and the chip's event. */
-  onValueChange?: ((value: string | null, event: MouseEvent<HTMLButtonElement>) => void) | undefined
+  /** Selected value (controlled); `null`, none. Its type sets `T`. */
+  value?: T | null | undefined
+  /** Initially selected value (uncontrolled). It does not set `T`: it has to be one of its values. */
+  defaultValue?: NoInfer<T> | null | undefined
+  /** Called on selecting or deselecting, with the new value (`null` when deselected) and the chip's event. */
+  onValueChange?: ((value: T | null, event: MouseEvent<HTMLButtonElement>) => void) | undefined
 }
-interface MultipleSelection {
+interface MultipleSelection<T extends string> {
   /** Any number of FilterChips selected. */
   selectionMode: 'multiple'
-  /** Selected values (controlled). */
-  value?: readonly string[] | undefined
-  /** Initially selected values (uncontrolled). */
-  defaultValue?: readonly string[] | undefined
+  /** Selected values (controlled). Their type sets `T`. */
+  value?: readonly T[] | undefined
+  /** Initially selected values (uncontrolled). They do not set `T`: they have to be among its values. */
+  defaultValue?: readonly NoInfer<T>[] | undefined
   /** Called on selecting or deselecting, with the new list (in click order) and the event. */
-  onValueChange?: ((value: string[], event: MouseEvent<HTMLButtonElement>) => void) | undefined
+  onValueChange?: ((value: T[], event: MouseEvent<HTMLButtonElement>) => void) | undefined
 }
 
-export type ChipGroupProps = ChipGroupBaseProps & ChipGroupNameProps & (NoSelection | SingleSelection | MultipleSelection)
+/**
+ * Props of `ChipGroup`. `T` is the type of the value: a union of strings of the app, or `string`. See
+ * `ChipGroup`.
+ */
+export type ChipGroupProps<T extends string = string> = ChipGroupBaseProps &
+  ChipGroupNameProps &
+  (NoSelection | SingleSelection<T> | MultipleSelection<T>)
+
+// Lo que el componente llama por dentro: el contexto trabaja con texto (el tipo es de la API pública).
+type SingleChange = (value: string | null, event: MouseEvent<HTMLButtonElement>) => void
+type MultipleChange = (value: string[], event: MouseEvent<HTMLButtonElement>) => void
 
 // Paradas: las acciones de los chips (también el botón de quitar del input chip), sin las de un
 // grupo anidado. El foco itinerante es el de src/internal/roving-focus.ts, compartido con Tabs.
@@ -135,8 +145,27 @@ const toArray = (v: string | null | readonly string[] | undefined): readonly str
  *
  * Filters stay toggle buttons (`aria-pressed`) in both modes, as in @material/web: in `single`,
  * selecting one deselects the previous one. For a required form choice, use `RadioGroup`.
+ *
+ * Typed value: the group is generic in `T`, the type of the value, which comes from `value` (or from
+ * an annotated `onValueChange`); without them it is `string`. `onValueChange` receives `T | null` in
+ * single selection and `T[]` in multiple selection. The `value` of each `FilterChip` stays a `string`
+ * and has to be one of the values of `T`:
+ *
+ * ```tsx
+ * type Topic = 'design' | 'engineering' | 'research'
+ * const [topics, setTopics] = useState<Topic[]>([])
+ *
+ * <ChipGroup aria-label="Topics" selectionMode="multiple" value={topics} onValueChange={setTopics}>
+ *   <FilterChip value="design">Design</FilterChip>
+ *   <FilterChip value="engineering">Engineering</FilterChip>
+ *   <FilterChip value="research">Research</FilterChip>
+ * </ChipGroup>
+ * ```
+ *
+ * @typeParam T - The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from
+ *   `value` or from an annotated `onValueChange` (never from `defaultValue`).
  */
-export function ChipGroup(props: ChipGroupProps) {
+export function ChipGroup<T extends string = string>(props: ChipGroupProps<T>) {
   const {
     children,
     className,
@@ -164,11 +193,11 @@ export function ChipGroup(props: ChipGroupProps) {
       if (selectionMode === 'single') {
         const next = on ? null : chip
         if (!controlled) setUncontrolled(toArray(next))
-        ;(onValueChange as SingleSelection['onValueChange'])?.(next, event)
+        ;(onValueChange as SingleChange | undefined)?.(next, event)
       } else {
         const next = on ? value.filter((v) => v !== chip) : [...value, chip]
         if (!controlled) setUncontrolled(next)
-        ;(onValueChange as MultipleSelection['onValueChange'])?.(next, event)
+        ;(onValueChange as MultipleChange | undefined)?.(next, event)
       }
     },
     [selectionMode, value, controlled, onValueChange],

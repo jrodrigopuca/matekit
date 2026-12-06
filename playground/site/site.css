@@ -621,6 +621,26 @@ h3.site-heading {
   max-width: 72ch;
   color: var(--md-sys-color-on-surface-variant);
 }
+/* Parámetros de tipo de un componente genérico (ADR-0055): nombre con restricción y explicación. */
+.site-type-params {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--md-sys-space-100) var(--md-sys-space-200);
+  max-width: 72ch;
+  margin: 0 0 var(--md-sys-space-200);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.site-type-params dd {
+  margin: 0;
+}
+@media (max-width: 37.4375rem) {
+  .site-type-params {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-type-params dt:not(:first-child) {
+    margin-top: var(--md-sys-space-100);
+  }
+}
 .site-props {
   width: 100%;
   border-collapse: collapse;

@@ -1246,7 +1246,15 @@
     "RadioGroup": {
       "name": "RadioGroup",
       "summary": "Group of radio buttons: a `<fieldset role=\"radiogroup\">` that hands its `RadioButton`s the `name`, the selected value and the disabled state.",
-      "description": "Group of radio buttons: a `<fieldset role=\"radiogroup\">` that hands its `RadioButton`s the\n`name`, the selected value and the disabled state. It needs an accessible name:\n`RadioGroupLabel` as the first child, or `aria-label` / `aria-labelledby`.\n\n```tsx\n<RadioGroup value={delivery} onValueChange={setDelivery}>\n  <RadioGroupLabel>Delivery</RadioGroupLabel>\n  <RadioButton value=\"pickup\">Pick up in store</RadioButton>\n  <RadioButton value=\"home\">Home delivery</RadioButton>\n</RadioGroup>\n```\n\nUncontrolled: `defaultValue=\"pickup\"`. A radio with its own `checked`, `defaultChecked` or `name`\ndoes not take that data from the group.\n\nSupporting or error text goes last, in `RadioGroupSupporting`, which describes the group:\n\n```tsx\n<RadioGroup name=\"notify\" error={!value}>\n  <RadioGroupLabel>Notifications</RadioGroupLabel>\n  <RadioButton value=\"all\">Every post</RadioButton>\n  <RadioButton value=\"none\">Off</RadioButton>\n  <RadioGroupSupporting>{value ? 'How often we write to you' : 'Pick an option'}</RadioGroupSupporting>\n</RadioGroup>\n```",
+      "description": "Group of radio buttons: a `<fieldset role=\"radiogroup\">` that hands its `RadioButton`s the\n`name`, the selected value and the disabled state. It needs an accessible name:\n`RadioGroupLabel` as the first child, or `aria-label` / `aria-labelledby`.\n\n```tsx\n<RadioGroup value={delivery} onValueChange={setDelivery}>\n  <RadioGroupLabel>Delivery</RadioGroupLabel>\n  <RadioButton value=\"pickup\">Pick up in store</RadioButton>\n  <RadioButton value=\"home\">Home delivery</RadioButton>\n</RadioGroup>\n```\n\nUncontrolled: `defaultValue=\"pickup\"`. A radio with its own `checked`, `defaultChecked` or `name`\ndoes not take that data from the group.\n\nTyped value: the group is generic in `T`, the type of the value, which comes from `value` (or from\nan annotated `onValueChange`); without them it is `string`. `onValueChange` then receives your union,\nwithout a cast. The `value` of each `RadioButton` stays a `string` and has to be one of the values of `T`:\n\n```tsx\ntype Theme = 'system' | 'light' | 'dark'\nconst [theme, setTheme] = useState<Theme>('system')\n\n<RadioGroup value={theme} onValueChange={setTheme}>\n  <RadioGroupLabel>Theme</RadioGroupLabel>\n  <RadioButton value=\"system\">System</RadioButton>\n  <RadioButton value=\"light\">Light</RadioButton>\n  <RadioButton value=\"dark\">Dark</RadioButton>\n</RadioGroup>\n```\n\nSupporting or error text goes last, in `RadioGroupSupporting`, which describes the group:\n\n```tsx\n<RadioGroup name=\"notify\" error={!value}>\n  <RadioGroupLabel>Notifications</RadioGroupLabel>\n  <RadioButton value=\"all\">Every post</RadioButton>\n  <RadioButton value=\"none\">Off</RadioButton>\n  <RadioGroupSupporting>{value ? 'How often we write to you' : 'Pick an option'}</RadioGroupSupporting>\n</RadioGroup>\n```",
+      "typeParameters": [
+        {
+          "name": "T",
+          "constraint": "string",
+          "default": "string",
+          "description": "The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from `value` or from an annotated `onValueChange` (never from `defaultValue`)."
+        }
+      ],
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/RadioButton/RadioGroup.tsx",
@@ -1266,21 +1274,21 @@
         },
         {
           "name": "value",
-          "type": "string | null",
+          "type": "T | null",
           "required": false,
-          "description": "Selected value (controlled). `null`: none."
+          "description": "Selected value (controlled). `null`: none. Its type sets `T`."
         },
         {
           "name": "defaultValue",
-          "type": "string",
+          "type": "T",
           "required": false,
-          "description": "Initially selected value (uncontrolled)."
+          "description": "Initially selected value (uncontrolled). It does not set `T`: it has to be one of its values."
         },
         {
           "name": "onValueChange",
-          "type": "(value: string, event: ChangeEvent<HTMLInputElement>) => void",
+          "type": "(value: T, event: ChangeEvent<HTMLInputElement>) => void",
           "required": false,
-          "description": "Called when the user picks an option, with its `value` and the radio's event."
+          "description": "Called when the user picks an option, with its `value` (typed as `T`) and the radio's event."
         },
         {
           "name": "disabled",
@@ -3623,7 +3631,15 @@
     "ChipGroup": {
       "name": "ChipGroup",
       "summary": "Chip group: a named `<div role=\"toolbar\">` (`aria-label` or `aria-labelledby`) with a single Tab stop and Left and Right arrows between chips (also between an input chip's action and its remove button), Home and End.",
-      "description": "Chip group: a named `<div role=\"toolbar\">` (`aria-label` or `aria-labelledby`) with a single\nTab stop and Left and Right arrows between chips (also between an input chip's action and its\nremove button), Home and End. It lays out the chips with `Stack`.\n\nWith `selectionMode`, it manages the selection of the `FilterChip`s that have a `value`:\n\n```tsx\n<ChipGroup aria-label=\"Diet\" selectionMode=\"multiple\" value={diet} onValueChange={setDiet}>\n  <FilterChip value=\"vegan\">Vegan</FilterChip>\n  <FilterChip value=\"gluten-free\">Gluten-free</FilterChip>\n</ChipGroup>\n```\n\nFilters stay toggle buttons (`aria-pressed`) in both modes, as in @material/web: in `single`,\nselecting one deselects the previous one. For a required form choice, use `RadioGroup`.",
+      "description": "Chip group: a named `<div role=\"toolbar\">` (`aria-label` or `aria-labelledby`) with a single\nTab stop and Left and Right arrows between chips (also between an input chip's action and its\nremove button), Home and End. It lays out the chips with `Stack`.\n\nWith `selectionMode`, it manages the selection of the `FilterChip`s that have a `value`:\n\n```tsx\n<ChipGroup aria-label=\"Diet\" selectionMode=\"multiple\" value={diet} onValueChange={setDiet}>\n  <FilterChip value=\"vegan\">Vegan</FilterChip>\n  <FilterChip value=\"gluten-free\">Gluten-free</FilterChip>\n</ChipGroup>\n```\n\nFilters stay toggle buttons (`aria-pressed`) in both modes, as in @material/web: in `single`,\nselecting one deselects the previous one. For a required form choice, use `RadioGroup`.\n\nTyped value: the group is generic in `T`, the type of the value, which comes from `value` (or from\nan annotated `onValueChange`); without them it is `string`. `onValueChange` receives `T | null` in\nsingle selection and `T[]` in multiple selection. The `value` of each `FilterChip` stays a `string`\nand has to be one of the values of `T`:\n\n```tsx\ntype Topic = 'design' | 'engineering' | 'research'\nconst [topics, setTopics] = useState<Topic[]>([])\n\n<ChipGroup aria-label=\"Topics\" selectionMode=\"multiple\" value={topics} onValueChange={setTopics}>\n  <FilterChip value=\"design\">Design</FilterChip>\n  <FilterChip value=\"engineering\">Engineering</FilterChip>\n  <FilterChip value=\"research\">Research</FilterChip>\n</ChipGroup>\n```",
+      "typeParameters": [
+        {
+          "name": "T",
+          "constraint": "string",
+          "default": "string",
+          "description": "The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from `value` or from an annotated `onValueChange` (never from `defaultValue`)."
+        }
+      ],
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/Chip/ChipGroup.tsx",
@@ -3678,21 +3694,21 @@
         },
         {
           "name": "value",
-          "type": "string | null | readonly string[]",
+          "type": "T | null | readonly T[]",
           "required": false,
-          "description": "Selected value (controlled); `null`, none."
+          "description": "Selected value (controlled); `null`, none. Its type sets `T`."
         },
         {
           "name": "defaultValue",
-          "type": "string | null | readonly string[]",
+          "type": "T | null | readonly T[]",
           "required": false,
-          "description": "Initially selected value (uncontrolled)."
+          "description": "Initially selected value (uncontrolled). It does not set `T`: it has to be one of its values."
         },
         {
           "name": "onValueChange",
-          "type": "((value: string | null, event: MouseEvent<HTMLButtonElement>) => void) | ((value: string[], event: MouseEvent<HTMLButtonElement>) => void)",
+          "type": "((value: T | null, event: MouseEvent<HTMLButtonElement>) => void) | ((value: T[], event: MouseEvent<HTMLButtonElement>) => void)",
           "required": false,
-          "description": "Called on selecting or deselecting, with the new value and the chip's event."
+          "description": "Called on selecting or deselecting, with the new value (`null` when deselected) and the chip's event."
         }
       ],
       "inherits": {
@@ -6712,7 +6728,15 @@
     "Tabs": {
       "name": "Tabs",
       "summary": "Content tabs (APG \"Tabs\" pattern): a list of tabs and one panel per tab, of which the selected tab's panel is shown.",
-      "description": "Content tabs (APG \"Tabs\" pattern): a list of tabs and one panel per tab, of which the selected\ntab's panel is shown.\n\n```tsx\n<Tabs defaultValue=\"flights\">\n  <TabList aria-label=\"Trip\">\n    <Tab value=\"flights\"><FlightIcon />Flights</Tab>\n    <Tab value=\"hotels\"><HotelIcon />Hotels</Tab>\n  </TabList>\n  <TabPanel value=\"flights\">…</TabPanel>\n  <TabPanel value=\"hotels\">…</TabPanel>\n</Tabs>\n```\n\nTo navigate between pages (each tab is a URL), use `TabNav` with `TabLink`: they are links, not\ntabs.",
+      "description": "Content tabs (APG \"Tabs\" pattern): a list of tabs and one panel per tab, of which the selected\ntab's panel is shown.\n\n```tsx\n<Tabs defaultValue=\"flights\">\n  <TabList aria-label=\"Trip\">\n    <Tab value=\"flights\"><FlightIcon />Flights</Tab>\n    <Tab value=\"hotels\"><HotelIcon />Hotels</Tab>\n  </TabList>\n  <TabPanel value=\"flights\">…</TabPanel>\n  <TabPanel value=\"hotels\">…</TabPanel>\n</Tabs>\n```\n\nTo navigate between pages (each tab is a URL), use `TabNav` with `TabLink`: they are links, not\ntabs.\n\nTyped value: `Tabs` is generic in `T`, the type of the value, which comes from `value` (or from an\nannotated `onValueChange`); with only `defaultValue` it is `string`. `onValueChange` then receives\nyour union, without a cast. The `value` of each `Tab` and `TabPanel` stays a `string` and has to be\none of the values of `T`:\n\n```tsx\ntype Folder = 'inbox' | 'sent' | 'drafts'\nconst [folder, setFolder] = useState<Folder>('inbox')\n\n<Tabs value={folder} onValueChange={setFolder}>\n  <TabList aria-label=\"Folders\">\n    <Tab value=\"inbox\">Inbox</Tab>\n    <Tab value=\"sent\">Sent</Tab>\n    <Tab value=\"drafts\">Drafts</Tab>\n  </TabList>\n  …\n</Tabs>\n```",
+      "typeParameters": [
+        {
+          "name": "T",
+          "constraint": "string",
+          "default": "string",
+          "description": "The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from `value` or from an annotated `onValueChange` (never from `defaultValue`)."
+        }
+      ],
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Tabs/Tabs.tsx",
@@ -6738,9 +6762,9 @@
         },
         {
           "name": "onValueChange",
-          "type": "(value: string, event: TabsChangeEvent) => void",
+          "type": "(value: T, event: TabsChangeEvent) => void",
           "required": false,
-          "description": "Called when another tab is selected, with its value and the event: a click or a key on a tab,\nor `beforematch` when find in page reveals a `findable` panel. Controlled, leaving `value` as\nit is vetoes the change, and a revealed panel is hidden again."
+          "description": "Called when another tab is selected, with its value and the event: a click or a key on a tab,\nor `beforematch` when find in page reveals a `findable` panel. Controlled, leaving `value` as\nit is vetoes the change, and a revealed panel is hidden again. The value is typed as `T`."
         },
         {
           "name": "ref",
@@ -6750,15 +6774,15 @@
         },
         {
           "name": "value",
-          "type": "string",
+          "type": "T",
           "required": false,
-          "description": "Value of the selected tab (controlled)."
+          "description": "Value of the selected tab (controlled). Its type sets `T`."
         },
         {
           "name": "defaultValue",
-          "type": "string",
+          "type": "T",
           "required": false,
-          "description": "Value of the initially selected tab (uncontrolled)."
+          "description": "Value of the initially selected tab (uncontrolled). It does not set `T`: it has to be one of its values."
         }
       ],
       "inherits": {
@@ -7642,7 +7666,15 @@
     "Select": {
       "name": "Select",
       "summary": "Material 3 select (the \"exposed dropdown menu\"), built by composition like `TextField`: the text field box (filled or outlined, floating label, supporting text, error) that opens a list of options, with the WAI-ARIA APG \"select-only combobox\" pattern.",
-      "description": "Material 3 select (the \"exposed dropdown menu\"), built by composition like `TextField`: the text\nfield box (filled or outlined, floating label, supporting text, error) that opens a list of\noptions, with the WAI-ARIA APG \"select-only combobox\" pattern. It submits with `name` in a\n`<form>`, and `required` takes part in native validation. The parts are direct children, placed\nby class (their order does not matter):\n\n```tsx\n<Select variant=\"outlined\" name=\"subject\" required value={v} onValueChange={setV} error={!!err}>\n  <SelectLabel>Subject</SelectLabel>\n  <SelectContent>\n    <SelectOption value=\"general\">General question</SelectOption>\n    <SelectGroup>\n      <SelectGroupLabel>Sales</SelectGroupLabel>\n      <SelectOption value=\"billing\">Billing</SelectOption>\n    </SelectGroup>\n  </SelectContent>\n  <SelectSupporting>{err ?? 'We answer within 48 hours'}</SelectSupporting>\n</Select>\n```\n\n- **Keyboard:** on the closed field, Arrow Down, Arrow Up, Enter, Space and Alt+Arrow Down open\n  the list on the chosen option (or the first); Home and End open it on the first or last; a\n  letter opens it on the next option starting with it. Open, the arrows move without wrapping,\n  Home, End, Page Up and Page Down jump, letters search, Enter, Space and Alt+Arrow Up choose and\n  close, Escape closes without changing, and Tab chooses the active option and moves on (APG).\n  Focus never leaves the field: the active option is `aria-activedescendant`.\n- **Pointer:** a click on the field opens or closes the list; a click on an option chooses it; a\n  click outside closes it.\n- The list is as wide as the field, below it (above if there is no room) and scrolls when long.\n- **Validation:** when a form submission fails because no value is chosen (`required`) or the hidden\n  `<select>` is invalid (`setCustomValidity` through `inputRef`), the field takes the error colors and\n  `aria-invalid`, shows the browser's `validationMessage` in `SelectSupporting` (or in a supporting line of\n  its own) instead of the browser's bubble, and gets focus if it is the form's first invalid field. The\n  error goes away once a value is chosen, and `form.reset()` clears it. Your own `error` wins.\n- Native props, `id` and `ref` go to the combobox element; `className` and `style` to the field\n  box. Default width 280 px, like `TextField`.\n- The field shows the chosen option's text already in the server HTML when the option is a\n  `SelectOption` written inside `SelectContent` (or a `SelectGroup`) with plain-text children or\n  `textValue`.",
+      "description": "Material 3 select (the \"exposed dropdown menu\"), built by composition like `TextField`: the text\nfield box (filled or outlined, floating label, supporting text, error) that opens a list of\noptions, with the WAI-ARIA APG \"select-only combobox\" pattern. It submits with `name` in a\n`<form>`, and `required` takes part in native validation. The parts are direct children, placed\nby class (their order does not matter):\n\n```tsx\n<Select variant=\"outlined\" name=\"subject\" required value={v} onValueChange={setV} error={!!err}>\n  <SelectLabel>Subject</SelectLabel>\n  <SelectContent>\n    <SelectOption value=\"general\">General question</SelectOption>\n    <SelectGroup>\n      <SelectGroupLabel>Sales</SelectGroupLabel>\n      <SelectOption value=\"billing\">Billing</SelectOption>\n    </SelectGroup>\n  </SelectContent>\n  <SelectSupporting>{err ?? 'We answer within 48 hours'}</SelectSupporting>\n</Select>\n```\n\n- **Keyboard:** on the closed field, Arrow Down, Arrow Up, Enter, Space and Alt+Arrow Down open\n  the list on the chosen option (or the first); Home and End open it on the first or last; a\n  letter opens it on the next option starting with it. Open, the arrows move without wrapping,\n  Home, End, Page Up and Page Down jump, letters search, Enter, Space and Alt+Arrow Up choose and\n  close, Escape closes without changing, and Tab chooses the active option and moves on (APG).\n  Focus never leaves the field: the active option is `aria-activedescendant`.\n- **Pointer:** a click on the field opens or closes the list; a click on an option chooses it; a\n  click outside closes it.\n- The list is as wide as the field, below it (above if there is no room) and scrolls when long.\n- **Validation:** when a form submission fails because no value is chosen (`required`) or the hidden\n  `<select>` is invalid (`setCustomValidity` through `inputRef`), the field takes the error colors and\n  `aria-invalid`, shows the browser's `validationMessage` in `SelectSupporting` (or in a supporting line of\n  its own) instead of the browser's bubble, and gets focus if it is the form's first invalid field. The\n  error goes away once a value is chosen, and `form.reset()` clears it. Your own `error` wins.\n- Native props, `id` and `ref` go to the combobox element; `className` and `style` to the field\n  box. Default width 280 px, like `TextField`.\n- The field shows the chosen option's text already in the server HTML when the option is a\n  `SelectOption` written inside `SelectContent` (or a `SelectGroup`) with plain-text children or\n  `textValue`.\n- **Typed value:** `Select` is generic in `T`, the type of the value, which comes from `value` (or from an\n  annotated `onValueChange`); without them it is `string`. `onValueChange` then receives your union, without\n  a cast. The `value` of each `SelectOption` stays a `string` and has to be one of the values of `T`:\n\n```tsx\ntype Palette = 'baseline' | 'green' | 'violet'\nconst [palette, setPalette] = useState<Palette>('baseline')\n\n<Select name=\"palette\" value={palette} onValueChange={setPalette}>\n  <SelectLabel>Palette</SelectLabel>\n  <SelectContent>\n    <SelectOption value=\"baseline\">Baseline</SelectOption>\n    <SelectOption value=\"green\">Green</SelectOption>\n    <SelectOption value=\"violet\">Violet</SelectOption>\n  </SelectContent>\n</Select>\n```",
+      "typeParameters": [
+        {
+          "name": "T",
+          "constraint": "string",
+          "default": "string",
+          "description": "The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from `value` or from an annotated `onValueChange` (never from `defaultValue`)."
+        }
+      ],
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Select/Select.tsx",
@@ -7668,22 +7700,22 @@
         },
         {
           "name": "value",
-          "type": "string",
+          "type": "T | ''",
           "required": false,
-          "description": "The chosen option's `value`, controlled. `''` means none."
+          "description": "The chosen option's `value`, controlled. `''` means none. Its type sets `T`."
         },
         {
           "name": "defaultValue",
-          "type": "string",
+          "type": "T | ''",
           "required": false,
-          "description": "The initial value when uncontrolled, and the one `form.reset()` restores.",
+          "description": "The initial value when uncontrolled, and the one `form.reset()` restores. It does not set `T`: it has to be\none of its values, or `''`.",
           "default": "''"
         },
         {
           "name": "onValueChange",
-          "type": "(value: string, event: SelectChangeEvent) => void",
+          "type": "(value: T, event: SelectChangeEvent) => void",
           "required": false,
-          "description": "The user chose an option with a different value: the value and the event (`SelectChangeEvent`).\nNot called by `form.reset()`, like the native `change`."
+          "description": "The user chose an option with a different value: the value (typed as `T`, never `''`) and the event\n(`SelectChangeEvent`). Not called by `form.reset()`, like the native `change`."
         },
         {
           "name": "open",
@@ -8455,7 +8487,21 @@
     "ButtonGroup": {
       "name": "ButtonGroup",
       "summary": "Material 3 Expressive button group: a `<div role=\"toolbar\">` with a required accessible name (`label`, `aria-label` or `aria-labelledby`), a single Tab stop and arrow keys.",
-      "description": "Material 3 Expressive button group: a `<div role=\"toolbar\">` with a required accessible name\n(`label`, `aria-label` or `aria-labelledby`), a single Tab stop and arrow keys.\n\n- `standard`: separate buttons (18, 12 or 8 px apart depending on the size) that keep their\n  shape; the pressed one widens and shrinks its neighbors.\n- `connected`: segments 2 px apart with round outer corners (or square with `shape=\"square\"` on\n  the buttons) and small inner ones, which shrink when pressed; the selected one becomes fully\n  round. Replaces segmented buttons.\n\nWith `selectionMode`, it handles the selection of `ButtonGroupItem` and `ButtonGroupIconItem`:\n\n```tsx\n<ButtonGroup variant=\"connected\" label=\"View\" selectionMode=\"single\" required value={view} onValueChange={setView}>\n  <ButtonGroupItem value=\"day\">Day</ButtonGroupItem>\n  <ButtonGroupItem value=\"week\">Week</ButtonGroupItem>\n  <ButtonGroupItem value=\"month\">Month</ButtonGroupItem>\n</ButtonGroup>\n\n<ButtonGroup label=\"Editing\">\n  <Button variant=\"tonal\">Copy</Button>\n  <Button variant=\"tonal\">Paste</Button>\n</ButtonGroup>\n```",
+      "description": "Material 3 Expressive button group: a `<div role=\"toolbar\">` with a required accessible name\n(`label`, `aria-label` or `aria-labelledby`), a single Tab stop and arrow keys.\n\n- `standard`: separate buttons (18, 12 or 8 px apart depending on the size) that keep their\n  shape; the pressed one widens and shrinks its neighbors.\n- `connected`: segments 2 px apart with round outer corners (or square with `shape=\"square\"` on\n  the buttons) and small inner ones, which shrink when pressed; the selected one becomes fully\n  round. Replaces segmented buttons.\n\nWith `selectionMode`, it handles the selection of `ButtonGroupItem` and `ButtonGroupIconItem`:\n\n```tsx\n<ButtonGroup variant=\"connected\" label=\"View\" selectionMode=\"single\" required value={view} onValueChange={setView}>\n  <ButtonGroupItem value=\"day\">Day</ButtonGroupItem>\n  <ButtonGroupItem value=\"week\">Week</ButtonGroupItem>\n  <ButtonGroupItem value=\"month\">Month</ButtonGroupItem>\n</ButtonGroup>\n\n<ButtonGroup label=\"Editing\">\n  <Button variant=\"tonal\">Copy</Button>\n  <Button variant=\"tonal\">Paste</Button>\n</ButtonGroup>\n```\n\nTyped value: the group is generic in `T`, the type of the value, which comes from `value` (or from\nan annotated `onValueChange`); without them it is `string`. `onValueChange` receives `T` in single\nselection with `required`, `T | null` without `required`, and `T[]` in multiple selection. The\n`value` of each `ButtonGroupItem` stays a `string` and has to be one of the values of `T`:\n\n```tsx\ntype View = 'day' | 'week' | 'month'\nconst [view, setView] = useState<View>('week')\n\n<ButtonGroup variant=\"connected\" label=\"View\" selectionMode=\"single\" required value={view} onValueChange={setView}>\n  <ButtonGroupItem value=\"day\">Day</ButtonGroupItem>\n  <ButtonGroupItem value=\"week\">Week</ButtonGroupItem>\n  <ButtonGroupItem value=\"month\">Month</ButtonGroupItem>\n</ButtonGroup>\n```",
+      "typeParameters": [
+        {
+          "name": "T",
+          "constraint": "string",
+          "default": "string",
+          "description": "The type of the value: a union of strings of your app (`'light' | 'dark'`), inferred from `value` or from an annotated `onValueChange` (never from `defaultValue`)."
+        },
+        {
+          "name": "R",
+          "constraint": "boolean",
+          "default": "boolean",
+          "description": "The type of `required`, inferred from it: with `required` (`true`), single selection's `onValueChange` receives `T`; otherwise `T | null`."
+        }
+      ],
       "client": true,
       "layer": "organism",
       "file": "src/organisms/ButtonGroup/ButtonGroup.tsx",
@@ -8522,27 +8568,27 @@
         },
         {
           "name": "value",
-          "type": "string | null | readonly string[]",
+          "type": "T | null | readonly T[]",
           "required": false,
-          "description": "Selected value (controlled); `null`, none."
+          "description": "Selected value (controlled); `null`, none (also with `required`, before the first choice). Its type sets `T`."
         },
         {
           "name": "defaultValue",
-          "type": "string | null | readonly string[]",
+          "type": "T | null | readonly T[]",
           "required": false,
-          "description": "Initially selected value (uncontrolled)."
+          "description": "Initially selected value (uncontrolled). It does not set `T`: it has to be one of its values."
         },
         {
           "name": "onValueChange",
-          "type": "((value: string | null, event: MouseEvent<HTMLButtonElement>) => void) | ((value: string[], event: MouseEvent<HTMLButtonElement>) => void)",
+          "type": "((value: T | null, event: MouseEvent<HTMLButtonElement>) => void) | ((value: T[], event: MouseEvent<HTMLButtonElement>) => void)",
           "required": false,
-          "description": "Called on selecting or deselecting, with the new value and the button's event."
+          "description": "Called on selecting or deselecting, with the new value and the button's event. The value is `T`\nwith `required` (the group never becomes empty) and `T | null` without it."
         },
         {
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Always one selected: pressing the selected one again does not deselect it (`required` in\n@material/web, and Compose's single-selection examples).",
+          "description": "Always one selected: pressing the selected one again does not deselect it (`required` in\n@material/web, and Compose's single-selection examples). With `required` (literally `true`),\n`onValueChange` receives `T` instead of `T | null`.",
           "default": "false"
         },
         {
@@ -9662,6 +9708,10 @@
     "0054": {
       "file": "0054-errores-de-validacion-del-navegador-en-el-campo-como-error-de-material.md",
       "title": "Los errores de validación del navegador se muestran en el campo, como error de Material, y no en la burbuja nativa"
+    },
+    "0055": {
+      "file": "0055-valores-con-tipo-en-los-componentes-de-seleccion.md",
+      "title": "Valores con tipo en los componentes de selección (`RadioGroup`, `ButtonGroup`, `ChipGroup`, `Tabs` y `Select`)"
     }
   }
 }

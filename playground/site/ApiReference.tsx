@@ -97,6 +97,29 @@ function PropsTable({ component }: { component: ApiComponent }) {
   )
 }
 
+// Los parámetros de tipo de un componente genérico (ADR-0055), antes de la tabla que los nombra.
+function TypeParameters({ component }: { component: ApiComponent }) {
+  if (!component.typeParameters) return null
+  return (
+    <dl className="site-type-params" aria-label="Type parameters">
+      {component.typeParameters.map((tp) => (
+        <Fragment key={tp.name}>
+          <dt>
+            <code>
+              {tp.name}
+              {tp.constraint && ` extends ${tp.constraint}`}
+              {tp.default && ` = ${tp.default}`}
+            </code>
+          </dt>
+          <dd>
+            <Markdown text={tp.description} inline />
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  )
+}
+
 const elementName = (element: string | null) => (element ? `<${element}>` : 'the rendered element')
 
 function InheritsLine({ inherits }: { inherits: ApiInherits | null }) {
@@ -179,6 +202,7 @@ export function ApiReference({ components }: { components: readonly string[] }) 
             <Markdown text={c.summary} inline />
           </p>
           {c.forms && <Forms forms={c.forms} />}
+          <TypeParameters component={c} />
           <PropsTable component={c} />
           <InheritsLine inherits={c.inherits} />
         </section>

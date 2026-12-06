@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { API_FILE, buildApi, serialize, splitDefault, type ApiComponent, type ApiData } from '../scripts/build-api.ts'
+import { API_FILE, buildApi, displayType, serialize, splitDefault, splitTypeParamDocs, type ApiComponent, type ApiData } from '../scripts/build-api.ts'
 import { parseDts, parseType } from '../scripts/lib/api/dts.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -135,6 +135,45 @@ test('analizador: uniones, intersecciones, funciones y Omit', () => {
   ])
   const c = mod.decls.get('C')
   assert.ok(c && c.kind === 'function' && c.props?.k === 'ref' && c.props.name === 'P')
+})
+
+test('grupos de selección genéricos (ADR-0055): parámetros de tipo y tipos como se pueden pasar', () => {
+  const T = { name: 'T', constraint: 'string', default: 'string' }
+  for (const name of ['RadioGroup', 'ButtonGroup', 'ChipGroup', 'Tabs', 'Select']) {
+    const c = component(name)
+    const [first] = c.typeParameters ?? []
+    assert.ok(first, `${name}: sin parámetros de tipo`)
+    const { description, ...rest } = first
+    assert.deepEqual(rest, T, name)
+    assert.ok(description, `${name}: @typeParam T sin texto`)
+    assert.ok(!c.description.includes('@typeParam'), `${name}: la etiqueta quedó en la descripción`)
+    for (const p of c.props) assert.ok(!p.type.includes('NoInfer'), `${name}.${p.name}: ${p.type}`)
+  }
+  const group = component('ButtonGroup')
+  assert.deepEqual(group.typeParameters?.map((tp) => tp.name), ['T', 'R'])
+  assert.equal(prop(group, 'required').type, 'boolean')
+  assert.equal(prop(group, 'value').type, 'T | null | readonly T[]')
+  assert.equal(
+    prop(group, 'onValueChange').type,
+    '((value: T | null, event: MouseEvent<HTMLButtonElement>) => void) | ((value: T[], event: MouseEvent<HTMLButtonElement>) => void)',
+  )
+  assert.equal(prop(component('Select'), 'defaultValue').type, "T | ''")
+  assert.equal(component('Button').typeParameters, undefined)
+})
+
+test('displayType y splitTypeParamDocs', () => {
+  const R = [{ name: 'R', constraint: 'boolean', default: 'boolean' }]
+  assert.equal(displayType('readonly NoInfer<T>[] | NoInfer<Array<T>>', []), 'readonly T[] | Array<T>')
+  assert.equal(displayType('(value: R extends true ? T : T | null, event: E) => void', R), '(value: T | null, event: E) => void')
+  assert.equal(displayType('R', R), 'boolean')
+  assert.equal(displayType('R', []), 'R')
+  assert.deepEqual(splitTypeParamDocs('Group.\n\nMore.\n@typeParam T - The value,\n  continued.\n@typeParam R The flag.'), {
+    doc: 'Group.\n\nMore.',
+    params: new Map([
+      ['T', 'The value, continued.'],
+      ['R', 'The flag.'],
+    ]),
+  })
 })
 
 test('splitDefault: literal, texto entre comillas, texto suelto y dentro de otra oración', () => {

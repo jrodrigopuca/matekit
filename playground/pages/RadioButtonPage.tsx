@@ -176,7 +176,13 @@ export const radioButtonDoc: ComponentDoc = {
     {
       id: 'controlled',
       title: 'Controlled',
-      description: <p>The value lives in the group; a radio's own <code>onChange</code> runs before the group's <code>onValueChange</code>.</p>,
+      description: (
+        <p>
+          The value lives in the group; a radio's own <code>onChange</code> runs before the group's <code>onValueChange</code>. The
+          group takes the type of <code>value</code>: with a union in <code>useState</code>, <code>onValueChange</code> receives that
+          union, without <code>as</code>.
+        </p>
+      ),
       file: ex.Controlled!,
       stage: 'start',
     },

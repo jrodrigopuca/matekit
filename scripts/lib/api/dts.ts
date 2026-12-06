@@ -400,7 +400,14 @@ export interface ImportBinding {
 export type Decl =
   | { kind: 'alias'; name: string; params: string[]; type: TypeNode; doc: string; exported: boolean }
   | { kind: 'interface'; name: string; params: string[]; extends: TypeNode[]; members: Member[]; doc: string; exported: boolean }
-  | { kind: 'function'; name: string; props: TypeNode | null; doc: string; exported: boolean }
+  | { kind: 'function'; name: string; typeParams: TypeParam[]; props: TypeNode | null; doc: string; exported: boolean }
+
+/** Un parámetro de tipo de una función (`T extends string = string`), con sus partes en texto. */
+export interface TypeParam {
+  name: string
+  constraint?: string
+  default?: string
+}
 
 export interface ReExport {
   /** `null`: `export * from`. */
@@ -469,12 +476,12 @@ export function parseDts(text: string): DtsModule {
     if (p.is('function')) {
       p.next()
       const name = p.next().value
-      if (p.is('<')) p.i = p.matching(p.i) + 1
+      const typeParams = functionTypeParams(p)
       const props = firstParamType(p)
       // Tipo de retorno hasta el `;`.
       p.skipMember()
       // Sobrecargas: queda la primera (con su JSDoc).
-      if (!mod.decls.has(name)) mod.decls.set(name, { kind: 'function', name, props, doc: docStr, exported })
+      if (!mod.decls.has(name)) mod.decls.set(name, { kind: 'function', name, typeParams, props, doc: docStr, exported })
       continue
     }
     // const, let, enum, namespace, `export {}`: saltear la sentencia.
@@ -502,6 +509,30 @@ function typeParams(p: Parser): string[] {
   }
   p.next()
   return names
+}
+
+// Los parámetros de tipo de una función (`<T extends string = string, R extends boolean = boolean>`), con
+// la restricción y el valor por defecto como texto (las interfaces y los alias solo guardan los nombres).
+function functionTypeParams(p: Parser): TypeParam[] {
+  if (!p.is('<')) return []
+  const close = p.matching(p.i)
+  p.next()
+  const out: TypeParam[] = []
+  while (p.i < close) {
+    const param: TypeParam = { name: p.next().value }
+    if (p.is('extends')) {
+      p.next()
+      param.constraint = p.type().text
+    }
+    if (p.is('=')) {
+      p.next()
+      param.default = p.type().text
+    }
+    out.push(param)
+    if (p.is(',')) p.next()
+  }
+  p.i = close + 1
+  return out
 }
 
 /** Tipo del primer parámetro de una función (`props: P` o `{ a, b }: P`), o `null` si no tiene. */
