@@ -153,6 +153,9 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
 - **Una variante con superficie propia que también va dentro de una capa** (`DatePicker variant="docked"`, ADR-0058): la
   superficie la pone el componente, porque se usa suelto; la capa que lo contiene la anula con su selector y pone sus
   acciones debajo (como `DatePickerDialog` con el modal).
+- **Una parte de una molécula que vive en una capa superior** (`DateInputCalendar`, ADR-0058): el organismo se registra
+  al cargar su módulo con la función de la molécula (`registerDateInputTrailingPart`) y lee de su contexto interno lo que
+  necesita; la molécula no lo importa (ADR-0002).
 - **Elementos nativos primero:** `<button>`, `<input>`, `<dialog>`, API Popover. El
   comportamiento de teclado sigue la guía WAI-ARIA APG.
 - **Partes ubicadas por la grilla:** el orden del DOM sigue al visual (es el de Tab y el del lector,
@@ -316,6 +319,8 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
 - Orden de pintado y `z-index`: `document.elementsFromPoint` en el punto (los tres motores; `ListItemCheckbox`, M30).
 - Playwright no hace clic en un elemento con `aria-disabled` (espera a que se habilite): para comprobar que no hace
   nada, el `click()` del DOM y un cuadro de espera.
+- La ventana de las pruebas es de 414 × 896 (compacta): lo que cambia con la clase de ventana (`DateInputCalendar`,
+  `Dialog view="auto"`) se prueba con `page.viewport` y se restaura en `afterEach`.
 - Un elemento con `scroll-snap-align` no se transforma: Chrome y WebKit ajustan a su caja transformada (el Carousel
   corre la superficie de adentro, `docs/motores.md`).
 - Probar: estructura y accesibilidad (roles, nombres, `aria-*`), teclado, medidas contra la
