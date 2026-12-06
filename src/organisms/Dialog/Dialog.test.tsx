@@ -226,6 +226,42 @@ describe('Dialog: apertura y cierre', () => {
   })
 })
 
+// Hallado por mk-mail con DateInputCalendar (0.6.0): React propaga el `onClose` del <dialog> por el árbol de
+// componentes, así que cerrar un diálogo modal que vive dentro de otro avisaba al de afuera (motivo `native`), y el de
+// afuera, que borraba su formulario al cerrarse, perdía lo elegido. El `cancel` ya se filtraba por su destino.
+describe('Dialog: un diálogo anidado', () => {
+  function Nested({ onOuterClose }: { onOuterClose: (reason: DialogCloseReason) => void }) {
+    const [inner, setInner] = useState(true)
+    return (
+      <Dialog open onClose={onOuterClose}>
+        <DialogHeadline>Outer</DialogHeadline>
+        <DialogContent>
+          <Dialog open={inner} onClose={() => setInner(false)}>
+            <DialogHeadline>Inner</DialogHeadline>
+            <DialogActions>
+              <Button variant="text" onClick={() => setInner(false)} className="inner-ok">
+                OK
+              </Button>
+            </DialogActions>
+          </Dialog>
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
+  test('cerrar el de adentro (por su open o por Escape) no le pide cerrar al de afuera', async () => {
+    const onOuterClose = vi.fn()
+    const c = await render(<Nested onOuterClose={onOuterClose} />)
+    const [outer, inner] = [...c.querySelectorAll<HTMLDialogElement>('dialog')]
+    await expect.poll(() => inner!.open).toBe(true)
+    q<HTMLButtonElement>(c, '.inner-ok').click()
+    await expect.poll(() => inner!.open).toBe(false)
+    await new Promise((r) => setTimeout(r, 300))
+    expect(onOuterClose).not.toHaveBeenCalled()
+    expect(outer!.open).toBe(true)
+  })
+})
+
 describe('Dialog: foco y teclado', () => {
   test('al abrir enfoca el primer enfocable; al cerrar vuelve al disparador', async () => {
     const c = await render(<Harness />)

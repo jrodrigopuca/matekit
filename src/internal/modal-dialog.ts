@@ -140,7 +140,7 @@ export interface ModalDialog<R extends string = never> {
   /** Props del `<dialog>`: los manejadores, ya combinados con los propios. */
   dialogProps: {
     onCancel: (e: SyntheticEvent<HTMLDialogElement>) => void
-    onClose: () => void
+    onClose: (e: SyntheticEvent<HTMLDialogElement>) => void
     onKeyDown: (e: KeyboardEvent<HTMLDialogElement>) => void
     onPointerDown: (e: PointerEvent<HTMLDialogElement>) => void
     onClick: (e: MouseEvent<HTMLDialogElement>) => void
@@ -270,7 +270,10 @@ export function useModalDialog<R extends string = never>({
     else uncancelableEscape.current = true
   }
 
-  const handleNativeClose = () => {
+  const handleNativeClose = (e: SyntheticEvent<HTMLDialogElement>) => {
+    // React propaga el `onClose` por el árbol de componentes: el `close` de un diálogo modal que vive dentro de este
+    // (el de DateInputCalendar en un formulario de un Dialog) no es un cierre de este. Como el `cancel` de arriba.
+    if (e.target !== e.currentTarget) return
     const dialog = dialogRef.current
     // Devolver el foco a quien lo tenía antes de abrir, si el navegador no lo hizo.
     const target = opener.current

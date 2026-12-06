@@ -132,3 +132,13 @@
 - Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `onClose` del Dialog, el BottomSheet y el SideSheet recibe el motivo (`DialogCloseReason`, `BottomSheetCloseReason`, `SideSheetCloseReason`: `escape`, `scrim`, `native`, y según el componente `drag`, `handle`, `close-button`) y queda escrita la regla de por qué estas superficies no usan `onOpenChange` ni `defaultOpen`: no tienen disparador propio, las abre la app y solo piden cerrarse; la app veta un pedido no cambiando `open`. `useModalDialog` cambia `onClose()` por `onRequestClose(reason)`.
 - Actualización (2026-11-28, ítem 31 del plan, [ADR-0035](0035-dialog-descripcion-solo-a-pedido-y-avisos-de-nombre-accesible.md)): `useModalDialog` acepta `unnamed: { component, fix }` y, si la capa abierta queda sin nombre accesible, avisa `MK_SURFACE_UNNAMED` (medido en el DOM un cuadro después de abrir, una vez por instancia, solo en desarrollo). Lo pasan el Dialog, el BottomSheet modal, el SideSheet modal y el ModalNavigationRail; la vista de Search no, porque su nombre ya lo exigen los tipos. Los sheets siguen sin `aria-describedby` propio, como el Dialog nuevo (que describe solo con `DialogSupporting`).
 - Actualización (2026-11-30, ítem 24b del plan, [ADR-0041](0041-dialog-a-pantalla-completa-prop-view-con-auto-por-media-query-y-cabecera-propia.md)): el `Dialog` suma `view` (`basic`, `full-screen` o `'auto'`) sobre la misma base: `useModalDialog` no cambia; el Dialog le pasa `'close-button'` como motivo propio (`DialogClose`), como el SideSheet.
+
+## Actualización (2026-12-06): el `close` de un diálogo anidado no es un cierre de este
+
+React propaga el `onClose` de un `<dialog>` por el árbol de componentes. Con un diálogo modal dentro de otro (el modal
+de `DateInputCalendar` en un formulario de un `Dialog`, hallado por mk-mail con la 0.6.0), el `close` del de adentro
+llegaba al `handleNativeClose` del de afuera, que lo tomaba como un pedido de cierre del usuario (`native`): una app que
+limpia su formulario en `onClose` perdía lo elegido. `handleNativeClose` ahora ignora el evento cuyo destino no es su
+propio `<dialog>` (`e.target !== e.currentTarget`), como ya hacía `handleCancel`. Prueba "Dialog: un diálogo anidado"
+en `Dialog.test.tsx` (fallaba: el `onClose` de afuera se llamaba una vez). Vale para todo lo que usa `useModalDialog`.
+
