@@ -62,6 +62,7 @@
       "person",
       "schedule",
       "mark_email_read",
+      "mark_email_unread",
       "person_add",
       "group_add",
       "event"

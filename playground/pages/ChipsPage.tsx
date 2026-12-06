@@ -305,6 +305,7 @@ export const chipsDoc: ComponentDoc = {
       id: 'attachment-rows',
       title: 'Attachments as rows',
       description: (
+        <>
         <p>
           In a message, files usually read better as a <a href="#list">List</a>: the name, the size below and a download
           icon at the end, with the whole row as the link (<code>ListItemAction</code> with <code>href</code> and{' '}
@@ -312,6 +313,14 @@ export const chipsDoc: ComponentDoc = {
           states, and says why. Do not give it a chip's border and corners with your own CSS: that shape tells people they can
           tap it.
         </p>
+        <p>
+          Inside a container that already pads its content, such as <code>CardContent</code> (16 px) or the content of a{' '}
+          <code>ListItemDetails</code>, the rows add their own 16 px and the icon ends up 16 px further in than the message
+          text. Pull the list out by that amount on the sides that double, for example{' '}
+          <code>{'style={{ marginInline: \'calc(-1 * var(--md-sys-space-200))\' }}'}</code> in a card, or only at the start
+          inside the accordion.
+        </p>
+        </>
       ),
       file: ex.AttachmentRows!,
     },

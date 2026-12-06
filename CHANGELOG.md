@@ -5,6 +5,21 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [Unreleased]
+
+### Added
+
+- **`MarkEmailUnreadIcon`**, the pair of `MarkEmailReadIcon` (Material Symbols Outlined, with its filled version and the
+  -25 grade in dark theme). Found by mk-mail: its selection bar switches to "Mark as unread" when every selected thread is
+  read.
+
+### Documentation
+
+- **List, "Acting on the selection":** with the focus on an action that has a `Tooltip`, the first Escape closes the
+  tooltip (WCAG 1.4.13) and the second one clears the selection.
+- **Chips, "Attachments as rows":** inside `CardContent` or the content of a `ListItemDetails`, the rows add their own
+  16 px; pull the list out by that amount on the sides that double.
+
 ## [0.5.0] - 2026-12-06
 
 What mk-mail's UX/UI review asked for (plan M47): the `PaneScaffold` tells what it shows (ADR-0053) and makes the current
@@ -536,6 +551,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[Unreleased]: https://github.com/jrodrigopuca/matekit/compare/v0.5.0...HEAD
 [0.5.0]: https://github.com/jrodrigopuca/matekit/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/jrodrigopuca/matekit/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/jrodrigopuca/matekit/compare/v0.3.0...v0.4.0

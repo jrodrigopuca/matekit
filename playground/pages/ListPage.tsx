@@ -387,7 +387,9 @@ export const listDoc: ComponentDoc = {
             </li>
             <li>
               <strong>Keyboard:</strong> Space on a row's checkbox selects it; the bar comes before the list, so Shift+Tab
-              reaches the actions. Escape clears the selection.
+              reaches the actions. Escape clears the selection. If the focused action has a <code>Tooltip</code>, the first
+              Escape closes the tooltip (WCAG 1.4.13: a tooltip can be dismissed without moving focus) and the second one
+              clears; from a checkbox in the list, the first one clears.
             </li>
             <li>
               <strong>Focus:</strong> clearing or acting removes the bar's buttons (and acting may remove rows). Move the

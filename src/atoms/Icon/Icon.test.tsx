@@ -124,7 +124,7 @@ describe('Iconos incluidos', () => {
     expect(list.groups.Communication).toEqual([
       'inbox', 'mail', 'drafts', 'send', 'reply', 'attach_file', 'article', 'chat_bubble', 'group', 'person', 'schedule',
       // Pedidos por la revisión de UX/UI de mk-mail (M47, 0.5.0): marcar como leído, invitar, crear grupo y evento.
-      'mark_email_read', 'person_add', 'group_add', 'event',
+      'mark_email_read', 'mark_email_unread', 'person_add', 'group_add', 'event',
     ])
     const c = await render(
       <div>

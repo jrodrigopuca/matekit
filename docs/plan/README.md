@@ -1059,15 +1059,15 @@ Groups, mk-mail completó todas sus secciones:
   y pasar `itemSize` en px (no acepta un valor relativo). mk-mail destacó un cuarto artículo. **Por ahora, documentación:**
   qué pasa con pocos ítems en una ventana ancha. Un modo que reparta el ancho cuando todo entra se aparta de Compose y se
   decide con un ADR, si hace falta.
-- **M49. Doc: el primer Escape en la barra de selección lo toma el tooltip** (hallazgo 43 de mk-mail, 2026-12-06): en la
+- **M49. Doc: el primer Escape en la barra de selección lo toma el tooltip** (hecho el 2026-12-06, en `Unreleased`) (hallazgo 43 de mk-mail, 2026-12-06): en la
   receta "Acting on the selection" (List), con el foco en un botón de la barra con `Tooltip`, el primer Escape cierra el
   tooltip (WCAG 1.4.13) y recién el segundo limpia la selección; desde una casilla de la lista limpia al primero. Es
   correcto; falta decirlo en la receta (una línea).
-- **M50. Doc: "Attachments as rows" dentro de una `Card` o un acordeón** (hallazgo 44 de mk-mail, 2026-12-06): dentro de
+- **M50. Doc: "Attachments as rows" dentro de una `Card` o un acordeón** (hecho el 2026-12-06, en `Unreleased`) (hallazgo 44 de mk-mail, 2026-12-06): dentro de
   `CardContent` (16 de relleno) o del contenido de `ListItemDetails`, las filas suman su propio relleno y el icono queda 16
   más adentro que el texto. mk-mail lo compensa con un margen negativo hecho con el token. Decirlo en la receta (con el
   ajuste), o, si se repite, una variable pública para el relleno de las filas.
-- **M51. `MarkEmailUnreadIcon`** (hallazgo 45 de mk-mail, 2026-12-06; prioridad baja): la 0.5.0 sumó `MarkEmailReadIcon`
+- **M51. `MarkEmailUnreadIcon`** (hecho el 2026-12-06, en `Unreleased`) (hallazgo 45 de mk-mail, 2026-12-06; prioridad baja): la 0.5.0 sumó `MarkEmailReadIcon`
   pero no su par (`mark_email_unread`), que pide la barra de selección cuando todo lo elegido ya está leído. mk-mail usa
   `MailIcon`. Se suma con `pnpm icons:fetch` y la lista fija de la prueba de `Icon`.
 

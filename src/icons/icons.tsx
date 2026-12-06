@@ -620,6 +620,18 @@ export function MarkEmailReadIcon({ filled = false, ...props }: FillableIconProp
   )
 }
 
+/** Material Symbols "mark_email_unread". With `filled`, the filled version (active or selected state). */
+export function MarkEmailUnreadIcon({ filled = false, ...props }: FillableIconProps) {
+  return (
+    <Icon {...props}>
+      <svg viewBox={VIEWBOX} focusable="false">
+        <path className="mk-icon-grade-0" d={filled ? 'M760-640q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h404q-4 20-4 40t4 40q7 32 23 59.5t39 48.5l-146 92-320-200v80l320 200 211-132q17 6 34 9t35 3q32 0 63-10t57-30v360q0 33-23.5 56.5T800-160H160Z' : 'M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h404q-4 20-4 40t4 40H160l320 200 146-91q14 13 30.5 22.5T691-572L480-440 160-640v400h640v-324q23-5 43-14t37-22v360q0 33-23.5 56.5T800-160H160Zm0-560v480-480Zm600 80q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Z'} />
+        <path className="mk-icon-grade-n25" d={filled ? 'M759.97-642.5q-48.97 0-83.22-34.28t-34.25-83.25q0-48.97 34.28-83.22t83.25-34.25q48.97 0 83.22 34.28t34.25 83.25q0 48.97-34.28 83.22t-83.25 34.25ZM165-169q-30.94 0-52.97-22.03Q90-213.06 90-244v-472q0-30.94 22.03-52.97Q134.06-791 165-791h400q-3 18.5-2.5 37.5t5 37.5q7.5 30.5 23.06 56.73 15.57 26.24 37.94 46.27L480-519 165-716.5v75.5l315 197.5 210-132q17.25 6.5 34.49 9.75 17.25 3.25 35.51 3.25 29.11 0 57.3-8.5 28.2-8.5 52.7-25.5V-244q0 30.94-22.03 52.97Q825.94-169 795-169H165Z' : 'M165-169q-30.94 0-52.97-22.03Q90-213.06 90-244v-472q0-30.94 22.03-52.97Q134.06-791 165-791h400q-3 18.5-2.5 37.5t5 37.5H166l314 197 148.5-93q13.5 12 29.03 21.13Q673.06-581.73 690-575L480-443.5 165-641v397h630v-321.5q21-4 39.75-11.75T870-596.5V-244q0 30.94-22.03 52.97Q825.94-169 795-169H165Zm0-547v472-472Zm594.97 73.5q-48.97 0-83.22-34.28t-34.25-83.25q0-48.97 34.28-83.22t83.25-34.25q48.97 0 83.22 34.28t34.25 83.25q0 48.97-34.28 83.22t-83.25 34.25Z'} />
+      </svg>
+    </Icon>
+  )
+}
+
 /** Material Symbols "person_add". With `filled`, the filled version (active or selected state). */
 export function PersonAddIcon({ filled = false, ...props }: FillableIconProps) {
   return (
@@ -713,6 +725,7 @@ export const ICONS: ReadonlyArray<{
   { name: 'person', component: PersonIcon, group: 'Communication', fillable: true },
   { name: 'schedule', component: ScheduleIcon, group: 'Communication', fillable: true },
   { name: 'mark_email_read', component: MarkEmailReadIcon, group: 'Communication', fillable: true },
+  { name: 'mark_email_unread', component: MarkEmailUnreadIcon, group: 'Communication', fillable: true },
   { name: 'person_add', component: PersonAddIcon, group: 'Communication', fillable: true },
   { name: 'group_add', component: GroupAddIcon, group: 'Communication', fillable: true },
   { name: 'event', component: EventIcon, group: 'Communication', fillable: true },
