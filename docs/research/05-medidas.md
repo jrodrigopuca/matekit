@@ -907,7 +907,37 @@ y Full-screen (range)), `Docked input date picker [desktop]` (`51954:18567`, Day
   (relleno 16, 12, 8, 24, separación 36) con "Select date" y "Enter date" en Headline Large `On Surface`, y un icon
   button ancho (52 × 40) con `today`; bloque del campo con relleno 18, 24, 16, 24: un `TextField` delineado de
   280 × 56 con la etiqueta "Date" y el formato como placeholder ("mm/dd/yyyy", Body Large); acciones como el modal.
-- El docked y el rango a pantalla completa no se leyeron en detalle: pedir si hacen falta.
+- El rango a pantalla completa no se leyó en detalle: pedir si hace falta.
+
+### Docked input date picker [desktop]
+
+Leído el 2026-12-06 (`51954:18567`; variantes Type=Day `51954:18568`, Type=Month `51954:18648` y Type=Year `51954:18662`).
+Un campo de fecha con el calendario pegado debajo, para escritorio.
+
+- **Campo:** `Text field` delineado de 312 × 56 (estado Focused: borde de 3 en `Primary`), con la etiqueta "Date" (Body
+  Small `Primary`), el texto en Body Large `On Surface` ("08/17/2025"), el formato como texto de ayuda ("MM/DD/YYYY", Body
+  Small `On Surface Variant`, bloque de 20 con relleno 4, 16, 0, 16) y un icono final: `Icon button - standard` de 48
+  (visible 40) con `calendar_today`; en la captura está presionado (capa `On Surface Variant` al 8 % y forma de 8).
+- **Tarjeta:** 360 de ancho, radio 16, `Surface Container High`, **sin elevación**; arranca 7 debajo del texto de ayuda
+  (campo en y 8, tarjeta en y 91). Alto 460 en Day y 428 en Month y Year.
+- **Fila de selección (Day):** 64 de alto. Dos selectores de 48 de alto: el del mes (160: icon button estándar de 48 con
+  `chevron_left`, un "menu button" de 64 × 40 y otro icon button con `chevron_right`) al inicio, y el del año (167, igual)
+  al final. El menu button: radio completo, relleno 10, 4, 10, 8, separación 8, el texto en Label Large `On Surface
+  Variant` ("Aug", "2025") y `arrow_drop_down` de 18.
+- **Grilla (Day):** como la del modal: relleno 0, 12, 4, 12; fila de días de la semana de 48 y semanas de 48 (336 de
+  ancho, celdas de 48). Seis semanas (alto 340). Los días de los meses vecinos en gris (como el modal; matekit los deja
+  vacíos, decisión del autor del ADR-0052).
+- **Acciones:** 56 de alto, relleno 4, 12, 4, 12, separación 8: Cancel y OK, botones de texto Small (también hay un
+  Clear oculto).
+- **Vista de meses (Type=Month) y de años (Type=Year):** la misma tarjeta; la fila de selección (64, relleno 0, 54, 0,
+  48) lleva un borde inferior de 1 `Outline Variant` y muestra solo el menu button activo ("Aug ▾" en meses, "2025 ▾" en
+  años); el otro queda como texto al 38 % de opacidad. Debajo, 8 de separación y una lista de 336 de alto que se desplaza
+  (con barra de desplazamiento), con relleno inferior de 20 en la tarjeta. Cada ítem es un `List item` de una línea de 48
+  (relleno 4, 16, separación 16): un lugar de 24 al inicio y el texto en Body Large `On Surface` ("August", "2025"). El
+  elegido lleva `check` de 24 en ese lugar y la capa `On Surface` al 8 % de fondo (en la vista de años, el actual es el
+  primero de la lista: 2025, 2026, …).
+- Compose no tiene un date picker docked (`DatePicker.kt` solo trae los modos de calendario y de entrada, y la vista de
+  años es una grilla, no una lista); en la web es un patrón de escritorio del kit.
 
 ## Diferencias con la especificación a revisar
 

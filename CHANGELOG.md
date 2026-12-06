@@ -9,6 +9,17 @@ changes, always listed here).
 
 ### Added
 
+- **`DatePicker variant="docked"`** (ADR-0058, first delivery): the calendar of the kit's docked date picker, a desktop
+  pattern, on its own card (360 px, 16 px corners, Surface Container High, no shadow, no header). A 64 px selection row
+  holds a month selector at the start and a year selector at the end, each with its previous and next buttons and a menu
+  button (`aria-expanded`) that opens a scrolling list of months or years. The lists are APG listboxes (one Tab stop,
+  arrow keys, Home, End, Enter, Space, type to jump; Escape goes back to the days); the shown month or year has a
+  `check` and an 8 % layer, and months outside `min`–`max`, or with no day `isDateDisabled` lets through, are
+  disabled. Five new default strings, each with its prop: `previousYearLabel`, `nextYearLabel`, `monthsLabel`,
+  `formatMonthMenuLabel` and `formatYearMenuLabel`; month names come from `Intl`. `variant="modal"` is the default and
+  does not change. The `DateInput` part that opens it under the field, with Cancel and OK, comes next.
+- **`DatePickerMonthChangeReason`** adds `'previous-year'`, `'next-year'` and `'month'`, the reasons from the docked
+  calendar. A `switch` over the reasons that checks every case needs the three new ones.
 - **`MarkEmailUnreadIcon`**, the pair of `MarkEmailReadIcon` (Material Symbols Outlined, with its filled version and the
   -25 grade in dark theme). Found by mk-mail: its selection bar switches to "Mark as unread" when every selected thread is
   read.

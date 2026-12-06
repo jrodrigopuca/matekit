@@ -233,6 +233,139 @@
     letter-spacing: var(--md-sys-typescale-title-medium-tracking);
   }
 
+  /* --- variant="docked" (ADR-0058, entrega A). Kit, "Docked input date picker [desktop]" (docs/research/05-medidas.md):
+     tarjeta de 360, radio 16, Surface Container High, sin elevación ni encabezado. Fila de selección de 64 con dos
+     selectores de 48 de alto en los extremos (sin relleno: en la captura, el chevron del mes arranca en el borde de la
+     tarjeta y el del año termina en el otro): icon button estándar, menu button de 40 (relleno 10, 4, 10, 8, separación
+     8, Label Large On Surface Variant, flecha de 18) e icon button. Grilla como la del modal con 4 debajo (relleno 0, 12,
+     4, 12): 64 + 340 = 404, el 460 del kit sin la fila de acciones de 56, que pone la capa (entrega B). En las listas:
+     la fila con borde inferior Outline Variant (dentro de sus 64), 8 de separación, una lista de 336 (7 ítems) que se
+     desplaza y 20 debajo: 428, como el kit. La superficie es del calendario: una capa que la ponga ella (la de
+     DateInputCalendar) la anula con su propio selector y pone las acciones debajo. --- */
+  .mk-date-picker[data-variant='docked'] {
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .mk-date-picker[data-variant='docked'] .mk-date-picker-header {
+    block-size: 64px;
+    padding: var(--md-sys-space-0);
+  }
+  .mk-date-picker[data-variant='docked']:not([data-view='day']) .mk-date-picker-header {
+    border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  /* El icon button estándar del kit es un marco de 48 con 40 visibles; el IconButton mide 40 y va centrado en una
+     pista de 48 que puede bajar a 40: si la fila no tiene sus 327 (un contenedor angosto, 308 en el sitio a 390), los
+     selectores se achican comiendo ese aire, no se salen de la tarjeta (comprobado en el sitio). */
+  .mk-date-picker-selector {
+    display: grid;
+    flex: 0 1 auto;
+    grid-template-columns: minmax(40px, 48px) auto minmax(40px, 48px);
+    align-items: center;
+    justify-items: center;
+    block-size: 48px;
+  }
+  /* En una lista, la fila muestra solo el selector activo: las flechas ocultas (conservan su lugar, así el texto
+     no se mueve) y el otro menu button deshabilitado, sin su flecha. */
+  .mk-date-picker[data-variant='docked']:not([data-view='day']) .mk-date-picker-selector > .mk-icon-button,
+  .mk-date-picker[data-variant='docked']:not([data-view='day']) .mk-date-picker-menu-button:disabled > .mk-icon {
+    visibility: hidden;
+  }
+  .mk-date-picker-selector > .mk-icon-button:dir(rtl) > .mk-icon {
+    scale: -1 1;
+  }
+
+  .mk-date-picker[data-variant='docked'] .mk-date-picker-menu-button {
+    gap: var(--md-sys-space-100);
+  }
+  .mk-date-picker[data-variant='docked'] .mk-date-picker-menu-button:disabled {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    cursor: default;
+  }
+  /* Por debajo de unos 295 de fila (los dos selectores con sus flechas de 40) no entran: el texto se corta con puntos
+     suspensivos en lugar de pisar las flechas (a 320 px de ventana, en el sitio). El docked es de escritorio (el kit lo
+     marca [desktop]) y la capa de la entrega B pasa al modal por debajo de 600. */
+  .mk-date-picker-menu-text {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mk-date-picker-menu-button[data-part] > .mk-icon {
+    flex: none;
+  }
+  /* El texto no ocupa lugar hasta que se conoce (HTML del servidor): el botón mantiene su alto. */
+  .mk-date-picker-menu-text:empty {
+    min-inline-size: 2em;
+  }
+
+  .mk-date-picker[data-variant='docked'] .mk-date-picker-grid {
+    padding-block-end: var(--md-sys-space-50);
+  }
+
+  .mk-date-picker-list {
+    display: grid;
+    /* Una columna que aporta 0 al mínimo y 360 al máximo, como las de la grilla de días: la tarjeta mide 360 también
+       en las listas y se achica si no entra. */
+    grid-template-columns: minmax(0, 360px);
+    align-content: start;
+    box-sizing: border-box;
+    block-size: calc(7 * var(--_cell));
+    margin: var(--md-sys-space-100) var(--md-sys-space-0) var(--md-sys-space-250);
+    padding: var(--md-sys-space-0);
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mk-date-picker-list-item {
+    display: flex;
+    align-items: center;
+    gap: var(--md-sys-space-200);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--_cell);
+    padding: var(--md-sys-space-50) var(--md-sys-space-200);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    font-weight: var(--md-sys-typescale-body-large-weight);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mk-date-picker-list-item:focus-visible {
+    outline: none;
+  }
+  /* El elegido: la capa On Surface (el color del ítem) al 8 %, que el hover no sube y el foco sí (10 %). */
+  .mk-date-picker-list-item[aria-selected='true'] {
+    --mk-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+
+  .mk-date-picker-list-item-leading {
+    --mk-icon-size: 24px;
+
+    display: flex;
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .mk-date-picker-list-item-text {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mk-date-picker-list-item[aria-disabled='true'] {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    cursor: default;
+  }
+
   /* --- Error del navegador (ADR-0054): ni el kit ni Compose dibujan un error del calendario (Compose lo pone en el
      `supportingText` del modo de texto). Una línea de ayuda debajo de la grilla, como la de TimeInput sin su parte de
      ayuda: Body Small en Error, 4 arriba; a los lados, el 16 del inicio de la fila de selección (y del texto de ayuda
@@ -310,8 +443,23 @@
     }
     .mk-date-picker-day[aria-disabled='true']:not([data-selected]),
     .mk-date-picker[data-disabled] .mk-date-picker-day,
-    .mk-date-picker[data-disabled] .mk-date-picker-menu-button {
+    .mk-date-picker[data-disabled] .mk-date-picker-menu-button,
+    .mk-date-picker[data-variant='docked'] .mk-date-picker-menu-button:disabled,
+    .mk-date-picker-list-item[aria-disabled='true'] {
       color: GrayText;
+    }
+    /* Docked: la tarjeta se distingue de la página solo por su fondo, que el modo quita (un contorno como el
+       Dialog); el elegido de las listas en Highlight (su capa al 8 % no se vería). */
+    .mk-date-picker[data-variant='docked'] {
+      outline: 1px solid CanvasText;
+    }
+    .mk-date-picker-list-item[aria-selected='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .mk-date-picker-list-item[aria-selected='true'] > .mk-date-picker-list-item-leading {
+      color: inherit;
     }
   }
 }

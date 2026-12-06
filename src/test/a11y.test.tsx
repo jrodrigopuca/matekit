@@ -1673,10 +1673,26 @@ describe('Accesibilidad automática (axe-core): DatePicker y DatePickerDialog', 
       expect(await a11yViolations(c)).toEqual([])
     })
     // Deshabilitado, sin color-contrast: WCAG 1.4.3 exime el texto de un componente inactivo.
+    // variant="docked" (ADR-0058) en sus tres vistas: días, lista de meses (con meses fuera de min) y lista de años. En
+    // las listas, el menu button inactivo queda deshabilitado (al 38 %, exento de 1.4.3 como componente inactivo).
+    test(`docked: días, lista de meses y lista de años, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <DatePicker variant="docked" aria-label="Días" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" isDateDisabled={(d) => d === '2026-12-20'} />
+          <DatePicker variant="docked" aria-label="Meses" className="months" locale="en-US" today="2026-12-02" min="2026-03-01" />
+          <DatePicker variant="docked" aria-label="Años" className="years" locale="en-US" today="2026-12-02" />
+        </Themed>,
+      )
+      await userEvent.click(c.querySelector('.months .mk-date-picker-menu-button[data-part="month"]') as HTMLElement)
+      await userEvent.click(c.querySelector('.years .mk-date-picker-menu-button[data-part="year"]') as HTMLElement)
+      expect(c.querySelectorAll('[role="listbox"]')).toHaveLength(2)
+      expect(await a11yViolations(c)).toEqual([])
+    })
     test(`deshabilitado, tema ${themeName}`, async () => {
       const c = await render(
         <Themed theme={theme}>
           <DatePicker aria-label="Deshabilitado" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" disabled />
+          <DatePicker variant="docked" aria-label="Docked deshabilitado" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" disabled />
         </Themed>,
       )
       expect(await a11yViolations(c, { disable: ['color-contrast'] })).toEqual([])

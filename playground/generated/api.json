@@ -8077,7 +8077,7 @@
     "DatePicker": {
       "name": "DatePicker",
       "summary": "Material 3 date picker calendar (Compose `DatePicker` in picker mode, without its header): a month grid with the previous and next month buttons and a month and year button that opens a year grid.",
-      "description": "Material 3 date picker calendar (Compose `DatePicker` in picker mode, without its header): a month grid\nwith the previous and next month buttons and a month and year button that opens a year grid. Inline in a\npage or a form, or inside a `DatePickerDialog` with Cancel and OK. It submits with `name` in a `<form>` as\n`\"YYYY-MM-DD\"`, like `<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DatePicker aria-label=\"Delivery date\" value={date} onValueChange={setDate} min=\"2026-01-01\" />\n```\n\n- **Keyboard** (the date grid of WAI-ARIA APG): one Tab stop in the grid. Arrow keys move by day and week,\n  Home and End go to the start and end of the week, Page Up and Page Down to the previous and next month\n  (with Shift, year), Enter and Space choose. Focus stays within `min`–`max`.\n- **Screen readers:** each day is named by its full date; today has `aria-current=\"date\"`; the chosen day\n  is `aria-selected`; a month changed with the buttons or the year view is announced.\n- Dates use `Temporal` (Chrome 144, Firefox 139, Safari 27.3 or later): without it the calendar throws a\n  `MatekitError` with code `MK_TEMPORAL_UNAVAILABLE` once it hydrates. Server HTML does not need it.\n- Native props, `className`, `style` and `ref` go to the container (`role=\"group\"`): name it with\n  `aria-label` or `aria-labelledby` when it is inline (inside `DatePickerDialog`, the dialog names it).",
+      "description": "Material 3 date picker calendar (Compose `DatePicker` in picker mode, without its header): a month grid\nwith the previous and next month buttons and a month and year button that opens a year grid. Inline in a\npage or a form, or inside a `DatePickerDialog` with Cancel and OK. It submits with `name` in a `<form>` as\n`\"YYYY-MM-DD\"`, like `<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DatePicker aria-label=\"Delivery date\" value={date} onValueChange={setDate} min=\"2026-01-01\" />\n```\n\n- **Keyboard** (the date grid of WAI-ARIA APG): one Tab stop in the grid. Arrow keys move by day and week,\n  Home and End go to the start and end of the week, Page Up and Page Down to the previous and next month\n  (with Shift, year), Enter and Space choose. Focus stays within `min`–`max`.\n- **Screen readers:** each day is named by its full date; today has `aria-current=\"date\"`; the chosen day\n  is `aria-selected`; a month changed with the buttons or the year view is announced.\n- Dates use `Temporal` (Chrome 144, Firefox 139, Safari 27.3 or later): without it the calendar throws a\n  `MatekitError` with code `MK_TEMPORAL_UNAVAILABLE` once it hydrates. Server HTML does not need it.\n- Native props, `className`, `style` and `ref` go to the container (`role=\"group\"`): name it with\n  `aria-label` or `aria-labelledby` when it is inline (inside `DatePickerDialog`, the dialog names it).\n- `variant=\"docked\"` is the calendar of the docked date picker on its own card, with month and year selectors\n  and lists of months and years: in those lists, arrow keys, Home and End move, Enter and Space choose, typing\n  jumps to a name, and Escape goes back to the days.",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/DatePicker/DatePicker.tsx",
@@ -8125,6 +8125,9 @@
               "values": [
                 "'previous'",
                 "'next'",
+                "'previous-year'",
+                "'next-year'",
+                "'month'",
                 "'year'",
                 "'keyboard'",
                 "'value'"
@@ -8235,8 +8238,54 @@
           "name": "yearsLabel",
           "type": "string",
           "required": false,
-          "description": "Name of the year grid.",
+          "description": "Name of the year grid, or of the year list with `variant=\"docked\"`.",
           "default": "\"Years\""
+        },
+        {
+          "name": "variant",
+          "type": "'modal' | 'docked'",
+          "required": false,
+          "description": "Where the calendar goes, as Material names it:\n- `\"modal\"`: the calendar of the modal date picker, with no surface of its own: inline, or inside a\n  `DatePickerDialog`. A month and year button opens a year grid.\n- `\"docked\"`: the calendar of the docked date picker (desktop), on its own card (360 px, 16 px corners,\n  Surface Container High, no shadow). A month selector and a year selector, each with its previous and\n  next buttons and a button that opens a scrolling list of months or years (`role=\"listbox\"`).\n\nValue, limits, keyboard in the grid and locale work the same in both.",
+          "default": "\"modal\"",
+          "values": [
+            "'modal'",
+            "'docked'"
+          ]
+        },
+        {
+          "name": "previousYearLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the previous year button (`variant=\"docked\"`).",
+          "default": "\"Previous year\""
+        },
+        {
+          "name": "nextYearLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the next year button (`variant=\"docked\"`).",
+          "default": "\"Next year\""
+        },
+        {
+          "name": "monthsLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the month list (`variant=\"docked\"`).",
+          "default": "\"Months\""
+        },
+        {
+          "name": "formatMonthMenuLabel",
+          "type": "(month: string) => string",
+          "required": false,
+          "description": "Name of the button that opens the month list (`variant=\"docked\"`), from the short month name it shows.\nKeep that text at the start of the name, so speech input finds it.",
+          "default": "`` (month) => `${month}, choose month` ``"
+        },
+        {
+          "name": "formatYearMenuLabel",
+          "type": "(year: string) => string",
+          "required": false,
+          "description": "Name of the button that opens the year list (`variant=\"docked\"`), from the year it shows.",
+          "default": "`` (year) => `${year}, choose year` ``"
         },
         {
           "name": "ref",
@@ -9750,6 +9799,10 @@
     "0057": {
       "file": "0057-landmark-main-automatico-en-el-panel-actual-del-pane-scaffold.md",
       "title": "El `Pane` actual del `PaneScaffold` es el landmark `main` sin que la app lo calcule"
+    },
+    "0058": {
+      "file": "0058-calendario-pegado-docked-al-campo-de-fecha.md",
+      "title": "El calendario pegado al campo de fecha (el \"docked\" del kit): `DateInputCalendar` y `DatePicker variant=\"docked\"`"
     }
   }
 }

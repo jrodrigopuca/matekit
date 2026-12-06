@@ -1,7 +1,7 @@
 import { Component, useState, type ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { page, userEvent } from 'vitest/browser'
+import { commands, page, userEvent } from 'vitest/browser'
 import { DatePicker, type DatePickerProps } from './DatePicker.tsx'
 import { DatePickerDialog, DatePickerHeader } from '../DatePickerDialog/DatePickerDialog.tsx'
 import { DatePickerHeadline } from '../DatePickerDialog/DatePickerHeadline.tsx'
@@ -737,5 +737,495 @@ describe('DatePickerDialog', () => {
     expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth)
     expect(rect(day('2026-12-31')).right).toBeLessThanOrEqual(rect(dialog).right)
     expect(rect(day('2026-12-15')).width).toBeGreaterThanOrEqual(24)
+  })
+})
+
+// --- variant="docked" (ADR-0058, entrega A): la fila de selección del docked del kit con dos selectores y las vistas de
+// meses y de años como listas. Medidas: docs/research/05-medidas.md § "Docked input date picker [desktop]".
+describe('variant="docked"', () => {
+  function Docked(props: Partial<DatePickerProps>) {
+    return <Picker variant="docked" {...props} />
+  }
+  const menu = (part: 'month' | 'year', c: ParentNode = document) => q<HTMLButtonElement>(c, `.mk-date-picker-menu-button[data-part="${part}"]`)
+  const menuText = (part: 'month' | 'year', c: ParentNode = document) => menu(part, c).querySelector('.mk-date-picker-menu-text')!.textContent
+  const selector = (part: 'month' | 'year', c: ParentNode = document) => q(c, `.mk-date-picker-selector[data-part="${part}"]`)
+  const list = (c: ParentNode = document) => q(c, '.mk-date-picker-list')
+  const items = (c: ParentNode = document) => [...c.querySelectorAll<HTMLElement>('.mk-date-picker-list-item')]
+  const item = (text: string, c: ParentNode = document) => items(c).find((i) => i.textContent === text)!
+  const activeText = () => document.activeElement?.textContent
+  // El color de un rol mezclado con transparente, en el formato de getComputedStyle (el 38 % de lo inactivo).
+  const mixed = (role: string, percent: number) => {
+    const probe = document.createElement('span')
+    probe.style.color = `color-mix(in srgb, var(--md-sys-color-${role}) ${percent}%, transparent)`
+    document.body.append(probe)
+    const value = getComputedStyle(probe).color
+    probe.remove()
+    return value
+  }
+
+  describe('estructura y nombres', () => {
+    test('dos selectores (mes y año) con anterior, menu button y siguiente; nombres de strings.ts; grilla nombrada por el mes y año', async () => {
+      const c = await render(<Docked defaultValue="2026-12-15" />)
+      const root = q(c, '.mk-date-picker')
+      expect(root.dataset['variant']).toBe('docked')
+      expect(root.getAttribute('role')).toBe('group')
+      // El selector del mes al inicio y el del año al final, en ese orden del DOM.
+      const [first, second] = [...q(c, '.mk-date-picker-header').children]
+      expect(first).toBe(selector('month', c))
+      expect(second).toBe(selector('year', c))
+      expect(menuText('month', c)).toBe('Dec')
+      expect(menuText('year', c)).toBe('2026')
+      // Los menu buttons: el texto visible al principio del nombre (WCAG 2.5.3) y aria-expanded.
+      expect(menu('month', c).getAttribute('aria-label')).toBe('Dec, choose month')
+      expect(menu('year', c).getAttribute('aria-label')).toBe('2026, choose year')
+      expect(menu('month', c).getAttribute('aria-expanded')).toBe('false')
+      expect(menu('year', c).getAttribute('aria-expanded')).toBe('false')
+      expect(q(selector('month', c), '.mk-date-picker-previous').getAttribute('aria-label')).toBe('Previous month')
+      expect(q(selector('month', c), '.mk-date-picker-next').getAttribute('aria-label')).toBe('Next month')
+      expect(q(selector('year', c), '.mk-date-picker-previous-year').getAttribute('aria-label')).toBe('Previous year')
+      expect(q(selector('year', c), '.mk-date-picker-next-year').getAttribute('aria-label')).toBe('Next year')
+      // La grilla de siempre, nombrada por el mes y año completos (los menu buttons dicen "Dec" y "2026").
+      const grid = q(c, '[role="grid"]')
+      expect(grid.getAttribute('aria-label')).toBe('December 2026')
+      expect(grid.querySelectorAll('tbody tr')).toHaveLength(6)
+      expect(days(c).filter((d) => d.tabIndex === 0)).toEqual([day('2026-12-15')])
+      // Sin la etiqueta de mes y año del modal.
+      expect(c.querySelector('.mk-date-picker-month-label')).toBeNull()
+    })
+
+    test('cada nombre tiene su prop', async () => {
+      const c = await render(
+        <Docked
+          previousMonthLabel="Mes anterior"
+          nextMonthLabel="Mes siguiente"
+          previousYearLabel="Año anterior"
+          nextYearLabel="Año siguiente"
+          formatMonthMenuLabel={(m) => `${m}: elegir mes`}
+          formatYearMenuLabel={(y) => `${y}: elegir año`}
+          monthsLabel="Meses"
+          yearsLabel="Años"
+          locale="es-AR"
+        />,
+      )
+      expect(q(c, '.mk-date-picker-previous').getAttribute('aria-label')).toBe('Mes anterior')
+      expect(q(c, '.mk-date-picker-next').getAttribute('aria-label')).toBe('Mes siguiente')
+      expect(q(c, '.mk-date-picker-previous-year').getAttribute('aria-label')).toBe('Año anterior')
+      expect(q(c, '.mk-date-picker-next-year').getAttribute('aria-label')).toBe('Año siguiente')
+      // El mes corto del idioma (Intl).
+      expect(menuText('month', c)).toBe('dic')
+      expect(menu('month', c).getAttribute('aria-label')).toBe('dic: elegir mes')
+      expect(menu('year', c).getAttribute('aria-label')).toBe('2026: elegir año')
+      await userEvent.click(menu('month', c))
+      expect(list(c).getAttribute('aria-label')).toBe('Meses')
+      expect(items(c)[0]!.textContent).toBe('enero')
+      await userEvent.keyboard('{Escape}')
+      await userEvent.click(menu('year', c))
+      expect(list(c).getAttribute('aria-label')).toBe('Años')
+    })
+
+    test('orden de Tab: el selector del mes, el del año y la grilla', async () => {
+      const c = await render(
+        <>
+          <button type="button" id="before">
+            before
+          </button>
+          <Docked />
+        </>,
+      )
+      q<HTMLButtonElement>(c, '#before').focus()
+      const order: (Element | null)[] = []
+      for (let i = 0; i < 7; i++) {
+        await userEvent.tab()
+        order.push(document.activeElement)
+      }
+      expect(order).toEqual([
+        q(c, '.mk-date-picker-previous'),
+        menu('month', c),
+        q(c, '.mk-date-picker-next'),
+        q(c, '.mk-date-picker-previous-year'),
+        menu('year', c),
+        q(c, '.mk-date-picker-next-year'),
+        day(TODAY),
+      ])
+    })
+  })
+
+  describe('flechas', () => {
+    test('las del mes cambian de mes y las del año de año; onMonthChange con el motivo y la región viva', async () => {
+      const onMonthChange = vi.fn()
+      const c = await render(<Docked onMonthChange={onMonthChange} />)
+      await userEvent.click(q(c, '.mk-date-picker-next'))
+      expect([menuText('month', c), menuText('year', c)]).toEqual(['Jan', '2027'])
+      expect(onMonthChange).toHaveBeenLastCalledWith('2027-01', 'next')
+      await userEvent.click(q(c, '.mk-date-picker-next-year'))
+      expect([menuText('month', c), menuText('year', c)]).toEqual(['Jan', '2028'])
+      expect(onMonthChange).toHaveBeenLastCalledWith('2028-01', 'next-year')
+      expect(announcer(c)).toBe('January 2028')
+      await userEvent.click(q(c, '.mk-date-picker-previous-year'))
+      await userEvent.click(q(c, '.mk-date-picker-previous-year'))
+      expect(menuText('year', c)).toBe('2026')
+      expect(onMonthChange).toHaveBeenLastCalledWith('2026-01', 'previous-year')
+      await userEvent.click(q(c, '.mk-date-picker-previous'))
+      expect([menuText('month', c), menuText('year', c)]).toEqual(['Dec', '2025'])
+      expect(q(c, '[role="grid"]').getAttribute('aria-label')).toBe('December 2025')
+      // La parada de Tab sigue al mismo día.
+      expect(days(c).find((d) => d.tabIndex === 0)).toBe(day('2025-12-02'))
+    })
+
+    test('min y max: las flechas del borde quedan con aria-disabled y el año recorta el mes al rango', async () => {
+      const c = await render(<Docked min="2025-03-15" max="2027-06-30" defaultMonth="2026-01" />)
+      expect(q(c, '.mk-date-picker-previous-year').getAttribute('aria-disabled')).toBeNull()
+      await userEvent.click(q(c, '.mk-date-picker-previous-year'))
+      // Enero de 2025 está antes de min: queda en marzo.
+      expect([menuText('month', c), menuText('year', c)]).toEqual(['Mar', '2025'])
+      expect(q(c, '.mk-date-picker-previous-year').getAttribute('aria-disabled')).toBe('true')
+      expect(q(c, '.mk-date-picker-previous').getAttribute('aria-disabled')).toBe('true')
+      // El clic del DOM: Playwright no hace clic en un elemento con aria-disabled (espera a que se habilite).
+      q(c, '.mk-date-picker-previous-year').click()
+      await frame()
+      expect(menuText('year', c)).toBe('2025')
+      await userEvent.click(q(c, '.mk-date-picker-next-year'))
+      await userEvent.click(q(c, '.mk-date-picker-next-year'))
+      expect([menuText('month', c), menuText('year', c)]).toEqual(['Mar', '2027'])
+      expect(q(c, '.mk-date-picker-next-year').getAttribute('aria-disabled')).toBe('true')
+      expect(q(c, '.mk-date-picker-next').getAttribute('aria-disabled')).toBeNull()
+    })
+  })
+
+  describe('listas de meses y de años', () => {
+    test('el menu button del mes abre la lista (listbox) con el foco en el mes visible; teclado de APG; Enter vuelve a los días', async () => {
+      const onMonthChange = vi.fn()
+      const c = await render(<Docked defaultValue="2026-12-15" onMonthChange={onMonthChange} />)
+      await userEvent.click(menu('month', c))
+      const root = q(c, '.mk-date-picker')
+      expect(root.dataset['view']).toBe('month')
+      expect(menu('month', c).getAttribute('aria-expanded')).toBe('true')
+      expect(list(c).getAttribute('role')).toBe('listbox')
+      expect(list(c).getAttribute('aria-label')).toBe('Months')
+      expect(menu('month', c).getAttribute('aria-controls')).toBe(list(c).id)
+      expect(c.querySelector('.mk-date-picker-grid')).toBeNull()
+      expect(items(c).map((i) => i.textContent)).toEqual([
+        'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
+      ])
+      expect(items(c).every((i) => i.getAttribute('role') === 'option')).toBe(true)
+      expect(item('December', c).getAttribute('aria-selected')).toBe('true')
+      expect(item('November', c).getAttribute('aria-selected')).toBe('false')
+      await expect.poll(activeText).toBe('December')
+      // Una sola parada de Tab en la lista.
+      expect(items(c).filter((i) => i.tabIndex === 0)).toEqual([item('December', c)])
+      // El elegido a la vista dentro de la lista.
+      expect(rect(item('December', c)).bottom).toBeLessThanOrEqual(rect(list(c)).bottom + 1)
+      await userEvent.keyboard('{ArrowUp}')
+      expect(activeText()).toBe('November')
+      await userEvent.keyboard('{Home}')
+      expect(activeText()).toBe('January')
+      await userEvent.keyboard('{ArrowUp}')
+      expect(activeText()).toBe('January')
+      await userEvent.keyboard('{End}')
+      expect(activeText()).toBe('December')
+      await userEvent.keyboard('{ArrowDown}')
+      expect(activeText()).toBe('December')
+      // Búsqueda por letra (APG listbox).
+      await userEvent.keyboard('m')
+      expect(activeText()).toBe('March')
+      await userEvent.keyboard('{ArrowDown}{Enter}')
+      expect(root.dataset['view']).toBe('day')
+      expect(menu('month', c).getAttribute('aria-expanded')).toBe('false')
+      expect(menuText('month', c)).toBe('Apr')
+      expect(onMonthChange).toHaveBeenLastCalledWith('2026-04', 'month')
+      expect(announcer(c)).toBe('April 2026')
+      await expect.poll(focusedDate).toBe('2026-04-15')
+    })
+
+    test('el menu button del año abre la lista de años; Espacio elige y vuelve a los días en el mismo mes; el clic también', async () => {
+      const onMonthChange = vi.fn()
+      const c = await render(<Docked defaultValue="2026-12-15" onMonthChange={onMonthChange} />)
+      await userEvent.click(menu('year', c))
+      expect(q(c, '.mk-date-picker').dataset['view']).toBe('year')
+      expect(menu('year', c).getAttribute('aria-expanded')).toBe('true')
+      expect(list(c).getAttribute('aria-label')).toBe('Years')
+      expect(menu('year', c).getAttribute('aria-controls')).toBe(list(c).id)
+      // 1900–2100 por defecto.
+      expect(items(c)).toHaveLength(201)
+      await expect.poll(activeText).toBe('2026')
+      expect(document.activeElement!.getAttribute('aria-selected')).toBe('true')
+      const y = rect(document.activeElement!)
+      expect(y.top).toBeGreaterThanOrEqual(rect(list(c)).top - 1)
+      expect(y.bottom).toBeLessThanOrEqual(rect(list(c)).bottom + 1)
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+      expect(activeText()).toBe('2028')
+      await userEvent.keyboard('{Home}')
+      expect(activeText()).toBe('1900')
+      await userEvent.keyboard('{End}')
+      expect(activeText()).toBe('2100')
+      await userEvent.keyboard('2030')
+      expect(activeText()).toBe('2030')
+      await userEvent.keyboard('{ArrowUp}')
+      await userEvent.keyboard(' ')
+      expect(q(c, '.mk-date-picker').dataset['view']).toBe('day')
+      expect([menuText('month', c), menuText('year', c)]).toEqual(['Dec', '2029'])
+      expect(onMonthChange).toHaveBeenLastCalledWith('2029-12', 'year')
+      await expect.poll(focusedDate).toBe('2029-12-15')
+      await userEvent.click(menu('year', c))
+      await userEvent.click(item('2031', c))
+      expect(menuText('year', c)).toBe('2031')
+    })
+
+    test('Escape vuelve a los días con el foco en el menu button de la lista, sin llegar al contenedor; el menu button también la cierra', async () => {
+      const outer = vi.fn()
+      const c = await render(
+        <div onKeyDown={(e) => outer(e.key)}>
+          <Docked />
+        </div>,
+      )
+      await userEvent.click(menu('month', c))
+      await expect.poll(activeText).toBe('December')
+      await userEvent.keyboard('{Escape}')
+      expect(q(c, '.mk-date-picker').dataset['view']).toBe('day')
+      await expect.poll(() => document.activeElement).toBe(menu('month', c))
+      expect(outer).not.toHaveBeenCalledWith('Escape')
+      await userEvent.click(menu('year', c))
+      await expect.poll(activeText).toBe('2026')
+      await userEvent.keyboard('{Escape}')
+      await expect.poll(() => document.activeElement).toBe(menu('year', c))
+      expect(menuText('year', c)).toBe('2026')
+      // Abrir y cerrar con el mismo menu button.
+      await userEvent.click(menu('year', c))
+      expect(menu('year', c).getAttribute('aria-expanded')).toBe('true')
+      await userEvent.click(menu('year', c))
+      expect(menu('year', c).getAttribute('aria-expanded')).toBe('false')
+      expect(c.querySelector('.mk-date-picker-grid')).not.toBeNull()
+    })
+
+    test('en una lista, la fila muestra solo el selector activo: las flechas ocultas y el otro menu button deshabilitado', async () => {
+      const c = await render(<Docked />)
+      await userEvent.click(menu('month', c))
+      for (const sel of ['.mk-date-picker-previous', '.mk-date-picker-next', '.mk-date-picker-previous-year', '.mk-date-picker-next-year']) {
+        expect(style(q(c, sel)).visibility, sel).toBe('hidden')
+      }
+      expect(menu('year', c).disabled).toBe(true)
+      expect(style(menu('year', c).querySelector('.mk-icon')).visibility).toBe('hidden')
+      expect(menu('month', c).disabled).toBe(false)
+      await userEvent.keyboard('{Escape}')
+      expect(menu('year', c).disabled).toBe(false)
+      expect(style(q(c, '.mk-date-picker-next-year')).visibility).toBe('visible')
+    })
+
+    test('min, max e isDateDisabled deshabilitan meses en la lista (aria-disabled, el clic no elige); los años son los del rango', async () => {
+      const c = await render(
+        <Docked min="2025-03-15" max="2027-06-30" defaultMonth="2025-05" isDateDisabled={(d) => d.startsWith('2025-08')} />,
+      )
+      await userEvent.click(menu('month', c))
+      const disabledMonths = items(c).filter((i) => i.getAttribute('aria-disabled') === 'true').map((i) => i.textContent)
+      // Enero y febrero antes de min; agosto con todos sus días no elegibles.
+      expect(disabledMonths).toEqual(['January', 'February', 'August'])
+      item('January', c).click()
+      await frame()
+      expect(q(c, '.mk-date-picker').dataset['view']).toBe('month')
+      // Se enfocan igual (como los días no elegibles): las flechas los recorren.
+      await userEvent.keyboard('{Home}')
+      expect(activeText()).toBe('January')
+      await userEvent.keyboard('{Enter}')
+      expect(q(c, '.mk-date-picker').dataset['view']).toBe('month')
+      await userEvent.keyboard('{Escape}')
+      await userEvent.click(menu('year', c))
+      expect(items(c).map((i) => i.textContent)).toEqual(['2025', '2026', '2027'])
+      await userEvent.click(item('2027', c))
+      await userEvent.click(menu('month', c))
+      const late = items(c).filter((i) => i.getAttribute('aria-disabled') === 'true').map((i) => i.textContent)
+      expect(late).toEqual(['July', 'August', 'September', 'October', 'November', 'December'])
+    })
+  })
+
+  describe('medidas y color (kit)', () => {
+    test('tarjeta de 360, radio 16, Surface Container High sin sombra; fila de 64; selectores de 48 en los extremos; menu button de 40', async () => {
+      const c = await render(<Docked defaultValue="2026-12-15" />)
+      const root = q(c, '.mk-date-picker')
+      expect(rect(root).width).toBeCloseTo(360, 1)
+      expect(style(root).borderTopLeftRadius).toBe('16px')
+      expect(style(root).borderBottomRightRadius).toBe('16px')
+      expect(style(root).backgroundColor).toBe(roleColor('surface-container-high'))
+      expect(style(root).boxShadow).toBe('none')
+      const header = q(c, '.mk-date-picker-header')
+      expect(rect(header).height).toBeCloseTo(64, 1)
+      expect(rect(header).top - rect(root).top).toBeCloseTo(0, 1)
+      for (const part of ['month', 'year'] as const) {
+        expect(rect(selector(part, c)).height).toBeCloseTo(48, 1)
+        expect(rect(selector(part, c)).top - rect(header).top).toBeCloseTo(8, 1)
+        expect(rect(menu(part, c)).height).toBeCloseTo(40, 1)
+        // El icon button estándar del kit ocupa 48 (visible 40): el de matekit mide 40 y lleva 4 a cada lado.
+        const arrows = [...selector(part, c).querySelectorAll('.mk-icon-button')]
+        expect(rect(arrows[0]!).width).toBeCloseTo(40, 1)
+        expect(rect(arrows[0]!).left - rect(selector(part, c)).left).toBeCloseTo(4, 1)
+        expect(rect(selector(part, c)).right - rect(arrows[1]!).right).toBeCloseTo(4, 1)
+        expect(rect(menu(part, c)).left - rect(arrows[0]!).right).toBeCloseTo(4, 1)
+        const m = style(menu(part, c))
+        expect([m.paddingTop, m.paddingRight, m.paddingBottom, m.paddingLeft]).toEqual(['10px', '4px', '10px', '8px'])
+        expect(m.columnGap).toBe('8px')
+        // Radio completo: la mitad del alto o más.
+        expect(Number.parseFloat(m.borderTopLeftRadius)).toBeGreaterThanOrEqual(20)
+        expect(m.color).toBe(roleColor('on-surface-variant'))
+        expect(m.fontSize).toBe('14px')
+        expect(m.fontWeight).toBe('500')
+        expect(rect(menu(part, c).querySelector('.mk-icon')!).width).toBeCloseTo(18, 1)
+      }
+      // El del mes al inicio y el del año al final, contra los bordes de la tarjeta.
+      expect(rect(selector('month', c)).left - rect(root).left).toBeCloseTo(0, 1)
+      expect(rect(root).right - rect(selector('year', c)).right).toBeCloseTo(0, 1)
+      // La grilla igual que la del modal (celdas de 48 con contenedor de 40, 12 a los lados) y 4 debajo.
+      const cell = day('2026-12-15').closest('td')!
+      expect(rect(cell).width).toBeCloseTo(48, 1)
+      expect(rect(cell).height).toBeCloseTo(48, 1)
+      expect(rect(day('2026-12-15')).width).toBeCloseTo(40, 1)
+      expect(rect(q(c, 'thead th')).top - rect(header).bottom).toBeCloseTo(0, 1)
+      expect(rect(q(c, '.mk-date-picker-grid tbody tr')).left - rect(root).left).toBeCloseTo(12, 1)
+      expect(rect(q(c, '.mk-date-picker-grid')).height).toBeCloseTo(7 * 48 + 4, 1)
+      expect(style(day('2026-12-15')).backgroundColor).toBe(roleColor('primary'))
+      // 64 + 340: el alto del kit (460) sin la fila de acciones de 56, que pone la capa (entrega B).
+      expect(rect(root).height).toBeCloseTo(404, 1)
+    })
+
+    test('listas: borde inferior Outline Variant en la fila, 8 de separación, lista de 336 con ítems de 48; el elegido con check y la capa al 8 %', async () => {
+      const c = await render(<Docked defaultValue="2026-12-15" />)
+      const root = q(c, '.mk-date-picker')
+      const header = q(c, '.mk-date-picker-header')
+      expect(style(header).borderBottomWidth).toBe('0px')
+      await userEvent.click(menu('month', c))
+      expect(rect(root).width).toBeCloseTo(360, 1)
+      expect(style(header).borderBottomWidth).toBe('1px')
+      expect(style(header).borderBottomColor).toBe(roleColor('outline-variant'))
+      expect(rect(header).height).toBeCloseTo(64, 1)
+      expect(rect(list(c)).top - rect(header).bottom).toBeCloseTo(8, 1)
+      expect(rect(list(c)).height).toBeCloseTo(336, 1)
+      expect(['auto', 'scroll']).toContain(style(list(c)).overflowY)
+      // 64 + 8 + 336 + 20: el alto del kit en las vistas de meses y años.
+      expect(rect(root).height).toBeCloseTo(428, 1)
+      const selected = item('December', c)
+      const other = item('November', c)
+      expect(rect(other).height).toBeCloseTo(48, 1)
+      expect(rect(other).left - rect(root).left).toBeCloseTo(0, 1)
+      const text = other.querySelector('.mk-date-picker-list-item-text')!
+      const leading = other.querySelector('.mk-date-picker-list-item-leading')!
+      expect(rect(leading).width).toBeCloseTo(24, 1)
+      expect(rect(leading).left - rect(other).left).toBeCloseTo(16, 1)
+      expect(rect(text).left - rect(other).left).toBeCloseTo(56, 1)
+      expect(style(other).color).toBe(roleColor('on-surface'))
+      expect(style(other).fontSize).toBe('16px')
+      expect(style(other).fontWeight).toBe('400')
+      // El elegido: check de 24 en el lugar del inicio y la capa On Surface al 8 %; los demás sin check ni capa.
+      const check = selected.querySelector('.mk-date-picker-list-item-leading .mk-icon')!
+      expect(check).not.toBeNull()
+      expect(rect(check).width).toBeCloseTo(24, 1)
+      expect(other.querySelector('.mk-date-picker-list-item-leading .mk-icon')).toBeNull()
+      ;(document.activeElement as HTMLElement).blur()
+      await commands.moveTo('body', 0, 0)
+      const layer = selected.querySelector(':scope > .mk-state-layer')!
+      await expect.poll(() => style(layer).opacity).toBe('0.08')
+      expect(style(layer).backgroundColor).toBe(roleColor('on-surface'))
+      expect(style(other.querySelector(':scope > .mk-state-layer')).opacity).toBe('0')
+      expect(style(selected).color).toBe(roleColor('on-surface'))
+      // Lo mismo en la lista de años, con el borde.
+      await userEvent.click(menu('month', c))
+      expect(style(header).borderBottomWidth).toBe('0px')
+      await userEvent.click(menu('year', c))
+      expect(style(header).borderBottomWidth).toBe('1px')
+      expect(rect(item('2027', c)).height).toBeCloseTo(48, 1)
+      expect(item('2026', c).querySelector('.mk-icon')).not.toBeNull()
+    })
+
+    test('el selector inactivo al 38 % (On Surface, como lo deshabilitado de Material) y el activo en On Surface Variant', async () => {
+      const c = await render(<Docked />)
+      await userEvent.click(menu('year', c))
+      expect(style(menu('month', c)).color).toBe(mixed('on-surface', 38))
+      expect(style(menu('year', c)).color).toBe(roleColor('on-surface-variant'))
+      await userEvent.keyboard('{Escape}')
+      await userEvent.click(menu('month', c))
+      expect(style(menu('year', c)).color).toBe(mixed('on-surface', 38))
+      // El texto queda donde estaba: la flecha oculta conserva su lugar.
+      expect(rect(menu('year', c)).height).toBeCloseTo(40, 1)
+    })
+
+    test('RTL: el mes a la derecha y el año a la izquierda, chevrones espejados, el check del lado del inicio', async () => {
+      const c = await render(
+        <div dir="rtl">
+          <Docked locale="en-US" defaultValue="2026-12-15" />
+        </div>,
+      )
+      const root = q(c, '.mk-date-picker')
+      expect(rect(root).right - rect(selector('month', c)).right).toBeCloseTo(0, 1)
+      expect(rect(selector('year', c)).left - rect(root).left).toBeCloseTo(0, 1)
+      expect(style(q(c, '.mk-date-picker-previous .mk-icon')).scale).toBe('-1 1')
+      expect(style(q(c, '.mk-date-picker-previous-year .mk-icon')).scale).toBe('-1 1')
+      expect(style(q(c, '.mk-date-picker-next-year .mk-icon')).scale).toBe('-1 1')
+      // El anterior a la derecha del siguiente (el inicio está a la derecha).
+      expect(rect(q(c, '.mk-date-picker-previous')).left).toBeGreaterThan(rect(q(c, '.mk-date-picker-next')).left)
+      await userEvent.click(menu('month', c))
+      const selected = item('December', c)
+      expect(rect(selected).right - rect(selected.querySelector('.mk-date-picker-list-item-leading')!).right).toBeCloseTo(16, 1)
+      expect(style(selected).paddingRight).toBe('16px')
+      await expect.poll(activeText).toBe('December')
+      await userEvent.keyboard('{ArrowUp}')
+      expect(activeText()).toBe('November')
+    })
+
+    test('en un contenedor más angosto (308, el escenario del sitio a 390 px), los selectores se achican sin salirse de la tarjeta', async () => {
+      const c = await render(
+        <div style={{ inlineSize: 308 }}>
+          <Docked />
+        </div>,
+      )
+      const root = q(c, '.mk-date-picker')
+      expect(rect(root).width).toBeCloseTo(308, 1)
+      expect(rect(q(c, '.mk-date-picker-next-year')).right).toBeLessThanOrEqual(rect(root).right + 0.5)
+      expect(rect(selector('month', c)).left).toBeGreaterThanOrEqual(rect(root).left - 0.5)
+      expect(rect(selector('year', c)).left).toBeGreaterThanOrEqual(rect(selector('month', c)).right - 0.5)
+      expect(rect(q(c, '.mk-date-picker-next-year')).width).toBeCloseTo(40, 1)
+      expect(menuText('year', c)).toBe('2026')
+    })
+
+    test('deshabilitado: menu buttons y flechas deshabilitados', async () => {
+      const c = await render(<Docked disabled />)
+      expect(menu('month', c).disabled).toBe(true)
+      expect(menu('year', c).disabled).toBe(true)
+      expect(q<HTMLButtonElement>(c, '.mk-date-picker-previous-year').disabled).toBe(true)
+      expect(q<HTMLButtonElement>(c, '.mk-date-picker-next-year').disabled).toBe(true)
+      expect(style(menu('month', c)).color).toBe(mixed('on-surface', 38))
+    })
+  })
+
+  test('HTML del servidor: la tarjeta y la fila con su alto, sin textos del idioma; al hidratar se llenan, sin errores', async () => {
+    const errors = vi.spyOn(console, 'error')
+    const ui = <DatePicker variant="docked" aria-label="When" defaultValue="2026-12-15" />
+    const Sibling = () => null
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(
+      <>
+        {ui}
+        <Sibling />
+      </>,
+    )
+    document.body.append(host)
+    try {
+      const root = q(host, '.mk-date-picker')
+      expect(root.dataset['variant']).toBe('docked')
+      expect(root.querySelectorAll('.mk-date-picker-day')).toHaveLength(0)
+      expect(menuText('month', root)).toBe('')
+      expect(menuText('year', root)).toBe('')
+      expect(rect(q(root, '.mk-date-picker-header')).height).toBeCloseTo(64, 1)
+      const { width, height } = rect(root)
+      const { root: reactRoot, recoverable } = await hydrate(host, ui)
+      await frame()
+      expect(recoverable).toEqual([])
+      expect(errors).not.toHaveBeenCalled()
+      await expect.poll(() => root.querySelectorAll('.mk-date-picker-day').length).toBe(31)
+      expect(menuText('month', root)).toBe('Dec')
+      expect(menuText('year', root)).toBe('2026')
+      expect(rect(root).height).toBeCloseTo(height, 0)
+      expect(rect(root).width).toBeCloseTo(width, 0)
+      reactRoot.unmount()
+    } finally {
+      host.remove()
+      errors.mockRestore()
+    }
   })
 })

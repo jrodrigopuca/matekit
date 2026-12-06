@@ -800,9 +800,17 @@ autor decidió construirlo sobre `Temporal` (riesgo de Safari aceptado) y subir 
 `0.4.0`): `DateInput`, `DateInputLabel` y `DateInputSupporting`** (entrada flexible con cualquier separador, el año de dos
 dígitos en una ventana de 80 años antes a 19 después, validación con textos propios) y el modo de texto en el
 `DatePickerDialog` con el botón de modo que compone la app (actualización del ADR-0052). **`DateInputTrailing` hecho
-(2026-12-06, para `0.5.0`, ADR-0056):** el icono o botón al final del campo (M44). Pendiente: el rango
-(`DateRangePicker`, pantalla completa) y el docked (necesita las medidas del kit y su ADR; anotado en M47, "Después"),
-cada uno con su fase.
+(2026-12-06, para `0.5.0`, ADR-0056):** el icono o botón al final del campo (M44). **Docked: ADR-0058** (aceptado el
+2026-12-06 con sus cinco recomendaciones; medidas en `05-medidas.md` § "Docked input date picker [desktop]"), en dos
+entregas. **Entrega A hecha (2026-12-06, para la próxima versión): `DatePicker variant="docked"`**: la tarjeta del kit
+(360, radio 16, Surface Container High, sin elevación ni encabezado), la fila de selección de 64 con los selectores de
+mes y de año (anterior, menu button con `aria-expanded`, siguiente), las listas de meses y de años (`listbox` de APG con
+foco itinerante y búsqueda por letra; Escape vuelve a los días), `min`/`max`/`isDateDisabled` en los meses y en las
+flechas, cinco textos nuevos en `strings.ts` (`previousYearLabel`, `nextYearLabel`, `monthsLabel`,
+`formatMonthMenuLabel`, `formatYearMenuLabel`) y los motivos `previous-year`, `next-year` y `month` de
+`onMonthChange`; ejemplo "Docked variant" y `variant` en Try it. **Pendiente, entrega B:** `DateInputCalendar` (la
+capa anclada, el borrador con Cancel y OK, el foco y el modal por debajo de 600). Pendiente también: el rango
+(`DateRangePicker`, pantalla completa), con su fase.
 **28b. Time picker** (`TimePickerTokens.kt`, `TimePicker.kt`; decidido con el autor el 2026-11-29; **fase 1, la entrada por teclado, hecha el 2026-11-30**: ver "Hecho" y ADR-0042; **fase 2, la rueda, hecha el 2026-11-30**: `ScrollField` y `TimeScroll`, ADR-0043, con el mismo valor y las mismas props, dentro del mismo `TimePickerDialog` con el botón de modo que compone la app; **pendiente, prioridad baja: la vuelta infinita** de la rueda, de 59 a 00, y el dial si alguien lo pide). Compose tiene
 tres modos: dial (`Picker`), texto (`Input`) y la rueda nueva (`Scroll`, `TimeScroll` sobre el componente genérico
 `ScrollField`, `4f86826719` del 2026-04-10 y `ab1c0f3800` del 2026-06-30). Orden: **texto primero, después la rueda**
@@ -1043,9 +1051,9 @@ Groups, mk-mail completó todas sus secciones:
     `EventIcon` (hecho el 2026-12-06: `pnpm icons:fetch` con los cinco en `icons/icons.json`, en el commit fijado de Material Symbols).
   - **Después (sin versión):** `Avatar` (antes, extraer la página Avatars del kit) y navegación con flechas entre filas
     de `List`; el **calendario pegado al campo** (`Docked input date picker [desktop]` del kit, `51954:18567`: el
-    `DateInput` con el icono de calendario que abre el calendario debajo, ADR-0056 punto 3): antes, extraer sus medidas
-    del kit (conector de Figma, con límite de uso) y escribir su propio ADR; ahí se puede reconsiderar un `DateField` con
-    el calendario incluido.
+    `DateInput` con el icono de calendario que abre el calendario debajo, ADR-0056 punto 3): medidas extraídas y
+    ADR-0058 aceptado el 2026-12-06 (sin `DateField`: una parte del `DateInput`); entrega A (`DatePicker
+    variant="docked"`) hecha el 2026-12-06, falta la B (`DateInputCalendar`; ver 28a).
   - **Documentación:** el caso del teléfono acostado en "Hiding it" y en el JSDoc de `compactLayout`; recetas de
     validación de formularios y de selección múltiple; `WINDOW_WIDTH.expanded` como corte de dos paneles; ejemplos de
     Attachments y de un formulario en la SideSheet; por qué unos controles usan `onChange` y otros `onValueChange`. **Hecha el 2026-12-06 para la

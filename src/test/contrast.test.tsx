@@ -546,6 +546,46 @@ for (const scheme of SCHEMES) {
       expect(textContrast(q(c, '.years .mk-date-picker-year:not([data-selected]):not([data-current])')), 'año').toBeGreaterThanOrEqual(TEXT)
     })
 
+    // DatePicker variant="docked" (ADR-0058) sobre su propia tarjeta (Surface Container High): el texto de los menu
+    // buttons (On Surface Variant) y los días a 4,5:1, las flechas a 3:1; en las listas, los ítems On Surface, el elegido
+    // sobre la capa On Surface al 8 % (compuesta como la opción activa del Search) y su check a 3:1. El selector inactivo
+    // es un botón deshabilitado al 38 %: WCAG 1.4.3 lo exime y no se mide.
+    test('DatePicker docked: menu buttons, flechas, días y las listas de meses y de años', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <DatePicker variant="docked" className="days" aria-label="Fecha" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" />
+          <DatePicker variant="docked" className="months" aria-label="Meses" locale="en-US" today="2026-12-02" />
+          <DatePicker variant="docked" className="years" aria-label="Años" locale="en-US" today="2026-12-02" />
+        </Themed>,
+      )
+      for (const part of ['month', 'year']) {
+        expect(textContrast(q(c, `.days .mk-date-picker-menu-button[data-part="${part}"] .mk-date-picker-menu-text`)), `menu ${part}`).toBeGreaterThanOrEqual(TEXT)
+      }
+      for (const arrow of ['previous', 'next', 'previous-year', 'next-year']) {
+        const el = q(c, `.days .mk-date-picker-${arrow}`)
+        expect(contrastRatio(cs(el).color, effectiveBackground(el)), arrow).toBeGreaterThanOrEqual(NON_TEXT)
+      }
+      expect(textContrast(q(c, '.days .mk-date-picker-day[data-date="2026-12-16"]')), 'día').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.days .mk-date-picker-day[data-date="2026-12-15"]')), 'elegido').toBeGreaterThanOrEqual(TEXT)
+      await userEvent.click(q(c, '.months .mk-date-picker-menu-button[data-part="month"]'))
+      await userEvent.click(q(c, '.years .mk-date-picker-menu-button[data-part="year"]'))
+      // Sin foco ni puntero encima: solo la capa del elegido.
+      ;(document.activeElement as HTMLElement).blur()
+      for (const view of ['months', 'years']) {
+        expect(textContrast(q(c, `.${view} .mk-date-picker-list-item:not([aria-selected="true"]) .mk-date-picker-list-item-text`)), `${view} ítem`).toBeGreaterThanOrEqual(TEXT)
+        const selected = q(c, `.${view} .mk-date-picker-list-item[aria-selected="true"]`)
+        const layer = q(selected, ':scope > .mk-state-layer')
+        const [r, g, b] = parseColor(cs(layer).backgroundColor)
+        const base = effectiveBackground(selected)
+        const a = Number(cs(layer).opacity)
+        expect(a, `${view} capa`).toBeCloseTo(0.08, 2)
+        const over: RGBA = [r * a + base[0] * (1 - a), g * a + base[1] * (1 - a), b * a + base[2] * (1 - a), 1]
+        expect(contrastRatio(cs(q(selected, '.mk-date-picker-list-item-text')).color, over), `${view} elegido`).toBeGreaterThanOrEqual(TEXT)
+        expect(contrastRatio(cs(q(selected, '.mk-date-picker-list-item-leading')).color, over), `${view} check`).toBeGreaterThanOrEqual(NON_TEXT)
+        expect(textContrast(q(c, `.${view} .mk-date-picker-menu-button[aria-expanded="true"] .mk-date-picker-menu-text`)), `${view} menu activo`).toBeGreaterThanOrEqual(TEXT)
+      }
+    })
+
     // Error del navegador en el campo (ADR-0054): después de un envío fallido, la línea de ayuda propia (sin parte de
     // ayuda) y la etiqueta en error a 4,5:1, en el TextField filled y outlined, el Select, el TimeInput, el TimeScroll y el
     // DatePicker.

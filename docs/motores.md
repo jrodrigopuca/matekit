@@ -395,6 +395,10 @@ Node 26.11 (ICU 78.3) para comparar con el servidor:
   da el primer instante del día también cuando el cambio de horario salta la medianoche (America/Santiago), y formatear
   `toZonedDateTime('UTC').epochMilliseconds` con `timeZone: 'UTC'` da la fecha civil en Intl. Quitar
   `globalThis.Temporal` en una prueba simula un motor sin él (lo usan las pruebas de `MK_TEMPORAL_UNAVAILABLE`).
+- El mes solo (`{ month: 'short' }` y `{ month: 'long' }`, con `calendar: 'gregory'`), en los menu buttons y la lista de
+  meses del `DatePicker variant="docked"` (ADR-0058, comprobado el 2026-12-06 en los tres de Playwright): da la forma
+  suelta del idioma y el mismo texto en los tres para los probados: `en-US` "Dec" y "December", `es-AR` "dic" (sin
+  punto) y "enero". El HTML del servidor no lo trae (se escribe al hidratar), así que no hay desajuste con Safari.
 
 ## Herramientas de prueba
 

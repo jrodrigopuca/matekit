@@ -143,6 +143,13 @@ export const formatFullDate = (locale: string, value: string) => format(locale, 
 
 export const formatMonthYear = (locale: string, month: string) => format(locale, { month: 'long', year: 'numeric' }).format(instant(`${month}-01`))
 
+// Nombres de los meses de enero a diciembre (índice 0 = enero), solos (la forma "standalone" del idioma, la de una
+// lista o un botón): cortos (`short`, el menu button del docked) o completos (`long`, la lista de meses).
+export function monthNames(locale: string, style: 'short' | 'long'): string[] {
+  const f = format(locale, { month: style })
+  return Array.from({ length: 12 }, (_, i) => f.format(instant(formatMonth(2024, i + 1) + '-01')))
+}
+
 export const formatHeadline = (locale: string, value: string) =>
   format(locale, { weekday: 'short', month: 'short', day: 'numeric' }).format(instant(value))
 

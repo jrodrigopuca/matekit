@@ -512,6 +512,33 @@ describe('DatePicker', () => {
     expect(style(q(c, '.mk-date-picker-year[data-current]')).outlineColor).toBe(systemColor('CanvasText'))
   })
 
+  // variant="docked" (ADR-0058): la tarjeta se distingue de la página por su fondo, que el modo quita: un contorno
+  // CanvasText como el Dialog. En las listas, el elegido en Highlight/HighlightText (la capa al 8 % desaparece) y el
+  // selector inactivo, deshabilitado, en GrayText. El borde de la fila es un borde: el navegador lo fuerza solo
+  // (CanvasText); WebKit no reemplaza colores, así que ahí solo se prueba lo que el CSS pone a mano.
+  test('docked: tarjeta con contorno CanvasText; en las listas, el elegido en Highlight y el selector inactivo en GrayText', async () => {
+    const c = await render(
+      <>
+        <DatePicker variant="docked" className="days" aria-label="Fecha" locale="en-US" today="2026-12-02" defaultValue="2026-12-15" />
+        <DatePicker variant="docked" className="months" aria-label="Meses" locale="en-US" today="2026-12-02" />
+        <DatePicker variant="docked" className="years" aria-label="Años" locale="en-US" today="2026-12-02" />
+      </>,
+    )
+    expect(style(q(c, '.days')).outlineColor).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.days')).outlineStyle).toBe('solid')
+    expect(style(q(c, '.days .mk-date-picker-day[data-date="2026-12-15"]')).backgroundColor).toBe(systemColor('Highlight'))
+    await userEvent.click(q(c, '.months .mk-date-picker-menu-button[data-part="month"]'))
+    await userEvent.click(q(c, '.years .mk-date-picker-menu-button[data-part="year"]'))
+    for (const view of ['months', 'years']) {
+      const selected = q(c, `.${view} .mk-date-picker-list-item[aria-selected="true"]`)
+      expect(style(selected).backgroundColor, view).toBe(systemColor('Highlight'))
+      expect(style(selected).color, view).toBe(systemColor('HighlightText'))
+      if (autoForced) expect(style(q(c, `.${view} .mk-date-picker-header`)).borderBottomColor, view).toBe(systemColor('CanvasText'))
+    }
+    expect(style(q(c, '.months .mk-date-picker-menu-button[data-part="year"]')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.years .mk-date-picker-menu-button[data-part="month"]')).color).toBe(systemColor('GrayText'))
+  })
+
   // ADR-0054: el error del navegador en el calendario es solo una línea de texto (en Error, que el modo reemplaza):
   // se ve, en CanvasText.
   test('error del navegador: la línea de error con el mensaje, en CanvasText', async () => {

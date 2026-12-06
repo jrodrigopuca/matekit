@@ -20,6 +20,14 @@
 //   HTML del servidor (decisión 6): el marco de alto fijo, sin textos del idioma ni días, con
 //   useSyncExternalStore (instantánea del servidor `false`); se llena al hidratar, sin error de hidratación.
 // - Formulario: un `<input type="text">` oculto con el valor, como TimeInput (ADR-0042).
+// - `variant="docked"` (ADR-0058, entrega A): la tarjeta del docked del kit (360, radio 16, Surface Container High,
+//   sin elevación) sin encabezado. La fila de selección de 64 tiene dos selectores (mes al inicio, año al final),
+//   cada uno con anterior, un menu button (`aria-expanded`) y siguiente. Los menu buttons abren las listas de meses o
+//   de años (`role="listbox"` de APG con foco itinerante en las opciones, como la grilla: flechas, Inicio, Fin, Enter,
+//   Espacio, búsqueda por letra; Escape vuelve a los días con el foco en el menu button). En una lista, el otro
+//   menu button queda deshabilitado al 38 % y las flechas ocultas. La superficie la pone el calendario porque se usa
+//   suelto; una capa que la ponga ella (la de `DateInputCalendar`, entrega B) la anula desde su CSS y pone Cancel y OK
+//   debajo, como el `DatePickerDialog` con el modal.
 // - Error del navegador (ADR-0054, src/internal/native-validation.ts): al enviar, el `invalid` del input oculto no
 //   muestra la burbuja; el `validationMessage` va en una línea de ayuda propia debajo de la grilla (Body Small en
 //   Error, la de TimeInput sin TimeInputSupporting), que describe la parada de Tab (el día o el año que recibe el
@@ -44,7 +52,7 @@ import {
 import { FocusRing } from '../../atoms/FocusRing/FocusRing.tsx'
 import { Ripple } from '../../atoms/Ripple/Ripple.tsx'
 import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
-import { ArrowDropDownIcon, ChevronLeftIcon, ChevronRightIcon } from '../../icons/index.ts'
+import { ArrowDropDownIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon } from '../../icons/index.ts'
 import {
   addDays,
   addMonths,
@@ -62,6 +70,7 @@ import {
   localeFirstDay,
   localToday,
   monthGrid,
+  monthNames,
   monthNumberOf,
   monthOf,
   sameDayIn,
@@ -77,6 +86,7 @@ import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useNativeValidation } from '../../internal/native-validation.ts'
 import { requireTemporal } from '../../internal/temporal.ts'
 import { clientLocale, subscribeToLocale } from '../../internal/time.ts'
+import { createTypeahead, typeaheadActive, typeaheadMatch } from '../../internal/typeahead.ts'
 import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
 import { datePickerStrings } from './strings.ts'
 
@@ -86,12 +96,22 @@ export type { DayOfWeek } from '../../internal/date.ts'
 export type DatePickerChangeEvent = MouseEvent<HTMLButtonElement>
 
 /**
- * Why the visible month changed: the previous or next month button, a year chosen in the year view, the
- * keyboard in the grid (an arrow or Page Up/Down past the month), or a new `value` in another month.
+ * Why the visible month changed: the previous or next month button, the previous or next year button
+ * (`variant="docked"`), a month chosen in the month list (`variant="docked"`), a year chosen in the year view,
+ * the keyboard in the grid (an arrow or Page Up/Down past the month), or a new `value` in another month.
  */
-export type DatePickerMonthChangeReason = 'previous' | 'next' | 'year' | 'keyboard' | 'value'
+export type DatePickerMonthChangeReason =
+  | 'previous'
+  | 'next'
+  | 'previous-year'
+  | 'next-year'
+  | 'month'
+  | 'year'
+  | 'keyboard'
+  | 'value'
 
-type View = 'day' | 'year'
+type View = 'day' | 'month' | 'year'
+type Pending = 'day' | 'year' | 'list' | 'menu' | 'menu-month' | 'menu-year'
 
 // ¿Ya hidrató? false en el servidor y al hidratar, true después (y en un render solo de cliente).
 const hydratedSnapshot = () => true
@@ -173,8 +193,35 @@ export interface DatePickerProps
   previousMonthLabel?: string | undefined
   /** Name of the next month button. Defaults to `"Next month"`. */
   nextMonthLabel?: string | undefined
-  /** Name of the year grid. Defaults to `"Years"`. */
+  /** Name of the year grid, or of the year list with `variant="docked"`. Defaults to `"Years"`. */
   yearsLabel?: string | undefined
+  /**
+   * Where the calendar goes, as Material names it:
+   * - `"modal"`: the calendar of the modal date picker, with no surface of its own: inline, or inside a
+   *   `DatePickerDialog`. A month and year button opens a year grid.
+   * - `"docked"`: the calendar of the docked date picker (desktop), on its own card (360 px, 16 px corners,
+   *   Surface Container High, no shadow). A month selector and a year selector, each with its previous and
+   *   next buttons and a button that opens a scrolling list of months or years (`role="listbox"`).
+   *
+   * Value, limits, keyboard in the grid and locale work the same in both. Defaults to `"modal"`.
+   */
+  variant?: 'modal' | 'docked' | undefined
+  /** Name of the previous year button (`variant="docked"`). Defaults to `"Previous year"`. */
+  previousYearLabel?: string | undefined
+  /** Name of the next year button (`variant="docked"`). Defaults to `"Next year"`. */
+  nextYearLabel?: string | undefined
+  /** Name of the month list (`variant="docked"`). Defaults to `"Months"`. */
+  monthsLabel?: string | undefined
+  /**
+   * Name of the button that opens the month list (`variant="docked"`), from the short month name it shows.
+   * Keep that text at the start of the name, so speech input finds it. Defaults to `` (month) => `${month}, choose month` ``.
+   */
+  formatMonthMenuLabel?: ((month: string) => string) | undefined
+  /**
+   * Name of the button that opens the year list (`variant="docked"`), from the year it shows. Defaults to
+   * `` (year) => `${year}, choose year` ``.
+   */
+  formatYearMenuLabel?: ((year: string) => string) | undefined
   /** Ref to the container (`role="group"`). */
   ref?: Ref<HTMLDivElement> | undefined
 }
@@ -200,6 +247,9 @@ export interface DatePickerProps
  *   `MatekitError` with code `MK_TEMPORAL_UNAVAILABLE` once it hydrates. Server HTML does not need it.
  * - Native props, `className`, `style` and `ref` go to the container (`role="group"`): name it with
  *   `aria-label` or `aria-labelledby` when it is inline (inside `DatePickerDialog`, the dialog names it).
+ * - `variant="docked"` is the calendar of the docked date picker on its own card, with month and year selectors
+ *   and lists of months and years: in those lists, arrow keys, Home and End move, Enter and Space choose, typing
+ *   jumps to a name, and Escape goes back to the days.
  */
 export function DatePicker({
   value: controlledValue,
@@ -223,6 +273,12 @@ export function DatePicker({
   previousMonthLabel = datePickerStrings.previousMonthLabel,
   nextMonthLabel = datePickerStrings.nextMonthLabel,
   yearsLabel = datePickerStrings.yearsLabel,
+  variant = 'modal',
+  previousYearLabel = datePickerStrings.previousYearLabel,
+  nextYearLabel = datePickerStrings.nextYearLabel,
+  monthsLabel = datePickerStrings.monthsLabel,
+  formatMonthMenuLabel = datePickerStrings.formatMonthMenuLabel,
+  formatYearMenuLabel = datePickerStrings.formatYearMenuLabel,
   className,
   ref,
   ...props
@@ -230,6 +286,8 @@ export function DatePicker({
   const id = useId()
   const monthLabelId = `${id}month`
   const yearsId = `${id}years`
+  const monthsId = `${id}months`
+  const docked = variant === 'docked'
 
   // Después de hidratar (o en un render solo de cliente): recién ahí hay idioma, hoy y Temporal.
   const hydrated = useSyncExternalStore(subscribeToLocale, hydratedSnapshot, serverSnapshot)
@@ -274,9 +332,13 @@ export function DatePicker({
   // La fecha con la parada de Tab (la que se movió con el teclado o se eligió); null hasta entonces.
   const [focused, setFocused] = useState<string | null>(null)
   const [focusedYear, setFocusedYear] = useState<number | null>(null)
+  // El mes (1–12) con la parada de Tab en la lista de meses del docked.
+  const [focusedMonthNumber, setFocusedMonthNumber] = useState<number | null>(null)
   const [announcement, setAnnouncement] = useState('')
-  // Lo que hay que enfocar después del render: la parada de la grilla, la del año o el menu button.
-  const pendingFocus = useRef<'day' | 'year' | 'menu' | null>(null)
+  // Lo que hay que enfocar después del render: la parada de la grilla, la del año (grilla del modal), la de la
+  // lista del docked, o un menu button.
+  const pendingFocus = useRef<Pending | null>(null)
+  const typeahead = useRef(createTypeahead())
 
   const rootRef = useRef<HTMLDivElement | null>(null)
   const nativeRef = useRef<HTMLInputElement | null>(null)
@@ -302,7 +364,8 @@ export function DatePicker({
     const clamped = next < loMonth ? loMonth : next > hiMonth ? hiMonth : next
     if (clamped === visibleMonth) return
     if (!monthIsControlled) setOwnMonth(clamped)
-    if ((reason === 'previous' || reason === 'next' || reason === 'year') && resolvedLocale) {
+    // Se anuncia lo que cambia sin el foco en la grilla (botones y listas); el teclado de la grilla ya lo dice.
+    if (reason !== 'keyboard' && reason !== 'value' && resolvedLocale) {
       setAnnouncement(formatMonthYear(resolvedLocale, clamped))
     }
     onMonthChange?.(clamped, reason)
@@ -314,6 +377,19 @@ export function DatePicker({
     if (next < loMonth || next > hiMonth) return
     if (stop) setFocused(clampDate(sameDayIn(stop, next), lo, hi))
     changeMonth(next, delta < 0 ? 'previous' : 'next')
+  }
+
+  // El mismo mes de otro año (docked), recortado a min/max como al elegir un año.
+  const moveToMonth = (target: string, reason: DatePickerMonthChangeReason) => {
+    const clamped = target < loMonth ? loMonth : target > hiMonth ? hiMonth : target
+    if (stop) setFocused(clampDate(sameDayIn(stop, clamped), lo, hi))
+    changeMonth(clamped, reason)
+  }
+  const stepYear = (delta: 1 | -1) => {
+    if (!visibleMonth || disabled) return
+    const year = yearOf(visibleMonth) + delta
+    if (year < yearOf(lo) || year > yearOf(hi)) return
+    moveToMonth(formatMonth(year, monthNumberOf(visibleMonth)), delta < 0 ? 'previous-year' : 'next-year')
   }
 
   const choose = (date: string, event: DatePickerChangeEvent) => {
@@ -380,12 +456,9 @@ export function DatePicker({
   }
   const chooseYear = (year: number) => {
     if (disabled || !visibleMonth) return
-    const target = formatMonth(year, monthNumberOf(visibleMonth))
-    const clamped = target < loMonth ? loMonth : target > hiMonth ? hiMonth : target
-    if (stop) setFocused(clampDate(sameDayIn(stop, clamped), lo, hi))
     setView('day')
     pendingFocus.current = 'day'
-    changeMonth(clamped, 'year')
+    moveToMonth(formatMonth(year, monthNumberOf(visibleMonth)), 'year')
   }
   const handleYearsKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (yearStop === null || disabled || e.altKey || e.ctrlKey || e.metaKey) return
@@ -433,6 +506,93 @@ export function DatePicker({
     pendingFocus.current = 'year'
   }
 
+  // --- Listas del docked (meses y años) ---
+  const visibleMonthNumber = visibleMonth ? monthNumberOf(visibleMonth) : null
+  // Un mes de la lista no se elige si queda fuera de min/max o si todos sus días del rango son no elegibles
+  // (isDateDisabled, llamado solo con la lista de meses abierta: hasta 366 llamadas).
+  const monthDisabled = (month: number) => {
+    if (visibleYear === null) return true
+    const target = formatMonth(visibleYear, month)
+    if (target < loMonth || target > hiMonth) return true
+    if (!isDateDisabled) return false
+    for (let date = clampDate(`${target}-01`, lo, hi); monthOf(date) === target && date <= hi; date = addDays(date, 1)) {
+      if (!isDateDisabled(date)) return false
+    }
+    return true
+  }
+  const openList = (kind: 'month' | 'year') => {
+    if (disabled || !visibleMonth) return
+    if (view === kind) {
+      setView('day')
+      return
+    }
+    if (kind === 'month') setFocusedMonthNumber(monthNumberOf(visibleMonth))
+    else setFocusedYear(yearOf(visibleMonth))
+    typeahead.current = createTypeahead()
+    setView(kind)
+    pendingFocus.current = 'list'
+  }
+  const chooseMonth = (month: number) => {
+    if (disabled || visibleYear === null || monthDisabled(month)) return
+    setView('day')
+    pendingFocus.current = 'day'
+    moveToMonth(formatMonth(visibleYear, month), 'month')
+  }
+  const handleListKeyDown = (e: KeyboardEvent<HTMLUListElement>, values: number[], current: number, texts: string[]) => {
+    if (disabled || e.altKey || e.ctrlKey || e.metaKey || (view !== 'month' && view !== 'year')) return
+    const kind = view
+    const choose = (value: number) => (kind === 'month' ? chooseMonth(value) : chooseYear(value))
+    const index = Math.max(0, values.indexOf(current))
+    let next: number | null = null
+    switch (e.key) {
+      case 'Escape':
+        // Vuelve a los días y no cierra la capa que contenga al calendario.
+        e.preventDefault()
+        e.stopPropagation()
+        setView('day')
+        pendingFocus.current = kind === 'month' ? 'menu-month' : 'menu-year'
+        return
+      case 'ArrowDown':
+        next = Math.min(values.length - 1, index + 1)
+        break
+      case 'ArrowUp':
+        next = Math.max(0, index - 1)
+        break
+      case 'Home':
+        next = 0
+        break
+      case 'End':
+        next = values.length - 1
+        break
+      case 'Enter':
+        e.preventDefault()
+        choose(current)
+        return
+      default: {
+        // Espacio elige, salvo en medio de una búsqueda por letra (APG listbox).
+        if (e.key === ' ' && !typeaheadActive(typeahead.current)) {
+          e.preventDefault()
+          choose(current)
+          return
+        }
+        if (e.key.length !== 1) return
+        e.preventDefault()
+        const found = typeaheadMatch(typeahead.current, e.key, texts, index)
+        if (found < 0) return
+        next = found
+      }
+    }
+    if (e.key.length !== 1) {
+      e.preventDefault()
+      typeahead.current = createTypeahead()
+    }
+    const value = values[next]
+    if (value === undefined) return
+    if (kind === 'month') setFocusedMonthNumber(value)
+    else setFocusedYear(value)
+    pendingFocus.current = 'list'
+  }
+
   // El foco pedido por el teclado o por un cambio de vista, después del render. La vista de años se desplaza
   // para dejar el año enfocado en el medio (sin desplazar la página: `preventScroll`).
   useLayoutEffect(() => {
@@ -443,9 +603,13 @@ export function DatePicker({
     if (!root) return
     if (target === 'day') root.querySelector<HTMLElement>('.mk-date-picker-day[tabindex="0"]')?.focus()
     else if (target === 'menu') root.querySelector<HTMLElement>('.mk-date-picker-menu-button')?.focus()
-    else {
-      const year = root.querySelector<HTMLElement>('.mk-date-picker-year[tabindex="0"]')
-      const scroller = root.querySelector<HTMLElement>('.mk-date-picker-years')
+    else if (target === 'menu-month' || target === 'menu-year') {
+      root.querySelector<HTMLElement>(`.mk-date-picker-menu-button[data-part="${target === 'menu-month' ? 'month' : 'year'}"]`)?.focus()
+    } else {
+      // La parada de la grilla de años (modal) o de la lista (docked), en el medio de su contenedor si no se veía.
+      const list = target === 'list'
+      const year = root.querySelector<HTMLElement>(list ? '.mk-date-picker-list-item[tabindex="0"]' : '.mk-date-picker-year[tabindex="0"]')
+      const scroller = root.querySelector<HTMLElement>(list ? '.mk-date-picker-list' : '.mk-date-picker-years')
       if (year && scroller) {
         const top = year.offsetTop - scroller.offsetTop - (scroller.clientHeight - year.offsetHeight) / 2
         const wanted = Math.max(0, top)
@@ -516,12 +680,21 @@ export function DatePicker({
   }, [resolvedLocale, firstDay])
   const monthLabel = resolvedLocale && visibleMonth ? formatMonthYear(resolvedLocale, visibleMonth) : ''
   const weeks = hydrated && visibleMonth ? monthGrid(visibleMonth, firstDay) : null
+  const shortMonths = useMemo(() => (docked && resolvedLocale ? monthNames(resolvedLocale, 'short') : null), [docked, resolvedLocale])
+  const longMonths = useMemo(() => (docked && resolvedLocale ? monthNames(resolvedLocale, 'long') : null), [docked, resolvedLocale])
 
   const previousDisabled = disabled || !visibleMonth || visibleMonth <= loMonth
   const nextDisabled = disabled || !visibleMonth || visibleMonth >= hiMonth
 
   const dayGrid = (
-    <table className="mk-date-picker-grid" role="grid" aria-labelledby={monthLabelId} onKeyDown={handleGridKeyDown}>
+    <table
+      className="mk-date-picker-grid"
+      role="grid"
+      // En el docked los menu buttons dicen "Dec" y "2026": la grilla se nombra con el mes y año completos.
+      aria-labelledby={docked ? undefined : monthLabelId}
+      aria-label={docked ? monthLabel || undefined : undefined}
+      onKeyDown={handleGridKeyDown}
+    >
       {/* Roles explícitos: las filas se dibujan como grillas de CSS (date-picker.css) y un `display` que no es
           de tabla puede quitar los roles implícitos en algún motor. */}
       <thead aria-hidden="true">
@@ -580,7 +753,7 @@ export function DatePicker({
   )
 
   const yearRows: number[][] = []
-  if (view === 'year') {
+  if (view === 'year' && !docked) {
     for (let y = minYear; y <= maxYear; y += YEARS_PER_ROW) {
       yearRows.push(Array.from({ length: Math.min(YEARS_PER_ROW, maxYear - y + 1) }, (_, i) => y + i))
     }
@@ -619,17 +792,107 @@ export function DatePicker({
     </div>
   )
 
-  return (
-    <div
-      {...props}
-      ref={setRootRef}
-      role="group"
-      className={cx('mk-date-picker', className)}
-      data-view={view}
-      data-error={errorLineId ? true : undefined}
-      data-disabled={disabled || undefined}
-    >
-      <div className="mk-date-picker-header">
+  // --- Docked: las listas de meses y de años (APG listbox, foco itinerante en las opciones) ---
+  const renderList = (kind: 'month' | 'year') => {
+    const values =
+      kind === 'month'
+        ? Array.from({ length: 12 }, (_, i) => i + 1)
+        : Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i)
+    const texts = values.map((v) => (kind === 'month' ? (longMonths?.[v - 1] ?? '') : String(v)))
+    const selectedValue = kind === 'month' ? visibleMonthNumber : visibleYear
+    const current = (kind === 'month' ? focusedMonthNumber : focusedYear) ?? selectedValue ?? values[0]!
+    return (
+      <ul
+        id={kind === 'month' ? monthsId : yearsId}
+        className="mk-date-picker-list"
+        role="listbox"
+        aria-label={kind === 'month' ? monthsLabel : yearsLabel}
+        onKeyDown={(e) => handleListKeyDown(e, values, current, texts)}
+      >
+        {values.map((value, i) => {
+          const isSelected = value === selectedValue
+          const isDisabled = kind === 'month' && monthDisabled(value)
+          return (
+            <li
+              key={value}
+              className="mk-date-picker-list-item"
+              role="option"
+              aria-selected={isSelected}
+              aria-disabled={isDisabled || undefined}
+              tabIndex={value === current ? 0 : -1}
+              aria-describedby={value === current ? errorLineId : undefined}
+              onClick={() => (kind === 'month' ? chooseMonth(value) : chooseYear(value))}
+              onFocus={() => {
+                if (kind === 'month' && value !== focusedMonthNumber) setFocusedMonthNumber(value)
+                if (kind === 'year' && value !== focusedYear) setFocusedYear(value)
+              }}
+            >
+              <StateLayer />
+              <Ripple />
+              <FocusRing />
+              <span className="mk-date-picker-list-item-leading">{isSelected && <CheckIcon />}</span>
+              <span className="mk-date-picker-list-item-text">{texts[i]}</span>
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
+
+  // --- Docked: un selector (anterior, menu button, siguiente) ---
+  const selector = (kind: 'month' | 'year') => {
+    const text =
+      kind === 'month'
+        ? (shortMonths && visibleMonthNumber !== null ? (shortMonths[visibleMonthNumber - 1] ?? '') : '')
+        : resolvedLocale && visibleYear !== null
+          ? String(visibleYear)
+          : ''
+    const expanded = view === kind
+    const previousOff = kind === 'month' ? previousDisabled : disabled || visibleYear === null || visibleYear <= minYear
+    const nextOff = kind === 'month' ? nextDisabled : disabled || visibleYear === null || visibleYear >= maxYear
+    return (
+      <div className="mk-date-picker-selector" data-part={kind}>
+        <IconButton
+          label={kind === 'month' ? previousMonthLabel : previousYearLabel}
+          className={kind === 'month' ? 'mk-date-picker-previous' : 'mk-date-picker-previous-year'}
+          aria-disabled={previousOff || undefined}
+          disabled={disabled}
+          onClick={() => (kind === 'month' ? stepMonth(-1) : stepYear(-1))}
+        >
+          <ChevronLeftIcon />
+        </IconButton>
+        <button
+          type="button"
+          className="mk-date-picker-menu-button"
+          data-part={kind}
+          aria-label={text ? (kind === 'month' ? formatMonthMenuLabel(text) : formatYearMenuLabel(text)) : undefined}
+          aria-expanded={expanded}
+          aria-controls={expanded ? (kind === 'month' ? monthsId : yearsId) : undefined}
+          // En la lista del otro selector, este queda inactivo (el kit lo dibuja como texto al 38 %).
+          disabled={disabled || (view !== 'day' && !expanded)}
+          onClick={() => openList(kind)}
+        >
+          <StateLayer />
+          <Ripple />
+          <FocusRing />
+          <span className="mk-date-picker-menu-text">{text}</span>
+          <ArrowDropDownIcon />
+        </button>
+        <IconButton
+          label={kind === 'month' ? nextMonthLabel : nextYearLabel}
+          className={kind === 'month' ? 'mk-date-picker-next' : 'mk-date-picker-next-year'}
+          aria-disabled={nextOff || undefined}
+          disabled={disabled}
+          onClick={() => (kind === 'month' ? stepMonth(1) : stepYear(1))}
+        >
+          <ChevronRightIcon />
+        </IconButton>
+      </div>
+    )
+  }
+
+  const modalHeader = (
+    <div className="mk-date-picker-header">
         <button
           type="button"
           className="mk-date-picker-menu-button"
@@ -666,8 +929,29 @@ export function DatePicker({
             <ChevronRightIcon />
           </IconButton>
         </div>
-      </div>
-      {view === 'year' ? yearGrid : dayGrid}
+    </div>
+  )
+
+  return (
+    <div
+      {...props}
+      ref={setRootRef}
+      role="group"
+      className={cx('mk-date-picker', className)}
+      data-variant={variant}
+      data-view={view}
+      data-error={errorLineId ? true : undefined}
+      data-disabled={disabled || undefined}
+    >
+      {docked ? (
+        <div className="mk-date-picker-header">
+          {selector('month')}
+          {selector('year')}
+        </div>
+      ) : (
+        modalHeader
+      )}
+      {view === 'day' ? dayGrid : docked ? renderList(view) : yearGrid}
       {errorLineId && (
         <div id={errorLineId} className="mk-date-picker-supporting">
           {native.message}
@@ -691,7 +975,11 @@ export function DatePicker({
         onChange={() => {}}
         onInvalid={native.handleInvalid}
         // El foco que llega al control inválido al enviar (lo pone useNativeValidation) pasa a la parada de la grilla.
-        onFocus={() => rootRef.current?.querySelector<HTMLElement>('.mk-date-picker-day[tabindex="0"], .mk-date-picker-year[tabindex="0"]')?.focus()}
+        onFocus={() =>
+          rootRef.current
+            ?.querySelector<HTMLElement>('.mk-date-picker-day[tabindex="0"], .mk-date-picker-year[tabindex="0"], .mk-date-picker-list-item[tabindex="0"]')
+            ?.focus()
+        }
       />
     </div>
   )
