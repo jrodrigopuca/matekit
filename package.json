@@ -1,6 +1,6 @@
 {
   "name": "@matekit/react",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "React components for Material 3 Expressive: accessible, themeable, with universal (server) and client components.",
   "keywords": [
     "react",

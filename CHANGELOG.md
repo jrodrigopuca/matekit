@@ -5,7 +5,9 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [Unreleased]
+## [0.6.1] - 2026-12-06
+
+Two fixes found when mk-mail used `DateInputCalendar` (no API changes).
 
 ### Fixed
 
@@ -606,7 +608,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
-[Unreleased]: https://github.com/jrodrigopuca/matekit/compare/v0.6.0...HEAD
+[0.6.1]: https://github.com/jrodrigopuca/matekit/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/jrodrigopuca/matekit/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/jrodrigopuca/matekit/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/jrodrigopuca/matekit/compare/v0.4.0...v0.4.1
