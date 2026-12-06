@@ -118,8 +118,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  después), pura y sin `Temporal` (ADR-0052); native-validation.ts: `useNativeValidation`, el
                  error de validación del navegador en el campo (sin burbuja, `validationMessage` en la ayuda o en
                  una línea propia, foco al primer inválido, revalidación al cambiar, `reset` limpia,
-                 `checkValidity()` no marca) de TextFieldInput, TextFieldTextarea, DateInput, TimeInput y Select
-                 (ADR-0054)
+                 `checkValidity()` no marca) de TextFieldInput, TextFieldTextarea, DateInput, TimeInput, Select,
+                 TimeScroll y DatePicker (ADR-0054)
 src/date-value.ts las funciones públicas de conversión del valor `"YYYY-MM-DD"` (ADR-0052)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)

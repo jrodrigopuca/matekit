@@ -12,6 +12,9 @@
 //   da una hora completa con lo que muestra la otra (en 12 horas, "01" AM y el minuto "00").
 // - Las flechas dan la vuelta (de 59 a 00, de 12 a 1) como los campos de TimeInput; la rueda no gira
 //   infinita (salta). Re Pág y Av Pág, 2 horas o 15 minutos (los de TimeInput, de React Aria).
+// - Error del navegador en el campo (ADR-0054, src/internal/native-validation.ts), como TimeInput: al enviar, el
+//   `invalid` del input oculto no muestra la burbuja; las ruedas entran en error (su borde de error) y el
+//   `validationMessage` va en TimeScrollSupporting o, sin ella, en una línea de ayuda propia. El `error` de la app gana.
 // - Los dígitos van siempre de izquierda a derecha (`dir="ltr"` en la fila de la hora), como Compose; el
 //   período sigue la dirección del documento.
 
@@ -37,6 +40,7 @@ import {
 import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn, partOutsideParent } from '../../internal/diagnostics.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts'
+import { useNativeValidation } from '../../internal/native-validation.ts'
 import { TimePeriod } from '../../internal/time-period.tsx'
 import {
   clientLocale,
@@ -60,6 +64,8 @@ export type TimeScrollChangeEvent = ScrollFieldChangeEvent | KeyboardEvent<HTMLE
 interface TimeScrollContextValue {
   labelId: string
   supportingId: string
+  // El validationMessage del navegador que TimeScrollSupporting muestra en lugar de su texto (ADR-0054).
+  message: string | null
   setLabelId: (id: string | null) => void
   setSupportingId: (id: string | null) => void
 }
@@ -116,7 +122,10 @@ export interface TimeScrollProps
    * Without it, the browser's language once the page has hydrated. Digits are always `0`–`9`.
    */
   locale?: string | undefined
-  /** Error state: error colors and `aria-invalid` on both wheels. Put the message in `TimeScrollSupporting`. */
+  /**
+   * Error state set by the app: error colors and `aria-invalid` on both wheels. Put the message in
+   * `TimeScrollSupporting`. It wins over the browser's validation message.
+   */
   error?: boolean | undefined
   /** Disabled: the wheels do not scroll or take focus; not submitted and not validated. */
   disabled?: boolean | undefined
@@ -126,7 +135,12 @@ export interface TimeScrollProps
   name?: string | undefined
   /** The `id` of the `<form>` the value belongs to, when the time scroll is outside it. */
   form?: string | undefined
-  /** The hidden native `<input>` failed validation (the form was submitted without a time). */
+  /**
+   * The hidden native `<input>` failed validation (the form was submitted without a time). Called first; the
+   * time scroll then shows the browser's `validationMessage` (in `TimeScrollSupporting`, or in a line of its
+   * own below the wheels) instead of the browser's bubble, and moves focus to the hour wheel when it is the
+   * first invalid field of the form. The error goes away once there is a valid time, and on `form.reset()`.
+   */
   onInvalid?: ((event: FormEvent<HTMLInputElement>) => void) | undefined
   /**
    * Ref to the hidden native `<input>` that takes part in the form (its value is the `"HH:mm"` text), for its validity API
@@ -237,6 +251,14 @@ export function TimeScroll({
   const setHourRef = useMemo(() => mergeRefs<HTMLDivElement>(hourWheel, hourRef), [hourRef])
   const setNativeRef = useMemo(() => mergeRefs<HTMLInputElement>(nativeRef, inputRef), [inputRef])
 
+  // El error del navegador (ADR-0054), como TimeInput: el `error` de la app gana; sin TimeScrollSupporting, una
+  // línea propia.
+  const native = useNativeValidation(nativeRef, { onInvalid, form })
+  const nativeMessage = error ? null : native.message
+  const inError = error || native.message !== null
+  const errorLineId = nativeMessage !== null && supportingId === null ? `${id}error` : null
+  const describedBy = supportingId ?? errorLineId ?? undefined
+
   const emit = (hours: number, minutes: number, event: TimeScrollChangeEvent) => {
     const next = formatTime({ hours, minutes })
     if (next === formValue) return
@@ -303,8 +325,8 @@ export function TimeScroll({
   }, [value, parts])
 
   const ctx = useMemo<TimeScrollContextValue>(
-    () => ({ labelId: defaultLabelId, supportingId: defaultSupportingId, setLabelId, setSupportingId }),
-    [defaultLabelId, defaultSupportingId],
+    () => ({ labelId: defaultLabelId, supportingId: defaultSupportingId, message: nativeMessage, setLabelId, setSupportingId }),
+    [defaultLabelId, defaultSupportingId, nativeMessage],
   )
 
   const ariaLabel = props['aria-label']
@@ -314,8 +336,8 @@ export function TimeScroll({
     disabled,
     wrap: true,
     'aria-required': required || undefined,
-    'aria-invalid': error || undefined,
-    'aria-describedby': supportingId ?? undefined,
+    'aria-invalid': inError || undefined,
+    'aria-describedby': describedBy,
     onKeyDown: handleWheelKeyDown,
   }
 
@@ -327,7 +349,7 @@ export function TimeScroll({
         role="group"
         className={cx('mk-time-scroll', className)}
         data-hour-cycle={cycle}
-        data-error={error || undefined}
+        data-error={inError || undefined}
         data-disabled={disabled || undefined}
         aria-labelledby={labelledBy}
       >
@@ -375,11 +397,16 @@ export function TimeScroll({
           disabled={disabled}
           value={formValue}
           onChange={() => {}}
-          onInvalid={onInvalid}
-          // El navegador enfoca el control inválido al enviar: el foco pasa a la rueda de la hora.
+          onInvalid={native.handleInvalid}
+          // El foco que llega al control inválido al enviar (lo pone useNativeValidation) pasa a la rueda de la hora.
           onFocus={() => hourWheel.current?.focus()}
         />
         {children}
+        {errorLineId !== null && (
+          <div id={errorLineId} className="mk-time-scroll-supporting">
+            {nativeMessage}
+          </div>
+        )}
       </div>
     </TimeScrollContext>
   )
@@ -409,12 +436,17 @@ export interface TimeScrollSupportingProps extends HTMLAttributes<HTMLDivElement
 
 /**
  * Supporting text below the wheels (Body Small). It becomes the description of both wheels
- * (`aria-describedby`). In error it takes the error color: to show the error message, change its
- * content.
+ * (`aria-describedby`). In error it takes the error color: to show your error message (with `error` on
+ * the `TimeScroll`), change its content. After a failed form submission it shows the browser's
+ * `validationMessage` instead, until the time is valid again (unless the `TimeScroll` has `error`).
  */
-export function TimeScrollSupporting({ id, className, ...props }: TimeScrollSupportingProps) {
+export function TimeScrollSupporting({ id, className, children, ...props }: TimeScrollSupportingProps) {
   const ctx = useTimeScroll('TimeScrollSupporting')
   const ownId = id ?? ctx.supportingId
   useRegisteredId(ownId, ctx.setSupportingId)
-  return <div {...props} id={ownId} className={cx('mk-time-scroll-supporting', className)} />
+  return (
+    <div {...props} id={ownId} className={cx('mk-time-scroll-supporting', className)}>
+      {ctx.message ?? children}
+    </div>
+  )
 }

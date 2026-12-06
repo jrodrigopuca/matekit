@@ -1009,7 +1009,7 @@ Groups, mk-mail completó todas sus secciones:
     gana); pruebas en `TextFieldValidation.test.tsx`, las de cada componente y `src/test/form-validation.test.tsx`, y
     las galerías de axe, contraste y alto contraste, en los tres motores; ejemplo "Browser validation" en la página
     de TextField. Quedan con la burbuja, fuera del alcance del ADR, `TimeScroll` y `DatePicker` (también tienen un
-    input oculto con `required`); (3) valores con tipo en los grupos
+    input oculto con `required`) (sumados el 2026-12-06 para la `0.5.0`, decisión del autor: ver la actualización del ADR-0054); (3) valores con tipo en los grupos
     (`RadioGroup`, `ButtonGroup`; que `required` angoste el tipo). **Hecho el 2026-12-06 (ADR-0055):** `RadioGroup`,
     `ButtonGroup`, `ChipGroup`, `Tabs` y `Select` genéricos en `T extends string = string` (también sus tipos de props),
     con la inferencia desde `value` y `onValueChange` y `defaultValue` en `NoInfer`; en `ButtonGroup` de una selección,

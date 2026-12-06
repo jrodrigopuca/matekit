@@ -20,6 +20,12 @@
 //   HTML del servidor (decisión 6): el marco de alto fijo, sin textos del idioma ni días, con
 //   useSyncExternalStore (instantánea del servidor `false`); se llena al hidratar, sin error de hidratación.
 // - Formulario: un `<input type="text">` oculto con el valor, como TimeInput (ADR-0042).
+// - Error del navegador (ADR-0054, src/internal/native-validation.ts): al enviar, el `invalid` del input oculto no
+//   muestra la burbuja; el `validationMessage` va en una línea de ayuda propia debajo de la grilla (Body Small en
+//   Error, la de TimeInput sin TimeInputSupporting), que describe la parada de Tab (el día o el año que recibe el
+//   foco). Ni el kit ni Compose dibujan un error del calendario (Compose lo pone en el `supportingText` del modo de
+//   texto): no hay borde ni color de error en los días, y tampoco prop `error` ni parte de ayuda. La app que quiere
+//   su propio texto usa `setCustomValidity` (inputRef).
 
 import {
   useEffect,
@@ -68,6 +74,7 @@ import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn } from '../../internal/diagnostics.ts'
 import { cx } from '../../internal/interactive.tsx'
 import { mergeRefs } from '../../internal/merge-refs.ts'
+import { useNativeValidation } from '../../internal/native-validation.ts'
 import { requireTemporal } from '../../internal/temporal.ts'
 import { clientLocale, subscribeToLocale } from '../../internal/time.ts'
 import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
@@ -140,13 +147,22 @@ export interface DatePickerProps
   today?: string | undefined
   /** Disabled: no day, button or year can be focused or chosen, and the value is not submitted. */
   disabled?: boolean | undefined
-  /** A date is required to submit the form (native validation of the hidden input). */
+  /**
+   * A date is required to submit the form (native validation of the hidden input). Submitting without one
+   * shows the browser's message below the grid, not the browser's bubble (see `onInvalid`).
+   */
   required?: boolean | undefined
   /** The name the value (`"YYYY-MM-DD"`) is submitted under. */
   name?: string | undefined
   /** The `id` of the `<form>` the value belongs to, when the calendar is outside it. */
   form?: string | undefined
-  /** The hidden native `<input>` failed validation (the form was submitted without a date). */
+  /**
+   * The hidden native `<input>` failed validation (the form was submitted without a date). Called first; the
+   * calendar then shows the browser's `validationMessage` in a line below the grid (error color, the
+   * description of the focusable day) instead of the browser's bubble, and moves focus to the grid when it is
+   * the first invalid field of the form. The message goes away once a date is chosen, and on `form.reset()`.
+   * For your own text, call `setCustomValidity` on `inputRef`.
+   */
   onInvalid?: ((event: FormEvent<HTMLInputElement>) => void) | undefined
   /**
    * Ref to the hidden native `<input>` that takes part in the form (its value is the `"YYYY-MM-DD"` text), for
@@ -266,6 +282,10 @@ export function DatePicker({
   const nativeRef = useRef<HTMLInputElement | null>(null)
   const setRootRef = useMemo(() => mergeRefs<HTMLDivElement>(rootRef, ref), [ref])
   const setNativeRef = useMemo(() => mergeRefs<HTMLInputElement>(nativeRef, inputRef), [inputRef])
+
+  // El error del navegador (ADR-0054): una línea propia que describe la parada de Tab.
+  const native = useNativeValidation(nativeRef, { onInvalid, form })
+  const errorLineId = native.message !== null ? `${id}error` : undefined
 
   const selectable = (date: string) => date >= lo && date <= hi && !isDateDisabled?.(date)
 
@@ -534,6 +554,8 @@ export function DatePicker({
                     tabIndex={date === stop ? 0 : -1}
                     // Entra con el foco al abrir un DatePickerDialog (useModalDialog).
                     data-autofocus={date === stop ? '' : undefined}
+                    // El error del navegador describe solo la parada: no se repite en cada día al moverse.
+                    aria-describedby={date === stop ? errorLineId : undefined}
                     aria-label={formatFullDate(resolvedLocale, date)}
                     aria-current={isToday ? 'date' : undefined}
                     aria-disabled={!canChoose || undefined}
@@ -577,6 +599,7 @@ export function DatePicker({
                 data-selected={year === visibleYear || undefined}
                 data-current={year === currentYear || undefined}
                 tabIndex={year === yearStop ? 0 : -1}
+                aria-describedby={year === yearStop ? errorLineId : undefined}
                 aria-current={year === currentYear ? 'date' : undefined}
                 disabled={disabled}
                 onClick={() => chooseYear(year)}
@@ -603,6 +626,7 @@ export function DatePicker({
       role="group"
       className={cx('mk-date-picker', className)}
       data-view={view}
+      data-error={errorLineId ? true : undefined}
       data-disabled={disabled || undefined}
     >
       <div className="mk-date-picker-header">
@@ -644,6 +668,11 @@ export function DatePicker({
         </div>
       </div>
       {view === 'year' ? yearGrid : dayGrid}
+      {errorLineId && (
+        <div id={errorLineId} className="mk-date-picker-supporting">
+          {native.message}
+        </div>
+      )}
       <div className="mk-date-picker-announcer" aria-live="polite">
         {announcement}
       </div>
@@ -660,8 +689,8 @@ export function DatePicker({
         disabled={disabled}
         value={formValue}
         onChange={() => {}}
-        onInvalid={onInvalid}
-        // El navegador enfoca el control inválido al enviar: el foco pasa a la parada de la grilla.
+        onInvalid={native.handleInvalid}
+        // El foco que llega al control inválido al enviar (lo pone useNativeValidation) pasa a la parada de la grilla.
         onFocus={() => rootRef.current?.querySelector<HTMLElement>('.mk-date-picker-day[tabindex="0"], .mk-date-picker-year[tabindex="0"]')?.focus()}
       />
     </div>

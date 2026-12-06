@@ -440,6 +440,87 @@ describe('formulario', () => {
   })
 })
 
+// ADR-0054: el error del navegador se muestra en el calendario y no en la burbuja. Ni el kit ni Compose dibujan un
+// error del calendario: una línea de ayuda propia (Body Small en Error, como la de TimeInput) describe la parada de
+// la grilla; el foco a esa parada; elegir un día o reset limpian.
+describe('error del navegador en el calendario (ADR-0054)', () => {
+  const inError = (c: ParentNode = document) => q(c, '.mk-date-picker').hasAttribute('data-error')
+  const line = (c: ParentNode = document) => c.querySelector<HTMLElement>('.mk-date-picker-supporting')
+  const native = (c: ParentNode = document) => q<HTMLInputElement>(c, '.mk-date-picker-native')
+
+  test('required vacío al enviar: sin burbuja, en error, el mensaje describe la parada y el foco va a ella', async () => {
+    const onInvalid = vi.fn()
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Picker name="when" required onInvalid={onInvalid} />
+      </form>,
+    )
+    const form = q<HTMLFormElement>(c, 'form')
+    expect(form.checkValidity()).toBe(false)
+    expect(inError(c)).toBe(false)
+    expect(line(c)).toBeNull()
+    onInvalid.mockClear()
+    const events: Event[] = []
+    native(c).addEventListener('invalid', (e) => events.push(e))
+    form.requestSubmit()
+    expect(events.map((e) => e.defaultPrevented)).toEqual([true])
+    // El onInvalid de la app recibe el evento.
+    expect(onInvalid).toHaveBeenCalledTimes(1)
+    expect(onInvalid.mock.calls[0]![0].type).toBe('invalid')
+    await expect.poll(() => inError(c)).toBe(true)
+    expect(native(c).validationMessage).not.toBe('')
+    expect(line(c)?.textContent).toBe(native(c).validationMessage)
+    expect(style(line(c)!).color).toBe(roleColor('error'))
+    expect(document.activeElement).toBe(day(TODAY))
+    expect(day(TODAY).getAttribute('aria-describedby')).toBe(line(c)!.id)
+    // Solo la parada lleva la descripción (no se repite en cada día al moverse con las flechas).
+    expect(day('2026-12-03').hasAttribute('aria-describedby')).toBe(false)
+    // Elegir un día quita el error y la línea.
+    await userEvent.click(day('2026-12-20'))
+    await expect.poll(() => inError(c)).toBe(false)
+    expect(line(c)).toBeNull()
+    expect(day('2026-12-20').hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  test('reset limpia el error; el texto de setCustomValidity se muestra en la línea, sin ensanchar el calendario', async () => {
+    let input: HTMLInputElement | null = null
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Picker name="when" required inputRef={(el) => void (input = el)} />
+      </form>,
+    )
+    const form = q<HTMLFormElement>(c, 'form')
+    form.requestSubmit()
+    await expect.poll(() => inError(c)).toBe(true)
+    form.reset()
+    await expect.poll(() => inError(c)).toBe(false)
+    expect(line(c)).toBeNull()
+    const width = rect(q(c, '.mk-date-picker')).width
+    input!.setCustomValidity('Pick a delivery day')
+    form.requestSubmit()
+    await expect.poll(() => line(c)?.textContent).toBe('Pick a delivery day')
+    // Un mensaje largo se parte en líneas: no ensancha el calendario (que mide lo que su contenido).
+    input!.setCustomValidity('Pick a delivery day between Monday and Friday, at least two business days from today, so the courier can plan the route')
+    form.requestSubmit()
+    await expect.poll(() => line(c)?.textContent).toContain('courier')
+    expect(rect(q(c, '.mk-date-picker')).width).toBeCloseTo(width, 1)
+  })
+
+  test('en la vista de años, el error se ve y el foco va a la parada de años', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Picker name="when" required />
+      </form>,
+    )
+    await userEvent.click(q(c, '.mk-date-picker-menu-button'))
+    q<HTMLFormElement>(c, 'form').requestSubmit()
+    await expect.poll(() => inError(c)).toBe(true)
+    const year = q(c, '.mk-date-picker-year[tabindex="0"]')
+    expect(document.activeElement).toBe(year)
+    expect(year.getAttribute('aria-describedby')).toBe(line(c)!.id)
+  })
+})
+
 describe('HTML del servidor e hidratación', () => {
   test('el servidor dibuja el marco sin textos del idioma ni días; al hidratar se llena, sin errores', async () => {
     const errors = vi.spyOn(console, 'error')

@@ -103,11 +103,32 @@ Hecho con el alcance de los cuatro componentes (cinco controles: `TextFieldInput
   (el campo cancela también ese `invalid`, como material-web); la forma es un `<input>` común. Decidido con el autor el
   2026-12-05 (la alternativa, no cancelar con `noValidate`, rompía el uso de `reportValidity()` para mostrar el error en
   el campo).
-- **Fuera del alcance, anotado en el plan:** `TimeScroll` y `DatePicker` también tienen un input oculto con `required` y
-  siguen mostrando la burbuja.
+- **Fuera del alcance en esta entrega:** `TimeScroll` y `DatePicker`, sumados después (ver la actualización del
+  2026-12-06).
 - **Pruebas:** `TextFieldValidation.test.tsx` (10), 3 en cada uno de `DateInput`, `TimeInput` y `Select`,
   `src/test/form-validation.test.tsx` (2: formulario mixto con el foco en el primer inválido de cualquier tipo, y un
   control nativo ajeno que conserva su burbuja) y las galerías de axe, contraste y alto contraste. Falsificado quitando
   `preventDefault`, el foco, el `reset`, la revalidación en el render, el envoltorio de `checkValidity()` y la búsqueda
   del primer inválido: falla alguna prueba en cada caso.
+
+## Actualización (2026-12-06): `TimeScroll` y `DatePicker`
+
+Sumados en la `0.5.0` (decisión del autor) con el mismo hook (`useNativeValidation`): sin burbuja, foco al primer
+inválido del formulario, el error se va al elegir un valor, `form.reset()` lo limpia y el `onInvalid` de la app se llama
+antes. Sin API nueva.
+
+- **`TimeScroll`**, como `TimeInput`: ya tenía estado de error (el borde de 2 en Error de las ruedas, ADR-0043). El error
+  del navegador pone `data-error` y `aria-invalid` en las dos ruedas, y el `validationMessage` va en
+  `TimeScrollSupporting` o, sin ella, en una línea de ayuda propia en su `aria-describedby`. El `error` de la app gana.
+- **`DatePicker`**: no tenía estado de error, y ni el kit (`05-medidas.md` § Date picker) ni Compose lo dibujan; Compose
+  pone el error solo en el `supportingText` del modo de texto. Se resolvió con lo más chico: una línea de ayuda propia
+  debajo de la grilla, como la de `TimeInput` sin su parte (Body Small en `error`, 4 arriba y 16 a los lados). Existe
+  solo con el error y no aporta ancho al calendario (`fit-content`: un mensaje largo lo ensanchaba de 360 a 414 y ahora
+  se parte). Describe solo la parada de Tab (el día o el año que recibe el foco), para no repetirse en cada flecha. Sin
+  borde ni color de error en los días, sin `aria-invalid` (ni `grid` ni `button` lo admiten en ARIA 1.3), sin prop
+  `error` ni parte de ayuda: un texto propio de la app va con `setCustomValidity` sobre `inputRef`.
+- **Pruebas:** 3 en `TimeScroll.test.tsx`, 3 en `DatePicker.test.tsx`, los dos en el formulario mixto de
+  `form-validation.test.tsx` más una prueba del foco entre ellos, y las galerías de axe, contraste y alto contraste
+  (30 pruebas en rojo antes del cambio). Falsificado cambiando el color de la línea, quitando la descripción de las
+  ruedas y quitando el `inline-size: 0`: falla alguna prueba en cada caso.
 

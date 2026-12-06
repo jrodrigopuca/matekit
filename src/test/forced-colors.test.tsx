@@ -511,6 +511,20 @@ describe('DatePicker', () => {
     expect(style(q(c, '.mk-date-picker-year[data-selected]')).backgroundColor).toBe(systemColor('Highlight'))
     expect(style(q(c, '.mk-date-picker-year[data-current]')).outlineColor).toBe(systemColor('CanvasText'))
   })
+
+  // ADR-0054: el error del navegador en el calendario es solo una línea de texto (en Error, que el modo reemplaza):
+  // se ve, en CanvasText.
+  test('error del navegador: la línea de error con el mensaje, en CanvasText', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <DatePicker aria-label="Fecha" locale="en-US" today="2026-12-02" required />
+      </form>,
+    )
+    ;(q(c, 'form') as HTMLFormElement).requestSubmit()
+    await expect.poll(() => c.querySelector('.mk-date-picker-supporting')?.textContent).toBe((q(c, '.mk-date-picker-native') as HTMLInputElement).validationMessage)
+    if (autoForced) expect(style(q(c, '.mk-date-picker-supporting')).color).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.mk-date-picker-supporting')).display).not.toBe('none')
+  })
 })
 
 describe('DateInput', () => {
@@ -616,6 +630,21 @@ describe('TimeScroll y ScrollField', () => {
     expect(style(q(c, '.off .mk-scroll-field-item')).color).toBe(systemColor('GrayText'))
     expect(style(q(c, '.off .mk-time-scroll-separator')).color).toBe(systemColor('GrayText'))
     expect(style(q(c, '.off [role="radio"]')).color).toBe(systemColor('GrayText'))
+  })
+
+  // ADR-0054: el error del navegador marca igual que el `error` de la app: contorno de 2 en CanvasText.
+  test('error del navegador: contorno de 2 en CanvasText', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <TimeScroll aria-label="Hora" hourCycle={24} required />
+      </form>,
+    )
+    ;(q(c, 'form') as HTMLFormElement).requestSubmit()
+    await expect.poll(() => q(c, '.mk-time-scroll').hasAttribute('data-error')).toBe(true)
+    // La rueda de la hora queda con el foco: se mide la del minuto.
+    const minute = c.querySelectorAll('.mk-scroll-field')[1] as HTMLElement
+    expect(style(minute).outlineWidth).toBe('2px')
+    expect(style(minute).outlineColor).toBe(systemColor('CanvasText'))
   })
 })
 

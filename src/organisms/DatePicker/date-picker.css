@@ -233,6 +233,24 @@
     letter-spacing: var(--md-sys-typescale-title-medium-tracking);
   }
 
+  /* --- Error del navegador (ADR-0054): ni el kit ni Compose dibujan un error del calendario (Compose lo pone en el
+     `supportingText` del modo de texto). Una línea de ayuda debajo de la grilla, como la de TimeInput sin su parte de
+     ayuda: Body Small en Error, 4 arriba; a los lados, el 16 del inicio de la fila de selección (y del texto de ayuda
+     del TextField). Solo existe con el error: el calendario sin error no cambia de alto. No aporta ancho (el
+     calendario mide lo que su contenido, `fit-content`): un mensaje largo se parte en líneas. --- */
+  .mk-date-picker-supporting {
+    box-sizing: border-box;
+    inline-size: 0;
+    min-inline-size: 100%;
+    padding: var(--md-sys-space-50) var(--md-sys-space-200) var(--md-sys-space-0);
+    color: var(--md-sys-color-error);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  }
+
   /* --- Región viva y campo del formulario: fuera de la vista --- */
   .mk-date-picker-announcer,
   .mk-date-picker-native {

@@ -1939,7 +1939,7 @@
           "name": "error",
           "type": "boolean",
           "required": false,
-          "description": "Error state: error colors and `aria-invalid` on both wheels. Put the message in `TimeScrollSupporting`."
+          "description": "Error state set by the app: error colors and `aria-invalid` on both wheels. Put the message in\n`TimeScrollSupporting`. It wins over the browser's validation message."
         },
         {
           "name": "disabled",
@@ -1969,7 +1969,7 @@
           "name": "onInvalid",
           "type": "(event: FormEvent<HTMLInputElement>) => void",
           "required": false,
-          "description": "The hidden native `<input>` failed validation (the form was submitted without a time)."
+          "description": "The hidden native `<input>` failed validation (the form was submitted without a time). Called first; the\ntime scroll then shows the browser's `validationMessage` (in `TimeScrollSupporting`, or in a line of its\nown below the wheels) instead of the browser's bubble, and moves focus to the hour wheel when it is the\nfirst invalid field of the form. The error goes away once there is a valid time, and on `form.reset()`."
         },
         {
           "name": "inputRef",
@@ -2061,7 +2061,7 @@
     "TimeScrollSupporting": {
       "name": "TimeScrollSupporting",
       "summary": "Supporting text below the wheels (Body Small).",
-      "description": "Supporting text below the wheels (Body Small). It becomes the description of both wheels\n(`aria-describedby`). In error it takes the error color: to show the error message, change its\ncontent.",
+      "description": "Supporting text below the wheels (Body Small). It becomes the description of both wheels\n(`aria-describedby`). In error it takes the error color: to show your error message (with `error` on\nthe `TimeScroll`), change its content. After a failed form submission it shows the browser's\n`validationMessage` instead, until the time is valid again (unless the `TimeScroll` has `error`).",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/TimeScroll/TimeScroll.tsx",
@@ -8191,7 +8191,7 @@
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "A date is required to submit the form (native validation of the hidden input)."
+          "description": "A date is required to submit the form (native validation of the hidden input). Submitting without one\nshows the browser's message below the grid, not the browser's bubble (see `onInvalid`)."
         },
         {
           "name": "name",
@@ -8209,7 +8209,7 @@
           "name": "onInvalid",
           "type": "(event: FormEvent<HTMLInputElement>) => void",
           "required": false,
-          "description": "The hidden native `<input>` failed validation (the form was submitted without a date)."
+          "description": "The hidden native `<input>` failed validation (the form was submitted without a date). Called first; the\ncalendar then shows the browser's `validationMessage` in a line below the grid (error color, the\ndescription of the focusable day) instead of the browser's bubble, and moves focus to the grid when it is\nthe first invalid field of the form. The message goes away once a date is chosen, and on `form.reset()`.\nFor your own text, call `setCustomValidity` on `inputRef`."
         },
         {
           "name": "inputRef",

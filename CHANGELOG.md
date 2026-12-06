@@ -74,7 +74,9 @@ changes, always listed here).
   It is decided by the window, not by the scaffold's width. Found by mk-mail's UX review: a conversation in landscape
   showed two panes with no bar, no rail and no back button.
 - **Browser validation errors show in the field, not in the browser's bubble** (ADR-0054, as in material-web), in
-  `TextFieldInput`, `TextFieldTextarea`, `DateInput`, `TimeInput` and `Select`. When a form submission (or
+  `TextFieldInput`, `TextFieldTextarea`, `DateInput`, `TimeInput`, `Select`, `TimeScroll` and `DatePicker` (the
+  calendar has no error look in the kit or Compose: it shows the message in a line below the grid, announced on the
+  focused day). When a form submission (or
   `reportValidity()`) finds one of them invalid (`required` with no value, `type="email"`, `pattern`, `minLength`,
   `setCustomValidity`…), the bubble no longer appears: the field takes the error colors and `aria-invalid`, its
   supporting text shows the browser's `validationMessage` (in a supporting line of its own when there is no

@@ -1,7 +1,7 @@
 // Errores de validación del navegador en el campo, como error de Material (ADR-0054; material-web,
 // `labs/behaviors/on-report-validity.ts` y `textfield/internal/text-field.ts`). Común a TextFieldInput,
-// TextFieldTextarea, DateInput, TimeInput y Select: todos tienen un control nativo (visible u oculto) que
-// valida con la API del navegador.
+// TextFieldTextarea, DateInput, TimeInput, TimeScroll, Select y DatePicker: todos tienen un control nativo
+// (visible u oculto) que valida con la API del navegador.
 //
 // - Al recibir el `invalid` (envío, requestSubmit, reportValidity) se cancela la burbuja (`preventDefault`) y el
 //   campo pasa a mostrar el `validationMessage` del control. El `onInvalid` de la app se llama antes, siempre.

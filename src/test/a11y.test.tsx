@@ -1769,7 +1769,7 @@ describe('Accesibilidad automática (axe-core): DateInput y el modo de texto del
 describe('Accesibilidad automática (axe-core): error del navegador en el campo', () => {
   for (const theme of THEMES) {
     const themeName = theme === 'light' ? 'claro' : 'oscuro'
-    test(`TextField, Select, DateInput y TimeInput tras un envío fallido, tema ${themeName}`, async () => {
+    test(`TextField, Select, DateInput, TimeInput, TimeScroll y DatePicker tras un envío fallido, tema ${themeName}`, async () => {
       const c = await render(
         <Themed theme={theme}>
           <form onSubmit={(e) => e.preventDefault()}>
@@ -1797,11 +1797,20 @@ describe('Accesibilidad automática (axe-core): error del navegador en el campo'
               <TimeInputLabel>Hora</TimeInputLabel>
               <TimeInputSupporting>Todos los días</TimeInputSupporting>
             </TimeInput>
+            <TimeScroll hourCycle={24} required>
+              <TimeScrollLabel>Alarma</TimeScrollLabel>
+              <TimeScrollSupporting>Suena los días hábiles</TimeScrollSupporting>
+            </TimeScroll>
+            <TimeScroll hourCycle={24} aria-label="Fin" required />
+            <DatePicker aria-label="Entrega" locale="en-US" today="2026-12-02" required />
           </form>
         </Themed>,
       )
       ;(c.querySelector('form') as HTMLFormElement).requestSubmit()
-      await expect.poll(() => c.querySelectorAll('[aria-invalid="true"]').length).toBe(9)
+      // 9 de TextField, Select, DateInput y TimeInput, y las dos ruedas de cada TimeScroll; el DatePicker solo
+      // con su línea de error como descripción de la parada (ni el kit ni Compose dibujan su error).
+      await expect.poll(() => c.querySelectorAll('[aria-invalid="true"]').length).toBe(13)
+      await expect.poll(() => c.querySelector('.mk-date-picker[data-error]')).not.toBeNull()
       expect(await a11yViolations(c)).toEqual([])
     })
   }

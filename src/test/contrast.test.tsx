@@ -547,8 +547,9 @@ for (const scheme of SCHEMES) {
     })
 
     // Error del navegador en el campo (ADR-0054): después de un envío fallido, la línea de ayuda propia (sin parte de
-    // ayuda) y la etiqueta en error a 4,5:1, en el TextField filled y outlined, el Select y el TimeInput.
-    test('error del navegador: la línea de ayuda y la etiqueta en error de TextField, Select y TimeInput', async () => {
+    // ayuda) y la etiqueta en error a 4,5:1, en el TextField filled y outlined, el Select, el TimeInput, el TimeScroll y el
+    // DatePicker.
+    test('error del navegador: la línea de ayuda y la etiqueta en error de TextField, Select, TimeInput, TimeScroll y DatePicker', async () => {
       const c = await render(
         <Themed scheme={scheme}>
           <form onSubmit={(e) => e.preventDefault()}>
@@ -567,16 +568,23 @@ for (const scheme of SCHEMES) {
               </SelectContent>
             </Select>
             <TimeInput className="time" aria-label="Hora" hourCycle={24} required />
+            <TimeScroll className="scroll" aria-label="Alarma" hourCycle={24} required />
+            <div style={{ background: 'var(--md-sys-color-surface-container-high)' }}>
+              <DatePicker className="date" aria-label="Entrega" locale="en-US" today="2026-12-02" required />
+            </div>
           </form>
         </Themed>,
       )
       ;(c.querySelector('form') as HTMLFormElement).requestSubmit()
-      await expect.poll(() => c.querySelectorAll('[data-error]').length).toBe(4)
+      await expect.poll(() => c.querySelectorAll('[data-error]').length).toBe(6)
       for (const root of ['.tf-filled', '.tf-outlined', '.sel']) {
         expect(textContrast(q(c, `${root} .mk-text-field-supporting`)), `${root} ayuda en error`).toBeGreaterThanOrEqual(TEXT)
         expect(contrastRatio(cs(q(c, `${root} .mk-text-field-label`)).color, effectiveBackground(q(c, `${root} .mk-text-field-container`))), `${root} etiqueta en error`).toBeGreaterThanOrEqual(TEXT)
       }
       expect(textContrast(q(c, '.time .mk-time-input-supporting')), 'TimeInput ayuda en error').toBeGreaterThanOrEqual(TEXT)
+      expect(textContrast(q(c, '.scroll .mk-time-scroll-supporting')), 'TimeScroll ayuda en error').toBeGreaterThanOrEqual(TEXT)
+      // El DatePicker sobre la superficie del diálogo (Surface Container High), donde suele ir.
+      expect(textContrast(q(c, '.date .mk-date-picker-supporting')), 'DatePicker línea de error').toBeGreaterThanOrEqual(TEXT)
     })
 
     // DateInput sobre la superficie del diálogo: el texto escrito, la etiqueta y el mensaje de error propio a 4,5:1

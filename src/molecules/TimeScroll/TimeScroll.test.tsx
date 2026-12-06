@@ -283,6 +283,78 @@ describe('valor', () => {
   })
 })
 
+// ADR-0054: el error del navegador se muestra en el campo, como en TimeInput (borde de error en las dos ruedas,
+// aria-invalid y el validationMessage del input oculto en la ayuda) y no en la burbuja; el foco a la hora; reset limpia.
+describe('error del navegador en el campo (ADR-0054)', () => {
+  const inError = (c: ParentNode = document) => q(c, '.mk-time-scroll').hasAttribute('data-error')
+  const supportingText = (c: ParentNode = document) => c.querySelector('.mk-time-scroll-supporting')?.textContent ?? null
+
+  test('required vacío al enviar: sin burbuja, en error, el mensaje en TimeScrollSupporting y el foco en la hora', async () => {
+    const onInvalid = vi.fn()
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Alarm hourCycle={24} name="alarm" required onInvalid={onInvalid} />
+      </form>,
+    )
+    const form = q<HTMLFormElement>(c, 'form')
+    expect(form.checkValidity()).toBe(false)
+    expect(inError(c)).toBe(false)
+    onInvalid.mockClear()
+    const events: Event[] = []
+    native(c).addEventListener('invalid', (e) => events.push(e))
+    form.requestSubmit()
+    expect(events.map((e) => e.defaultPrevented)).toEqual([true])
+    // El onInvalid de la app recibe el evento.
+    expect(onInvalid).toHaveBeenCalledTimes(1)
+    expect(onInvalid.mock.calls[0]![0].type).toBe('invalid')
+    await expect.poll(() => inError(c)).toBe(true)
+    expect(hour(c).getAttribute('aria-invalid')).toBe('true')
+    expect(minute(c).getAttribute('aria-invalid')).toBe('true')
+    expect(native(c).validationMessage).not.toBe('')
+    expect(supportingText(c)).toBe(native(c).validationMessage)
+    expect(style(q(c, '.mk-time-scroll-supporting')).color).toBe(roleColor('error'))
+    expect(style(q(c, '.mk-time-scroll-wheel')).outlineColor).toBe(roleColor('error'))
+    expect(document.activeElement).toBe(hour(c))
+    // Elegir una hora quita el error y vuelve la ayuda.
+    await userEvent.keyboard('{ArrowUp}')
+    await expect.poll(() => inError(c)).toBe(false)
+    expect(hour(c).getAttribute('aria-invalid')).toBeNull()
+    expect(supportingText(c)).toBe('Rings on weekdays')
+  })
+
+  test('sin TimeScrollSupporting, una línea de ayuda que describe las ruedas; reset limpia', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <TimeScroll aria-label="Alarm" hourCycle={24} name="alarm" required />
+      </form>,
+    )
+    const form = q<HTMLFormElement>(c, 'form')
+    form.requestSubmit()
+    await expect.poll(() => supportingText(c)).toBe(native(c).validationMessage)
+    const line = q(c, '.mk-time-scroll-supporting')
+    expect(hour(c).getAttribute('aria-describedby')).toBe(line.id)
+    expect(minute(c).getAttribute('aria-describedby')).toBe(line.id)
+    form.reset()
+    await expect.poll(() => inError(c)).toBe(false)
+    expect(supportingText(c)).toBeNull()
+    expect(hour(c).hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  test('el error de la app gana, con su texto de ayuda', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <TimeScroll aria-label="Alarm" hourCycle={24} name="alarm" required error>
+          <TimeScrollSupporting>Set a time</TimeScrollSupporting>
+        </TimeScroll>
+      </form>,
+    )
+    q<HTMLFormElement>(c, 'form').requestSubmit()
+    await expect.poll(() => document.activeElement).toBe(hour(c))
+    expect(supportingText(c)).toBe('Set a time')
+    expect(inError(c)).toBe(true)
+  })
+})
+
 describe('formulario', () => {
   test('envía "HH:mm" con name; required valida y el envío fallido enfoca la rueda de la hora', async () => {
     const onSubmit = vi.fn((e: SubmitEvent) => e.preventDefault())
