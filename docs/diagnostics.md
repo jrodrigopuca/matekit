@@ -30,7 +30,7 @@ way around.
 
 | Code | Kind | Components |
 |---|---|---|
-| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, Select, TimeInput, TimeScroll, DateInput, SideSheet, BottomSheet, ModalNavigationRail, NavigationRail, RichTooltip, RangeSlider and ButtonGroup |
+| [`MK_PART_OUTSIDE_PARENT`](#mk_part_outside_parent) | error | parts of Dialog, Menu, Tabs, TextField, Search, Select, TimeInput, TimeScroll, DateInput, SideSheet, BottomSheet, ModalNavigationRail, NavigationRail, RichTooltip, RangeSlider and ButtonGroup; usePaneScaffold |
 | [`MK_RENDER_NOT_ELEMENT`](#mk_render_not_element) | error | every component with `render` |
 | [`MK_TRIGGER_NOT_ELEMENT`](#mk_trigger_not_element) | error | Tooltip, RichTooltipTrigger, MenuTrigger |
 | [`MK_TOOLTIP_NO_TEXT`](#mk_tooltip_no_text) | error | Tooltip |
@@ -61,11 +61,14 @@ way around.
   `SearchBar`, `SearchView` and `SearchSuggestion` (Search), `SearchSuggestionGroupLabel` (outside a `SearchSuggestionGroup`); `SelectLabel`, `SelectSupporting`, `SelectContent`, `SelectOption` and `SelectGroup` (Select), `SelectGroupLabel` (outside a `SelectGroup`); `TimeInputLabel` and `TimeInputSupporting` (TimeInput); `DateInputLabel` and `DateInputSupporting` (DateInput); `TimeScrollLabel` and `TimeScrollSupporting` (TimeScroll); `SideSheetTitle` and `SideSheetClose`; `ModalNavigationRailClose`; `NavigationRailSectionLabel` (outside a `NavigationRailSection`);
   `BottomSheetTitle` and `BottomSheetHandle`; `RichTooltipTrigger`, `RichTooltipContent`,
   `RichTooltipSubhead`, `RichTooltipSupporting` and `RichTooltipActions`; `RangeSliderStart` and
-  `RangeSliderEnd`; `ButtonGroupItem` and `ButtonGroupIconItem`.
+  `RangeSliderEnd`; `ButtonGroupItem` and `ButtonGroupIconItem`; and the `usePaneScaffold()` hook (called outside a
+  `PaneScaffold`).
 - **Details:** `parent`, the missing component.
 - **Cause:** the part was rendered outside its component, often because it lives in another
-  component that is not rendered inside it.
-- **Fix:** render it inside the component.
+  component that is not rendered inside it. For `usePaneScaffold()`, the component that calls it is not a
+  descendant of a `PaneScaffold` (a top bar or a dialog rendered next to the scaffold, not inside a `Pane`).
+- **Fix:** render it inside the component; for the hook, call it from a component rendered inside the
+  `PaneScaffold` (any depth).
 
 ```tsx
 // Throws: [matekit] DialogHeadline: was rendered outside a <Dialog>; … (MK_PART_OUTSIDE_PARENT)
@@ -78,7 +81,8 @@ way around.
 ```
 
 - **Related:** [ADR-0002](adr/0002-api-por-composicion-con-capas-atomicas.md) (flat-named parts that
-  share state through context).
+  share state through context); [ADR-0053](adr/0053-pane-scaffold-publica-cuantos-paneles-muestra-variable-css-hook-y-compactlayout-none-con-dos-paneles.md)
+  (`usePaneScaffold`).
 
 ## MK_RENDER_NOT_ELEMENT
 

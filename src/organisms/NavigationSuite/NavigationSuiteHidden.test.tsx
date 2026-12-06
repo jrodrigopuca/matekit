@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, test } from 'vitest'
-import { page } from 'vitest/browser'
+import { commands, page, server } from 'vitest/browser'
 import { EditIcon, HomeIcon, StarIcon } from '../../icons/icons.tsx'
 import { Fab } from '../../molecules/Fab/Fab.tsx'
 import { render, style } from '../../test/render.tsx'
@@ -50,12 +50,14 @@ async function viewport(width: number, height: number) {
   await expect.poll(() => [window.innerWidth, window.innerHeight]).toEqual([width, height])
 }
 
-function Suite(props: Pick<NavigationSuiteProps, 'layout' | 'compactLayout'>) {
+function Suite({ fab = true, ...props }: Pick<NavigationSuiteProps, 'layout' | 'compactLayout'> & { fab?: boolean }) {
   return (
     <NavigationSuite aria-label="Main" {...props}>
-      <NavigationSuiteBarFab>
-        <Fab label="Compose" className="bar-fab"><EditIcon /></Fab>
-      </NavigationSuiteBarFab>
+      {fab && (
+        <NavigationSuiteBarFab>
+          <Fab label="Compose" className="bar-fab"><EditIcon /></Fab>
+        </NavigationSuiteBarFab>
+      )}
       <NavigationSuiteItem href="#a" current className="first">
         <NavigationSuiteItemIcon><HomeIcon filled /></NavigationSuiteItemIcon>
         <NavigationSuiteItemLabel>Inbox</NavigationSuiteItemLabel>
@@ -151,6 +153,47 @@ describe('compactLayout="none": sin barra en una ventana compacta, rail en las d
     })
   }
 
+  // ADR-0053: donde caben dos paneles (840 o más de ancho) no hay pantalla inmersiva. La condición pasa a
+  // `(width < 37.5rem), (height < 30rem) and (width < 52.5rem)`, en la suite y en las variables de :root.
+  test('390 × 844 (teléfono parado): oculta', async () => {
+    await viewport(390, 844)
+    const c = await render(<App><Suite compactLayout="none" /></App>)
+    await expectHidden(c)
+  })
+
+  test('700 × 390 (acostado, menos de 840): sigue oculta', async () => {
+    await viewport(700, 390)
+    const c = await render(<App><Suite compactLayout="none" /></App>)
+    await expectHidden(c)
+  })
+
+  test('844 × 390 (teléfono acostado, dos paneles): la barra se ve, con bar y 64 en :root, y los paneles arriba de ella', async () => {
+    await viewport(844, 390)
+    const c = await render(<App><Suite compactLayout="none" fab={false} /></App>)
+    const nav = q(c, '.mk-navigation-suite')
+    expect(nav.checkVisibility()).toBe(true)
+    expect(style(nav).flexDirection).toBe('row')
+    expect(rect(nav).height).toBeCloseTo(64, 1)
+    await expect.element(page.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    expect(rootVar('--mk-navigation-suite-layout')).toBe('bar')
+    expect(rootLength('--mk-navigation-suite-bottom-inset')).toBe('64px')
+    expect(rootLength('--mk-navigation-suite-fab-inset')).toBe('0px')
+    // El panel termina donde empieza la barra, sin la zona segura de abajo (es de la barra).
+    expect(rect(q(c, '.main')).bottom).toBeCloseTo(rect(nav).top, 1)
+    expect(style(q(c, '.main')).paddingBottom).toBe('0px')
+  })
+
+  test('844 × 390 con el FAB de la barra: el FAB se ve y los insets lo cuentan', async () => {
+    await viewport(844, 390)
+    const c = await render(<App><Suite compactLayout="none" /></App>)
+    expect(q(c, '.bar-fab').checkVisibility()).toBe(true)
+    expect(rootVar('--mk-navigation-suite-layout')).toBe('bar')
+    // 64 de la barra, 16 y el FAB de 56; el inset del FAB: 16 + 56 + 16.
+    expect(rootLength('--mk-navigation-suite-bottom-inset')).toBe('136px')
+    expect(rootLength('--mk-navigation-suite-fab-inset')).toBe('88px')
+    expect(style(q(c, '.main')).paddingBottom).toBe('88px')
+  })
+
   test('900 × 800: el rail de siempre, con su forma en :root', async () => {
     await viewport(900, 800)
     const c = await render(<App><Suite compactLayout="none" /></App>)
@@ -185,6 +228,23 @@ describe('compactLayout="none": sin barra en una ventana compacta, rail en las d
     expect(renderToString(<Suite compactLayout="none" />)).toContain('data-compact-layout="none"')
     expect(renderToString(<Suite layout="bar" compactLayout="none" />)).not.toContain('data-compact-layout')
     expect(renderToString(<Suite />)).not.toContain('data-compact-layout')
+  })
+})
+
+// La zona segura de abajo con compactLayout="none" en el PaneScaffold: de los paneles si la suite está oculta, de la
+// barra si se ve (ADR-0053: acostado, desde 840). Emulada por DevTools: solo Chromium (Firefox y WebKit no tienen cómo
+// emularla desde Playwright; ahí env() vale 0 y la prueba no diría nada).
+describe.skipIf(server.browser !== 'chromium')('compactLayout="none" y la zona segura de abajo en el PaneScaffold', () => {
+  afterEach(() => commands.safeArea(null))
+
+  test('700 × 390, oculta: la zona segura vuelve al panel; 844 × 390, con la barra: es de la barra', async () => {
+    await commands.safeArea({ bottom: 34 })
+    await viewport(700, 390)
+    const c = await render(<App><Suite compactLayout="none" fab={false} /></App>)
+    expect(style(q(c, '.main')).paddingBottom).toBe('34px')
+    await viewport(844, 390)
+    await expect.poll(() => style(q(c, '.main')).paddingBottom).toBe('0px')
+    expect(style(q(c, '.mk-navigation-suite')).paddingBottom).toBe('34px')
   })
 })
 

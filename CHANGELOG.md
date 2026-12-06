@@ -7,6 +7,30 @@ changes, always listed here).
 
 ## [0.5.0] - Unreleased
 
+### Added
+
+- **`PaneScaffold` publishes how many panes it shows** (ADR-0053), so an app no longer repeats its 840 and 1200 px
+  breakpoints. `--mk-pane-scaffold-panes` (`1`, `2` or `3`) is set by the same container queries that lay out the
+  panes, on everything inside the scaffold: read it with a style query, `@container not
+  style(--mk-pane-scaffold-panes: 1) { .back { display: none } }`. It counts the panes shown, not the ones that fit (a
+  single `Pane` is `1` at any width), and it is CSS, so it is already right in the server HTML. The container query on
+  `mk-pane-scaffold` still works.
+- **`usePaneScaffold()`** and its type `PaneScaffoldState`: from any descendant of a `PaneScaffold`, `{ panes,
+  isShown(name) }`, read from the scaffold's CSS and updated when its width or `pane` changes, or `null` on the server,
+  during hydration and before the first measure. For app logic such as marking a list row `current` only while its
+  detail is on screen (Compose's per-pane `PaneAdaptedValue`). Outside a scaffold it throws `MK_PART_OUTSIDE_PARENT`.
+  The scaffold gains a small client part for it (like `TopAppBar`) and still renders from a Server Component.
+
+### Changed
+
+- **`NavigationSuite compactLayout="none"` keeps the bar in a short window that fits two panes.** It used to hide
+  the suite in every compact window, `(width < 37.5rem), (height < 30rem)`; now the short case only counts under
+  840 px wide: `(width < 37.5rem), (height < 30rem) and (width < 52.5rem)`. A phone in landscape (844 × 390) shows two
+  panes, so there is no full-screen view there: the bar shows, with `--mk-navigation-suite-layout: bar` and its insets,
+  and a `PaneScaffold` lays its panes out above it. Under 840 (a phone upright, or a 700 × 390 window) nothing changes.
+  It is decided by the window, not by the scaffold's width. Found by mk-mail's UX review: a conversation in landscape
+  showed two panes with no bar, no rail and no back button.
+
 ### Fixed
 
 - **`TopAppBar`: the title lines up with the content when the navigation icon is hidden.** Hiding

@@ -269,14 +269,24 @@ export const navigationSuiteDoc: ComponentDoc = {
       id: 'hiding',
       title: 'Hiding it',
       description: (
-        <p>
-          <code>compactLayout="none"</code> hides the suite only where <code>layout="auto"</code> would show the bar
-          (under 600 px wide or 480 px tall), for a screen that needs the whole height on a phone; <code>layout="none"</code>{' '}
-          hides it in every window, like Compose's <code>NavigationSuiteType.None</code>; the native{' '}
-          <code>hidden</code> attribute does the same with any <code>layout</code>. Hidden, <code>:root</code> has{' '}
-          <code>--mk-navigation-suite-layout: none</code> and a bottom inset of <code>0px</code>, and a PaneScaffold gives
-          the bottom safe area back to its panes.
-        </p>
+        <>
+          <p>
+            <code>compactLayout="none"</code> hides the suite only where <code>layout="auto"</code> would show the bar
+            (under 600 px wide or 480 px tall), for a screen that needs the whole height on a phone; <code>layout="none"</code>{' '}
+            hides it in every window, like Compose's <code>NavigationSuiteType.None</code>; the native{' '}
+            <code>hidden</code> attribute does the same with any <code>layout</code>. Hidden, <code>:root</code> has{' '}
+            <code>--mk-navigation-suite-layout: none</code> and a bottom inset of <code>0px</code>, and a PaneScaffold gives
+            the bottom safe area back to its panes.
+          </p>
+          <p>
+            <strong>A phone in landscape.</strong> A short window 840 px wide or more (844 × 390) fits two panes, so there is
+            no full-screen view to make room for: <code>compactLayout="none"</code> keeps the bar there, with{' '}
+            <code>--mk-navigation-suite-layout: bar</code> and its 64 px inset. Under 840 (a 700 × 390 window, or the same
+            phone upright at 390 × 844) it stays hidden. It decides by the <strong>window</strong>, not by the{' '}
+            <code>PaneScaffold</code>, so it matches the scaffold when the scaffold fills the window; a scaffold beside a
+            sidebar of your own can show one pane in a short, wide window with the bar visible (ADR-0053).
+          </p>
+        </>
       ),
       file: ex.Hiding!,
     },
@@ -331,7 +341,7 @@ export const navigationSuiteDoc: ComponentDoc = {
         title: 'Hidden',
         body: (
           <>
-            Hidden (<code>layout="none"</code>, or <code>compactLayout="none"</code> in a compact window), the{' '}
+            Hidden (<code>layout="none"</code>, or <code>compactLayout="none"</code> in a compact window under 840 px wide), the{' '}
             <code>&lt;nav&gt;</code> is <code>display: none</code>: its landmark and destinations leave the accessibility tree
             and the Tab order, at once (no transition, with or without reduced motion). If focus was on a destination when it
             hides (the link that opened the conversation), move it to the new screen's heading, as on any navigation.
@@ -362,6 +372,7 @@ export const navigationSuiteDoc: ComponentDoc = {
     { text: 'The window breakpoints are data (WINDOW_WIDTH, WINDOW_HEIGHT), written in rem in the CSS.', adrs: [16] },
     { text: 'Inside a PaneScaffold, the scaffold places the suite: the rail at the start, the bar at the bottom.', adrs: [30] },
     { text: 'layout="none" and compactLayout="none": hidden with CSS (display: none), :root back to none and 0px, no transition.', adrs: [29, 45] },
+    { text: 'compactLayout="none" keeps the bar in a short window that fits two panes (840 px wide or more), by the window.', adrs: [53] },
     { text: 'labels="hidden": the rail\'s unlabeled item from the kit, and Compose\'s icon-only bar item, also in a short window.', adrs: [29] },
     { text: 'The resolved form published on :root, the bar FAB as a part, and snackbars above the bar and its FAB (Compose\'s Scaffold), all without JavaScript.', adrs: [45, 22] },
   ],

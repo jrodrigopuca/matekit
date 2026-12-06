@@ -191,7 +191,12 @@
   /* El atributo nativo `hidden` oculta igual que layout="none", con cualquier layout: lo hace la regla
      común de src/internal/hidden.css (capa matekit.hidden, M28, ADR-0050), que le gana al display: flex de
      la base; el [hidden] del navegador perdería. */
-  @media (width < 37.5rem), (height < 30rem) {
+  /* compactLayout="none" no oculta donde caben dos paneles (ADR-0053): una ventana baja de 840 o más de ancho
+     (un teléfono acostado) muestra la barra. Por la ventana y no por el PaneScaffold: desde acá no se ven sus
+     container queries; coincide con su conteo cuando ocupa la ventana. La misma condición en el :root:has() de
+     abajo (cambiarlas juntas), para que los insets coincidan con lo que se ve; 52.5rem = 840
+     (WINDOW_WIDTH.expanded). */
+  @media (width < 37.5rem), (height < 30rem) and (width < 52.5rem) {
     .mk-navigation-suite[data-layout='auto'][data-compact-layout='none'] {
       display: none;
     }
@@ -301,7 +306,8 @@
     --mk-navigation-suite-bottom-inset: 0px;
     --mk-navigation-suite-fab-inset: 0px;
   }
-  @media (width < 37.5rem), (height < 30rem) {
+  /* La misma condición que el display: none de compactLayout (ADR-0053). */
+  @media (width < 37.5rem), (height < 30rem) and (width < 52.5rem) {
     :root:has(nav.mk-navigation-suite[data-layout='auto'][data-compact-layout='none']) {
       --mk-navigation-suite-layout: none;
       --mk-navigation-suite-bottom-inset: 0px;

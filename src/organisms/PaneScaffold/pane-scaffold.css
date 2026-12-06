@@ -83,6 +83,12 @@
     --_show-supporting: hidden;
     --_fade-supporting: 0;
     --_hit-supporting: none;
+    /* Cuántos paneles se muestran (ADR-0053): pública y de solo lectura, para la app (una style query,
+       `@container style(--mk-pane-scaffold-panes: 1)`) y para usePaneScaffold. Va en la grilla y la heredan
+       sus hijos directos (los paneles, la suite, lo que ponga la app) y todo lo de adentro. Cada regla que
+       elige una plantilla de dos o tres pistas escribe el número junto a --_panes: cuenta los paneles que
+       se ven, no los que caben (un solo Pane vale 1 a cualquier ancho). Un scaffold anidado escribe el suyo. */
+    --mk-pane-scaffold-panes: 1;
     /* Columnas de los paneles. Cada plantilla nombra las líneas de los cinco paneles: los que no se
        ven quedan encima de uno visible, ocultos (un nombre sin líneas crearía columnas implícitas).
        Con uno, todos en la misma pista. */
@@ -173,6 +179,7 @@
       --_fade-detail: 1;
       --_hit-detail: auto;
       --_panes: var(--_list-detail);
+      --mk-pane-scaffold-panes: 2;
     }
     .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid:not(:has(> .mk-pane[data-pane='list'])):has(> .mk-pane[data-pane='detail']):has(> .mk-pane[data-pane='extra']) {
       --_show-detail: visible;
@@ -182,6 +189,7 @@
       --_fade-extra: 1;
       --_hit-extra: auto;
       --_panes: var(--_detail-extra);
+      --mk-pane-scaffold-panes: 2;
     }
     .mk-pane-scaffold[data-variant='list-detail'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='list']):not(:has(> .mk-pane:is([data-pane='detail'], [data-pane='extra']))) {
       --_show-list: visible;
@@ -201,6 +209,7 @@
       --_fade-supporting: 1;
       --_hit-supporting: auto;
       --_panes: var(--_main-supporting);
+      --mk-pane-scaffold-panes: 2;
     }
     .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid:not(:has(> .mk-pane[data-pane='supporting'])):has(> .mk-pane[data-pane='main']):has(> .mk-pane[data-pane='extra']) {
       --_show-main: visible;
@@ -210,6 +219,7 @@
       --_fade-extra: 1;
       --_hit-extra: auto;
       --_panes: var(--_main-extra);
+      --mk-pane-scaffold-panes: 2;
     }
     .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='supporting']):not(:has(> .mk-pane:is([data-pane='main'], [data-pane='extra']))) {
       --_show-supporting: visible;
@@ -231,12 +241,14 @@
       --_fade-list: 0;
       --_hit-list: none;
       --_panes: var(--_detail-extra);
+      --mk-pane-scaffold-panes: 2;
     }
     .mk-pane-scaffold[data-variant='supporting'][data-current='extra'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='extra']):has(> .mk-pane[data-pane='main']) {
       --_show-supporting: hidden;
       --_fade-supporting: 0;
       --_hit-supporting: none;
       --_panes: var(--_main-extra);
+      --mk-pane-scaffold-panes: 2;
     }
   }
 
@@ -250,12 +262,14 @@
       --_fade-extra: 1;
       --_hit-extra: auto;
       --_panes: var(--_list-detail-extra);
+      --mk-pane-scaffold-panes: 3;
     }
     .mk-pane-scaffold[data-variant='supporting'] > .mk-pane-scaffold-grid:has(> .mk-pane[data-pane='main']):has(> .mk-pane[data-pane='supporting']):has(> .mk-pane[data-pane='extra']) {
       --_show-extra: visible;
       --_fade-extra: 1;
       --_hit-extra: auto;
       --_panes: var(--_main-supporting-extra);
+      --mk-pane-scaffold-panes: 3;
     }
   }
 
@@ -304,6 +318,13 @@
   @media (width < 37.5rem), (height < 30rem) {
     /* Sin la barra (compactLayout="none", M16), la zona segura de abajo vuelve a los paneles. */
     .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='auto']:not([data-compact-layout='none'], [hidden])) {
+      --_bottom: 0px;
+    }
+  }
+  /* compactLayout="none" con la barra a la vista: ventana baja desde 840 de ancho (ADR-0053, la condición de
+     navigation-suite.css, cambiarlas juntas). La zona segura de abajo vuelve a ser de la barra. */
+  @media (height < 30rem) and (width >= 52.5rem) {
+    .mk-pane-scaffold-grid:has(> .mk-navigation-suite[data-layout='auto'][data-compact-layout='none']:not([hidden])) {
       --_bottom: 0px;
     }
   }

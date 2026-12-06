@@ -4,8 +4,8 @@ import { HomeIcon, NavigationSuite, NavigationSuiteItem, NavigationSuiteItemIcon
 const frame = { display: 'flex', minHeight: 200, border: '1px solid var(--md-sys-color-outline-variant)', borderRadius: 16, overflow: 'hidden' }
 
 // A conversation on a phone needs the whole height (the on-screen keyboard takes half of it):
-// `compactLayout="none"` hides the suite where `auto` would show the bar, and keeps the rail in wider
-// windows, with CSS only. `layout="none"` hides it in every window (a full-screen task). Hidden, it
+// `compactLayout="none"` hides the suite where `auto` would show the bar, keeps the bar in a short
+// window that fits two panes (840 px wide or more) and the rail in wider ones, with CSS only. `layout="none"` hides it in every window (a full-screen task). Hidden, it
 // leaves the accessibility tree and the Tab order. Resize the window to see both.
 export default function Hiding() {
   const [conversation, setConversation] = useState(false)

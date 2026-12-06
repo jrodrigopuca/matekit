@@ -994,7 +994,12 @@ Groups, mk-mail completó todas sus secciones:
     como en Compose.
   - **Para la `0.5.0`, en este orden:** (1) el `PaneScaffold` informa cuántos paneles muestra (una variable de CSS y un
     hook; ADR; confirmar antes el `ThreePaneScaffoldValue` de Compose), que resuelve la navegación de mk-mail en un
-    teléfono acostado, el ítem "abierto" sin detalle y el FAB extendido; (2) `TextField` que muestra los errores de
+    teléfono acostado, el ítem "abierto" sin detalle y el FAB extendido. **Hecho el 2026-12-05 (ADR-0053):**
+    `--mk-pane-scaffold-panes` desde las container queries de `pane-scaffold.css`, `usePaneScaffold()` (con
+    `PaneScaffoldState`) en la parte cliente `PaneScaffoldGrid.tsx`, y `compactLayout="none"` con la barra a la vista en
+    una ventana baja desde 840 de ancho; pruebas en `PaneScaffoldPanes.test.tsx` y `NavigationSuiteHidden.test.tsx`,
+    en los tres motores; también el caso del teléfono acostado en "Hiding it" y en el JSDoc de `compactLayout` (de la
+    lista de Documentación de abajo); (2) `TextField` que muestra los errores de
     validación del navegador como error de Material (material-web `text-field.md`); (3) valores con tipo en los grupos
     (`RadioGroup`, `ButtonGroup`; que `required` angoste el tipo); (4) `DateInputTrailing` (M44; confirmar la cita de
     Compose y el kit); (5) el `Carousel` avisa cuando todos los ítems entran (`data-scrollable`); (6) el landmark `main`

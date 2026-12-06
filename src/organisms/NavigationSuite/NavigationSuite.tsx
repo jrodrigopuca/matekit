@@ -42,7 +42,10 @@ import { warnTooManyDestinations } from '../../internal/navigation-count.ts'
  */
 export type NavigationSuiteLayout = 'auto' | 'bar' | 'rail' | 'none'
 
-/** What `layout="auto"` shows in a compact window (under 600 wide or under 480 tall): `bar` or `none`. */
+/**
+ * What `layout="auto"` shows in a compact window (under 600 wide, or under 480 tall and under 840 wide):
+ * `bar` or `none`.
+ */
 export type NavigationSuiteCompactLayout = 'bar' | 'none'
 
 /** Whether the destinations show their labels. */
@@ -55,12 +58,17 @@ export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
    */
   layout?: NavigationSuiteLayout | undefined
   /**
-   * With `layout="auto"`, what a compact window shows (under 600 px wide or under 480 px tall, where
-   * `auto` picks the bar): `bar` or `none`, no navigation at all, like Compose's
-   * `NavigationSuiteType.None` chosen for a compact window. For a screen that needs the whole height
-   * on a phone, such as a conversation with the on-screen keyboard open; wider windows keep the rail.
-   * Still CSS only: it follows the window without JavaScript. Ignored with another `layout`. Defaults
-   * to `bar`.
+   * With `layout="auto"`, what a compact window shows where `auto` picks the bar: `bar` or `none`, no
+   * navigation at all, like Compose's `NavigationSuiteType.None` chosen for a compact window. For a
+   * screen that needs the whole height on a phone, such as a conversation with the on-screen keyboard
+   * open. `none` hides it under 600 px wide, and under 480 px tall only while the window is also under
+   * 840 px wide (`WINDOW_WIDTH.expanded`): a phone in landscape at 840 or wider fits two panes, so there
+   * is no full-screen view and the bar stays (with `bar` in `--mk-navigation-suite-layout` and its
+   * insets). Wider and taller windows keep the rail. It decides by the **window**, not by a
+   * `PaneScaffold`'s width: it matches the scaffold's pane count when the scaffold fills the window; a
+   * scaffold narrower than the window (beside a sidebar of your own) in a short, wide window can show one
+   * pane with the bar visible. Still CSS only: it follows the window without JavaScript. Ignored with
+   * another `layout`. Defaults to `bar`.
    */
   compactLayout?: NavigationSuiteCompactLayout | undefined
   /**
@@ -115,7 +123,7 @@ export interface NavigationSuiteProps extends HTMLAttributes<HTMLElement> {
  *   under the `NavigationSuiteBarFab`: the FAB plus 16 px below and above it (88 px for a 56 px FAB);
  *   `0px` without a bar FAB, as a rail or hidden. A `PaneScaffold` adds it at the end of each pane by
  *   itself; elsewhere, add it to the bottom padding of your scrolling content.
- * - **Hidden** (`layout="none"`, or `compactLayout="none"` in a compact window): `display: none`, so
+ * - **Hidden** (`layout="none"`, or `compactLayout="none"` in a compact window under 840 px wide): `display: none`, so
  *   the landmark, its destinations and the bar's FAB leave the accessibility tree and the Tab order;
  *   `--mk-navigation-suite-layout` is `none`, `--mk-navigation-suite-bottom-inset` and
  *   `--mk-navigation-suite-fab-inset` `0px`, and a

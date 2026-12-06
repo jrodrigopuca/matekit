@@ -320,6 +320,7 @@ export {
   type PaneScaffoldVariant,
   type SupportingPaneName,
 } from './PaneScaffold/PaneScaffold.tsx'
+export { usePaneScaffold, type PaneScaffoldState } from './PaneScaffold/PaneScaffoldGrid.tsx'
 export {
   ButtonGroup,
   useButtonGroup,

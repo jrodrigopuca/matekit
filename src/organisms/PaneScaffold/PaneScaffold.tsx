@@ -1,4 +1,6 @@
-// Organismo universal (ADR-0003): sin estado, efectos, contexto ni eventos; no lleva 'use client'.
+// Organismo universal (ADR-0003): sin estado, efectos, contexto ni eventos; no lleva 'use client'. Lo
+// único cliente es la grilla con el contexto de usePaneScaffold (PaneScaffoldGrid, ADR-0053), una parte
+// aislada como TopAppBarScroll (ADR-0024): el scaffold se sigue renderizando desde un Server Component.
 // Paneles de lista y detalle y de contenido con panel de apoyo, como ListDetailPaneScaffold y
 // SupportingPaneScaffold de Compose (docs/research/11-disposicion-adaptable-compose.md § 2). API y
 // motivos: ADR-0030.
@@ -18,6 +20,7 @@ import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn } from '../../internal/diagnostics.ts'
 import { cx } from '../../internal/interactive.tsx'
 import { layoutElement, type LayoutElementProps } from '../../internal/layout-element.tsx'
+import { PaneScaffoldGrid } from './PaneScaffoldGrid.tsx'
 
 /** List-detail panes: the list, the detail of the chosen item and an optional extra one. */
 export type ListDetailPaneName = 'list' | 'detail' | 'extra'
@@ -85,9 +88,16 @@ export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSuppor
  *   (`WINDOW_WIDTH.large`). Full screen, that is Compose's rule; inside a narrower layout (an app
  *   sidebar), it counts the room it really has. They are container queries: no JavaScript, also from
  *   a Server Component. The root has `container-type: inline-size`: in a context that sizes to its
- *   content (a flex item without a width), give it a width. Whatever the app shows depending on the
- *   number of panes (a back button only needed with one) uses the same container:
- *   `@container mk-pane-scaffold (width >= 52.5rem) { … }`.
+ *   content (a flex item without a width), give it a width.
+ * - **What depends on the number of panes:** the scaffold publishes it, so the app does not repeat its
+ *   breakpoints. For CSS, the scaffold sets the read-only `--mk-pane-scaffold-panes` (`1`, `2` or `3`: the
+ *   panes **shown**, not the ones that fit, so a single `Pane` is `1` at any width) on its children and
+ *   everything inside them, also in the server HTML; read it with a style query, for example
+ *   `@container not style(--mk-pane-scaffold-panes: 1) { .back { display: none } }` for a back button only
+ *   needed with one pane. In app logic, `usePaneScaffold()` from any
+ *   descendant: `{ panes, isShown(name) }`, or `null` on the server and during hydration (the list row
+ *   that is `current` only while its detail shows). The container query on the scaffold
+ *   (`@container mk-pane-scaffold (width >= 52.5rem) { … }`) still works.
  * - **Which:** with one, the `pane`. With more, the `pane` and the higher-priority ones (Compose: the
  *   detail or the main pane, then the list or the supporting one, then the extra), from start to end:
  *   list, detail, extra; or main, supporting, extra. The rest stay mounted and hidden (also from
@@ -130,8 +140,9 @@ export function PaneScaffold({ variant = 'list-detail', pane, className, style, 
     style,
     { ...props, 'data-variant': variant, 'data-current': shown },
     // La grilla va en un hijo: la raíz es el contenedor cuyo ancho deciden las container queries, y
-    // una container query no puede cambiar al propio contenedor (ADR-0030).
-    <div className="mk-pane-scaffold-grid">{children}</div>,
+    // una container query no puede cambiar al propio contenedor (ADR-0030). La dibuja la parte cliente,
+    // que suma el contexto de usePaneScaffold (ADR-0053).
+    <PaneScaffoldGrid>{children}</PaneScaffoldGrid>,
   )
 }
 

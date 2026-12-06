@@ -308,6 +308,16 @@ fila de 380 con `scroll-snap-type: x mandatory`, ítems de 186 y separación 8.
   dos copias de React). `hydrate` espera a que la hidratación termine y junta los errores recuperables:
   con `hydrateRoot` solo, una actualización temprana de la raíz salió una vez como error sin manejar en
   el CI de WebKit (2026-11-29) y hizo fallar la corrida con todas las pruebas en verde.
+- Media query con una lista y un `and` en el segundo término (NavigationSuite `compactLayout="none"`, ADR-0053,
+  comprobado el 2026-12-05 en los tres de Playwright): `(width < 37.5rem), (height < 30rem) and (width < 52.5rem)`
+  responde igual en la regla de la suite y en el `:root:has(…)` de las variables: a 844 × 390 la barra se ve con
+  `bar` y 64 en `:root`, a 700 × 390 y a 390 × 844 sigue oculta.
+- `useSyncExternalStore` con `getServerSnapshot` en `null` y un almacén que mide al suscribirse (`usePaneScaffold`,
+  ADR-0053, comprobado el 2026-12-05 en los tres): el HTML del servidor sale con `null`, `hydrate()` termina sin errores
+  recuperables ni `console.error`, y el valor medido llega en el render siguiente. `ResizeObserver` sobre la raíz del
+  scaffold avisa después de que las container queries se resolvieron: `getComputedStyle` ya devuelve el valor nuevo de
+  la variable y la `visibility` de cada panel en el mismo callback. Un `MutationObserver` sobre `data-current` de la raíz
+  cubre el cambio de `pane`.
 
 ## CSS nuevo
 
@@ -334,6 +344,11 @@ fila de 380 con `scroll-snap-type: x mandatory`, ítems de 186 y separación 8.
   ADR-0050, comprobado el 2026-12-02 en los tres): `:where([class^='mk-'], [class*=' mk-'])[hidden]` en
   `matekit.hidden` oculta raíces con `display` de (0,4,0) en `matekit.components`, y el CSS sin capa de la app le sigue
   ganando. `[hidden='until-found' i]` queda afuera y el `TabPanel findable` conserva su caja.
+- Una variable escrita por container queries con nombre y leída con una style query de la app (PaneScaffold,
+  `--mk-pane-scaffold-panes`, ADR-0053, comprobado el 2026-12-05 en los tres de Playwright): la grilla la fija según
+  `@container mk-pane-scaffold (…)` y la heredan sus hijos; `@container style(--mk-pane-scaffold-panes: 1)` y
+  `@container not style(--mk-pane-scaffold-panes: 1)` responden al cambiar la ventana, sin JavaScript, y un scaffold
+  anidado escribe la suya.
 - SVG con `viewBox` al 100 % de un contenedor medido por una variable heredada (LoadingIndicator `size`, M19,
   comprobado el 2026-11-30): escala igual en los tres, también con las animaciones SMIL congeladas con
   `setCurrentTime`.

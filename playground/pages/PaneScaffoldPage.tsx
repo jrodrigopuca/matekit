@@ -102,8 +102,8 @@ function GroupScreen({ id, pane }: { id: string; pane: SupportingPaneName }) {
   )
 }
 
-/* From 840 px both panes show: the buttons that move between them go. */
-@container mk-pane-scaffold (width >= 52.5rem) {
+/* With two panes both are on screen: the buttons that move between them go. */
+@container not style(--mk-pane-scaffold-panes: 1) {
   .to-details, .to-main { display: none; }
 }`
 
@@ -559,8 +559,8 @@ export const paneScaffoldDoc: ComponentDoc = {
           the <code>pane</code>, so the supporting content needs a way in and a way back. Give it its own URL (
           <code>/groups/&lt;id&gt;/</code> shows the main pane, <code>/groups/&lt;id&gt;/about/</code> the supporting one):
           a button in the main pane links to it, a back button in the supporting pane links back, the browser's back button
-          and a shared link just work, and the landmark follows <code>pane</code>. Hide both buttons with the scaffold's
-          container query when two panes show. Without a router, keep <code>pane</code> in state and push a history entry
+          and a shared link just work, and the landmark follows <code>pane</code>. Hide both buttons when two panes show,
+          with a style query on <code>--mk-pane-scaffold-panes</code>. Without a router, keep <code>pane</code> in state and push a history entry
           when you change it (<code>history.pushState</code>, and set <code>pane</code> again on <code>popstate</code>), so
           back still returns to the main pane. A <code>SideSheet</code> is not the way in: it is content the user opens, not
           what the width decides (ADR-0030).
@@ -582,6 +582,30 @@ export const paneScaffoldDoc: ComponentDoc = {
         </p>
       ),
       file: ex.Supporting!,
+      stage: 'start',
+    },
+    {
+      id: 'what-is-shown',
+      title: 'Depending on what is shown',
+      description: (
+        <>
+          <p>
+            The scaffold publishes how many panes it shows, by the same rules as its layout, so the app never repeats the
+            840 and 1200 px breakpoints. In CSS, <code>--mk-pane-scaffold-panes</code> (<code>1</code>, <code>2</code> or{' '}
+            <code>3</code>) on everything inside it, read with a style query:{' '}
+            <code>@container not style(--mk-pane-scaffold-panes: 1) {'{ .back { display: none } }'}</code> hides a back
+            button when more than one pane shows, as in the overview; it is CSS, so the server HTML is already right. It
+            counts the panes shown, not the ones that fit: a single <code>Pane</code> is <code>1</code> at any width.
+          </p>
+          <p>
+            In app logic, <code>usePaneScaffold()</code> in any descendant returns <code>{'{ panes, isShown(name) }'}</code>,
+            like Compose's per-pane state, or <code>null</code> on the server and during hydration. Here a row is{' '}
+            <code>current</code> only while its detail is on screen; turn on the wide frame to see it marked. Outside a{' '}
+            <code>PaneScaffold</code> it throws <code>MK_PART_OUTSIDE_PARENT</code>.
+          </p>
+        </>
+      ),
+      file: ex.WhatIsShown!,
       stage: 'start',
     },
     {
@@ -631,7 +655,7 @@ export const paneScaffoldDoc: ComponentDoc = {
         body: (
           <>
             With one pane, the app moves between panes with <code>pane</code>; give the detail (or the supporting pane) a back
-            button and hide it with the same container query when two panes show. Back should also work with the browser's
+            button and hide it with a style query on <code>--mk-pane-scaffold-panes</code> when two panes show. Back should also work with the browser's
             button: a URL per pane, or a history entry (<a href="#pane-scaffold/supporting-on-a-phone">recipe</a>).
           </>
         ),
@@ -652,6 +676,16 @@ export const paneScaffoldDoc: ComponentDoc = {
       adrs: [30],
     },
     { text: 'The NavigationSuite inside still follows the window, with its own media queries.', adrs: [29] },
+    {
+      text: (
+        <>
+          It publishes how many panes it shows: <code>--mk-pane-scaffold-panes</code> from the same container queries, and{' '}
+          <code>usePaneScaffold()</code>, which reads it (and which panes are visible) from the CSS through a small client
+          part inside the scaffold; the scaffold still renders from a Server Component.
+        </>
+      ),
+      adrs: [53, 24],
+    },
     { text: <>The current pane is <code>pane</code>, not <code>current</code>, which names a navigation destination.</>, adrs: [34] },
     { text: 'A TopAppBar as the first child of a pane sticks and collapses with that pane’s scroll.', adrs: [24] },
   ],
