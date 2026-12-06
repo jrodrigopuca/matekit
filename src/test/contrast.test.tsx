@@ -764,7 +764,7 @@ for (const scheme of SCHEMES) {
     })
 
     // La barra del asa es lo que identifica el control (WCAG 1.4.11): 3:1 sobre el sheet.
-    test('PaneScaffold (900 px): texto y barra de la lista sobre surface, del detalle sobre su superficie; bottom sheet standard', async () => {
+    test('PaneScaffold (900 px): texto y barra de la lista sobre surface, del detalle (también sus pestañas) sobre su superficie; bottom sheet standard', async () => {
       await page.viewport(900, 800)
       await expect.poll(() => window.innerWidth).toBe(900)
       try {
@@ -777,6 +777,9 @@ for (const scheme of SCHEMES) {
               </Pane>
               <Pane name="detail">
                 <TopAppBar><TopAppBarTitle level={2}>Detalle</TopAppBarTitle></TopAppBar>
+                <Tabs defaultValue="a">
+                  <TabList aria-label="Secciones"><Tab value="a" className="dta">Elegida</Tab><Tab value="b" className="dtb">Otra</Tab></TabList>
+                </Tabs>
                 <p className="dt">Texto del detalle</p>
               </Pane>
               <BottomSheet modal={false}>
@@ -787,7 +790,7 @@ for (const scheme of SCHEMES) {
             </PaneScaffold>
           </Themed>,
         )
-        for (const sel of ['.lt', '.dt', '[data-pane="list"] .mk-top-app-bar-title', '[data-pane="detail"] .mk-top-app-bar-title']) {
+        for (const sel of ['.lt', '.dt', '[data-pane="list"] .mk-top-app-bar-title', '[data-pane="detail"] .mk-top-app-bar-title', '.dta .mk-tab-label', '.dtb .mk-tab-label']) {
           expect(textContrast(q(c, sel)), sel).toBeGreaterThanOrEqual(TEXT)
         }
         expect(textContrast(q(c, '.mk-bottom-sheet-standard .mk-bottom-sheet-title'))).toBeGreaterThanOrEqual(TEXT)

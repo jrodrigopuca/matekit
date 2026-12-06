@@ -13,6 +13,7 @@ import {
   NavigationSuiteItemLabel,
   type NavigationSuiteLayout,
 } from '../NavigationSuite/NavigationSuite.tsx'
+import { Tab, TabList, Tabs } from '../Tabs/Tabs.tsx'
 import { TopAppBar, TopAppBarTitle } from '../TopAppBar/TopAppBar.tsx'
 import { Pane, PaneScaffold, type ListDetailPaneName, type SupportingPaneName } from './PaneScaffold.tsx'
 
@@ -671,6 +672,29 @@ describe('PaneScaffold: apariencia', () => {
     expect(style(pane(c, 'detail')).backgroundColor).toBe('rgba(0, 0, 0, 0)')
     expect(style(pane(c, 'detail')).borderTopLeftRadius).toBe('0px')
     expect(style(q(pane(c, 'detail'), '.mk-top-app-bar')).backgroundColor).toBe(roleColor('surface'))
+  })
+})
+
+// B3 de la revisión de UX de mk-mail (0.5.0): las pestañas fijaban surface y pintaban una franja sobre el panel con
+// superficie (Compose: TabRow con el containerColor del contenedor; la barra superior ya lo hacía).
+describe('PaneScaffold: pestañas en un panel con superficie', () => {
+  test('desde 600, la fila de pestañas es del color del panel; en compacta, surface; el divisor sigue', async () => {
+    await viewport(900, 800)
+    const c = await render(
+      <PaneScaffold pane="list" style={{ height: 500 }}>
+        <Pane name="list"><Bar title="Lista" /></Pane>
+        <Pane name="detail">
+          <Tabs defaultValue="a">
+            <TabList aria-label="Secciones"><Tab value="a">A</Tab><Tab value="b">B</Tab></TabList>
+          </Tabs>
+        </Pane>
+      </PaneScaffold>,
+    )
+    const list = q(pane(c, 'detail'), '.mk-tab-list')
+    expect(style(list).backgroundColor).toBe(roleColor('surface-container-lowest'))
+    expect(style(list).backgroundImage).toContain('linear-gradient')
+    await viewport(400, 800)
+    expect(style(list).backgroundColor).toBe(roleColor('surface'))
   })
 })
 

@@ -47,7 +47,9 @@
     /* El divisor es un fondo y no un borde: queda debajo del indicador, que lo tapa como en Compose
        (el divisor y el indicador están los dos abajo, dentro de los 48), y en la scrollable no se
        desplaza con las pestañas (fondo del elemento, no del contenido). */
-    background-color: var(--md-sys-color-surface);
+    /* El color de la fila es el de su contenedor: Surface sola (kit y Compose), y el del panel con superficie del
+       PaneScaffold, que reescribe la variable como hace con la barra superior (Compose: `containerColor` de TabRow). */
+    background-color: var(--_tab-list-container, var(--md-sys-color-surface));
     background-image: linear-gradient(var(--md-sys-color-outline-variant), var(--md-sys-color-outline-variant));
     background-position: bottom;
     background-size: 100% 1px;

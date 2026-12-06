@@ -407,6 +407,11 @@
     .mk-pane[data-surface] .mk-top-app-bar {
       --_top-app-bar-flat: var(--md-sys-color-surface-container-lowest);
     }
+    /* Las pestañas, del color del panel: sobre Surface pintaban una franja (B3 de la revisión de UX de mk-mail,
+       0.5.0). El divisor sigue (es una imagen de fondo). */
+    .mk-pane[data-surface] .mk-tab-list {
+      --_tab-list-container: var(--md-sys-color-surface-container-lowest);
+    }
   }
 
   /* --- Alto contraste (forced-colors) ---
