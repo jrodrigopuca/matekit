@@ -273,7 +273,7 @@ export const selectDoc: ComponentDoc = {
   },
   examples: [
     { id: 'groups', title: 'Groups and a leading icon', description: <p>Open the list to see the groups; a letter jumps to the next option starting with it.</p>, file: ex.Groups!, stage: 'start' },
-    { id: 'in-a-form', title: 'In a form', description: <p>Submitting without a value is stopped by the browser and focus returns to the field.</p>, file: ex.InAForm!, stage: 'start' },
+    { id: 'in-a-form', title: 'In a form', description: <p>Submitting without a value is stopped by the browser: the field shows the browser's message in its supporting text, with the error colors and no bubble, and takes focus. Choosing a value clears the error, and so does Reset.</p>, file: ex.InAForm!, stage: 'start' },
     { id: 'controlled', title: 'Controlled', file: ex.Controlled!, stage: 'start' },
     { id: 'error-and-disabled', title: 'Error and disabled', description: <p>A disabled option is announced and skipped by the keyboard.</p>, file: ex.ErrorAndDisabled!, stage: 'start' },
   ],
@@ -296,9 +296,9 @@ export const selectDoc: ComponentDoc = {
     notes: [
       { title: 'Pattern', body: 'WAI-ARIA APG select-only combobox: role="combobox" with a listbox. Focus never leaves the field; the active option is aria-activedescendant.' },
       { title: 'Name', body: 'SelectLabel names the field and the list (aria-labelledby). Without it, pass aria-label; a field with no name warns in development (MK_FIELD_UNNAMED).' },
-      { title: 'Description and errors', body: 'SelectSupporting is the description (aria-describedby); with error, the field sets aria-invalid and the text takes the error color.' },
+      { title: 'Description and errors', body: "SelectSupporting is the description (aria-describedby); with error, the field sets aria-invalid and the text takes the error color. After a failed form submission with no value, the field sets aria-invalid and the browser's validationMessage becomes its description (in SelectSupporting, or in a line of its own); the app's error wins." },
       { title: 'Groups', body: 'SelectGroup is a role="group" named by its SelectGroupLabel (aria-labelledby). The label is not an option: the arrows and the typeahead skip it.' },
-      { title: 'Forms', body: 'A hidden native <select> carries name, required and reset, so validation messages and FormData work as with a native field.' },
+      { title: 'Forms', body: "A hidden native <select> carries name, required and reset, so validation, FormData and reset work as with a native field. Its validation message shows in the field instead of the browser's bubble." },
     ],
   },
   diagnostics: ['MK_FIELD_UNNAMED', 'MK_OPTION_TEXT_UNRESOLVED', 'MK_PART_OUTSIDE_PARENT'],
@@ -306,6 +306,7 @@ export const selectDoc: ComponentDoc = {
     { text: 'Built from parts like TextField, with the field box of TextField and the list of Menu.', adrs: [36, 2] },
     { text: "The chosen option's text is computed during render, so the server HTML already shows the value.", adrs: [36] },
     { text: <>Opening uses <code>open</code>, <code>defaultOpen</code> and <code>onOpenChange(open, reason)</code>, like every component with a trigger.</>, adrs: [34] },
+    { text: <>Browser validation errors show in the field, like <code>TextField</code>, not in the native bubble.</>, adrs: [54] },
   ],
   testBench: TestBench,
 }

@@ -23,6 +23,9 @@
 //   el `<select>` del Select (un `<input type="hidden">` no valida; CLAUDE.md, "Motores"). No es
 //   `type="time"`: en WebKit de macOS, el envío fallido lo enfocaba y el foco no pasaba a la hora
 //   (comprobado dos veces el 2026-11-30; con `type="text"`, como el del Select, pasa en los tres).
+// - Error del navegador en el campo (ADR-0054, src/internal/native-validation.ts): al enviar, el `invalid` del
+//   input oculto no muestra la burbuja; el grupo entra en error y el `validationMessage` va en
+//   TimeInputSupporting o, sin ella, en una línea de ayuda propia. El `error` de la app gana.
 // - Los dígitos van siempre de izquierda a derecha (`dir="ltr"` en la fila de la hora), como Compose
 //   (`LocalLayoutDirection provides Ltr`) y el `<input type="time">`; el período sigue la dirección
 //   del documento (en RTL queda a la izquierda).
@@ -51,6 +54,7 @@ import {
 import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn, partOutsideParent } from '../../internal/diagnostics.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts'
+import { useNativeValidation } from '../../internal/native-validation.ts'
 import { TimePeriod } from '../../internal/time-period.tsx'
 import {
   clientLocale,
@@ -77,6 +81,8 @@ export type TimeInputChangeEvent = ChangeEvent<HTMLInputElement> | KeyboardEvent
 interface TimeInputContextValue {
   labelId: string
   supportingId: string
+  // El mensaje del navegador que muestra la ayuda (null sin error nativo o con el `error` de la app).
+  message: string | null
   setLabelId: (id: string | null) => void
   setSupportingId: (id: string | null) => void
 }
@@ -165,7 +171,10 @@ export interface TimeInputProps
    * Without it, the browser's language once the page has hydrated. Digits are always `0`–`9`.
    */
   locale?: string | undefined
-  /** Error state: error colors and `aria-invalid` on both fields. Put the message in `TimeInputSupporting`. */
+  /**
+   * Error state set by the app: error colors and `aria-invalid` on both fields. Put the message in
+   * `TimeInputSupporting`. It wins over the browser's validation message.
+   */
   error?: boolean | undefined
   /** Disabled: not focusable, not submitted and not validated, like a disabled `<input type="time">`. */
   disabled?: boolean | undefined
@@ -175,7 +184,10 @@ export interface TimeInputProps
   name?: string | undefined
   /** The `id` of the `<form>` the value belongs to, when the time input is outside it. */
   form?: string | undefined
-  /** The hidden native `<input>` failed validation (the form was submitted without a time). */
+  /**
+   * The hidden native `<input>` failed validation (the form was submitted without a time). The time input shows the
+   * error itself, so the browser's bubble does not appear; this still receives the `invalid` event.
+   */
   onInvalid?: ((event: FormEvent<HTMLInputElement>) => void) | undefined
   /**
    * Ref to the hidden native `<input>` that takes part in the form (its value is the `"HH:mm"` text), for its validity API
@@ -223,6 +235,11 @@ export interface TimeInputProps
  *   chooses it; the selector itself is a radio group (arrows switch).
  * - The clock and the AM/PM names follow `hourCycle` and `locale` (see each prop). Digits always read
  *   left to right, also in right-to-left pages.
+ * - **Validation:** when a form submission fails because the time is missing (`required`) or the hidden input is
+ *   invalid (`setCustomValidity` through `inputRef`), the time input takes the error colors and `aria-invalid`,
+ *   shows the browser's `validationMessage` in `TimeInputSupporting` (or in a supporting line of its own) instead
+ *   of the browser's bubble, and the hour field gets focus if it is the form's first invalid field. The error goes
+ *   away once the time is complete, and `form.reset()` clears it. Your own `error` wins.
  * - Native props, `className`, `style` and `ref` go to the container (`role="group"`, named by
  *   `TimeInputLabel` or `aria-label`).
  */
@@ -296,6 +313,13 @@ export function TimeInput({
   const nativeRef = useRef<HTMLInputElement | null>(null)
   const setHourRef = useMemo(() => mergeRefs<HTMLInputElement>(hourInput, hourRef), [hourRef])
   const setNativeRef = useMemo(() => mergeRefs<HTMLInputElement>(nativeRef, inputRef), [inputRef])
+
+  // El error del navegador (ADR-0054): el `error` de la app gana; sin TimeInputSupporting, una línea propia.
+  const native = useNativeValidation(nativeRef, { onInvalid, form })
+  const nativeMessage = error ? null : native.message
+  const inError = error || native.message !== null
+  const errorLineId = nativeMessage !== null && supportingId === null ? `${id}error` : null
+  const describedBy = supportingId ?? errorLineId ?? undefined
   const inputOf = (field: Field) => (field === 'hour' ? hourInput : minuteInput).current
 
   const update = (next: Draft, event: TimeInputChangeEvent) => {
@@ -447,8 +471,8 @@ export function TimeInput({
   }, [value, parts])
 
   const ctx = useMemo<TimeInputContextValue>(
-    () => ({ labelId: defaultLabelId, supportingId: defaultSupportingId, setLabelId, setSupportingId }),
-    [defaultLabelId, defaultSupportingId],
+    () => ({ labelId: defaultLabelId, supportingId: defaultSupportingId, message: nativeMessage, setLabelId, setSupportingId }),
+    [defaultLabelId, defaultSupportingId, nativeMessage],
   )
 
   const ariaLabel = props['aria-label']
@@ -479,8 +503,8 @@ export function TimeInput({
           // que el radiogroup anuncia aparte (decidido con el autor el 2026-11-30, ADR-0042).
           aria-valuetext={which === 'hour' && cycle === 12 && n != null ? `${n} ${shown.pm ? pm : am}` : undefined}
           aria-required={required || undefined}
-          aria-invalid={error || undefined}
-          aria-describedby={supportingId ?? undefined}
+          aria-invalid={inError || undefined}
+          aria-describedby={describedBy}
           disabled={disabled}
           value={text}
           onChange={handleChange(which)}
@@ -507,7 +531,7 @@ export function TimeInput({
         role="group"
         className={cx('mk-time-input', className)}
         data-hour-cycle={cycle}
-        data-error={error || undefined}
+        data-error={inError || undefined}
         data-disabled={disabled || undefined}
         aria-labelledby={labelledBy}
       >
@@ -536,11 +560,16 @@ export function TimeInput({
           disabled={disabled}
           value={formValue}
           onChange={() => {}}
-          onInvalid={onInvalid}
-          // El navegador enfoca el control inválido al enviar: el foco pasa a la hora.
+          onInvalid={native.handleInvalid}
+          // El foco que llega al control inválido al enviar (lo pone useNativeValidation) pasa a la hora.
           onFocus={() => hourInput.current?.focus()}
         />
         {children}
+        {errorLineId !== null && (
+          <div id={errorLineId} className="mk-time-input-supporting">
+            {nativeMessage}
+          </div>
+        )}
       </div>
     </TimeInputContext>
   )
@@ -572,12 +601,17 @@ export interface TimeInputSupportingProps extends HTMLAttributes<HTMLDivElement>
 
 /**
  * Supporting text below the fields (Body Small). It becomes the description of both fields
- * (`aria-describedby`). In error it takes the error color: to show the error message, change its
- * content.
+ * (`aria-describedby`). In error it takes the error color: to show your error message (with `error` on
+ * the `TimeInput`), change its content. After a failed form submission it shows the browser's
+ * `validationMessage` instead, until the time is valid again (unless the `TimeInput` has `error`).
  */
-export function TimeInputSupporting({ id, className, ...props }: TimeInputSupportingProps) {
+export function TimeInputSupporting({ id, className, children, ...props }: TimeInputSupportingProps) {
   const ctx = useTimeInput('TimeInputSupporting')
   const ownId = id ?? ctx.supportingId
   useRegisteredId(ownId, ctx.setSupportingId)
-  return <div {...props} id={ownId} className={cx('mk-time-input-supporting', className)} />
+  return (
+    <div {...props} id={ownId} className={cx('mk-time-input-supporting', className)}>
+      {ctx.message ?? children}
+    </div>
+  )
 }

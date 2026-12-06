@@ -1416,7 +1416,7 @@
     "TextField": {
       "name": "TextField",
       "summary": "Material 3 text field, built by composition.",
-      "description": "Material 3 text field, built by composition. The parts go as direct children (the container is\na grid that places them by class, in any order):\n\n```tsx\n<TextField variant=\"outlined\" error={!!err}>\n  <TextFieldLeading><SearchIcon /></TextFieldLeading>\n  <TextFieldLabel>Search</TextFieldLabel>\n  <TextFieldInput value={q} onChange={(e) => setQ(e.target.value)} />\n  <TextFieldTrailing><IconButton label=\"Clear\"><CancelIcon /></IconButton></TextFieldTrailing>\n  <TextFieldSupporting>{err ?? 'At least 3 letters'}</TextFieldSupporting>\n</TextField>\n```\n\nThe label is associated with the input and the supporting text becomes its description without\npassing ids; if you pass them (`id` on `TextFieldInput` or `TextFieldSupporting`), they are kept.\n`className` and `style` go to the container; the default width is 280 px (the kit's), with\n`max-width: 100%`. In a form it usually looks better full width (`width: 100%`). Inside a CSS\ngrid, the implicit column takes the minimum width of its content (the 280 px) even if the\ncontainer is narrower: use `grid-template-columns: minmax(0, 1fr)` on the grid so the field\nshrinks.",
+      "description": "Material 3 text field, built by composition. The parts go as direct children (the container is\na grid that places them by class, in any order):\n\n```tsx\n<TextField variant=\"outlined\" error={!!err}>\n  <TextFieldLeading><SearchIcon /></TextFieldLeading>\n  <TextFieldLabel>Search</TextFieldLabel>\n  <TextFieldInput value={q} onChange={(e) => setQ(e.target.value)} />\n  <TextFieldTrailing><IconButton label=\"Clear\"><CancelIcon /></IconButton></TextFieldTrailing>\n  <TextFieldSupporting>{err ?? 'At least 3 letters'}</TextFieldSupporting>\n</TextField>\n```\n\nThe label is associated with the input and the supporting text becomes its description without\npassing ids; if you pass them (`id` on `TextFieldInput` or `TextFieldSupporting`), they are kept.\n`className` and `style` go to the container; the default width is 280 px (the kit's), with\n`max-width: 100%`. In a form it usually looks better full width (`width: 100%`). Inside a CSS\ngrid, the implicit column takes the minimum width of its content (the 280 px) even if the\ncontainer is narrower: use `grid-template-columns: minmax(0, 1fr)` on the grid so the field\nshrinks.\n\n**Validation:** the input's native constraints (`required`, `type=\"email\"`, `pattern`, `minLength`,\n`setCustomValidity`…) are shown in the field, not in the browser's bubble, as in material-web. When the form\nis submitted (or `reportValidity()` is called) and the input is invalid, the field takes the error colors and\n`aria-invalid`, its supporting text shows the browser's `validationMessage` (in a supporting line of its own\nif there is no `TextFieldSupporting`), and the first invalid field of the form gets focus. From then on the\ninput is checked again as it changes: once valid, the error goes away. `form.reset()` clears it, and\nnothing is marked before the first submission. Your own `error` wins, with your supporting text.",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/TextField/TextField.tsx",
@@ -1438,7 +1438,7 @@
           "name": "error",
           "type": "boolean",
           "required": false,
-          "description": "Error state: error colors and `aria-invalid` on the input."
+          "description": "Error state set by the app: error colors and `aria-invalid` on the input, with your message in\n`TextFieldSupporting`. It wins over the browser's validation message, which the field shows on its own\nafter a failed form submission."
         },
         {
           "name": "disabled",
@@ -1463,7 +1463,7 @@
     "TextFieldInput": {
       "name": "TextFieldInput",
       "summary": "The field's native `<input>`.",
-      "description": "The field's native `<input>`. It accepts all its props (`type`, `value`, `defaultValue`,\n`onChange`, `name`, `required`, `maxLength`, `autoComplete`…) and `ref`.\n\nIts accessible name comes from `TextFieldLabel`; without one, pass `aria-label` or\n`aria-labelledby` (a `placeholder` is not a name). Development builds warn when it ends up\nunnamed (`MK_FIELD_UNNAMED`).\n\nWithout a `placeholder`, a one-space one is used: the floating label needs it to know, with\n`:placeholder-shown`, whether the field is empty. Your own `placeholder` shows only once the\nlabel has floated (with focus), as in Material 3.",
+      "description": "The field's native `<input>`. It accepts all its props (`type`, `value`, `defaultValue`,\n`onChange`, `name`, `required`, `maxLength`, `autoComplete`…) and `ref`.\n\nIts accessible name comes from `TextFieldLabel`; without one, pass `aria-label` or\n`aria-labelledby` (a `placeholder` is not a name). Development builds warn when it ends up\nunnamed (`MK_FIELD_UNNAMED`).\n\nWithout a `placeholder`, a one-space one is used: the floating label needs it to know, with\n`:placeholder-shown`, whether the field is empty. Your own `placeholder` shows only once the\nlabel has floated (with focus), as in Material 3.\n\nIts native validation is shown in the field instead of the browser's bubble (see `TextField`); your\n`onInvalid` still receives the `invalid` event.",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/TextField/TextField.tsx",
@@ -1511,7 +1511,7 @@
     "TextFieldSupporting": {
       "name": "TextFieldSupporting",
       "summary": "Supporting text below the field (Body Small).",
-      "description": "Supporting text below the field (Body Small). It becomes the input's accessible description\n(`aria-describedby`). In error it takes the error color: to show the error message, change its\ncontent.",
+      "description": "Supporting text below the field (Body Small). It becomes the input's accessible description\n(`aria-describedby`). In error it takes the error color: to show your error message (with `error` on\nthe `TextField`), change its content. After a failed form submission it shows the browser's\n`validationMessage` instead, until the input is valid again (unless the `TextField` has `error`).",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/TextField/TextField.tsx",
@@ -1527,7 +1527,7 @@
     "TextFieldTextarea": {
       "name": "TextFieldTextarea",
       "summary": "Multi-line variant: a native `<textarea>` instead of the input.",
-      "description": "Multi-line variant: a native `<textarea>` instead of the input. Its height is `rows` lines\n(defaults to 2); with `maxRows` it grows with the text up to that many lines. Same label,\nplaceholder and accessible association rules as `TextFieldInput`.\n\n```tsx\n<TextField>\n  <TextFieldTextarea aria-label=\"Message\" placeholder=\"Message\" rows={1} maxRows={5} />\n</TextField>\n```",
+      "description": "Multi-line variant: a native `<textarea>` instead of the input. Its height is `rows` lines\n(defaults to 2); with `maxRows` it grows with the text up to that many lines. Same label,\nplaceholder, accessible association and validation rules as `TextFieldInput`.\n\n```tsx\n<TextField>\n  <TextFieldTextarea aria-label=\"Message\" placeholder=\"Message\" rows={1} maxRows={5} />\n</TextField>\n```",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/TextField/TextField.tsx",
@@ -1590,7 +1590,7 @@
     "TimeInput": {
       "name": "TimeInput",
       "summary": "Material 3 time input: the time picker's keyboard mode (Compose `TimeInput`), with an hour field and a minute field and, on the 12-hour clock, an AM/PM selector.",
-      "description": "Material 3 time input: the time picker's keyboard mode (Compose `TimeInput`), with an hour field\nand a minute field and, on the 12-hour clock, an AM/PM selector. Inline in a form, or inside a\n`TimePickerDialog` with Cancel and OK. It submits with `name` in a `<form>` as `\"HH:mm\"`, like\n`<input type=\"time\">`.\n\n```tsx\nconst [time, setTime] = useState('07:30')\n\n<TimeInput value={time} onValueChange={setTime} hourCycle={12} name=\"alarm\" required>\n  <TimeInputLabel>Alarm</TimeInputLabel>\n  <TimeInputSupporting>Rings every weekday</TimeInputSupporting>\n</TimeInput>\n```\n\n- **Keyboard:** each field is a spin button. Digits replace the number; the hour moves on to the\n  minute once it cannot take another digit. Arrow Up and Arrow Down add or take 1 (wrapping), Page\n  Up and Page Down 2 hours or 15 minutes, Home and End go to the first or last value. Arrow Right at\n  the end of the hour and Arrow Left at the start of the minute move between fields, and Backspace on\n  an empty minute goes back to the hour. On the 12-hour clock, typing the first letter of AM or PM\n  chooses it; the selector itself is a radio group (arrows switch).\n- The clock and the AM/PM names follow `hourCycle` and `locale` (see each prop). Digits always read\n  left to right, also in right-to-left pages.\n- Native props, `className`, `style` and `ref` go to the container (`role=\"group\"`, named by\n  `TimeInputLabel` or `aria-label`).",
+      "description": "Material 3 time input: the time picker's keyboard mode (Compose `TimeInput`), with an hour field\nand a minute field and, on the 12-hour clock, an AM/PM selector. Inline in a form, or inside a\n`TimePickerDialog` with Cancel and OK. It submits with `name` in a `<form>` as `\"HH:mm\"`, like\n`<input type=\"time\">`.\n\n```tsx\nconst [time, setTime] = useState('07:30')\n\n<TimeInput value={time} onValueChange={setTime} hourCycle={12} name=\"alarm\" required>\n  <TimeInputLabel>Alarm</TimeInputLabel>\n  <TimeInputSupporting>Rings every weekday</TimeInputSupporting>\n</TimeInput>\n```\n\n- **Keyboard:** each field is a spin button. Digits replace the number; the hour moves on to the\n  minute once it cannot take another digit. Arrow Up and Arrow Down add or take 1 (wrapping), Page\n  Up and Page Down 2 hours or 15 minutes, Home and End go to the first or last value. Arrow Right at\n  the end of the hour and Arrow Left at the start of the minute move between fields, and Backspace on\n  an empty minute goes back to the hour. On the 12-hour clock, typing the first letter of AM or PM\n  chooses it; the selector itself is a radio group (arrows switch).\n- The clock and the AM/PM names follow `hourCycle` and `locale` (see each prop). Digits always read\n  left to right, also in right-to-left pages.\n- **Validation:** when a form submission fails because the time is missing (`required`) or the hidden input is\n  invalid (`setCustomValidity` through `inputRef`), the time input takes the error colors and `aria-invalid`,\n  shows the browser's `validationMessage` in `TimeInputSupporting` (or in a supporting line of its own) instead\n  of the browser's bubble, and the hour field gets focus if it is the form's first invalid field. The error goes\n  away once the time is complete, and `form.reset()` clears it. Your own `error` wins.\n- Native props, `className`, `style` and `ref` go to the container (`role=\"group\"`, named by\n  `TimeInputLabel` or `aria-label`).",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/TimeInput/TimeInput.tsx",
@@ -1636,7 +1636,7 @@
           "name": "error",
           "type": "boolean",
           "required": false,
-          "description": "Error state: error colors and `aria-invalid` on both fields. Put the message in `TimeInputSupporting`."
+          "description": "Error state set by the app: error colors and `aria-invalid` on both fields. Put the message in\n`TimeInputSupporting`. It wins over the browser's validation message."
         },
         {
           "name": "disabled",
@@ -1666,7 +1666,7 @@
           "name": "onInvalid",
           "type": "(event: FormEvent<HTMLInputElement>) => void",
           "required": false,
-          "description": "The hidden native `<input>` failed validation (the form was submitted without a time)."
+          "description": "The hidden native `<input>` failed validation (the form was submitted without a time). The time input shows the\nerror itself, so the browser's bubble does not appear; this still receives the `invalid` event."
         },
         {
           "name": "inputRef",
@@ -1758,7 +1758,7 @@
     "TimeInputSupporting": {
       "name": "TimeInputSupporting",
       "summary": "Supporting text below the fields (Body Small).",
-      "description": "Supporting text below the fields (Body Small). It becomes the description of both fields\n(`aria-describedby`). In error it takes the error color: to show the error message, change its\ncontent.",
+      "description": "Supporting text below the fields (Body Small). It becomes the description of both fields\n(`aria-describedby`). In error it takes the error color: to show your error message (with `error` on\nthe `TimeInput`), change its content. After a failed form submission it shows the browser's\n`validationMessage` instead, until the time is valid again (unless the `TimeInput` has `error`).",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/TimeInput/TimeInput.tsx",
@@ -2069,7 +2069,7 @@
     "DateInput": {
       "name": "DateInput",
       "summary": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an outlined text field with the locale's format as a hint.",
-      "description": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an\noutlined text field with the locale's format as a hint. Inline in a form, or inside a `DatePickerDialog` with a\nbutton that switches to the `DatePicker`. It submits with `name` in a `<form>` as `\"YYYY-MM-DD\"`, like\n`<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DateInput value={date} onValueChange={setDate} name=\"start\" max=\"2027-12-31\" required>\n  <DateInputLabel>Start date</DateInputLabel>\n  <DateInputSupporting>Within the next year</DateInputSupporting>\n</DateInput>\n```\n\n- **Typing is flexible:** day, month and year go in the locale's order, separated by `/`, `-`, `.` or spaces\n  (any of them), or as 8 digits in a row; a pasted ISO date (`2026-12-02`) works in any locale. A two-digit year\n  is read in a window around today (80 years back, 19 ahead: `26` is 2026, `85` is 1985), choosing the other\n  century when only that one is within `min`–`max`. On leaving the field, the text is rewritten as the full date\n  in the locale's format, so people see how it was read.\n- **Validation:** a date that does not exist, is outside `min`–`max` or is rejected by `isDateDisabled` shows an\n  error message (in `DateInputSupporting`, or below the field) and blocks the form; your own `error` wins.\n- Native props, `className`, `style` and `ref` go to the container (the `TextField`, 280 wide).",
+      "description": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an\noutlined text field with the locale's format as a hint. Inline in a form, or inside a `DatePickerDialog` with a\nbutton that switches to the `DatePicker`. It submits with `name` in a `<form>` as `\"YYYY-MM-DD\"`, like\n`<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DateInput value={date} onValueChange={setDate} name=\"start\" max=\"2027-12-31\" required>\n  <DateInputLabel>Start date</DateInputLabel>\n  <DateInputSupporting>Within the next year</DateInputSupporting>\n</DateInput>\n```\n\n- **Typing is flexible:** day, month and year go in the locale's order, separated by `/`, `-`, `.` or spaces\n  (any of them), or as 8 digits in a row; a pasted ISO date (`2026-12-02`) works in any locale. A two-digit year\n  is read in a window around today (80 years back, 19 ahead: `26` is 2026, `85` is 1985), choosing the other\n  century when only that one is within `min`–`max`. On leaving the field, the text is rewritten as the full date\n  in the locale's format, so people see how it was read.\n- **Validation:** a date that does not exist, is outside `min`–`max` or is rejected by `isDateDisabled` shows an\n  error message (in `DateInputSupporting`, or below the field) and blocks the form. A failed form submission also\n  shows the browser's `validationMessage` for what the field does not check itself (`required` with no date), in\n  the field instead of the browser's bubble, and focuses the first invalid field; it goes away once the date is\n  valid, and `form.reset()` clears it. Your own `error` wins.\n- Native props, `className`, `style` and `ref` go to the container (the `TextField`, 280 wide).",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/DateInput/DateInput.tsx",
@@ -2131,7 +2131,7 @@
           "name": "error",
           "type": "boolean",
           "required": false,
-          "description": "Error state set by the app: error colors and `aria-invalid`; the `DateInputSupporting` text is the app's message."
+          "description": "Error state set by the app: error colors and `aria-invalid`; the `DateInputSupporting` text is the app's message.\nIt wins over both the field's own validation messages and the browser's."
         },
         {
           "name": "disabled",
@@ -2161,7 +2161,7 @@
           "name": "onInvalid",
           "type": "(event: FormEvent<HTMLInputElement>) => void",
           "required": false,
-          "description": "The hidden native `<input>` failed validation (no date, or an invalid one)."
+          "description": "The hidden native `<input>` failed validation (no date, or an invalid one). The field shows the error itself, so\nthe browser's bubble does not appear; this still receives the `invalid` event."
         },
         {
           "name": "inputRef",
@@ -2280,7 +2280,7 @@
     "DateInputSupporting": {
       "name": "DateInputSupporting",
       "summary": "Supporting text below the field (Body Small), the field's description.",
-      "description": "Supporting text below the field (Body Small), the field's description. While the typed date is invalid, it\nshows the error message instead (unless the app sets `error`, which keeps this text as its own message).",
+      "description": "Supporting text below the field (Body Small), the field's description. While the typed date is invalid, or after\na failed form submission with the field still invalid, it shows the error message instead (unless the app sets\n`error`, which keeps this text as its own message).",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/DateInput/DateInput.tsx",
@@ -7642,7 +7642,7 @@
     "Select": {
       "name": "Select",
       "summary": "Material 3 select (the \"exposed dropdown menu\"), built by composition like `TextField`: the text field box (filled or outlined, floating label, supporting text, error) that opens a list of options, with the WAI-ARIA APG \"select-only combobox\" pattern.",
-      "description": "Material 3 select (the \"exposed dropdown menu\"), built by composition like `TextField`: the text\nfield box (filled or outlined, floating label, supporting text, error) that opens a list of\noptions, with the WAI-ARIA APG \"select-only combobox\" pattern. It submits with `name` in a\n`<form>`, and `required` takes part in native validation. The parts are direct children, placed\nby class (their order does not matter):\n\n```tsx\n<Select variant=\"outlined\" name=\"subject\" required value={v} onValueChange={setV} error={!!err}>\n  <SelectLabel>Subject</SelectLabel>\n  <SelectContent>\n    <SelectOption value=\"general\">General question</SelectOption>\n    <SelectGroup>\n      <SelectGroupLabel>Sales</SelectGroupLabel>\n      <SelectOption value=\"billing\">Billing</SelectOption>\n    </SelectGroup>\n  </SelectContent>\n  <SelectSupporting>{err ?? 'We answer within 48 hours'}</SelectSupporting>\n</Select>\n```\n\n- **Keyboard:** on the closed field, Arrow Down, Arrow Up, Enter, Space and Alt+Arrow Down open\n  the list on the chosen option (or the first); Home and End open it on the first or last; a\n  letter opens it on the next option starting with it. Open, the arrows move without wrapping,\n  Home, End, Page Up and Page Down jump, letters search, Enter, Space and Alt+Arrow Up choose and\n  close, Escape closes without changing, and Tab chooses the active option and moves on (APG).\n  Focus never leaves the field: the active option is `aria-activedescendant`.\n- **Pointer:** a click on the field opens or closes the list; a click on an option chooses it; a\n  click outside closes it.\n- The list is as wide as the field, below it (above if there is no room) and scrolls when long.\n- Native props, `id` and `ref` go to the combobox element; `className` and `style` to the field\n  box. Default width 280 px, like `TextField`.\n- The field shows the chosen option's text already in the server HTML when the option is a\n  `SelectOption` written inside `SelectContent` (or a `SelectGroup`) with plain-text children or\n  `textValue`.",
+      "description": "Material 3 select (the \"exposed dropdown menu\"), built by composition like `TextField`: the text\nfield box (filled or outlined, floating label, supporting text, error) that opens a list of\noptions, with the WAI-ARIA APG \"select-only combobox\" pattern. It submits with `name` in a\n`<form>`, and `required` takes part in native validation. The parts are direct children, placed\nby class (their order does not matter):\n\n```tsx\n<Select variant=\"outlined\" name=\"subject\" required value={v} onValueChange={setV} error={!!err}>\n  <SelectLabel>Subject</SelectLabel>\n  <SelectContent>\n    <SelectOption value=\"general\">General question</SelectOption>\n    <SelectGroup>\n      <SelectGroupLabel>Sales</SelectGroupLabel>\n      <SelectOption value=\"billing\">Billing</SelectOption>\n    </SelectGroup>\n  </SelectContent>\n  <SelectSupporting>{err ?? 'We answer within 48 hours'}</SelectSupporting>\n</Select>\n```\n\n- **Keyboard:** on the closed field, Arrow Down, Arrow Up, Enter, Space and Alt+Arrow Down open\n  the list on the chosen option (or the first); Home and End open it on the first or last; a\n  letter opens it on the next option starting with it. Open, the arrows move without wrapping,\n  Home, End, Page Up and Page Down jump, letters search, Enter, Space and Alt+Arrow Up choose and\n  close, Escape closes without changing, and Tab chooses the active option and moves on (APG).\n  Focus never leaves the field: the active option is `aria-activedescendant`.\n- **Pointer:** a click on the field opens or closes the list; a click on an option chooses it; a\n  click outside closes it.\n- The list is as wide as the field, below it (above if there is no room) and scrolls when long.\n- **Validation:** when a form submission fails because no value is chosen (`required`) or the hidden\n  `<select>` is invalid (`setCustomValidity` through `inputRef`), the field takes the error colors and\n  `aria-invalid`, shows the browser's `validationMessage` in `SelectSupporting` (or in a supporting line of\n  its own) instead of the browser's bubble, and gets focus if it is the form's first invalid field. The\n  error goes away once a value is chosen, and `form.reset()` clears it. Your own `error` wins.\n- Native props, `id` and `ref` go to the combobox element; `className` and `style` to the field\n  box. Default width 280 px, like `TextField`.\n- The field shows the chosen option's text already in the server HTML when the option is a\n  `SelectOption` written inside `SelectContent` (or a `SelectGroup`) with plain-text children or\n  `textValue`.",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Select/Select.tsx",
@@ -7721,7 +7721,7 @@
           "name": "error",
           "type": "boolean",
           "required": false,
-          "description": "Error state: error colors and `aria-invalid`. Put the message in `SelectSupporting`."
+          "description": "Error state set by the app: error colors and `aria-invalid`. Put the message in `SelectSupporting`. It wins\nover the browser's validation message."
         },
         {
           "name": "disabled",
@@ -7751,7 +7751,7 @@
           "name": "onInvalid",
           "type": "(event: FormEvent<HTMLSelectElement>) => void",
           "required": false,
-          "description": "The hidden native `<select>` failed validation (the form was submitted without a value)."
+          "description": "The hidden native `<select>` failed validation (the form was submitted without a value). The field shows the\nerror itself, so the browser's bubble does not appear; this still receives the `invalid` event."
         },
         {
           "name": "inputRef",
@@ -7934,7 +7934,7 @@
     "SelectSupporting": {
       "name": "SelectSupporting",
       "summary": "Text below the field (Body Small), the same as `TextFieldSupporting`: the field's description (`aria-describedby`).",
-      "description": "Text below the field (Body Small), the same as `TextFieldSupporting`: the field's description\n(`aria-describedby`). With `error` on the `Select` it takes the error color: to show the error\nmessage, change its content.",
+      "description": "Text below the field (Body Small), the same as `TextFieldSupporting`: the field's description\n(`aria-describedby`). With `error` on the `Select` it takes the error color: to show your error\nmessage, change its content. After a failed form submission it shows the browser's\n`validationMessage` instead, until a value is chosen (unless the `Select` has `error`).",
       "client": true,
       "layer": "organism",
       "file": "src/organisms/Select/Select.tsx",
@@ -9658,6 +9658,10 @@
     "0053": {
       "file": "0053-pane-scaffold-publica-cuantos-paneles-muestra-variable-css-hook-y-compactlayout-none-con-dos-paneles.md",
       "title": "El PaneScaffold publica cuántos paneles muestra (una variable de CSS y un hook), y `compactLayout=\"none\"` no oculta la barra cuando caben dos paneles"
+    },
+    "0054": {
+      "file": "0054-errores-de-validacion-del-navegador-en-el-campo-como-error-de-material.md",
+      "title": "Los errores de validación del navegador se muestran en el campo, como error de Material, y no en la burbuja nativa"
     }
   }
 }

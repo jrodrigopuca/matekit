@@ -546,6 +546,75 @@ describe('formulario', () => {
   })
 })
 
+// ADR-0054: el error del navegador se muestra en el campo (colores, aria-invalid y el validationMessage del
+// <select> oculto en la ayuda) y no en la burbuja; el foco al combobox; elegir un valor lo quita; reset limpia.
+describe('error del navegador en el campo (ADR-0054)', () => {
+  // `c` puede ser el contenedor de la prueba o el propio campo.
+  const root = (c: ParentNode) => (c instanceof Element && c.matches('.mk-select') ? c : field(c))
+  const inError = (c: ParentNode = document) => root(c).hasAttribute('data-error')
+  const supportingText = (c: ParentNode = document) => root(c).querySelector('.mk-text-field-supporting')?.textContent ?? null
+
+  test('required vacío al enviar: sin burbuja, en error, el mensaje en la ayuda y el foco en el combobox', async () => {
+    const onInvalid = vi.fn()
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Fruits name="fruit" required onInvalid={onInvalid} />
+      </form>,
+    )
+    const form = q<HTMLFormElement>(c, 'form')
+    expect(form.checkValidity()).toBe(false)
+    expect(inError(c)).toBe(false)
+    onInvalid.mockClear()
+    const events: Event[] = []
+    native(c).addEventListener('invalid', (e) => events.push(e))
+    form.requestSubmit()
+    expect(events.map((e) => e.defaultPrevented)).toEqual([true])
+    expect(onInvalid).toHaveBeenCalledTimes(1)
+    await expect.poll(() => inError(c)).toBe(true)
+    expect(combobox(c).getAttribute('aria-invalid')).toBe('true')
+    expect(native(c).validationMessage).not.toBe('')
+    expect(supportingText(c)).toBe(native(c).validationMessage)
+    expect(document.activeElement).toBe(combobox(c))
+    // Elegir un valor quita el error y vuelve la ayuda.
+    await userEvent.keyboard('{ArrowDown}{End}{Enter}')
+    await expect.poll(() => inError(c)).toBe(false)
+    expect(combobox(c).getAttribute('aria-invalid')).toBeNull()
+    expect(supportingText(c)).toBe('Pick one')
+  })
+
+  test('sin SelectSupporting, una línea de ayuda que describe al campo; reset limpia', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Fruits name="fruit" required supporting={null} />
+      </form>,
+    )
+    const form = q<HTMLFormElement>(c, 'form')
+    expect(supportingText(c)).toBeNull()
+    form.requestSubmit()
+    await expect.poll(() => supportingText(c)).toBe(native(c).validationMessage)
+    const line = field(c).querySelector('.mk-text-field-supporting')!
+    expect(combobox(c).getAttribute('aria-describedby')).toBe(line.id)
+    form.reset()
+    await expect.poll(() => inError(c)).toBe(false)
+    expect(supportingText(c)).toBeNull()
+  })
+
+  test('setCustomValidity muestra su texto; el error de la app gana con su ayuda', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Fruits name="a" defaultValue="apple" inputRef={(el) => el?.setCustomValidity('Apples are sold out')} />
+        <Fruits name="b" required error supporting="Choose a fruit" label="Other" />
+      </form>,
+    )
+    q<HTMLFormElement>(c, 'form').requestSubmit()
+    const [first, second] = [...c.querySelectorAll('.mk-select')]
+    await expect.poll(() => supportingText(first!)).toBe('Apples are sold out')
+    expect(document.activeElement).toBe(combobox(first!))
+    expect(supportingText(second!)).toBe('Choose a fruit')
+    expect(inError(second!)).toBe(true)
+  })
+})
+
 describe('medidas', () => {
   test('la caja mide como el TextField (filled y outlined, vacía y con valor) y la etiqueta flota igual', async () => {
     for (const variant of ['filled', 'outlined'] as const) {

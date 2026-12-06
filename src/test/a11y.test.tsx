@@ -1744,3 +1744,46 @@ describe('Accesibilidad automática (axe-core): DateInput y el modo de texto del
     })
   }
 })
+
+// Error del navegador en el campo (ADR-0054): después de un envío fallido, cada campo en error con aria-invalid y
+// el validationMessage como descripción (en su parte de ayuda o en una línea propia).
+describe('Accesibilidad automática (axe-core): error del navegador en el campo', () => {
+  for (const theme of THEMES) {
+    const themeName = theme === 'light' ? 'claro' : 'oscuro'
+    test(`TextField, Select, DateInput y TimeInput tras un envío fallido, tema ${themeName}`, async () => {
+      const c = await render(
+        <Themed theme={theme}>
+          <form onSubmit={(e) => e.preventDefault()}>
+            {(['filled', 'outlined'] as const).map((v) => (
+              <div key={v}>
+                <TextField variant={v}>
+                  <TextFieldLabel>{`Nombre ${v}`}</TextFieldLabel>
+                  <TextFieldInput required />
+                  <TextFieldSupporting>Como en el documento</TextFieldSupporting>
+                </TextField>
+                <TextField variant={v}>
+                  <TextFieldLabel>{`Correo ${v}`}</TextFieldLabel>
+                  <TextFieldInput type="email" required />
+                </TextField>
+                <Select variant={v} required>
+                  <SelectLabel>{`Sala ${v}`}</SelectLabel>
+                  <SelectContent>
+                    <SelectOption value="a">Sala A</SelectOption>
+                  </SelectContent>
+                </Select>
+              </div>
+            ))}
+            <DateInput locale="en-US" required />
+            <TimeInput hourCycle={24} required>
+              <TimeInputLabel>Hora</TimeInputLabel>
+              <TimeInputSupporting>Todos los días</TimeInputSupporting>
+            </TimeInput>
+          </form>
+        </Themed>,
+      )
+      ;(c.querySelector('form') as HTMLFormElement).requestSubmit()
+      await expect.poll(() => c.querySelectorAll('[aria-invalid="true"]').length).toBe(9)
+      expect(await a11yViolations(c)).toEqual([])
+    })
+  }
+})

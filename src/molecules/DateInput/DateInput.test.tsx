@@ -280,6 +280,81 @@ describe('formulario', () => {
   })
 })
 
+// ADR-0054: el error del navegador se muestra en el campo y no en la burbuja. El mensaje propio del DateInput
+// (fecha inválida, fuera de rango o no elegible) sigue mandando; el validationMessage cubre lo demás (required).
+describe('error del navegador en el campo (ADR-0054)', () => {
+  const inError = (c: ParentNode) => q(c, '.mk-date-input').hasAttribute('data-error')
+
+  test('required vacío al enviar: sin burbuja, en error con aria-invalid, el mensaje debajo y el foco en el campo', async () => {
+    const onInvalid = vi.fn()
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Field name="start" required onInvalid={onInvalid} />
+      </form>,
+    )
+    const form = q<HTMLFormElement>(c, 'form')
+    expect(form.checkValidity()).toBe(false)
+    expect(inError(c)).toBe(false)
+    onInvalid.mockClear()
+    const events: Event[] = []
+    native(c).addEventListener('invalid', (e) => events.push(e))
+    form.requestSubmit()
+    expect(events.map((e) => e.defaultPrevented)).toEqual([true])
+    expect(onInvalid).toHaveBeenCalledTimes(1)
+    await expect.poll(() => inError(c)).toBe(true)
+    expect(field(c).getAttribute('aria-invalid')).toBe('true')
+    expect(native(c).validationMessage).not.toBe('')
+    expect(supporting(c)).toBe(native(c).validationMessage)
+    expect(field(c).getAttribute('aria-describedby')).toContain(q(c, '.mk-text-field-supporting').id)
+    expect(document.activeElement).toBe(field(c))
+    // Una fecha válida quita el error.
+    await type('2/12/2026', c)
+    await expect.poll(() => inError(c)).toBe(false)
+    expect(supporting(c)).toBeNull()
+  })
+
+  test('con DateInputSupporting el mensaje la reemplaza; una fecha inválida muestra el propio; reset limpia', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Field name="start" required max="2026-12-31">
+          <DateInputLabel>Start</DateInputLabel>
+          <DateInputSupporting>This year</DateInputSupporting>
+        </Field>
+        <button type="button">after</button>
+      </form>,
+    )
+    const form = q<HTMLFormElement>(c, 'form')
+    form.requestSubmit()
+    await expect.poll(() => supporting(c)).toBe(native(c).validationMessage)
+    const missing = native(c).validationMessage
+    // Fuera de rango: manda el mensaje propio.
+    await type('5/1/2027', c)
+    await userEvent.click(q(c, 'button'))
+    await expect.poll(() => supporting(c)).toBe('Enter a date from 01/01/1900 to 31/12/2026')
+    // Vacío otra vez: vuelve el del navegador (todavía inválido, el mensaje se actualiza).
+    await userEvent.clear(field(c))
+    await expect.poll(() => supporting(c)).toBe(missing)
+    expect(inError(c)).toBe(true)
+    form.reset()
+    await expect.poll(() => inError(c)).toBe(false)
+    expect(supporting(c)).toBe('This year')
+  })
+
+  test('el error de la app gana, con su texto de ayuda', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Field name="start" required error>
+          <DateInputSupporting>Pick a start date</DateInputSupporting>
+        </Field>
+      </form>,
+    )
+    q<HTMLFormElement>(c, 'form').requestSubmit()
+    await expect.poll(() => document.activeElement).toBe(field(c))
+    expect(supporting(c)).toBe('Pick a start date')
+    expect(inError(c)).toBe(true)
+  })
+})
+
 describe('HTML del servidor, idioma y dirección', () => {
   test('con locale, el servidor ya escribe el formato; sin él, año-mes-día y el del navegador al hidratar, sin errores', async () => {
     const errors = vi.spyOn(console, 'error')

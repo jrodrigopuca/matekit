@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Button, DateInput, DateInputLabel, DateInputSupporting, Stack } from '@matekit/react'
 
-// A birth date: no future dates, so "1/5/30" reads as 1930. Invalid, missing or out-of-range dates stop the form.
+// A birth date: no future dates, so "1/5/30" reads as 1930. Invalid, missing or out-of-range dates stop the form
+// and show their message in the field.
 export default function DateInputInAForm() {
   const [sent, setSent] = useState('')
   const [today] = useState(() => Temporal.Now.plainDateISO().toString())
@@ -14,7 +15,7 @@ export default function DateInputInAForm() {
       <Stack gap={200} align="start">
         <DateInput name="birthDate" required max={today} autoComplete="bday">
           <DateInputLabel>Birth date</DateInputLabel>
-          <DateInputSupporting>Required</DateInputSupporting>
+          <DateInputSupporting>As on your ID</DateInputSupporting>
         </DateInput>
         <Stack direction="row" gap={100}>
           <Button type="submit">Send</Button>

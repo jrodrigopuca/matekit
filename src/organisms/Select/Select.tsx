@@ -23,8 +23,11 @@
 //   después de montar y se avisa en desarrollo (MK_OPTION_TEXT_UNRESOLVED).
 // - Formulario: un <select> nativo oculto (aria-hidden, fuera del orden de Tab) bajo la caja lleva
 //   `name`, `required`, `disabled` y `form`; da FormData, la validación nativa (:invalid,
-//   checkValidity, el globo del navegador) y el reinicio. Elegido con una sonda en los tres motores
+//   checkValidity) y el reinicio. Elegido con una sonda en los tres motores
 //   (CLAUDE.md, "Motores", 2026-11-29): un <input type="hidden"> no participa de la validación.
+// - Error del navegador en el campo (ADR-0054, src/internal/native-validation.ts): al enviar, el `invalid` del
+//   <select> oculto no muestra el globo; el campo entra en error y el `validationMessage` va en SelectSupporting
+//   o, sin ella, en una línea de ayuda propia. El `error` de la app gana.
 
 import {
   Children,
@@ -59,6 +62,7 @@ import { followAnchor, placeNextTo, supportsAnchorPositioning } from '../../inte
 import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn, partOutsideParent } from '../../internal/diagnostics.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts'
+import { useNativeValidation } from '../../internal/native-validation.ts'
 import { useOpenState } from '../../internal/open-state.ts'
 import { settleAnimations } from '../../internal/settle-animations.ts'
 import { createTypeahead, typeaheadActive, typeaheadMatch } from '../../internal/typeahead.ts'
@@ -90,6 +94,8 @@ interface SelectContextValue {
   choose: (option: HTMLElement, event: SelectChangeEvent) => void
   labelId: string
   supportingId: string
+  // El mensaje del navegador que muestra la ayuda (ADR-0054; null sin error nativo o con el `error` de la app).
+  message: string | null
   setLabelId: (id: string | null) => void
   setSupportingId: (id: string | null) => void
   listboxRef: RefObject<HTMLDivElement | null>
@@ -188,7 +194,10 @@ export interface SelectProps
   defaultOpen?: boolean | undefined
   /** The user asked to open or close the list, with the reason (`SelectOpenChangeReason`). */
   onOpenChange?: ((open: boolean, reason: SelectOpenChangeReason) => void) | undefined
-  /** Error state: error colors and `aria-invalid`. Put the message in `SelectSupporting`. */
+  /**
+   * Error state set by the app: error colors and `aria-invalid`. Put the message in `SelectSupporting`. It wins
+   * over the browser's validation message.
+   */
   error?: boolean | undefined
   /** Disabled: not focusable, not submitted and not validated, like a disabled `<select>`. */
   disabled?: boolean | undefined
@@ -198,7 +207,10 @@ export interface SelectProps
   name?: string | undefined
   /** The `id` of the `<form>` the value belongs to, when the select is outside it. */
   form?: string | undefined
-  /** The hidden native `<select>` failed validation (the form was submitted without a value). */
+  /**
+   * The hidden native `<select>` failed validation (the form was submitted without a value). The field shows the
+   * error itself, so the browser's bubble does not appear; this still receives the `invalid` event.
+   */
   onInvalid?: ((event: FormEvent<HTMLSelectElement>) => void) | undefined
   /**
    * Ref to the hidden native `<select>` that takes part in the form, for its validity API
@@ -241,6 +253,11 @@ export interface SelectProps
  * - **Pointer:** a click on the field opens or closes the list; a click on an option chooses it; a
  *   click outside closes it.
  * - The list is as wide as the field, below it (above if there is no room) and scrolls when long.
+ * - **Validation:** when a form submission fails because no value is chosen (`required`) or the hidden
+ *   `<select>` is invalid (`setCustomValidity` through `inputRef`), the field takes the error colors and
+ *   `aria-invalid`, shows the browser's `validationMessage` in `SelectSupporting` (or in a supporting line of
+ *   its own) instead of the browser's bubble, and gets focus if it is the form's first invalid field. The
+ *   error goes away once a value is chosen, and `form.reset()` clears it. Your own `error` wins.
  * - Native props, `id` and `ref` go to the combobox element; `className` and `style` to the field
  *   box. Default width 280 px, like `TextField`.
  * - The field shows the chosen option's text already in the server HTML when the option is a
@@ -302,6 +319,7 @@ export function Select({
   const nativeRef = useRef<HTMLSelectElement | null>(null)
   const setComboboxRef = useMemo(() => mergeRefs<HTMLDivElement>(comboboxRef, ref), [ref])
   const setNativeRef = useMemo(() => mergeRefs<HTMLSelectElement>(nativeRef, inputRef), [inputRef])
+  const native = useNativeValidation(nativeRef, { onInvalid, form })
   const typeahead = useRef(createTypeahead())
   // La opción que se activa al abrir: la elegida o la primera (o la que pidió la tecla).
   const openTarget = useRef<'selected' | 'first' | 'last' | HTMLElement>('selected')
@@ -602,7 +620,11 @@ export function Select({
 
   const ariaLabel = props['aria-label']
   const labelledBy = props['aria-labelledby'] ?? (labelId && !ariaLabel ? labelId : undefined)
-  const describedBy = [props['aria-describedby'], supportingId].filter(Boolean).join(' ') || undefined
+  // El error del navegador (ADR-0054): el `error` de la app gana; sin SelectSupporting, una línea propia.
+  const nativeMessage = error ? null : native.message
+  const inError = error || native.message !== null
+  const errorLineId = nativeMessage !== null && supportingId === null ? `${id}error` : null
+  const describedBy = [props['aria-describedby'], supportingId ?? errorLineId].filter(Boolean).join(' ') || undefined
 
   const ctx = useMemo<SelectContextValue>(
     () => ({
@@ -613,6 +635,7 @@ export function Select({
       choose,
       labelId: defaultLabelId,
       supportingId: defaultSupportingId,
+      message: nativeMessage,
       setLabelId,
       setSupportingId,
       listboxRef,
@@ -620,7 +643,7 @@ export function Select({
       anchorName,
       listName: labelledBy ? { 'aria-labelledby': labelledBy } : { 'aria-label': ariaLabel },
     }),
-    [variant, value, activeId, choose, defaultLabelId, defaultSupportingId, listboxId, anchorName, labelledBy, ariaLabel],
+    [variant, value, activeId, choose, defaultLabelId, defaultSupportingId, nativeMessage, listboxId, anchorName, labelledBy, ariaLabel],
   )
 
   const populated = display !== ''
@@ -632,7 +655,7 @@ export function Select({
         className={cx('mk-text-field mk-select', className)}
         style={style}
         data-variant={variant}
-        data-error={error || undefined}
+        data-error={inError || undefined}
         data-populated={populated || undefined}
         data-disabled={disabled || undefined}
         data-open={expanded || undefined}
@@ -661,7 +684,7 @@ export function Select({
           aria-labelledby={labelledBy}
           aria-describedby={describedBy}
           aria-required={required || undefined}
-          aria-invalid={error || undefined}
+          aria-invalid={inError || undefined}
           aria-disabled={disabled || undefined}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
@@ -688,14 +711,19 @@ export function Select({
           disabled={disabled}
           value={value}
           onChange={() => {}}
-          onInvalid={onInvalid}
-          // El navegador enfoca el control inválido al enviar: el foco pasa al combobox.
+          onInvalid={native.handleInvalid}
+          // El foco que llega al control inválido al enviar (lo pone useNativeValidation) pasa al combobox.
           onFocus={() => comboboxRef.current?.focus()}
         >
           <option value="" />
           {value !== '' && <option value={value}>{display}</option>}
         </select>
         {children}
+        {errorLineId !== null && (
+          <div id={errorLineId} className="mk-text-field-supporting">
+            {nativeMessage}
+          </div>
+        )}
       </div>
     </SelectContext>
   )
@@ -746,14 +774,19 @@ export interface SelectSupportingProps extends HTMLAttributes<HTMLDivElement> {}
 
 /**
  * Text below the field (Body Small), the same as `TextFieldSupporting`: the field's description
- * (`aria-describedby`). With `error` on the `Select` it takes the error color: to show the error
- * message, change its content.
+ * (`aria-describedby`). With `error` on the `Select` it takes the error color: to show your error
+ * message, change its content. After a failed form submission it shows the browser's
+ * `validationMessage` instead, until a value is chosen (unless the `Select` has `error`).
  */
-export function SelectSupporting({ id, className, ...props }: SelectSupportingProps) {
+export function SelectSupporting({ id, className, children, ...props }: SelectSupportingProps) {
   const ctx = useSelect('SelectSupporting')
   const ownId = id ?? ctx.supportingId
   useRegisteredId(ownId, ctx.setSupportingId)
-  return <div {...props} id={ownId} className={cx('mk-text-field-supporting', className)} />
+  return (
+    <div {...props} id={ownId} className={cx('mk-text-field-supporting', className)}>
+      {ctx.message ?? children}
+    </div>
+  )
 }
 
 export interface SelectContentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'color'> {

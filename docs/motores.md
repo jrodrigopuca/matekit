@@ -218,6 +218,18 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   Con un `<input type="time">` oculto (TimeInput, comprobado el 2026-11-30 en macOS), WebKit no deja
   pasar el foco con `onFocus` después del envío fallido (Chrome y Firefox sí); con `<input type="text">`
   oculto pasa en los tres.
+- El `invalid` cancelado y el foco (ADR-0054, TextField, DateInput, TimeInput y Select; comprobado el 2026-12-05 con una
+  sonda en Chrome, Firefox y WebKit de Playwright en macOS): con `preventDefault()` en el `invalid` de todos los
+  controles inválidos, **ningún motor mueve el foco** al primero, ni con `requestSubmit()`, ni con el clic en el botón
+  de enviar, ni con `form.reportValidity()` (sin cancelar, los tres enfocan el primero). Los tres despachan el
+  `invalid` a cada control inválido, en el orden del árbol, con `isTrusted` verdadero, antes de decidir; `checkValidity()`
+  del control o del formulario también lo despacha, confiable y cancelable, sin forma de distinguirlo del de un envío.
+  `useNativeValidation` (`src/internal/native-validation.ts`) enfoca el primer control con `willValidate` y
+  `validity.valid` falso de `form.elements` (no `:invalid`: un `<fieldset>` con un inválido adentro también lo cumple)
+  y envuelve `checkValidity()` del control y del formulario para no marcar nada con él, como material-web. El foco
+  dado por script a un control oculto pasa al visible con su `onFocus` en los tres, igual que el del navegador. Un
+  control nativo ajeno inválido antes de los de matekit conserva su burbuja y su foco. `invalid` no burbujea, pero un
+  oyente en captura sobre el formulario lo ve en los tres.
 - Campos de texto chicos (TimeInput, comprobado el 2026-11-30): WebKit pone el cursor donde se suelta el
   clic y deshace un `select()` hecho en `focus`: cancelar el primer `mouseup` después del foco. Con un
   `<input>` cuyo ancho sale de `flex-basis`, Firefox y WebKit miden el contenedor por el ancho propio del

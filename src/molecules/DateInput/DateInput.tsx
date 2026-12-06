@@ -18,6 +18,10 @@
 //   strings.ts en DateInputSupporting, o debajo del campo sin él) y `setCustomValidity` en el input oculto. Una
 //   fecha fuera de rango o no elegible igual es el valor, como en `<input type="date">`: el formulario la frena
 //   por su validez. El `error` de la app gana: con él, la ayuda es la de la app.
+// - Error del navegador en el campo (ADR-0054, src/internal/native-validation.ts): al enviar, el `invalid` del
+//   input oculto no muestra la burbuja; el campo entra en error con el `validationMessage`, que cubre lo que la
+//   validación propia no cubre (`required` vacío). El mensaje propio, cuando hay, manda (también es la validez
+//   del input oculto, así que los dos coinciden).
 // - Formato del idioma: con `locale`, también en el HTML del servidor (orden y separador iguales en Node y en
 //   los tres motores, decisión 6); sin él, el del navegador después de hidratar (antes, año-mes-día).
 // - No usa Temporal: la lectura es pura y el año de referencia de la ventana sale de `Date`.
@@ -56,6 +60,7 @@ import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn, partOutsideParent } from '../../internal/diagnostics.ts'
 import { cx } from '../../internal/interactive.tsx'
 import { mergeRefs } from '../../internal/merge-refs.ts'
+import { useNativeValidation } from '../../internal/native-validation.ts'
 import { clientLocale, subscribeToLocale } from '../../internal/time.ts'
 import {
   TextField,
@@ -131,7 +136,10 @@ export interface DateInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
    * 19 after). Defaults to today where the browser is.
    */
   today?: string | undefined
-  /** Error state set by the app: error colors and `aria-invalid`; the `DateInputSupporting` text is the app's message. */
+  /**
+   * Error state set by the app: error colors and `aria-invalid`; the `DateInputSupporting` text is the app's message.
+   * It wins over both the field's own validation messages and the browser's.
+   */
   error?: boolean | undefined
   /** Disabled: not focusable, not submitted and not validated. */
   disabled?: boolean | undefined
@@ -141,7 +149,10 @@ export interface DateInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   name?: string | undefined
   /** The `id` of the `<form>` the value belongs to, when the field is outside it. */
   form?: string | undefined
-  /** The hidden native `<input>` failed validation (no date, or an invalid one). */
+  /**
+   * The hidden native `<input>` failed validation (no date, or an invalid one). The field shows the error itself, so
+   * the browser's bubble does not appear; this still receives the `invalid` event.
+   */
   onInvalid?: ((event: FormEvent<HTMLInputElement>) => void) | undefined
   /**
    * Ref to the hidden native `<input>` that takes part in the form (its value is the `"YYYY-MM-DD"` text), for its
@@ -193,7 +204,10 @@ export interface DateInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
  *   century when only that one is within `min`–`max`. On leaving the field, the text is rewritten as the full date
  *   in the locale's format, so people see how it was read.
  * - **Validation:** a date that does not exist, is outside `min`–`max` or is rejected by `isDateDisabled` shows an
- *   error message (in `DateInputSupporting`, or below the field) and blocks the form; your own `error` wins.
+ *   error message (in `DateInputSupporting`, or below the field) and blocks the form. A failed form submission also
+ *   shows the browser's `validationMessage` for what the field does not check itself (`required` with no date), in
+ *   the field instead of the browser's bubble, and focuses the first invalid field; it goes away once the date is
+ *   valid, and `form.reset()` clears it. Your own `error` wins.
  * - Native props, `className`, `style` and `ref` go to the container (the `TextField`, 280 wide).
  */
 export function DateInput({
@@ -319,6 +333,9 @@ export function DateInput({
     nativeRef.current?.setCustomValidity(message ?? '')
   }, [message])
 
+  // El error del navegador (ADR-0054). Después del efecto de arriba: se vuelve a validar con la validez ya puesta.
+  const native = useNativeValidation(nativeRef, { onInvalid, form })
+
   // form.reset(): el evento llega antes del reinicio; se espera a que el navegador termine (TimeInput).
   const latest = useRef({ controlled, defaultValue, formValue, format })
   latest.current = { controlled, defaultValue, formValue, format }
@@ -371,7 +388,7 @@ export function DateInput({
   scanParts(children, found)
   const hasLabel = found.label || registeredLabel
   const hasSupporting = found.supporting || registeredSupporting
-  const shownMessage = error ? null : message
+  const shownMessage = error ? null : (message ?? native.message)
 
   const ctx = useMemo<DateInputContextValue>(() => ({ message: shownMessage, setHasLabel, setHasSupporting }), [shownMessage])
 
@@ -381,7 +398,7 @@ export function DateInput({
         {...props}
         ref={ref}
         variant="outlined"
-        error={error || message !== null}
+        error={error || message !== null || native.message !== null}
         disabled={disabled}
         className={cx('mk-date-input', className)}
       >
@@ -423,8 +440,8 @@ export function DateInput({
           disabled={disabled}
           value={formValue}
           onChange={() => {}}
-          onInvalid={onInvalid}
-          // El navegador enfoca el control inválido al enviar: el foco pasa al campo.
+          onInvalid={native.handleInvalid}
+          // El foco que llega al control inválido al enviar (lo pone useNativeValidation) pasa al campo.
           onFocus={() => fieldInput.current?.focus()}
         />
       </TextField>
@@ -459,8 +476,9 @@ export function DateInputLabel(props: DateInputLabelProps) {
 export interface DateInputSupportingProps extends TextFieldSupportingProps {}
 
 /**
- * Supporting text below the field (Body Small), the field's description. While the typed date is invalid, it
- * shows the error message instead (unless the app sets `error`, which keeps this text as its own message).
+ * Supporting text below the field (Body Small), the field's description. While the typed date is invalid, or after
+ * a failed form submission with the field still invalid, it shows the error message instead (unless the app sets
+ * `error`, which keeps this text as its own message).
  */
 export function DateInputSupporting({ children, ...props }: DateInputSupportingProps) {
   const ctx = useDateInput('DateInputSupporting')

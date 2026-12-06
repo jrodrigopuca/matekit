@@ -1000,7 +1000,14 @@ Groups, mk-mail completó todas sus secciones:
     una ventana baja desde 840 de ancho; pruebas en `PaneScaffoldPanes.test.tsx` y `NavigationSuiteHidden.test.tsx`,
     en los tres motores; también el caso del teléfono acostado en "Hiding it" y en el JSDoc de `compactLayout` (de la
     lista de Documentación de abajo); (2) `TextField` que muestra los errores de
-    validación del navegador como error de Material (material-web `text-field.md`); (3) valores con tipo en los grupos
+    validación del navegador como error de Material (material-web `text-field.md`). **Hecho el 2026-12-05 (ADR-0054):**
+    `useNativeValidation` en `src/internal/native-validation.ts`, común a `TextFieldInput`, `TextFieldTextarea`,
+    `DateInput`, `TimeInput` y `Select` (sin burbuja, el `validationMessage` en la ayuda o en una línea propia, foco al
+    primer inválido, revalidación al cambiar, `form.reset()` limpia, `checkValidity()` no marca, el `error` de la app
+    gana); pruebas en `TextFieldValidation.test.tsx`, las de cada componente y `src/test/form-validation.test.tsx`, y
+    las galerías de axe, contraste y alto contraste, en los tres motores; ejemplo "Browser validation" en la página
+    de TextField. Quedan con la burbuja, fuera del alcance del ADR, `TimeScroll` y `DatePicker` (también tienen un
+    input oculto con `required`); (3) valores con tipo en los grupos
     (`RadioGroup`, `ButtonGroup`; que `required` angoste el tipo); (4) `DateInputTrailing` (M44; confirmar la cita de
     Compose y el kit); (5) el `Carousel` avisa cuando todos los ítems entran (`data-scrollable`); (6) el landmark `main`
     automático en el panel visible; (7) iconos `ArchiveIcon`, `MarkEmailReadIcon`, `PersonAddIcon`, `GroupAddIcon` y

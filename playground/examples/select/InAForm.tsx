@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Select, SelectContent, SelectLabel, SelectOption, SelectSupporting, Stack } from '@matekit/react'
 
-// `name` submits the value; `required` takes part in native validation; reset restores defaultValue.
+// `name` submits the value; `required` is validated by the browser and its message shows in the field; reset clears it.
 export default function InAForm() {
   const [sent, setSent] = useState('')
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -18,7 +18,7 @@ export default function InAForm() {
             <SelectOption value="normal">Normal</SelectOption>
             <SelectOption value="high">High</SelectOption>
           </SelectContent>
-          <SelectSupporting>Required</SelectSupporting>
+          <SelectSupporting>Sets the order we answer in</SelectSupporting>
         </Select>
         <Stack direction="row" gap={100}>
           <Button type="submit">Send</Button>

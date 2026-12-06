@@ -30,6 +30,18 @@ changes, always listed here).
   and a `PaneScaffold` lays its panes out above it. Under 840 (a phone upright, or a 700 × 390 window) nothing changes.
   It is decided by the window, not by the scaffold's width. Found by mk-mail's UX review: a conversation in landscape
   showed two panes with no bar, no rail and no back button.
+- **Browser validation errors show in the field, not in the browser's bubble** (ADR-0054, as in material-web), in
+  `TextFieldInput`, `TextFieldTextarea`, `DateInput`, `TimeInput` and `Select`. When a form submission (or
+  `reportValidity()`) finds one of them invalid (`required` with no value, `type="email"`, `pattern`, `minLength`,
+  `setCustomValidity`…), the bubble no longer appears: the field takes the error colors and `aria-invalid`, its
+  supporting text shows the browser's `validationMessage` (in a supporting line of its own when there is no
+  supporting part), and the first invalid field of the form gets focus, which no browser does once the bubble is
+  cancelled. From then on the field is checked again as it changes: once valid, the error goes away; still invalid,
+  the message updates. `form.reset()` clears it, and nothing is marked before the first submission (`checkValidity()`
+  does not mark either). Your `error` prop wins, with your supporting text; `DateInput`'s own messages (invalid, out of
+  range or unavailable date) also win. Your `onInvalid` still receives the event. No new prop: forms no longer need
+  `noValidate` to avoid the bubble next to the field's error. Found by mk-mail's UX review: the compose and new event
+  forms showed the bubble and the date field's error at once.
 
 ### Fixed
 

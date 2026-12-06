@@ -256,9 +256,30 @@ export const textFieldDoc: ComponentDoc = {
     },
     { id: 'error-and-disabled', title: 'Error and disabled', file: ex.ErrorAndDisabled!, stage: 'start' },
     {
+      id: 'browser-validation',
+      title: 'Browser validation',
+      description: (
+        <p>
+          The input's native constraints (<code>required</code>, <code>type="email"</code>, <code>pattern</code>,{' '}
+          <code>minLength</code>, <code>setCustomValidity</code>) are checked by the browser. Submit the form empty: each
+          invalid field shows the browser's message in its supporting text (or in a line of its own) with the error
+          colors, instead of the browser's bubble, and the first one gets focus. Once a field is valid its error goes
+          away; Reset clears them. Nothing is marked before the first submission.
+        </p>
+      ),
+      file: ex.BrowserValidation!,
+      stage: 'start',
+    },
+    {
       id: 'sign-up-form',
-      title: 'In a form',
-      description: <p>Validated on submit, with a trailing IconButton that shows or hides the password.</p>,
+      title: 'Manual validation',
+      description: (
+        <p>
+          When the rule lives in your app, set <code>error</code> and write the message in{' '}
+          <code>TextFieldSupporting</code>: it wins over the browser's message. Here the form uses <code>noValidate</code> and checks the password length
+          on submit, with a trailing IconButton that shows or hides it.
+        </p>
+      ),
       file: ex.SignUpForm!,
       stage: 'start',
     },
@@ -288,6 +309,10 @@ export const textFieldDoc: ComponentDoc = {
           <>
             <code>TextFieldSupporting</code> becomes the input's description (<code>aria-describedby</code>). With{' '}
             <code>error</code> the input gets <code>aria-invalid</code>; change the supporting text to say what is wrong.
+            After a failed form submission, an input that breaks a native constraint gets <code>aria-invalid</code> and
+            the browser's <code>validationMessage</code> as its description, in the browser's language, and the first
+            invalid field takes focus, so a screen reader reads the error on arrival. The browser's bubble does not
+            appear; to get it back, the field has to be a plain <code>&lt;input&gt;</code>.
           </>
         ),
       },
@@ -304,6 +329,15 @@ export const textFieldDoc: ComponentDoc = {
     { text: 'Client: the parts share ids through context; the universal parts (leading and trailing) live in their own module.', adrs: [3] },
     { text: 'A field with no accessible name warns in development, measured in the DOM after mounting.', adrs: [35] },
     { text: <>The <code>Select</code> uses the same field box.</>, adrs: [36] },
+    {
+      text: (
+        <>
+          Browser validation errors show in the field (error colors, <code>aria-invalid</code> and the{' '}
+          <code>validationMessage</code> as supporting text), not in the native bubble; your <code>error</code> wins.
+        </>
+      ),
+      adrs: [54],
+    },
   ],
   testBench: TestBench,
 }

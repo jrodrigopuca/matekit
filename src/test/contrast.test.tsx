@@ -544,6 +544,39 @@ for (const scheme of SCHEMES) {
       expect(textContrast(q(c, '.years .mk-date-picker-year:not([data-selected]):not([data-current])')), 'año').toBeGreaterThanOrEqual(TEXT)
     })
 
+    // Error del navegador en el campo (ADR-0054): después de un envío fallido, la línea de ayuda propia (sin parte de
+    // ayuda) y la etiqueta en error a 4,5:1, en el TextField filled y outlined, el Select y el TimeInput.
+    test('error del navegador: la línea de ayuda y la etiqueta en error de TextField, Select y TimeInput', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <form onSubmit={(e) => e.preventDefault()}>
+            <TextField className="tf-filled">
+              <TextFieldLabel>Nombre</TextFieldLabel>
+              <TextFieldInput required />
+            </TextField>
+            <TextField className="tf-outlined" variant="outlined">
+              <TextFieldLabel>Correo</TextFieldLabel>
+              <TextFieldInput type="email" required />
+            </TextField>
+            <Select className="sel" required>
+              <SelectLabel>Sala</SelectLabel>
+              <SelectContent>
+                <SelectOption value="a">A</SelectOption>
+              </SelectContent>
+            </Select>
+            <TimeInput className="time" aria-label="Hora" hourCycle={24} required />
+          </form>
+        </Themed>,
+      )
+      ;(c.querySelector('form') as HTMLFormElement).requestSubmit()
+      await expect.poll(() => c.querySelectorAll('[data-error]').length).toBe(4)
+      for (const root of ['.tf-filled', '.tf-outlined', '.sel']) {
+        expect(textContrast(q(c, `${root} .mk-text-field-supporting`)), `${root} ayuda en error`).toBeGreaterThanOrEqual(TEXT)
+        expect(contrastRatio(cs(q(c, `${root} .mk-text-field-label`)).color, effectiveBackground(q(c, `${root} .mk-text-field-container`))), `${root} etiqueta en error`).toBeGreaterThanOrEqual(TEXT)
+      }
+      expect(textContrast(q(c, '.time .mk-time-input-supporting')), 'TimeInput ayuda en error').toBeGreaterThanOrEqual(TEXT)
+    })
+
     // DateInput sobre la superficie del diálogo: el texto escrito, la etiqueta y el mensaje de error propio a 4,5:1
     // (el resto del campo es el TextField delineado, medido arriba).
     test('DateInput: texto, etiqueta y mensaje de error propio sobre Surface Container High', async () => {

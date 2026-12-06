@@ -461,6 +461,23 @@ describe('TextField', () => {
     expect(indicator()).toBe(systemColor('Highlight'))
   })
 
+  // ADR-0054: el error del navegador es color (que el modo reemplaza) y un texto: la línea de ayuda propia se ve,
+  // en CanvasText.
+  test('error del navegador: la línea de ayuda con el mensaje, en CanvasText', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <TextField>
+          <TextFieldLabel>Nombre</TextFieldLabel>
+          <TextFieldInput required />
+        </TextField>
+      </form>,
+    )
+    ;(q(c, 'form') as HTMLFormElement).requestSubmit()
+    await expect.poll(() => c.querySelector('.mk-text-field-supporting')?.textContent).toBe((q(c, 'input') as HTMLInputElement).validationMessage)
+    if (autoForced) expect(style(q(c, '.mk-text-field-supporting')).color).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.mk-text-field-supporting')).display).not.toBe('none')
+  })
+
   test('deshabilitado: contorno y texto en GrayText', async () => {
     const c = await render(field({ disabled: true }))
     expect(style(q(c, '.mk-text-field-container')).outlineColor).toBe(systemColor('GrayText'))
@@ -519,6 +536,21 @@ describe('TimeInput', () => {
   test.skipIf(!autoForced)('el borde del período lo fuerza el navegador a un color del sistema', async () => {
     const c = await render(<TimeInput aria-label="Hora" hourCycle={12} locale="en-US" />)
     expect(style(q(c, '.mk-time-input-period')).borderTopColor).toBe(systemColor('CanvasText'))
+  })
+
+  // ADR-0054: el error del navegador marca igual que el `error` de la app: contorno de 2 en CanvasText.
+  test('error del navegador: contorno de 2 en CanvasText', async () => {
+    const c = await render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <TimeInput aria-label="Hora" hourCycle={24} required />
+      </form>,
+    )
+    ;(q(c, 'form') as HTMLFormElement).requestSubmit()
+    await expect.poll(() => q(c, '.mk-time-input').hasAttribute('data-error')).toBe(true)
+    // La hora queda con el foco (su contorno es el del foco): se mide el minuto.
+    const minute = q(c, '.mk-time-input-field[data-field="minute"] input')
+    expect(style(minute).outlineWidth).toBe('2px')
+    expect(style(minute).outlineColor).toBe(systemColor('CanvasText'))
   })
 
   test('error: contorno de 2 en CanvasText; deshabilitado: todo en GrayText', async () => {
