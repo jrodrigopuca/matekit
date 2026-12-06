@@ -460,3 +460,8 @@ Node 26.11 (ICU 78.3) para comparar con el servidor:
   encontrar; las pruebas del diálogo enfocan el disparador y usan el `click()` del DOM.
   Volvió a pasar el 2026-12-04 en el Firefox de Linux del CI (DateInput, "controlado"): el clic sobre un `<button>` común
   junto al campo no cambió el estado, dos veces seguidas, y en el Firefox de macOS pasaba siempre; mismo arreglo.
+- Falla intermitente en el WebKit de Linux del CI (SplitButton, 2026-12-06, en el CI de la 0.6.1): "presionar el del
+  menú abierto gana sobre abierto" dio `[20, 20, 20, 20]` en lugar de `[12, 20, 12, 20]` (la forma de abierto, sin la de
+  presionado) y pasó al relanzar el trabajo, sin cambios. Es una prueba de tiempos con `commands.pressDown` justo después
+  de abrir el menú. Si se repite, esperar a que la transición de abierto termine antes de presionar.
+
