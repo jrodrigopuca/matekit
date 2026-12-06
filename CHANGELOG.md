@@ -5,6 +5,15 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.4.2] - Unreleased
+
+### Fixed
+
+- **`TopAppBar`: the title lines up with the content when the navigation icon is hidden.** Hiding
+  `TopAppBarLeading` with `display: none` (the `PaneScaffold` recipe that removes the back button in a wide window) or
+  `hidden` left the title and subtitle 8 px from the edge instead of 16, out of line with the pane's content. The title
+  now follows the icon that is actually shown, like Compose: 56 px with it, 16 px without it. Found by mk-mail.
+
 ## [0.4.1] - 2026-12-05
 
 ### Fixed
@@ -408,6 +417,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.4.2]: https://github.com/jrodrigopuca/matekit/compare/v0.4.1...HEAD
 [0.4.1]: https://github.com/jrodrigopuca/matekit/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/jrodrigopuca/matekit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/jrodrigopuca/matekit/compare/v0.2.0...v0.3.0

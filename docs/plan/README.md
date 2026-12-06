@@ -976,6 +976,12 @@ Groups, mk-mail completó todas sus secciones:
   `Cannot find name 'Temporal'`, y con `skipLibCheck` el `Temporal.PlainDate` de `dateValueToPlainDate` quedaba sin
   resolver. `src/date-value.ts` lleva `/// <reference lib="esnext.temporal" preserve="true" />`, y `pnpm check-package`
   compila una app con `lib` es2023 que usa `Temporal`. Libera: `"esnext.temporal"` en el `tsconfig.json` de mk-mail.
+- **M46. El título de la `TopAppBar` con el inicio oculto** (hallado por mk-mail el 2026-12-05, hallazgo 41; para la
+  `0.4.2`, el conjunto de arreglos chicos; actualización del ADR-0024): con el botón de volver oculto por la receta de
+  `PaneScaffold` (`display: none` en una ventana ancha), el título y el subtítulo quedaban a 8 y no a 16, desalineados
+  del contenido (correo abierto, conversación y "About this group" en dos paneles). El título lleva siempre los 8 de más
+  y el inicio los descuenta con un margen negativo, como el `max()` de Compose. Libera: nada en mk-mail (se arregla
+  solo al actualizar).
 
 **Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
 

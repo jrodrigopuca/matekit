@@ -124,3 +124,20 @@
     comportamiento, que lo hereda un hermano y no sale del contenedor; medium `pinned` sin valor; y un hermano sticky
     que queda justo debajo de la barra colapsada a 64 en el medium); fallaban 10 (la de `pinned` pasaba sola).
     Falsificado poniendo `64px` en la regla de los que se van (fallan 3). Ejemplo "Content under the bar".
+- Actualización (2026-12-05, M46 del plan, hallado por mk-mail, para la 0.4.2): **el título no depende de detectar el
+  inicio.** La receta de `PaneScaffold` oculta el botón de volver con `display: none` en una ventana ancha; el
+  `TopAppBarLeading` sigue en el DOM, así que `:has(> .mk-top-app-bar-leading)` lo contaba y el título y el subtítulo
+  quedaban a 8 (relleno 4 y separación 4), no a 16, desalineados del contenido del panel (Inbox, Direct Messages y
+  "About this group" de mk-mail en dos paneles).
+  - Decisión: el título (y subtítulo y copias colapsadas) lleva siempre los 8 de más (`margin-inline-start`), y el
+    inicio los descuenta con `margin-inline-end` negativo: visible, el título queda a 4 + 48 + 4 = 56 como antes; oculto
+    de cualquier forma (`display: none`, `hidden`, una media o container query), el margen negativo se va con él y el
+    título queda a 16. Es lo que hace Compose, que lo ubica en `max(TopAppBarTitleInset, ancho del ícono)` con el ancho
+    medido (`AppBar.kt`): un ícono que no se compone mide 0. Centrado no cambia.
+  - Un hijo que no es una parte (la search bar) recupera los 8 con inicio y queda donde estaba (56; sin inicio, 8);
+    la search bar va centrada en su columna, así que lo recupera con relleno (`search.css`). Con el inicio oculto queda
+    a 16, como el título.
+  - Evidencia: `TopAppBar.test.tsx`, "small con el inicio oculto": `display: none` y `hidden`, título y subtítulo a 16
+    (fallaba: 8). Siguen en verde las de 56 con inicio, 16 sin inicio, el lugar del título de un hijo cualquiera (56) y
+    la search bar a 8 del inicio y de las acciones (`Search.test.tsx`).
+

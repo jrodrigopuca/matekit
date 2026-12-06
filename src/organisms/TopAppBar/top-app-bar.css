@@ -230,8 +230,23 @@
   }
 
   /* Sin icono de inicio, el título empieza a 16 del borde (Compose: TopAppBarTitleInset); con él,
-     a 4 + 48 + 4. Centrado no lo necesita (el título se centra en la barra). */
-  .mk-top-app-bar:not([data-centered], :has(> .mk-top-app-bar-leading)) > :is(.mk-top-app-bar-title, .mk-top-app-bar-subtitle, .mk-top-app-bar-collapsed-title, .mk-top-app-bar-collapsed-subtitle) {
+     a 4 + 48 + 4. Centrado no lo necesita (el título se centra en la barra). El título lleva siempre
+     los 8 de más, y el inicio los descuenta con un margen negativo: así, un inicio oculto de cualquier
+     forma (`display: none` de la receta de PaneScaffold en una ventana ancha, `hidden`) deja el título
+     a 16. Con `:has(> .mk-top-app-bar-leading)`, el inicio oculto seguía contando y el título quedaba
+     a 8 (hallazgo 41 de mk-mail, 0.4.2). */
+  .mk-top-app-bar:not([data-centered]) > :is(.mk-top-app-bar-title, .mk-top-app-bar-subtitle, .mk-top-app-bar-collapsed-title, .mk-top-app-bar-collapsed-subtitle) {
+    margin-inline-start: var(--md-sys-space-100);
+  }
+
+  .mk-top-app-bar:not([data-centered]) > .mk-top-app-bar-leading {
+    margin-inline-end: calc(-1 * var(--md-sys-space-100));
+  }
+
+  /* Un hijo que no es una parte no lleva los 8 del título: con inicio los devuelve, y queda a 4 + 48 + 4 como
+     antes; sin inicio, a 8. Con el inicio oculto queda a 16, como el título. La search bar va centrada en su
+     columna (un margen se repartiría a los dos lados): lo devuelve con relleno, en search.css. */
+  .mk-top-app-bar:not([data-centered]):has(> .mk-top-app-bar-leading) > :not(.mk-top-app-bar-leading, .mk-top-app-bar-actions, .mk-top-app-bar-title, .mk-top-app-bar-subtitle, .mk-top-app-bar-collapsed-title, .mk-top-app-bar-collapsed-subtitle, .mk-search) {
     margin-inline-start: var(--md-sys-space-100);
   }
 

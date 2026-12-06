@@ -193,6 +193,30 @@ describe('medidas y tipografía (kit y Compose)', () => {
     expect(rect(q(c, '.mk-top-app-bar-title')).left - rect(q(c, '.mk-top-app-bar')).left).toBeCloseTo(16, 2)
   })
 
+  // Hallazgo 41 de mk-mail (0.4.2): la receta de PaneScaffold oculta el botón de volver con `display: none` en una
+  // ventana ancha; el inicio sigue en el DOM y el título quedaba a 8 (relleno 4 y separación 4), no a 16.
+  test('small con el inicio oculto (display: none o hidden): título y subtítulo a 16, alineados con el contenido', async () => {
+    for (const hide of ['css', 'hidden'] as const) {
+      const c = await render(
+        <div style={{ width: 360 }} className="hide-leading">
+          {hide === 'css' && <style>{'.hide-leading .mk-top-app-bar-leading { display: none }'}</style>}
+          <TopAppBar scrollBehavior="none">
+            <TopAppBarLeading hidden={hide === 'hidden' || undefined}>
+              <IconButton label="Back">
+                <ArrowBackIcon />
+              </IconButton>
+            </TopAppBarLeading>
+            <TopAppBarTitle>Your order has shipped</TopAppBarTitle>
+            <TopAppBarSubtitle>4 messages</TopAppBarSubtitle>
+          </TopAppBar>
+        </div>,
+      )
+      const bar = rect(q(c, '.mk-top-app-bar'))
+      expect(rect(q(c, '.mk-top-app-bar-title')).left - bar.left, hide).toBeCloseTo(16, 2)
+      expect(rect(q(c, '.mk-top-app-bar-subtitle')).left - bar.left, hide).toBeCloseTo(16, 2)
+    }
+  })
+
   test('small con subtítulo: Label Medium debajo del título, el bloque de 44 centrado', async () => {
     const c = await render(<div style={{ width: 360 }}><Bar subtitle="3 sin leer" scrollBehavior="none" /></div>)
     const bar = rect(q(c, '.mk-top-app-bar'))
