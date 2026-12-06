@@ -234,7 +234,9 @@ export type ListItemCheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 
  * </ListItem>
  * ```
  *
- * To tell how many are selected, show it as text (a live `role="status"` with "2 selected").
+ * To tell how many are selected, show it as text in a `role="status"` that stays in the page ("2 selected"; a
+ * live region mounted together with its text is often not announced). The actions for the selection go in the
+ * list's `TopAppBar`, which shows the count as its title while rows are selected.
  */
 export function ListItemCheckbox({ label, children, className, style, ref, ...inputProps }: ListItemCheckboxProps) {
   return (

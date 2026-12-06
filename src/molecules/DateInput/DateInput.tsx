@@ -184,7 +184,9 @@ export interface DateInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   onInvalid?: ((event: FormEvent<HTMLInputElement>) => void) | undefined
   /**
    * Ref to the hidden native `<input>` that takes part in the form (its value is the `"YYYY-MM-DD"` text), for its
-   * validity API.
+   * validity API (`validity`, `reportValidity`). The field sets its custom validity itself (a date that does not
+   * exist, outside `min`–`max` or rejected by `isDateDisabled`), so a message set with `setCustomValidity` is replaced
+   * when that changes: for a date rule of your own, use `isDateDisabled` or `error`.
    */
   inputRef?: Ref<HTMLInputElement> | undefined
   /** Ref to the text field the person types in. */

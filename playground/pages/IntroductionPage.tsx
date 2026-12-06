@@ -17,7 +17,8 @@ const STEPS = [
     title: 'Install',
     body: (
       <p>
-        From npm, with React 19 (<code>react</code> and <code>react-dom</code>) as a peer dependency. Any package
+        From npm, with React 19 (<code>react</code> and <code>react-dom</code>) as a peer dependency, on Node.js 26 or
+        later (the package declares <code>engines</code>; the date picker uses <code>Temporal</code>). Any package
         manager works: <code>npm install @matekit/react</code> too.
       </p>
     ),
@@ -64,6 +65,11 @@ const CONCEPTS = [
     title: 'Default strings',
     body: 'Every text a component writes on its own is in English and has a prop to change it. One MatekitStrings object translates them all.',
     href: '#localization',
+  },
+  {
+    title: 'Forms and events',
+    body: 'Fields submit with name and show the browser’s validation in place. A native control (TextFieldInput, Checkbox, Switch) takes onChange; a component that builds its value (Select, RadioGroup, DateInput) calls onValueChange(value, event).',
+    href: '#forms',
   },
   {
     title: 'Diagnostics',

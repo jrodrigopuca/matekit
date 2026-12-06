@@ -103,6 +103,20 @@ changes, always listed here).
 
 ### Documentation
 
+- **New guide: Forms** (`#forms`): matekit fields together in a `<form>` (`TextField`, `DateInput`, `TimeInput` and
+  `Select`), browser validation shown in the field (ADR-0054), focus on the first invalid field, your own message with
+  `setCustomValidity` (also through `inputRef` on hidden controls), manual validation with `error` (and moving focus
+  yourself), and why native controls take `onChange` while components that build their value call
+  `onValueChange(value, event)`.
+- **List: "Acting on the selection"**, a contextual `TopAppBar` for selected rows (clear, count, actions), a status that
+  is always in the page, Escape, and where focus goes.
+- **Chips: "Attachments as rows"**, what is tappable (a row that is a download link) and what is not (text, never shaped
+  like a chip).
+- **Sheets: "A form in a side sheet"**: `SideSheetContent` has no padding (24 px lines it up with the actions), and the
+  submit button in `SideSheetActions` uses `form`.
+- **JSDoc:** `SideSheetContent` (padding and the `form` attribute), `DateInput` `inputRef` (the field owns its custom
+  validity), `ListItemCheckbox` (a status that stays in the page, actions in the bar).
+- **Requirements:** the README and the Introduction guide list Node.js 26 or later and React 19.
 - **`outline` is not a text color.** The theming rule listed it with the content colors; the palettes only guarantee
   3:1 for it (4.33:1 over `surface` in the worst case found). Text goes in `on-surface`, `on-surface-variant` or
   `primary`, which are now all guaranteed 4.5:1 over every surface; `outline` is for borders, icons and large text.

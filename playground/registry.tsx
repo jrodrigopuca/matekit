@@ -10,6 +10,7 @@ import type { SearchEntry } from './site/search-index.ts'
 import type { TocEntry } from './site/Toc.tsx'
 import { IntroductionPage, introductionToc } from './pages/IntroductionPage.tsx'
 import { LocalizationPage, localizationToc } from './pages/LocalizationPage.tsx'
+import { FormsPage, formsToc } from './pages/FormsPage.tsx'
 import { ButtonPage, buttonDoc } from './pages/ButtonPage.tsx'
 import { SelectPage, selectDoc } from './pages/SelectPage.tsx'
 import { TimePickerPage, timePickerDoc } from './pages/TimePickerPage.tsx'
@@ -103,6 +104,7 @@ export const PAGES: PageEntry[] = [
   guide('theming', 'Theming', 'start', ThemingPage, themingToc, ['theme', 'dark mode', 'dark theme', 'palette', 'contrast', 'data-theme', 'data-palette', 'data-contrast', 'data-motion', 'css variables', 'layers', 'font', 'typeface', 'styles-no-fonts']),
   guide('localization', 'Localization', 'start', LocalizationPage, localizationToc, ['strings', 'translation', 'i18n', 'MatekitStrings', 'defaultStrings', 'language']),
   guide('server-components', 'Server Components', 'start', ServerComponentsPage, serverComponentsToc, ['ssr', 'rsc', 'use client', 'universal', 'client', 'next.js', 'app router', 'hydration', 'react router']),
+  guide('forms', 'Forms', 'start', FormsPage, formsToc, ['form', 'validation', 'validate', 'error', 'required', 'setCustomValidity', 'reportValidity', 'checkValidity', 'noValidate', 'validationMessage', 'invalid', 'FormData', 'submit', 'reset', 'onChange', 'onValueChange', 'events', 'focus first invalid']),
 
   guide('tokens', 'Tokens', 'foundations', TokensPage, tokensToc, ['color', 'color roles', 'typography', 'type scale', 'motion', 'springs', 'shape', 'corner', 'elevation', 'state', 'spacing', 'breakpoints', 'window size', 'SPACE', 'WINDOW_WIDTH', 'WINDOW_HEIGHT']),
   component('layout', 'Layout: Stack and Group', 'foundations', LayoutPage, layoutDoc, ['spacing', 'flex', 'row', 'column', 'switcher', 'connected', 'segmented']),
@@ -128,7 +130,7 @@ export const PAGES: PageEntry[] = [
   component('radio-button', 'RadioButton', 'inputs', RadioButtonPage, radioButtonDoc, ['radio', 'RadioGroup', 'useRadioGroup', 'option', 'choice']),
   component('switch', 'Switch', 'inputs', SwitchPage, switchDoc, ['toggle', 'on off', 'setting']),
   component('slider', 'Slider', 'inputs', SliderPage, sliderDoc, ['range', 'RangeSlider', 'input range', 'volume']),
-  component('chips', 'Chips', 'inputs', ChipsPage, chipsDoc, ['chip', 'tag', 'filter', 'AssistChip', 'FilterChip', 'InputChip', 'SuggestionChip', 'token']),
+  component('chips', 'Chips', 'inputs', ChipsPage, chipsDoc, ['chip', 'tag', 'filter', 'AssistChip', 'FilterChip', 'InputChip', 'SuggestionChip', 'token', 'attachments', 'download', 'read-only']),
 
   component('navigation-suite', 'NavigationSuite', 'navigation', NavigationSuitePage, navigationSuiteDoc, ['adaptive', 'responsive navigation', 'NavigationSuiteScaffold', 'bar or rail', 'window size']),
   component('navigation-bar', 'NavigationBar', 'navigation', NavigationBarPage, navigationBarDoc, ['bottom navigation', 'tab bar', 'bottom bar', 'destinations']),
@@ -139,9 +141,9 @@ export const PAGES: PageEntry[] = [
 
   component('card', 'Card', 'containment', CardPage, cardDoc, ['surface', 'tile', 'CardPrimaryAction', 'grid', 'media']),
   component('carousel', 'Carousel', 'containment', CarouselPage, carouselDoc, ['slider', 'gallery', 'multi-browse', 'uncontained', 'keylines', 'CarouselItem', 'slides']),
-  component('list', 'List', 'containment', ListPage, listDoc, ['list item', 'ListItem', 'rows', 'settings', 'accordion', 'list detail', 'segmented']),
+  component('list', 'List', 'containment', ListPage, listDoc, ['list item', 'ListItem', 'rows', 'settings', 'accordion', 'list detail', 'segmented', 'multi-select', 'multiple selection', 'select rows', 'ListItemCheckbox', 'contextual action bar', 'selection bar', 'bulk actions']),
   component('dialog', 'Dialog', 'containment', DialogPage, dialogDoc, ['modal', 'alert', 'popup']),
-  component('sheets', 'Sheets', 'containment', SheetsPage, sheetsDoc, ['bottom sheet', 'side sheet', 'drawer', 'modal', 'drag', 'BottomSheetHandle']),
+  component('sheets', 'Sheets', 'containment', SheetsPage, sheetsDoc, ['bottom sheet', 'side sheet', 'drawer', 'modal', 'drag', 'BottomSheetHandle', 'form in a sheet', 'SideSheetContent padding']),
   component('divider', 'Divider', 'containment', DividerPage, dividerDoc, ['separator', 'hr', 'line', 'subhead', 'DividerSubhead']),
   component('pane-scaffold', 'PaneScaffold', 'containment', PaneScaffoldPage, paneScaffoldDoc, ['list detail', 'supporting pane', 'two pane', 'adaptive', 'canonical layout', 'layout']),
 

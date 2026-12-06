@@ -2175,7 +2175,7 @@
           "name": "inputRef",
           "type": "Ref<HTMLInputElement>",
           "required": false,
-          "description": "Ref to the hidden native `<input>` that takes part in the form (its value is the `\"YYYY-MM-DD\"` text), for its\nvalidity API."
+          "description": "Ref to the hidden native `<input>` that takes part in the form (its value is the `\"YYYY-MM-DD\"` text), for its\nvalidity API (`validity`, `reportValidity`). The field sets its custom validity itself (a date that does not\nexist, outside `min`–`max` or rejected by `isDateDisabled`), so a message set with `setCustomValidity` is replaced\nwhen that changes: for a date rule of your own, use `isDateDisabled` or `error`."
         },
         {
           "name": "fieldRef",
@@ -4533,7 +4533,7 @@
     "SideSheetContent": {
       "name": "SideSheetContent",
       "summary": "Free content, with no padding of its own; the only part that scrolls.",
-      "description": "Free content, with no padding of its own; the only part that scrolls.",
+      "description": "Free content, with no padding of its own; the only part that scrolls. Give it yours:\n`padding-inline: var(--md-sys-space-300)` (24 px) lines the content up with `SideSheetActions`. A\n`<form>` here with its submit button in `SideSheetActions` needs the button's `form` attribute\n(the form's `id`), since the actions are outside the form.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/SideSheet/SideSheetSlots.tsx",
@@ -5957,7 +5957,7 @@
     "ListItemCheckbox": {
       "name": "ListItemCheckbox",
       "summary": "A checkbox drawn as the item's leading content, for selecting several items whose row is a link (Reply's avatar that turns into a check).",
-      "description": "A checkbox drawn as the item's leading content, for selecting several items whose row is a link\n(Reply's avatar that turns into a check). It goes inside `ListItemLeading` (`avatar`, `image` or\n`icon`): unchecked it shows its children; checked, a `primary` circle with a 20 px check in\n`on-primary`, and the whole item looks selected: `primary-container` with `on-primary-container`\ncontent (Reply's selected email), apart from the current item (`ListItemAction current`, the open\nemail: the kit's `secondary-container`). An item that is both looks selected. The check is what\ntells a selected item apart: in some palettes both containers are the same color. The item's\n`ListItemAction` still covers the rest of the row.\n\nIt is a native `<input type=\"checkbox\">` over the leading content (at least 40 × 40, or the\nwhole avatar when `--mk-list-item-avatar-size` makes it smaller), so Space,\nforms and screen readers work with no extra code; name it per item, since the avatar is not read.\n`className` and `style` go to the container; the other props, to the `<input>`.\n\n```tsx\n<ListItem>\n  <ListItemLeading variant=\"avatar\">\n    <ListItemCheckbox label={`Select \"${subject}\"`} checked={selected} onChange={() => toggle(id)}>\n      <img src={photo} alt=\"\" />\n    </ListItemCheckbox>\n  </ListItemLeading>\n  <ListItemHeadline><ListItemAction href={`/inbox/${id}`}>{subject}</ListItemAction></ListItemHeadline>\n</ListItem>\n```\n\nTo tell how many are selected, show it as text (a live `role=\"status\"` with \"2 selected\").",
+      "description": "A checkbox drawn as the item's leading content, for selecting several items whose row is a link\n(Reply's avatar that turns into a check). It goes inside `ListItemLeading` (`avatar`, `image` or\n`icon`): unchecked it shows its children; checked, a `primary` circle with a 20 px check in\n`on-primary`, and the whole item looks selected: `primary-container` with `on-primary-container`\ncontent (Reply's selected email), apart from the current item (`ListItemAction current`, the open\nemail: the kit's `secondary-container`). An item that is both looks selected. The check is what\ntells a selected item apart: in some palettes both containers are the same color. The item's\n`ListItemAction` still covers the rest of the row.\n\nIt is a native `<input type=\"checkbox\">` over the leading content (at least 40 × 40, or the\nwhole avatar when `--mk-list-item-avatar-size` makes it smaller), so Space,\nforms and screen readers work with no extra code; name it per item, since the avatar is not read.\n`className` and `style` go to the container; the other props, to the `<input>`.\n\n```tsx\n<ListItem>\n  <ListItemLeading variant=\"avatar\">\n    <ListItemCheckbox label={`Select \"${subject}\"`} checked={selected} onChange={() => toggle(id)}>\n      <img src={photo} alt=\"\" />\n    </ListItemCheckbox>\n  </ListItemLeading>\n  <ListItemHeadline><ListItemAction href={`/inbox/${id}`}>{subject}</ListItemAction></ListItemHeadline>\n</ListItem>\n```\n\nTo tell how many are selected, show it as text in a `role=\"status\"` that stays in the page (\"2 selected\"; a\nlive region mounted together with its text is often not announced). The actions for the selection go in the\nlist's `TopAppBar`, which shows the count as its title while rows are selected.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/List/List.tsx",

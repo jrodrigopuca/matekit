@@ -97,7 +97,7 @@ export default function ContactForm() {
             name="subject"
             required
             value={subject}
-            onValueChange={(v) => setSubject(v as Subject)}
+            onValueChange={(v) => setSubject(v)}
             disabled={sending}
             style={{ inlineSize: '100%' }}
           >

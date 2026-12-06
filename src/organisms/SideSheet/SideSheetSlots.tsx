@@ -48,7 +48,12 @@ export function SideSheetBack({ label = sideSheetStrings.backLabel, className, .
   )
 }
 
-/** Free content, with no padding of its own; the only part that scrolls. */
+/**
+ * Free content, with no padding of its own; the only part that scrolls. Give it yours:
+ * `padding-inline: var(--md-sys-space-300)` (24 px) lines the content up with `SideSheetActions`. A
+ * `<form>` here with its submit button in `SideSheetActions` needs the button's `form` attribute
+ * (the form's `id`), since the actions are outside the form.
+ */
 export function SideSheetContent({ className, ...props }: SideSheetPartProps) {
   return <div {...props} className={cx('mk-side-sheet-content', className)} />
 }

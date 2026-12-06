@@ -301,6 +301,20 @@ export const chipsDoc: ComponentDoc = {
       file: ex.Attachments!,
       stage: 'start',
     },
+    {
+      id: 'attachment-rows',
+      title: 'Attachments as rows',
+      description: (
+        <p>
+          In a message, files usually read better as a <a href="#list">List</a>: the name, the size below and a download
+          icon at the end, with the whole row as the link (<code>ListItemAction</code> with <code>href</code> and{' '}
+          <code>download</code>). A file that cannot be opened stays in the list as text, with no icon at the end and no
+          states, and says why. Do not give it a chip's border and corners with your own CSS: that shape tells people they can
+          tap it.
+        </p>
+      ),
+      file: ex.AttachmentRows!,
+    },
   ],
   tryIt: TryIt,
   strings: ['inputChip'],

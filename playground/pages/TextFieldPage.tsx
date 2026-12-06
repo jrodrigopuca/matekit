@@ -264,7 +264,8 @@ export const textFieldDoc: ComponentDoc = {
           <code>minLength</code>, <code>setCustomValidity</code>) are checked by the browser. Submit the form empty: each
           invalid field shows the browser's message in its supporting text (or in a line of its own) with the error
           colors, instead of the browser's bubble, and the first one gets focus. Once a field is valid its error goes
-          away; Reset clears them. Nothing is marked before the first submission.
+          away; Reset clears them. Nothing is marked before the first submission. <a href="#forms">Forms</a> puts it
+          together with DateInput, TimeInput and Select, and shows a message of your own with <code>setCustomValidity</code>.
         </p>
       ),
       file: ex.BrowserValidation!,
@@ -277,7 +278,8 @@ export const textFieldDoc: ComponentDoc = {
         <p>
           When the rule lives in your app, set <code>error</code> and write the message in{' '}
           <code>TextFieldSupporting</code>: it wins over the browser's message. Here the form uses <code>noValidate</code> and checks the password length
-          on submit, with a trailing IconButton that shows or hides it.
+          on submit, with a trailing IconButton that shows or hides it. With <code>error</code>, moving the focus to the field
+          is yours (<a href="#forms/manual-validation">Forms</a>).
         </p>
       ),
       file: ex.SignUpForm!,

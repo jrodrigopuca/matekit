@@ -366,6 +366,42 @@ export const listDoc: ComponentDoc = {
       ),
       file: ex.MultiSelect!,
     },
+    {
+      id: 'selection-actions',
+      title: 'Acting on the selection',
+      description: (
+        <>
+          <p>
+            A selection needs something to do with it. While rows are selected, the list's <a href="#top-app-bar">TopAppBar</a>{' '}
+            becomes the selection's: a <code>TopAppBarLeading</code> IconButton that clears it (Close icon), the count as
+            the title and the actions as IconButtons in <code>TopAppBarActions</code> (Archive, Delete; Mark as read with{' '}
+            <code>MarkEmailReadIcon</code>). Keep one bar and change its content rather than mounting a second one. When the
+            list's own bar has to stay (a search the person is using), a floating <a href="#toolbar">Toolbar</a> at the
+            bottom of the pane can carry the same actions.
+          </p>
+          <ul>
+            <li>
+              <strong>Announce the count</strong> from a <code>role="status"</code> that is always in the page (here in{' '}
+              <code>VisuallyHidden</code>, since the title already shows it): a live region mounted together with its text
+              is often not read.
+            </li>
+            <li>
+              <strong>Keyboard:</strong> Space on a row's checkbox selects it; the bar comes before the list, so Shift+Tab
+              reaches the actions. Escape clears the selection.
+            </li>
+            <li>
+              <strong>Focus:</strong> clearing or acting removes the bar's buttons (and acting may remove rows). Move the
+              focus back to the list after React has rendered (<code>flushSync</code>), or it falls to the page.
+            </li>
+            <li>
+              <strong>Undo:</strong> in an app, end each action with a <a href="#snackbar">Snackbar</a> with Undo, which also
+              announces what happened.
+            </li>
+          </ul>
+        </>
+      ),
+      file: ex.SelectionBar!,
+    },
     { id: 'radios', title: 'Radios', file: ex.Radios! },
     { id: 'accordion', title: 'Accordion', description: <p>Enter and Space open and close an item.</p>, file: ex.Accordion! },
     {
@@ -419,7 +455,8 @@ export const listDoc: ComponentDoc = {
             A list item has no <code>aria-selected</code> (only options, rows, grid cells and tabs do), and turning the list
             into a listbox would make each link inert. A screen reader learns that a row is selected from its checked{' '}
             <code>ListItemCheckbox</code>, named per row (<code>label={'{`Select "${subject}"`}'}</code>); show the count as
-            text in a <code>role="status"</code>.
+            text in a <code>role="status"</code> that stays in the page, and the actions in the list's bar (see{' '}
+            <a href="#list/selection-actions">Acting on the selection</a>).
           </>
         ),
       },

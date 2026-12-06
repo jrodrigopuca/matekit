@@ -420,7 +420,7 @@ export const sheetsDoc: ComponentDoc = {
               name: 'SideSheetHeader',
               children: [{ name: 'SideSheetBack', note: 'optional' }, { name: 'SideSheetTitle', note: 'the accessible name' }, { name: 'SideSheetClose' }],
             },
-            { name: 'SideSheetContent', note: 'the only part that scrolls' },
+            { name: 'SideSheetContent', note: 'scrolls; no padding of its own' },
             { name: 'SideSheetActions', note: 'small buttons' },
           ],
         },
@@ -484,6 +484,28 @@ export const sheetsDoc: ComponentDoc = {
         </p>
       ),
       file: ex.ModalSideSheet!,
+    },
+    {
+      id: 'form-in-a-side-sheet',
+      title: 'A form in a side sheet',
+      description: (
+        <>
+          <p>
+            <code>SideSheetContent</code> has no padding of its own (the kit leaves the content free), so give it yours: 24
+            px at the sides (<code>--md-sys-space-300</code>) lines the fields up with <code>SideSheetActions</code>, which
+            has 24 at the sides, and at least 8 on top keeps an outlined field's label clear of the scrolling edge. Without a back
+            button the title starts at 16, as in the kit: content and actions share one edge, the header has its own.
+            Fields in a narrow sheet look better full width (<code>inlineSize: '100%'</code>).
+          </p>
+          <p>
+            The <code>&lt;form&gt;</code> goes inside <code>SideSheetContent</code>, the only part that scrolls, and its
+            submit button lives in <code>SideSheetActions</code>, outside it: point the button at the form with{' '}
+            <code>form={'{formId}'}</code>. Validation shows in the fields as anywhere else (see{' '}
+            <a href="#forms">Forms</a>).
+          </p>
+        </>
+      ),
+      file: ex.FormInASideSheet!,
     },
     {
       id: 'standard-side-sheet',

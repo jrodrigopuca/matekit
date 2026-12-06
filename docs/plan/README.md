@@ -1048,7 +1048,11 @@ Groups, mk-mail completó todas sus secciones:
     el calendario incluido.
   - **Documentación:** el caso del teléfono acostado en "Hiding it" y en el JSDoc de `compactLayout`; recetas de
     validación de formularios y de selección múltiple; `WINDOW_WIDTH.expanded` como corte de dos paneles; ejemplos de
-    Attachments y de un formulario en la SideSheet; por qué unos controles usan `onChange` y otros `onValueChange`.
+    Attachments y de un formulario en la SideSheet; por qué unos controles usan `onChange` y otros `onValueChange`. **Hecha el 2026-12-06 para la
+    `0.5.0`** (decisión del autor de sumarla): guía nueva Forms (`#forms`: validación, foco, `setCustomValidity`, `error`
+    y la regla de `onChange` contra `onValueChange`), "Acting on the selection" en List, "Attachments as rows" en Chips y
+    "A form in a side sheet" en Sheets, con los JSDoc de `SideSheetContent`, `DateInput` `inputRef` y
+    `ListItemCheckbox`. `WINDOW_WIDTH.expanded` ya lo nombra el JSDoc de `PaneScaffold`.
 
 **Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
 
