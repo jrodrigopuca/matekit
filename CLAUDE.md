@@ -111,7 +111,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  de los keylines del carrusel de Compose (Arrangement, Keylines, Strategy, posición de
                  ajuste y estado de cada ítem; Apache 2.0, ADR-0051), que usa la parte cliente del Carousel;
                  date.ts: la aritmética del date picker sobre `Temporal`, el primer día de la semana del
-                 idioma y los formatos de `Intl` gregorianos con 0–9 (ADR-0052); temporal.ts:
+                 idioma, los formatos de `Intl` gregorianos con 0–9 y los nombres de los meses solos
+                 (`monthNames`, del docked, ADR-0058) (ADR-0052); temporal.ts:
                  `requireTemporal`, que lanza `MK_TEMPORAL_UNAVAILABLE` (nunca tocar `Temporal` al cargar
                  un módulo); date-input.ts: la lectura flexible del `DateInput` (orden y separador del idioma,
                  cualquier separador, 8 dígitos, ISO, año de dos dígitos con la ventana de 80 años antes a 19
@@ -149,6 +150,9 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   (`TopAppBarScroll`, ADR-0024; `PaneScaffoldGrid`, la grilla del `PaneScaffold` con el contexto de
   `usePaneScaffold` y del panel actual, ADR-0053; `PaneElement`, el elemento de cada `Pane`: `Pane` lo arma con
   `layoutElement` y la parte cliente solo le suma `role="main"` si es el panel actual, ADR-0057).
+- **Una variante con superficie propia que también va dentro de una capa** (`DatePicker variant="docked"`, ADR-0058): la
+  superficie la pone el componente, porque se usa suelto; la capa que lo contiene la anula con su selector y pone sus
+  acciones debajo (como `DatePickerDialog` con el modal).
 - **Elementos nativos primero:** `<button>`, `<input>`, `<dialog>`, API Popover. El
   comportamiento de teclado sigue la guía WAI-ARIA APG.
 - **Partes ubicadas por la grilla:** el orden del DOM sigue al visual (es el de Tab y el del lector,
@@ -310,6 +314,8 @@ No llamar al conector de Figma salvo que falte un dato imprescindible: tiene lí
   `src/test/commands.d.ts`. No importar ejemplos del playground desde pruebas de `src/`: resuelven
   `@matekit/react` al `dist/`.
 - Orden de pintado y `z-index`: `document.elementsFromPoint` en el punto (los tres motores; `ListItemCheckbox`, M30).
+- Playwright no hace clic en un elemento con `aria-disabled` (espera a que se habilite): para comprobar que no hace
+  nada, el `click()` del DOM y un cuadro de espera.
 - Un elemento con `scroll-snap-align` no se transforma: Chrome y WebKit ajustan a su caja transformada (el Carousel
   corre la superficie de adentro, `docs/motores.md`).
 - Probar: estructura y accesibilidad (roles, nombres, `aria-*`), teclado, medidas contra la
