@@ -1,5 +1,6 @@
 /* DateInput: la entrada de fecha del date picker (ADR-0052, entrega B). Es un TextField delineado (text-field.css
-   dibuja la caja, la etiqueta, el borde y los estados); acá solo queda el input oculto del formulario.
+   dibuja la caja, la etiqueta, el borde y los estados, y también DateInputTrailing, que lleva la clase de
+   TextFieldTrailing: el lugar de 48 y el color de error, ADR-0056); acá solo queda el input oculto del formulario.
 
    Fuente: kit de Figma (docs/research/05-medidas.md § Date picker, `Input date picker`): TextField delineado de
    280 × 56 con la etiqueta "Date" y el formato como placeholder (Body Large). El bloque del campo dentro del

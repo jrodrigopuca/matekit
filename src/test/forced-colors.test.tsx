@@ -146,6 +146,8 @@ import {
   ListItemCheckbox,
   DatePicker,
   DateInput,
+  DateInputTrailing,
+  TodayIcon,
 } from '../index.ts'
 import { render, style } from './render.tsx'
 import { near, pixelsOf } from './pixels.ts'
@@ -516,6 +518,26 @@ describe('DateInput', () => {
     const c = await render(<DateInput locale="en-US" defaultValue="2026-12-02" disabled />)
     expect(style(q(c, '.mk-text-field-label')).color).toBe(systemColor('GrayText'))
     expect(style(q(c, '.mk-date-input-input')).color).toBe(systemColor('GrayText'))
+  })
+
+  // ADR-0056: el IconButton del final conserva el contorno ButtonText que lo identifica como botón; deshabilitado (con
+  // disabled en el botón, como pide el JSDoc), el icono suelto y el botón en GrayText (reglas de matekit: los tres).
+  test('DateInputTrailing: IconButton con contorno ButtonText; deshabilitado, botón e icono en GrayText', async () => {
+    const c = await render(
+      <>
+        <DateInput className="on" locale="en-US">
+          <DateInputTrailing><IconButton label="Calendario"><TodayIcon /></IconButton></DateInputTrailing>
+        </DateInput>
+        <DateInput className="off" locale="en-US" disabled>
+          <DateInputTrailing><IconButton label="Calendario" disabled><TodayIcon /></IconButton></DateInputTrailing>
+          <DateInputTrailing className="icon"><TodayIcon /></DateInputTrailing>
+        </DateInput>
+      </>,
+    )
+    expect(style(q(c, '.on .mk-icon-button')).outlineColor).toBe(systemColor('ButtonText'))
+    expect(style(q(c, '.on .mk-icon-button')).outlineStyle).toBe('solid')
+    expect(style(q(c, '.off .mk-icon-button')).color).toBe(systemColor('GrayText'))
+    expect(style(q(c, '.off .icon')).color).toBe(systemColor('GrayText'))
   })
 })
 

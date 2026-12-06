@@ -799,8 +799,10 @@ autor decidió construirlo sobre `Temporal` (riesgo de Safari aceptado) y subir 
 `#date-picker` (lo que cambió al implementar está en la actualización del ADR-0052). **Entrega B hecha (2026-12-03, para
 `0.4.0`): `DateInput`, `DateInputLabel` y `DateInputSupporting`** (entrada flexible con cualquier separador, el año de dos
 dígitos en una ventana de 80 años antes a 19 después, validación con textos propios) y el modo de texto en el
-`DatePickerDialog` con el botón de modo que compone la app (actualización del ADR-0052). Pendiente: el rango
-(`DateRangePicker`, pantalla completa) y el docked, cada uno con su fase.
+`DatePickerDialog` con el botón de modo que compone la app (actualización del ADR-0052). **`DateInputTrailing` hecho
+(2026-12-06, para `0.5.0`, ADR-0056):** el icono o botón al final del campo (M44). Pendiente: el rango
+(`DateRangePicker`, pantalla completa) y el docked (necesita las medidas del kit y su ADR; anotado en M47, "Después"),
+cada uno con su fase.
 **28b. Time picker** (`TimePickerTokens.kt`, `TimePicker.kt`; decidido con el autor el 2026-11-29; **fase 1, la entrada por teclado, hecha el 2026-11-30**: ver "Hecho" y ADR-0042; **fase 2, la rueda, hecha el 2026-11-30**: `ScrollField` y `TimeScroll`, ADR-0043, con el mismo valor y las mismas props, dentro del mismo `TimePickerDialog` con el botón de modo que compone la app; **pendiente, prioridad baja: la vuelta infinita** de la rueda, de 59 a 00, y el dial si alguien lo pide). Compose tiene
 tres modos: dial (`Picker`), texto (`Input`) y la rueda nueva (`Scroll`, `TimeScroll` sobre el componente genérico
 `ScrollField`, `4f86826719` del 2026-04-10 y `ab1c0f3800` del 2026-06-30). Orden: **texto primero, después la rueda**
@@ -965,7 +967,7 @@ Groups, mk-mail completó todas sus secciones:
 - **M43. Nombre de un `Button` toggle cuyo texto cambia** (Join → Joined; hecho el 2026-12-02 para `0.3.0`, ver "Hecho"): documentar cómo nombrarlo sin romper WCAG 2.5.3
   (mk-mail suma el nombre del grupo con `VisuallyHidden`).
 - **M44. `DateInput` con un ícono al final** (hallado por mk-mail el 2026-12-05 en "New event" de Groups, hallazgo 39;
-  pendiente, sin versión asignada): el patrón de Compose para una fecha en un formulario es un `OutlinedTextField` con
+  hecho el 2026-12-06 para la `0.5.0`, ADR-0056: `DateInputTrailing`, ver el punto 4 de M47): el patrón de Compose para una fecha en un formulario es un `OutlinedTextField` con
   el ícono de calendario al final que abre el `DatePickerDialog`. El `TextField` tiene `TextFieldTrailing`, pero
   `DateInput` solo acepta `DateInputLabel` y `DateInputSupporting`, así que mk-mail pone el `IconButton` al lado del
   campo (`components/groups/EventDialog.tsx`, `.event-date` en `app/app.css`). Pedido: una parte `DateInputTrailing`
@@ -1017,11 +1019,22 @@ Groups, mk-mail completó todas sus secciones:
     (las compila `pnpm typecheck`) y un `ButtonGroup` tipado en el consumidor de `pnpm check-package`; `pnpm docs:api`
     muestra `T`, `T | null` y `T[]` y los parámetros de tipo arriba de la tabla (`@typeParam`); ejemplos tipados en
     ButtonGroup (Overview) y RadioButton (Controlled); (4) `DateInputTrailing` (M44; confirmar la cita de
-    Compose y el kit); (5) el `Carousel` avisa cuando todos los ítems entran (`data-scrollable`); (6) el landmark `main`
+    Compose y el kit). **Hecho el 2026-12-06 (ADR-0056):** la cita se confirmó a medias (el kit trae el icono final del
+    `Text field` y el `Docked input date picker`; Compose no tiene un campo de fecha con icono: es un patrón de app);
+    `DateInputTrailing`, parte universal en `src/molecules/DateInput/DateInputSlots.tsx` con la clase de
+    `TextFieldTrailing` (el lugar de 48, el relleno de 4 del texto y el color de error salen de `text-field.css`, sin CSS
+    nuevo), que el `DateInput` reparte justo después del input en el DOM, escrita en cualquier orden y dentro de
+    fragmentos (como `SearchBarTrailing`, M1); sin botón de calendario armado: ejemplo "With a calendar button" en
+    `#date-picker`. Pruebas en `DateInputTrailing.test.tsx` (medidas contra un `TextField` con `TextFieldTrailing`, orden
+    del DOM, de Tab y del HTML del servidor, color de error con fecha inválida, `required` vacío al enviar y `error`) y
+    las galerías de axe, contraste y alto contraste. El calendario pegado (docked) quedó para después, abajo; (5) el `Carousel` avisa cuando todos los ítems entran (`data-scrollable`); (6) el landmark `main`
     automático en el panel visible; (7) iconos `ArchiveIcon`, `MarkEmailReadIcon`, `PersonAddIcon`, `GroupAddIcon` y
     `EventIcon`.
   - **Después (sin versión):** `Avatar` (antes, extraer la página Avatars del kit) y navegación con flechas entre filas
-    de `List`.
+    de `List`; el **calendario pegado al campo** (`Docked input date picker [desktop]` del kit, `51954:18567`: el
+    `DateInput` con el icono de calendario que abre el calendario debajo, ADR-0056 punto 3): antes, extraer sus medidas
+    del kit (conector de Figma, con límite de uso) y escribir su propio ADR; ahí se puede reconsiderar un `DateField` con
+    el calendario incluido.
   - **Documentación:** el caso del teléfono acostado en "Hiding it" y en el JSDoc de `compactLayout`; recetas de
     validación de formularios y de selección múltiple; `WINDOW_WIDTH.expanded` como corte de dos paneles; ejemplos de
     Attachments y de un formulario en la SideSheet; por qué unos controles usan `onChange` y otros `onValueChange`.

@@ -185,6 +185,7 @@ import {
   DateInput,
   DateInputLabel,
   DateInputSupporting,
+  DateInputTrailing,
   TodayIcon,
   DatePickerDialog,
   DatePickerHeader,
@@ -1705,7 +1706,7 @@ describe('Accesibilidad automática (axe-core): DatePicker y DatePickerDialog', 
 describe('Accesibilidad automática (axe-core): DateInput y el modo de texto del DatePickerDialog', () => {
   for (const theme of THEMES) {
     const themeName = theme === 'light' ? 'claro' : 'oscuro'
-    test(`con valor, vacío, con su etiqueta y ayuda y con el error propio, tema ${themeName}`, async () => {
+    test(`con valor, vacío, con su etiqueta y ayuda, con el error propio y con DateInputTrailing, tema ${themeName}`, async () => {
       const c = await render(
         <Themed theme={theme}>
           <DateInput locale="en-US" defaultValue="2026-12-02" name="d1" required />
@@ -1714,6 +1715,21 @@ describe('Accesibilidad automática (axe-core): DateInput y el modo de texto del
             <DateInputSupporting>Dentro del año</DateInputSupporting>
           </DateInput>
           <DateInput locale="en-US" className="bad" max="2026-12-31" defaultValue="2027-01-05" />
+          {/* ADR-0056: con el botón de calendario al final, en reposo, en error y deshabilitado. */}
+          <DateInput locale="en-US" name="d2">
+            <DateInputTrailing><IconButton label="Choose from calendar" aria-haspopup="dialog"><TodayIcon /></IconButton></DateInputTrailing>
+          </DateInput>
+          <DateInput locale="en-US" error>
+            <DateInputLabel>Fin</DateInputLabel>
+            <DateInputTrailing><IconButton label="Elegir en el calendario" aria-haspopup="dialog"><TodayIcon /></IconButton></DateInputTrailing>
+            <DateInputSupporting>Error de la app</DateInputSupporting>
+          </DateInput>
+          <DateInput locale="en-US" disabled>
+            <DateInputTrailing><IconButton label="Elegir fecha" aria-haspopup="dialog" disabled><TodayIcon /></IconButton></DateInputTrailing>
+          </DateInput>
+          <DateInput locale="en-US">
+            <DateInputTrailing><TodayIcon /></DateInputTrailing>
+          </DateInput>
         </Themed>,
       )
       await userEvent.click(c.querySelector('.mk-date-input-input') as HTMLElement)

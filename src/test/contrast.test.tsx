@@ -82,6 +82,8 @@ import {
   TimePickerDialog,
   DatePicker,
   DateInput,
+  DateInputTrailing,
+  TodayIcon,
   EditIcon,
   ExtendedFab,
   Fab,
@@ -591,6 +593,30 @@ for (const scheme of SCHEMES) {
       expect(textContrast(q(c, '.ok .mk-date-input-input')), 'texto').toBeGreaterThanOrEqual(TEXT)
       expect(textContrast(q(c, '.ok .mk-text-field-label')), 'etiqueta').toBeGreaterThanOrEqual(TEXT)
       expect(textContrast(q(c, '.err .mk-text-field-supporting')), 'error').toBeGreaterThanOrEqual(TEXT)
+    })
+
+    // DateInputTrailing (ADR-0056): el icono del IconButton estándar y el icono suelto, a 3:1 sobre la página, en
+    // reposo (on-surface-variant) y en error (error), con el error propio y el de la app.
+    test('DateInputTrailing: IconButton e icono en reposo y en error', async () => {
+      const trailing = (
+        <>
+          <DateInputTrailing><IconButton label="Calendario"><TodayIcon /></IconButton></DateInputTrailing>
+          <DateInputTrailing className="icon"><TodayIcon /></DateInputTrailing>
+        </>
+      )
+      const c = await render(
+        <Themed scheme={scheme}>
+          <DateInput className="ok" locale="en-US">{trailing}</DateInput>
+          <DateInput className="own" locale="en-US" max="2026-12-31" defaultValue="2027-01-05">{trailing}</DateInput>
+          <DateInput className="app" locale="en-US" error>{trailing}</DateInput>
+        </Themed>,
+      )
+      for (const root of ['.ok', '.own', '.app']) {
+        for (const part of ['.mk-icon-button svg', '.icon svg']) {
+          const el = q(c, `${root} ${part}`)
+          expect(contrastRatio(cs(el).fill, effectiveBackground(el)), `${root} ${part}`).toBeGreaterThanOrEqual(NON_TEXT)
+        }
+      }
     })
 
     // List: el texto (overline, principal, apoyo y final) a 4,5:1, y los iconos de inicio y final,

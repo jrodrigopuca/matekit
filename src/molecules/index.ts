@@ -88,6 +88,7 @@ export {
   type DateInputProps,
   type DateInputSupportingProps,
 } from './DateInput/DateInput.tsx'
+export { DateInputTrailing, type DateInputTrailingProps } from './DateInput/DateInputSlots.tsx'
 export { Badge, type BadgeProps } from './Badge/Badge.tsx'
 export { LoadingIndicator, type LoadingIndicatorProps } from './LoadingIndicator/LoadingIndicator.tsx'
 export {

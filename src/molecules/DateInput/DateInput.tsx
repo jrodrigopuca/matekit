@@ -5,7 +5,9 @@
 // (validez del formulario, reinicio) y contexto (las partes): todo el módulo es cliente.
 //
 // - Se compone del TextField de matekit (contenedor, etiqueta con el corte del borde, input y ayuda): las partes
-//   DateInputLabel y DateInputSupporting son TextFieldLabel y TextFieldSupporting con lo propio de la fecha.
+//   DateInputLabel y DateInputSupporting son TextFieldLabel y TextFieldSupporting con lo propio de la fecha, y
+//   DateInputTrailing (universal, DateInputSlots.tsx, ADR-0056) lleva la clase de TextFieldTrailing y va justo después
+//   del input en el DOM (splitTrailing), escrita en el orden que sea.
 // - Lectura flexible (decisión del autor del 2026-12-02, src/internal/date-input.ts): separadores `-`, `/`,
 //   `.` o espacios, 8 dígitos seguidos, ISO pegado y el año de dos dígitos con una ventana deslizante. El
 //   componente **no inserta separadores** mientras se escribe: lo escrito queda como se escribió (sin mover el
@@ -28,7 +30,9 @@
 
 import {
   Children,
+  cloneElement,
   createContext,
+  Fragment,
   isValidElement,
   use,
   useEffect,
@@ -43,6 +47,7 @@ import {
   type FormEvent,
   type HTMLAttributes,
   type KeyboardEvent,
+  type ReactElement,
   type ReactNode,
   type Ref,
 } from 'react'
@@ -70,6 +75,7 @@ import {
   type TextFieldLabelProps,
   type TextFieldSupportingProps,
 } from '../TextField/TextField.tsx'
+import { DateInputTrailing } from './DateInputSlots.tsx'
 import { dateInputStrings } from './strings.ts'
 
 /** The event that changed the value: typing (`change`), leaving the field (`blur`) or Enter (`keydown`). */
@@ -103,6 +109,28 @@ function scanParts(children: ReactNode, found: { label: boolean; supporting: boo
     else if (child.type === DateInputSupporting) found.supporting = true
     else if (typeof child.type === 'symbol') scanParts(child.props.children, found)
   })
+}
+
+// Reparte los hijos (ADR-0056, como splitBarParts del SearchBar, M1): DateInputTrailing va justo después del input y
+// lo demás (etiqueta, ayuda) después, para que el orden del DOM, el de Tab y el del lector sea el que se ve: el botón
+// al final de la fila del campo y la ayuda debajo. Entra en los fragmentos (`{cond && <>…</>}`); una parte envuelta en
+// un componente propio no se reconoce y queda con el resto, igual después del input (la grilla la ubica).
+function splitTrailing(children: ReactNode, trailing: ReactNode[] = [], rest: ReactNode[] = [], prefix = '') {
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement(child)) {
+      rest.push(child)
+      continue
+    }
+    const keyed = prefix ? cloneElement(child, { key: `${prefix}${String(child.key)}` }) : child
+    if (child.type === Fragment) {
+      splitTrailing((child as ReactElement<{ children?: ReactNode }>).props.children, trailing, rest, `${prefix}${String(child.key)}/`)
+    } else if (child.type === DateInputTrailing) {
+      trailing.push(keyed)
+    } else {
+      rest.push(keyed)
+    }
+  }
+  return { trailing, rest }
 }
 
 export interface DateInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color' | 'defaultValue' | 'onChange' | 'onInvalid'> {
@@ -179,7 +207,7 @@ export interface DateInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   formatDisabledDate?: ((date: string) => string) | undefined
   /** Ref to the container (the `TextField`). */
   ref?: Ref<HTMLDivElement> | undefined
-  /** The optional parts: `DateInputLabel` and `DateInputSupporting`. */
+  /** The optional parts: `DateInputLabel`, `DateInputSupporting` and `DateInputTrailing`. */
   children?: ReactNode
 }
 
@@ -197,6 +225,9 @@ export interface DateInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
  *   <DateInputSupporting>Within the next year</DateInputSupporting>
  * </DateInput>
  * ```
+ *
+ * For a calendar button inside the field, put an `IconButton` in `DateInputTrailing` and open a `DatePickerDialog`
+ * from it.
  *
  * - **Typing is flexible:** day, month and year go in the locale's order, separated by `/`, `-`, `.` or spaces
  *   (any of them), or as 8 digits in a row; a pasted ISO date (`2026-12-02`) works in any locale. A two-digit year
@@ -389,6 +420,7 @@ export function DateInput({
   const hasLabel = found.label || registeredLabel
   const hasSupporting = found.supporting || registeredSupporting
   const shownMessage = error ? null : (message ?? native.message)
+  const parts = splitTrailing(children)
 
   const ctx = useMemo<DateInputContextValue>(() => ({ message: shownMessage, setHasLabel, setHasSupporting }), [shownMessage])
 
@@ -425,7 +457,8 @@ export function DateInput({
         <span id={hintId} hidden>
           {hint}
         </span>
-        {children}
+        {parts.trailing}
+        {parts.rest}
         {shownMessage !== null && !hasSupporting && <TextFieldSupporting>{shownMessage}</TextFieldSupporting>}
         {/* El valor en el formulario y la validación nativa (TimeInput, ADR-0042). */}
         <input

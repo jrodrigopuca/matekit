@@ -2077,7 +2077,7 @@
     "DateInput": {
       "name": "DateInput",
       "summary": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an outlined text field with the locale's format as a hint.",
-      "description": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an\noutlined text field with the locale's format as a hint. Inline in a form, or inside a `DatePickerDialog` with a\nbutton that switches to the `DatePicker`. It submits with `name` in a `<form>` as `\"YYYY-MM-DD\"`, like\n`<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DateInput value={date} onValueChange={setDate} name=\"start\" max=\"2027-12-31\" required>\n  <DateInputLabel>Start date</DateInputLabel>\n  <DateInputSupporting>Within the next year</DateInputSupporting>\n</DateInput>\n```\n\n- **Typing is flexible:** day, month and year go in the locale's order, separated by `/`, `-`, `.` or spaces\n  (any of them), or as 8 digits in a row; a pasted ISO date (`2026-12-02`) works in any locale. A two-digit year\n  is read in a window around today (80 years back, 19 ahead: `26` is 2026, `85` is 1985), choosing the other\n  century when only that one is within `min`–`max`. On leaving the field, the text is rewritten as the full date\n  in the locale's format, so people see how it was read.\n- **Validation:** a date that does not exist, is outside `min`–`max` or is rejected by `isDateDisabled` shows an\n  error message (in `DateInputSupporting`, or below the field) and blocks the form. A failed form submission also\n  shows the browser's `validationMessage` for what the field does not check itself (`required` with no date), in\n  the field instead of the browser's bubble, and focuses the first invalid field; it goes away once the date is\n  valid, and `form.reset()` clears it. Your own `error` wins.\n- Native props, `className`, `style` and `ref` go to the container (the `TextField`, 280 wide).",
+      "description": "Material 3 date input: the date picker's text mode (the kit's \"Input date picker\", Compose `DateInput`), an\noutlined text field with the locale's format as a hint. Inline in a form, or inside a `DatePickerDialog` with a\nbutton that switches to the `DatePicker`. It submits with `name` in a `<form>` as `\"YYYY-MM-DD\"`, like\n`<input type=\"date\">`.\n\n```tsx\nconst [date, setDate] = useState('')\n\n<DateInput value={date} onValueChange={setDate} name=\"start\" max=\"2027-12-31\" required>\n  <DateInputLabel>Start date</DateInputLabel>\n  <DateInputSupporting>Within the next year</DateInputSupporting>\n</DateInput>\n```\n\nFor a calendar button inside the field, put an `IconButton` in `DateInputTrailing` and open a `DatePickerDialog`\nfrom it.\n\n- **Typing is flexible:** day, month and year go in the locale's order, separated by `/`, `-`, `.` or spaces\n  (any of them), or as 8 digits in a row; a pasted ISO date (`2026-12-02`) works in any locale. A two-digit year\n  is read in a window around today (80 years back, 19 ahead: `26` is 2026, `85` is 1985), choosing the other\n  century when only that one is within `min`–`max`. On leaving the field, the text is rewritten as the full date\n  in the locale's format, so people see how it was read.\n- **Validation:** a date that does not exist, is outside `min`–`max` or is rejected by `isDateDisabled` shows an\n  error message (in `DateInputSupporting`, or below the field) and blocks the form. A failed form submission also\n  shows the browser's `validationMessage` for what the field does not check itself (`required` with no date), in\n  the field instead of the browser's bubble, and focuses the first invalid field; it goes away once the date is\n  valid, and `form.reset()` clears it. Your own `error` wins.\n- Native props, `className`, `style` and `ref` go to the container (the `TextField`, 280 wide).",
       "client": true,
       "layer": "molecule",
       "file": "src/molecules/DateInput/DateInput.tsx",
@@ -2249,7 +2249,7 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "The optional parts: `DateInputLabel` and `DateInputSupporting`."
+          "description": "The optional parts: `DateInputLabel`, `DateInputSupporting` and `DateInputTrailing`."
         }
       ],
       "inherits": {
@@ -2296,6 +2296,29 @@
       "props": [],
       "inherits": {
         "element": "div",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
+    "DateInputTrailing": {
+      "name": "DateInputTrailing",
+      "summary": "Trailing icon or button of the date field, in the 48 × 48 area of a text field's trailing icon (the field stays 280 wide; the text area gets narrower).",
+      "description": "Trailing icon or button of the date field, in the 48 × 48 area of a text field's trailing icon (the field stays 280\nwide; the text area gets narrower). Usually an `IconButton` that opens a `DatePickerDialog`. In error (an invalid\ndate, the browser's message after a failed submission, or your own `error`), an icon or a standard `IconButton`\ntakes the error color. If the field is disabled, pass `disabled` to the `IconButton` too.\n\n```tsx\n<DateInput name=\"date\" value={date} onValueChange={setDate} disabled={locked}>\n  <DateInputLabel>Date</DateInputLabel>\n  <DateInputTrailing>\n    <IconButton label=\"Choose from calendar\" aria-haspopup=\"dialog\" disabled={locked} onClick={openPicker}>\n      <TodayIcon />\n    </IconButton>\n  </DateInputTrailing>\n</DateInput>\n```\n\nWrite it as a direct child of `DateInput` (or inside a fragment), in any order: the field renders it right after\nthe input in the DOM, so Tab and screen readers reach the field first. Wrapped in a component of your own it is not\nrecognized and stays where it was written, still after the input.",
+      "client": false,
+      "layer": "molecule",
+      "file": "src/molecules/DateInput/DateInputSlots.tsx",
+      "element": "span",
+      "props": [
+        {
+          "name": "ref",
+          "type": "Ref<HTMLSpanElement>",
+          "required": false,
+          "description": "Ref to the part's `<span>`."
+        }
+      ],
+      "inherits": {
+        "element": "span",
         "attributes": "HTMLAttributes",
         "omit": []
       },
@@ -9712,6 +9735,10 @@
     "0055": {
       "file": "0055-valores-con-tipo-en-los-componentes-de-seleccion.md",
       "title": "Valores con tipo en los componentes de selección (`RadioGroup`, `ButtonGroup`, `ChipGroup`, `Tabs` y `Select`)"
+    },
+    "0056": {
+      "file": "0056-dateinputtrailing-un-icono-o-boton-al-final-del-campo-de-fecha.md",
+      "title": "`DateInputTrailing`, un icono o botón al final del campo de fecha"
     }
   }
 }

@@ -31,6 +31,14 @@ changes, always listed here).
   has to be one of the values of `T`; `useRadioGroup()`, `useButtonGroup()` and `useChipGroup()` still give `string`.
   **Existing code does not change:** without `value` or an annotation, `T` is `string`, as before, and
   `<Tabs defaultValue="inbox" onValueChange={(v) => v === 'sent'}>` still compiles. Found by mk-mail, which had six casts.
+- **`DateInputTrailing`** (ADR-0056), and its type `DateInputTrailingProps`: an icon or icon button at the end of a
+  `DateInput`, in the same 48 × 48 place as `TextFieldTrailing` (the field stays 280 wide; the text area gets
+  narrower). It goes right after the input in the DOM and in Tab order, whatever order you write the parts in, and an
+  icon or a standard `IconButton` takes the error color with the field: an invalid date, the browser's message after a
+  failed submission, or your own `error`. It is universal, like `TextFieldTrailing`. There is no ready-made calendar
+  button: put an `IconButton` with `TodayIcon` in it that opens a `DatePickerDialog` (example "With a calendar button"
+  on the Date picker page), and pass `disabled` to the button when the field is disabled. Found by mk-mail, which put
+  the button next to the field in a row of its own.
 
 ### Changed
 

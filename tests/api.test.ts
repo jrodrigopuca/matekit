@@ -72,6 +72,13 @@ test('Select: partes, prop obligatoria, firma con motivos y atributos heredados'
   assert.equal(prop(component('SelectOption'), 'textValue').default, "the option's text")
 })
 
+test('DateInputTrailing (ADR-0056): parte universal, sin \'use client\', con las props del <span>', () => {
+  // DateInputSlots.tsx no lleva 'use client' (ADR-0003); las otras partes del DateInput, sí.
+  assert.equal(component('DateInputTrailing').client, false)
+  assert.equal(component('DateInputLabel').client, true)
+  assert.equal(component('DateInputTrailing').inherits?.element, 'span')
+})
+
 test('Dialog: onClose con DialogCloseReason, sin "| undefined" y elemento dialog', () => {
   const dialog = component('Dialog')
   assert.equal(dialog.element, 'dialog')
