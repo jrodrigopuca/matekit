@@ -5,7 +5,19 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [0.5.0] - Unreleased
+## [0.5.0] - 2026-12-06
+
+What mk-mail's UX/UI review asked for (plan M47): the `PaneScaffold` tells what it shows (ADR-0053) and makes the current
+pane the `main` landmark (ADR-0057), browser validation errors show in the field (ADR-0054), selection components return
+the app's own type (ADR-0055), `DateInputTrailing` (ADR-0056), the `Carousel` hides its buttons when everything fits,
+five icons, a Forms guide and new recipes, plus small fixes.
+
+**Behavior changes to check when updating** (no API is removed; see Changed):
+
+- Fields no longer show the browser's validation bubble: the error is shown in the field.
+- The current `Pane` gets `role="main"` by itself. An app with its own `<main>` around the scaffold adds
+  `mainLandmark={false}`.
+- `compactLayout="none"` keeps the navigation bar in a short window of 840 px or wider.
 
 ### Added
 
@@ -524,7 +536,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
-[0.5.0]: https://github.com/jrodrigopuca/matekit/compare/v0.4.1...HEAD
+[0.5.0]: https://github.com/jrodrigopuca/matekit/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/jrodrigopuca/matekit/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/jrodrigopuca/matekit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/jrodrigopuca/matekit/compare/v0.2.0...v0.3.0
