@@ -115,7 +115,11 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  `requireTemporal`, que lanza `MK_TEMPORAL_UNAVAILABLE` (nunca tocar `Temporal` al cargar
                  un módulo); date-input.ts: la lectura flexible del `DateInput` (orden y separador del idioma,
                  cualquier separador, 8 dígitos, ISO, año de dos dígitos con la ventana de 80 años antes a 19
-                 después), pura y sin `Temporal` (ADR-0052)
+                 después), pura y sin `Temporal` (ADR-0052); native-validation.ts: `useNativeValidation`, el
+                 error de validación del navegador en el campo (sin burbuja, `validationMessage` en la ayuda o en
+                 una línea propia, foco al primer inválido, revalidación al cambiar, `reset` limpia,
+                 `checkValidity()` no marca) de TextFieldInput, TextFieldTextarea, DateInput, TimeInput y Select
+                 (ADR-0054)
 src/date-value.ts las funciones públicas de conversión del valor `"YYYY-MM-DD"` (ADR-0052)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
@@ -140,7 +144,10 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   Los casos simples se escriben corto (`<Button><AddIcon />Crear</Button>`).
 - **Universal o interactivo (ADR-0003):** sin estado, efectos, contexto ni eventos, el
   módulo no lleva `'use client'`. Si necesita algo de eso, `'use client'` en la primera línea.
-  Preferir resolver estados con CSS (pseudo-clases) para que el componente quede universal.
+  Preferir resolver estados con CSS (pseudo-clases) para que el componente quede universal. Lo poco que
+  necesite del cliente va en una parte cliente aislada junto al componente, que sigue universal
+  (`TopAppBarScroll`, ADR-0024; `PaneScaffoldGrid`, la grilla del `PaneScaffold` con el contexto de
+  `usePaneScaffold`, ADR-0053).
 - **Elementos nativos primero:** `<button>`, `<input>`, `<dialog>`, API Popover. El
   comportamiento de teclado sigue la guía WAI-ARIA APG.
 - **Partes ubicadas por la grilla:** el orden del DOM sigue al visual (es el de Tab y el del lector,
@@ -151,6 +158,10 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   el `PaneScaffold` ya lo reserva al final de sus paneles) o `--mk-navigation-suite-layout` (`bar`, `rail`, o `none`
   con la suite oculta) de `:root`; no repetir la media query. Lo que va pegado debajo de una `TopAppBar` es un
   hermano sticky en `var(--mk-top-app-bar-collapsed-height, 0px)`, que la barra publica en su padre (ADR-0024).
+- **Lo que depende de cuántos paneles muestra un `PaneScaffold` (ADR-0053):** lee `--mk-pane-scaffold-panes` (`1`,
+  `2` o `3`, los que se ven) con una style query, o `usePaneScaffold()` en la lógica de la app; no repetir la
+  container query de 52.5rem. Un cambio en la condición de `compactLayout="none"` va en las dos reglas de
+  `navigation-suite.css` y en la de `--_bottom` de `pane-scaffold.css`.
 - **Props:** se extienden los atributos del elemento nativo principal; `ref` como prop
   (React 19). Props opcionales tipadas como `T | undefined` (por `exactOptionalPropertyTypes`).
 - **Nombres de la API (ADR-0034):**
