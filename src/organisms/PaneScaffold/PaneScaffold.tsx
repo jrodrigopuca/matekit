@@ -1,6 +1,8 @@
 // Organismo universal (ADR-0003): sin estado, efectos, contexto ni eventos; no lleva 'use client'. Lo
-// único cliente es la grilla con el contexto de usePaneScaffold (PaneScaffoldGrid, ADR-0053), una parte
-// aislada como TopAppBarScroll (ADR-0024): el scaffold se sigue renderizando desde un Server Component.
+// único cliente son dos partes aisladas como TopAppBarScroll (ADR-0024): la grilla con el contexto de
+// usePaneScaffold y del panel actual (PaneScaffoldGrid, ADR-0053), y el elemento de cada `Pane`, que lee de
+// ese contexto si es el actual para ponerse role="main" (PaneElement, ADR-0057). El scaffold, los paneles y
+// su contenido se siguen renderizando desde un Server Component.
 // Paneles de lista y detalle y de contenido con panel de apoyo, como ListDetailPaneScaffold y
 // SupportingPaneScaffold de Compose (docs/research/11-disposicion-adaptable-compose.md § 2). API y
 // motivos: ADR-0030.
@@ -20,6 +22,7 @@ import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn } from '../../internal/diagnostics.ts'
 import { cx } from '../../internal/interactive.tsx'
 import { layoutElement, type LayoutElementProps } from '../../internal/layout-element.tsx'
+import { PaneElement } from './PaneElement.tsx'
 import { PaneScaffoldGrid } from './PaneScaffoldGrid.tsx'
 
 /** List-detail panes: the list, the detail of the chosen item and an optional extra one. */
@@ -37,6 +40,12 @@ const PANES: Record<PaneScaffoldVariant, readonly PaneName[]> = {
 }
 
 interface PaneScaffoldCommonProps extends LayoutElementProps {
+  /**
+   * Whether the current pane (the `pane`) is the page's `main` landmark: its `Pane` gets `role="main"` unless it
+   * has a `role` of its own. Set it to `false` when the app already has its own `<main>` around the scaffold (a
+   * page can have only one), and then name the panes' landmarks yourself. Defaults to `true`.
+   */
+  mainLandmark?: boolean | undefined
   children?: ReactNode
 }
 
@@ -67,16 +76,13 @@ export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSuppor
  * layout with its own sidebar, a 900 px window can show the rail and a single pane.
  *
  * ```tsx
- * const pane = selected ? 'detail' : 'list'
- * const main = (name: ListDetailPaneName) => (pane === name ? 'main' : undefined)
- *
- * <PaneScaffold pane={pane}>
+ * <PaneScaffold pane={selected ? 'detail' : 'list'}>
  *   <NavigationSuite aria-label="Main">…</NavigationSuite>
- *   <Pane name="list" render={<section aria-label="Inbox" />} role={main('list')}>
+ *   <Pane name="list" render={<section aria-label="Inbox" />}>
  *     <TopAppBar><TopAppBarTitle>Inbox</TopAppBarTitle></TopAppBar>
  *     <List>…</List>
  *   </Pane>
- *   <Pane name="detail" render={<section aria-labelledby="subject" />} role={main('detail')}>
+ *   <Pane name="detail" render={<section aria-labelledby="subject" />}>
  *     <TopAppBar><TopAppBarTitle id="subject">…</TopAppBarTitle></TopAppBar>
  *     …
  *   </Pane>
@@ -104,13 +110,17 @@ export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSuppor
  *   accessibility): their state and scroll position are kept. Only the panes that exist take room: a
  *   scaffold with a single `Pane` (a screen with no supporting content) fills the width at any size,
  *   and the detail or main pane with the extra one and no list or supporting pane shows those two.
- * - **Landmarks:** give each pane a named `<section>` with `render` and add `role="main"` to the one
- *   that is the `pane`, as in the example: there is always exactly one visible `main` (on a phone,
- *   whichever pane is on screen), and the `NavigationSuite`, a `<nav>`, stays outside it. Change the
- *   `role`, not the `render` element: a different element would mount the pane again and lose its
- *   state and scroll position. A fixed `render={<main />}` on the detail leaves a phone showing the
- *   list with no visible `main`. A pane that is always the only one (a single-pane screen) can be a
- *   `<main>`.
+ * - **Landmarks:** the `Pane` that is the `pane` is the page's `main` on its own (`role="main"`), so there
+ *   is always exactly one visible `main` (on a phone, whichever pane is on screen) and the
+ *   `NavigationSuite`, a `<nav>`, stays outside it. It also works when the panes come from other
+ *   components (a Next.js page inside a layout) and it is already in the server HTML. Give each pane a
+ *   named `<section>` with `render`, as in the example: the others stay named regions. Changing `pane`
+ *   changes the attribute, never the element, so the pane is not mounted again and keeps its state and
+ *   scroll position. A `role` of your own on a `Pane` wins (`role={pane === 'list' ? 'main' : undefined}`,
+ *   the recipe before 0.5.0, still works), and a `render` element that is already a landmark
+ *   (`<main>`, `<nav>`, `<aside>`) keeps it; a fixed `render={<main />}` is only for a pane that is always
+ *   the only one (a single-pane screen). If the app already has its own `<main>` around the scaffold, set
+ *   `mainLandmark={false}`.
  * - **Widths:** the secondary pane is 360 (412 from 1200), the detail or main pane takes the rest, 24
  *   between panes; if they do not fit, all shrink equally (Compose's split).
  * - **Look (kit):** `surface` background. From a scaffold width of 600, panes with a surface (all but
@@ -131,7 +141,7 @@ export type PaneScaffoldProps = PaneScaffoldListDetailProps | PaneScaffoldSuppor
  * Native props, `ref` and `render` (for example `render={<div role="presentation" />}`) reach the root
  * `<div>`.
  */
-export function PaneScaffold({ variant = 'list-detail', pane, className, style, children, ...props }: PaneScaffoldProps) {
+export function PaneScaffold({ variant = 'list-detail', pane, mainLandmark = true, className, style, children, ...props }: PaneScaffoldProps) {
   const shown = pane ?? (variant === 'supporting' ? 'main' : 'list')
   if (isDevelopment()) warnPanesNotInVariant(variant, children)
   return layoutElement(
@@ -141,8 +151,10 @@ export function PaneScaffold({ variant = 'list-detail', pane, className, style, 
     { ...props, 'data-variant': variant, 'data-current': shown },
     // La grilla va en un hijo: la raíz es el contenedor cuyo ancho deciden las container queries, y
     // una container query no puede cambiar al propio contenedor (ADR-0030). La dibuja la parte cliente,
-    // que suma el contexto de usePaneScaffold (ADR-0053).
-    <PaneScaffoldGrid>{children}</PaneScaffoldGrid>,
+    // que suma el contexto de usePaneScaffold (ADR-0053) y el panel actual que leen los `Pane` (ADR-0057).
+    <PaneScaffoldGrid pane={shown} mainLandmark={mainLandmark}>
+      {children}
+    </PaneScaffoldGrid>,
   )
 }
 
@@ -163,20 +175,30 @@ export interface PaneProps extends LayoutElementProps {
 
 /**
  * A pane of the `PaneScaffold`: a `<div>` that scrolls on its own (or the `render` element, usually a
- * named `<section aria-label="…" />`, with `role="main"` while it is the scaffold's `pane`: see
- * Landmarks in `PaneScaffold`). It goes as a direct child of the scaffold, in start-to-end order
- * (list, detail, extra), which is also the reading and Tab order.
+ * named `<section aria-label="…" />`). While it is the scaffold's `pane` it is the page's `main`
+ * landmark (`role="main"`), with no code in the app: a `role` of your own wins, a `render` element that
+ * is already a landmark (`<main>`, `<nav>`, `<aside>`) keeps it, and the scaffold's
+ * `mainLandmark={false}` turns it off (see Landmarks in `PaneScaffold`). It goes in the scaffold in
+ * start-to-end order (list, detail, extra), which is also the reading and Tab order; it can be drawn by a
+ * component of your own (a page inside a layout) and still knows whether it is the current one. Outside a
+ * `PaneScaffold` it never gets the role.
  *
  * Its first child can be a `TopAppBar`: it sticks to the top of the pane and collapses as the pane
- * scrolls. Native props, `ref` and `render` reach the element.
+ * scrolls. Native props, `ref` and `render` reach the element. Its content renders where it is written
+ * (from a Server Component, on the server); only the pane's element reads the scaffold on the client.
  */
 export function Pane({ name, surface = name !== 'list', className, style, children, ...props }: PaneProps) {
-  return layoutElement(
-    'Pane',
-    cx('mk-pane', className),
-    style,
-    { ...props, 'data-pane': name, 'data-surface': surface ? '' : undefined },
-    children,
+  // El elemento se arma acá (universal); la parte cliente solo le suma role="main" si es el panel actual.
+  return (
+    <PaneElement name={name}>
+      {layoutElement(
+        'Pane',
+        cx('mk-pane', className),
+        style,
+        { ...props, 'data-pane': name, 'data-surface': surface ? '' : undefined },
+        children,
+      )}
+    </PaneElement>
   )
 }
 

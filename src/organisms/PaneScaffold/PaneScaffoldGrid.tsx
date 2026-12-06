@@ -10,8 +10,12 @@
 // cuando cambian `pane` o `variant` (atributos de la raíz), cuando entra o sale un panel (hijos de la grilla)
 // o cuando un panel cambia de nombre. Los observadores existen solo mientras algún componente usa el hook:
 // sin él, la parte cliente no mide nada.
+//
+// El contexto también lleva el panel actual (`pane`, con su valor por defecto) y `mainLandmark`, que lee la
+// parte cliente de cada `Pane` (PaneElement) para ponerse `role="main"` (ADR-0057). Son props, no medidas:
+// valen igual en el servidor y en el cliente, así que el rol ya sale en el HTML del servidor.
 
-import { createContext, use, useCallback, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, use, useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { mkError } from '../../internal/diagnostics.ts'
 import type { PaneName } from './PaneScaffold.tsx'
 
@@ -92,7 +96,15 @@ class PaneScaffoldStore {
   }
 }
 
-const PaneScaffoldContext = createContext<PaneScaffoldStore | null>(null)
+interface PaneScaffoldContextValue {
+  store: PaneScaffoldStore
+  // El panel actual del scaffold (la prop `pane`, ya con su valor por defecto).
+  pane: PaneName
+  // Si el panel actual se pone role="main" (la prop `mainLandmark` del scaffold).
+  mainLandmark: boolean
+}
+
+const PaneScaffoldContext = createContext<PaneScaffoldContextValue | null>(null)
 
 // En el servidor y durante la hidratación no se sabe: null, igual en los dos lados.
 const serverSnapshot = () => null
@@ -125,7 +137,7 @@ const serverSnapshot = () => null
  * (`MK_PART_OUTSIDE_PARENT`). Inside a nested scaffold, it reads the nearest one.
  */
 export function usePaneScaffold(): PaneScaffoldState | null {
-  const store = use(PaneScaffoldContext)
+  const store = use(PaneScaffoldContext)?.store
   if (!store) {
     throw mkError(
       'MK_PART_OUTSIDE_PARENT',
@@ -140,9 +152,18 @@ export function usePaneScaffold(): PaneScaffoldState | null {
   return useSyncExternalStore(store.subscribe, store.getSnapshot, serverSnapshot)
 }
 
+// Lo que lee la parte cliente de `Pane` (no se exporta desde el índice): el panel actual y `mainLandmark` del
+// scaffold más cercano, o null fuera de un scaffold (un `Pane` suelto no se pone rol).
+export function usePaneScaffoldLandmark(): { pane: PaneName; mainLandmark: boolean } | null {
+  return use(PaneScaffoldContext)
+}
+
 // La grilla del PaneScaffold con el contexto (no se exporta desde el índice).
-export function PaneScaffoldGrid({ children }: { children?: ReactNode }) {
+export function PaneScaffoldGrid({ pane, mainLandmark, children }: { pane: PaneName; mainLandmark: boolean; children?: ReactNode }) {
   const [store] = useState(() => new PaneScaffoldStore())
+  // Mismo objeto mientras no cambien `pane` ni `mainLandmark`: un render del scaffold por otra causa no
+  // vuelve a renderizar a quienes leen el contexto.
+  const value = useMemo(() => ({ store, pane, mainLandmark }), [store, pane, mainLandmark])
   // La ref se asigna antes de los efectos, así que el almacén ya tiene la grilla cuando los hijos se suscriben.
   const setGrid = useCallback(
     (el: HTMLDivElement | null) => {
@@ -152,7 +173,7 @@ export function PaneScaffoldGrid({ children }: { children?: ReactNode }) {
   )
   return (
     <div ref={setGrid} className="mk-pane-scaffold-grid">
-      <PaneScaffoldContext value={store}>{children}</PaneScaffoldContext>
+      <PaneScaffoldContext value={value}>{children}</PaneScaffoldContext>
     </div>
   )
 }

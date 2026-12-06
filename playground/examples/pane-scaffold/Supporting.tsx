@@ -4,11 +4,12 @@ import { ArrowBackIcon, IconButton, InfoIcon, List, ListItem, ListItemHeadline, 
 // `variant="supporting"`: the main pane first and, from 840 px, the 360 px supporting one at the end.
 // Here `pane` is state; in an app, give each pane its URL so the browser's back button returns too
 // (see "Reaching the supporting pane on a phone" above).
+// mainLandmark={false} only because this page already has its <main>; full screen, leave it out.
 export default function Supporting() {
   const [pane, setPane] = useState<'main' | 'supporting'>('main')
   return (
     <div style={{ inlineSize: '100%', overflow: 'hidden', border: '1px solid var(--md-sys-color-outline-variant)', borderRadius: 16 }}>
-      <PaneScaffold variant="supporting" pane={pane} style={{ blockSize: 360 }}>
+      <PaneScaffold variant="supporting" pane={pane} mainLandmark={false} style={{ blockSize: 360 }}>
         <Pane name="main" render={<section aria-label="Article" />}>
           <TopAppBar>
             <TopAppBarTitle level={2}>Brewing mate</TopAppBarTitle>

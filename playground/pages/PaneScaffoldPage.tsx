@@ -48,35 +48,33 @@ const ex = exampleFiles(
 
 const px = (n: number) => `${n} px`
 
-// La receta de landmarks (M3 del plan, ADR-0030): texto y no ejemplo vivo, porque el sitio ya tiene su
-// <main> y un role="main" adentro quedaría anidado.
-const LANDMARKS_RECIPE = `const main = (name: ListDetailPaneName) =>
-  pane === name ? 'main' : undefined
-
+// Los landmarks (ADR-0057; antes, la receta del ADR-0030): texto y no ejemplo vivo, porque el sitio ya tiene su
+// <main> y el main automático quedaría anidado (los ejemplos vivos llevan mainLandmark={false}).
+const LANDMARKS_RECIPE = `// Full screen: the current pane is the main landmark on its own.
 <PaneScaffold pane={pane}>
   <NavigationSuite aria-label="Main">
     …
   </NavigationSuite>
-  <Pane
-    name="list"
-    render={<section aria-label="Inbox" />}
-    role={main('list')}
-  >…</Pane>
-  <Pane
-    name="detail"
-    render={<section aria-labelledby="subject" />}
-    role={main('detail')}
-  >…</Pane>
-</PaneScaffold>`
+  <Pane name="list" render={<section aria-label="Inbox" />}>
+    …
+  </Pane>
+  <Pane name="detail" render={<section aria-labelledby="subject" />}>
+    …
+  </Pane>
+</PaneScaffold>
+
+// The app already has its own <main> around the scaffold:
+<main>
+  <PaneScaffold pane={pane} mainLandmark={false}>…</PaneScaffold>
+</main>`
 
 // M42 (hallado por mk-mail): llegar al panel de apoyo en un teléfono, con una URL por panel.
 const SUPPORTING_RECIPE = `// /groups/<id>/ and /groups/<id>/about/ render the same screen,
 // each with its pane (two routes, or one route that reads the path).
 function GroupScreen({ id, pane }: { id: string; pane: SupportingPaneName }) {
-  const main = (name: SupportingPaneName) => (pane === name ? 'main' : undefined)
   return (
     <PaneScaffold variant="supporting" pane={pane}>
-      <Pane name="main" render={<section aria-labelledby="group" />} role={main('main')}>
+      <Pane name="main" render={<section aria-labelledby="group" />}>
         <TopAppBar>
           <TopAppBarTitle id="group">Mate lovers</TopAppBarTitle>
           <TopAppBarActions className="to-details">
@@ -87,7 +85,7 @@ function GroupScreen({ id, pane }: { id: string; pane: SupportingPaneName }) {
         </TopAppBar>
         …
       </Pane>
-      <Pane name="supporting" render={<section aria-labelledby="about" />} role={main('supporting')}>
+      <Pane name="supporting" render={<section aria-labelledby="about" />}>
         <TopAppBar>
           <TopAppBarLeading className="to-main">
             <IconButton label="Back to Mate lovers" render={<Link href={\`/groups/\${id}/\`} />}>
@@ -214,12 +212,12 @@ function TryIt() {
           }}
         >
           {variant === 'supporting' ? (
-            <PaneScaffold variant="supporting" pane={shown as SupportingPaneName} style={{ blockSize: 320 }}>
+            <PaneScaffold variant="supporting" pane={shown as SupportingPaneName} mainLandmark={false} style={{ blockSize: 320 }}>
               {navigation}
               {panes}
             </PaneScaffold>
           ) : (
-            <PaneScaffold pane={shown as ListDetailPaneName} style={{ blockSize: 320 }}>
+            <PaneScaffold pane={shown as ListDetailPaneName} mainLandmark={false} style={{ blockSize: 320 }}>
               {navigation}
               {panes}
             </PaneScaffold>
@@ -292,7 +290,7 @@ function ListDetailDemo() {
           Current pane: <code>{current}</code>
         </span>
       </div>
-      <PaneScaffold pane={current} className="pg-panes-frame">
+      <PaneScaffold pane={current} mainLandmark={false} className="pg-panes-frame">
         {nav && <AppNav />}
         <Pane name="list" render={<section aria-label="Messages" />}>
           <TopAppBar>
@@ -376,7 +374,7 @@ function ListDetailDemo() {
 function SupportingDemo() {
   const [current, setCurrent] = useState<SupportingPaneName>('main')
   return (
-    <PaneScaffold variant="supporting" pane={current} className="pg-panes-frame pg-panes-short">
+    <PaneScaffold variant="supporting" pane={current} mainLandmark={false} className="pg-panes-frame pg-panes-short">
       <Pane name="main" render={<section aria-label="Article" />}>
         <TopAppBar>
           <TopAppBarTitle level={4}>How to brew a good mate</TopAppBarTitle>
@@ -433,7 +431,7 @@ function StandardSheetDemo() {
           State: <code>{state}</code>
         </span>
       </div>
-      <PaneScaffold variant="supporting" className="pg-panes-frame pg-panes-short">
+      <PaneScaffold variant="supporting" mainLandmark={false} className="pg-panes-frame pg-panes-short">
         <Pane name="main" render={<section aria-label="Map" />}>
           <TopAppBar>
             <TopAppBarTitle level={4}>Nearby stops</TopAppBarTitle>
@@ -543,13 +541,18 @@ export const paneScaffoldDoc: ComponentDoc = {
           the width at every size, with no empty column.
         </p>
         <p id="landmarks">
-          <strong>Landmarks.</strong> Make each pane a named <code>&lt;section&gt;</code> with <code>render</code>, and give
-          the one that is the <code>pane</code> <code>role="main"</code>. There is always exactly one visible{' '}
-          <code>main</code>: on a phone, whichever pane is on screen; with two panes, the one the user is looking at. The{' '}
-          <code>NavigationSuite</code> is a <code>&lt;nav&gt;</code> outside it. Change the <code>role</code>, not the{' '}
-          <code>render</code> element, which would mount the pane again and lose its state and scroll position. A fixed{' '}
-          <code>render={'{<main />}'}</code> on the detail leaves a phone showing the list with no visible <code>main</code>;
-          a screen that only ever has one pane can use it.
+          <strong>Landmarks.</strong> The pane that is the <code>pane</code> is the page's <code>main</code> on its own (
+          <code>role="main"</code>), with no code in the app: on a phone, whichever pane is on screen; with two panes, the
+          one the user is looking at. There is always exactly one visible <code>main</code>, and the{' '}
+          <code>NavigationSuite</code> is a <code>&lt;nav&gt;</code> outside it. Make each pane a named{' '}
+          <code>&lt;section&gt;</code> with <code>render</code>, so the others are named regions. It works when the panes
+          come from components of their own (a Next.js page inside a layout), it is already in the server HTML, and
+          changing <code>pane</code> moves the attribute without mounting the pane again. A <code>role</code> of your own
+          on a <code>Pane</code> wins, so the recipe before 0.5.0 (a <code>role</code> the app computed per pane) still works, and a{' '}
+          <code>render</code> element that is already a landmark (<code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>,{' '}
+          <code>&lt;aside&gt;</code>) keeps it; a fixed <code>render={'{<main />}'}</code> is only for a screen that ever
+          has one pane. If the app already wraps the scaffold in its own <code>&lt;main&gt;</code>, set{' '}
+          <code>mainLandmark={'{false}'}</code>: a page has only one <code>main</code>.
         </p>
         <pre className="site-code">
           <code>{LANDMARKS_RECIPE}</code>
@@ -643,10 +646,12 @@ export const paneScaffoldDoc: ComponentDoc = {
         title: 'Landmarks',
         body: (
           <>
-            Each pane is a <code>&lt;div&gt;</code> by default. Make it a named <code>&lt;section&gt;</code> with{' '}
-            <code>render</code> and put <code>role="main"</code> on the one that is the <code>pane</code>, so a{' '}
-            <code>main</code> is always visible, also on a phone (<a href="#pane-scaffold/landmarks">recipe</a>). The
-            examples on this page leave it out: the site already has its <code>main</code>.
+            The pane that is the <code>pane</code> gets <code>role="main"</code> on its own, so exactly one{' '}
+            <code>main</code> is always visible, also on a phone, and the navigation stays outside it. Make each pane a
+            named <code>&lt;section&gt;</code> with <code>render</code> so the others are named regions. A{' '}
+            <code>role</code> of your own wins. With your own <code>&lt;main&gt;</code> around the scaffold, set{' '}
+            <code>mainLandmark={'{false}'}</code> (<a href="#pane-scaffold/landmarks">more</a>); the examples on this page
+            do, because the site already has its <code>main</code>.
           </>
         ),
       },
@@ -685,6 +690,17 @@ export const paneScaffoldDoc: ComponentDoc = {
         </>
       ),
       adrs: [53, 24],
+    },
+    {
+      text: (
+        <>
+          The current pane is the <code>main</code> landmark without app code: <code>Pane</code> stays universal and draws
+          its element through a small client part that reads the current pane from the scaffold's context (also for panes
+          drawn by other components, and in the server HTML); a <code>role</code> of your own wins, and{' '}
+          <code>mainLandmark={'{false}'}</code> turns it off. It replaces the manual recipe of ADR-0030.
+        </>
+      ),
+      adrs: [57, 30],
     },
     { text: <>The current pane is <code>pane</code>, not <code>current</code>, which names a navigation destination.</>, adrs: [34] },
     { text: 'A TopAppBar as the first child of a pane sticks and collapses with that pane’s scroll.', adrs: [24] },

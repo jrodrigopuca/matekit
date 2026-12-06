@@ -1028,7 +1028,18 @@ Groups, mk-mail completó todas sus secciones:
     `#date-picker`. Pruebas en `DateInputTrailing.test.tsx` (medidas contra un `TextField` con `TextFieldTrailing`, orden
     del DOM, de Tab y del HTML del servidor, color de error con fecha inválida, `required` vacío al enviar y `error`) y
     las galerías de axe, contraste y alto contraste. El calendario pegado (docked) quedó para después, abajo; (5) el `Carousel` avisa cuando todos los ítems entran (`data-scrollable`; hecho el 2026-12-06, actualización del ADR-0051: las flechas se ocultan solas y el foco pasa a la fila); (6) el landmark `main`
-    automático en el panel visible; (7) iconos `ArchiveIcon`, `MarkEmailReadIcon`, `PersonAddIcon`, `GroupAddIcon` y
+    automático en el panel visible. **Hecho el 2026-12-06 (ADR-0057):** `Pane` sigue universal y dibuja su elemento con
+    la parte cliente `PaneElement.tsx`, que lee del contexto de `PaneScaffoldGrid` (ahora también con el panel actual y
+    `mainLandmark`) si es el actual y le suma `role="main"` con `cloneElement` (cambia el atributo, no el elemento: no
+    vuelve a montar el panel); sale en el HTML del servidor y funciona con paneles opacos. Un `role` propio gana (la
+    receta del ADR-0030 sigue igual) y un `render` que ya es landmark (`<main>`, `<nav>`, `<aside>`, `<search>`,
+    `<header>`, `<footer>`) lo conserva; `PaneScaffold mainLandmark={false}` lo apaga. Pruebas "landmarks" de
+    `PaneScaffold.test.tsx` sin `role` en los paneles (400, 700, 900 y 1300, directos y opacos; servidor e hidratación;
+    cambio de `pane` con lo desplazado y el estado; `role` explícito, `<main>`, `<nav>`, `mainLandmark={false}`, fuera
+    del scaffold) y axe con `landmark-one-main` sobre la página; los ejemplos vivos del sitio llevan
+    `mainLandmark={false}` porque el sitio ya tiene su `<main>`. Libera en mk-mail: los `isCurrent` de
+    `EmailDetailPane`, `GroupMainPane`, `GroupDetailsPane` y `ChatPane`, y la deducción por ruta de `ChatListPane`;
+    (7) iconos `ArchiveIcon`, `MarkEmailReadIcon`, `PersonAddIcon`, `GroupAddIcon` y
     `EventIcon`.
   - **Después (sin versión):** `Avatar` (antes, extraer la página Avatars del kit) y navegación con flechas entre filas
     de `List`; el **calendario pegado al campo** (`Docked input date picker [desktop]` del kit, `51954:18567`: el

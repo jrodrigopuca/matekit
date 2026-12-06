@@ -44,8 +44,24 @@ changes, always listed here).
   button: put an `IconButton` with `TodayIcon` in it that opens a `DatePickerDialog` (example "With a calendar button"
   on the Date picker page), and pass `disabled` to the button when the field is disabled. Found by mk-mail, which put
   the button next to the field in a row of its own.
+- **`PaneScaffold mainLandmark`** (ADR-0057), `true` by default: whether the current pane is the page's `main`
+  landmark (see Changed). Set `mainLandmark={false}` when your app already has its own `<main>` around the scaffold,
+  since a page has only one; then name the panes' landmarks yourself.
 
 ### Changed
+
+- **The current `Pane` of a `PaneScaffold` is the `main` landmark on its own** (ADR-0057). The pane that is the
+  scaffold's `pane` gets `role="main"`, so there is always exactly one visible `main` (on a phone, whichever pane is on
+  screen) without the app computing it per pane. It works when the panes are drawn by components of their own (a
+  Next.js page inside a layout), it is already in the server HTML, and changing `pane` moves the attribute without
+  mounting the pane again. Give each pane a named `<section>` with `render` and the others stay named regions.
+  **Existing code does not change:** a `role` of your own on a `Pane` wins, so the recipe from 0.1.1
+  (`role={pane === 'list' ? 'main' : undefined}`) and a single-pane screen with `role="main"` or `render={<main />}`
+  work as before, and a `render` element that is already a landmark (`<main>`, `<nav>`, `<aside>`) keeps it. If your
+  app wraps the scaffold in its own `<main>`, add `mainLandmark={false}`, or the page gets a second `main`. `Pane`
+  stays universal: its element is drawn by a small client part that reads the scaffold, and its content renders
+  where you write it (on the server from a Server Component). Found by mk-mail, which passed an `isCurrent` down to
+  four panes.
 
 - **`NavigationSuite compactLayout="none"` keeps the bar in a short window that fits two panes.** It used to hide
   the suite in every compact window, `(width < 37.5rem), (height < 30rem)`; now the short case only counts under

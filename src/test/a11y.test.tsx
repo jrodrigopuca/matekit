@@ -1334,8 +1334,9 @@ describe('Accesibilidad automática (axe-core)', () => {
 
 // PaneScaffold: lista y detalle con barra por panel, navegación y el bottom sheet standard, en una
 // ventana compacta (un panel, la barra abajo) y en una ancha (dos paneles con superficie, el rail).
-// Va dentro de un <div> y no del <main> de Themed: con la receta de landmarks (ADR-0030, 0.1.1), el panel
-// actual (la lista) lleva role="main" y el detalle es una región con nombre.
+// Va dentro de un <div> y no del <main> de Themed: el panel actual (la lista) es el main sin role escrito por la
+// app (ADR-0057; antes, la receta del ADR-0030) y el detalle es una región con nombre. Además de las reglas de
+// siempre, la página entera pasa landmark-one-main: hay un main, y es el del scaffold.
 describe('Accesibilidad automática (axe-core): PaneScaffold', () => {
   afterEach(async () => {
     if (window.innerWidth !== 414) {
@@ -1361,7 +1362,7 @@ describe('Accesibilidad automática (axe-core): PaneScaffold', () => {
                   <NavigationSuiteItemLabel>Ajustes</NavigationSuiteItemLabel>
                 </NavigationSuiteItem>
               </NavigationSuite>
-              <Pane name="list" render={<section aria-label="Mensajes" />} role="main">
+              <Pane name="list" render={<section aria-label="Mensajes" />}>
                 <TopAppBar><TopAppBarTitle level={2}>Mensajes</TopAppBarTitle></TopAppBar>
                 <List>
                   <ListItem>
@@ -1385,6 +1386,8 @@ describe('Accesibilidad automática (axe-core): PaneScaffold', () => {
           </div>,
         )
         expect(await a11yViolations(c)).toEqual([])
+        expect(c.querySelector('.mk-pane[data-pane="list"]')?.getAttribute('role')).toBe('main')
+        expect(await a11yViolations(document.documentElement, { enable: ['landmark-one-main'] })).toEqual([])
       })
     }
   }

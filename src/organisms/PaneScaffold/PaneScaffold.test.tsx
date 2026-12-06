@@ -208,8 +208,9 @@ describe('PaneScaffold: cuántos paneles y cuáles, según la ventana y el actua
     // Ni foco ni clics.
     expect(style(pane(c, 'detail')).pointerEvents).toBe('none')
     expect(style(pane(c, 'detail')).opacity).toBe('0')
-    expect(page.getByRole('main').query()).toBeNull()
-    expect(page.getByRole('region', { name: 'Mensajes' }).query()).not.toBeNull()
+    // El <main> del detalle, oculto, no cuenta; el main es la lista, el panel actual (ADR-0057).
+    expect(page.getByRole('main').all().map((l) => l.element())).toEqual([pane(c, 'list')])
+    expect(page.getByRole('main', { name: 'Mensajes' }).query()).not.toBeNull()
     expect(rect(pane(c, 'list')).width).toBeCloseTo(400, 1)
     await render(<ListDetail current="detail" extra />)
     expect(shown(document.body)).toEqual(['detail'])
@@ -386,24 +387,25 @@ describe('PaneScaffold: solo los paneles que existen (sin pistas vacías)', () =
   })
 })
 
-// M3 del plan (mk-mail): con la receta de la 0.1.0 (`render={<main />}` en el detalle), en un teléfono en
-// la lista el detalle está oculto y la página queda sin `main`. La receta nueva (JSDoc de Pane, página
-// del playground, ADR-0030): cada panel es un <section> con nombre y el que es `pane` lleva role="main"
-// (un atributo: cambiar de elemento volvería a montar el panel y perdería su estado y lo desplazado).
+// M3 del plan (mk-mail) y ADR-0057 (M47, punto 6 de la 0.5.0): siempre hay un solo `main` visible, el panel
+// actual. Antes era una receta (cada panel un <section> con nombre y `role={main(nombre)}` calculado por la app,
+// ADR-0030); ahora el `Pane` lee del contexto del scaffold cuál es el actual y se pone `role="main"` solo, también
+// si llega opaco (dibujado por otro componente) y en el HTML del servidor. Cambia el atributo, nunca el elemento:
+// otro elemento volvería a montar el panel y perdería su estado y lo desplazado.
 describe('PaneScaffold: landmarks (un main visible en todo ancho)', () => {
-  function Recipe({ current, extra = false }: { current: ListDetailPaneName; extra?: boolean }) {
-    const main = (name: ListDetailPaneName) => (current === name ? 'main' : undefined)
+  /** Los paneles sin `role`: el scaffold decide el `main`. */
+  function Auto({ current, extra = false, mainLandmark }: { current: ListDetailPaneName; extra?: boolean; mainLandmark?: boolean }) {
     return (
-      <PaneScaffold pane={current} style={{ height: 600 }}>
+      <PaneScaffold pane={current} mainLandmark={mainLandmark} style={{ height: 600 }}>
         <Nav />
-        <Pane name="list" render={<section aria-label="Mensajes" />} role={main('list')}>
+        <Pane name="list" render={<section aria-label="Mensajes" />}>
           <Bar title="Mensajes" />
         </Pane>
-        <Pane name="detail" render={<section aria-label="Detalle" />} role={main('detail')}>
+        <Pane name="detail" render={<section aria-label="Detalle" />}>
           <Bar title="Detalle" />
         </Pane>
         {extra && (
-          <Pane name="extra" render={<section aria-label="Extra" />} role={main('extra')}>
+          <Pane name="extra" render={<section aria-label="Extra" />}>
             <Bar title="Extra" />
           </Pane>
         )}
@@ -411,63 +413,212 @@ describe('PaneScaffold: landmarks (un main visible en todo ancho)', () => {
     )
   }
 
+  // Los paneles dibujados por componentes propios (como una página de Next dentro de un layout): el scaffold no
+  // los ve entre sus hijos y no podría clonarlos.
+  function ListPane() {
+    return (
+      <Pane name="list" render={<section aria-label="Mensajes" />}>
+        <Bar title="Mensajes" />
+      </Pane>
+    )
+  }
+  function DetailPane() {
+    return (
+      <Pane name="detail" render={<section aria-label="Detalle" />}>
+        <Bar title="Detalle" />
+      </Pane>
+    )
+  }
+  function ExtraPane() {
+    return (
+      <Pane name="extra" render={<section aria-label="Extra" />}>
+        <Bar title="Extra" />
+      </Pane>
+    )
+  }
+  function Opaque({ current }: { current: ListDetailPaneName }) {
+    return (
+      <PaneScaffold pane={current} style={{ height: 600 }}>
+        <Nav />
+        <ListPane />
+        <DetailPane />
+        <ExtraPane />
+      </PaneScaffold>
+    )
+  }
+
   /** Los landmarks main que ve la accesibilidad (los ocultos con visibility no cuentan). */
   const mains = () => page.getByRole('main').all().map((l) => l.element() as HTMLElement)
 
-  test('la receta de la 0.1.0 (main en el detalle) deja al teléfono sin main en la lista', async () => {
-    await viewport(400, 800)
-    await render(<ListDetail current="list" nav="auto" />)
-    expect(mains()).toEqual([])
-  })
-
   for (const [width, label] of [[400, 'teléfono'], [700, 'mediana'], [900, 'expandida'], [1300, 'grande']] as const) {
-    test(`${label} (${width}): con la receta hay exactamente un main, visible, y es el panel actual`, async () => {
-      await viewport(width, 800)
-      for (const current of ['list', 'detail', 'extra'] as const) {
-        const c = await render(<Recipe current={current} extra />)
-        const found = mains()
-        expect(found).toHaveLength(1)
-        expect(found[0]).toBe(pane(c, current))
-        expect(visible(found[0]!)).toBe(true)
-        expect(found[0]!.getAttribute('aria-label')).not.toBeNull()
-        // La navegación queda fuera del main (APG: landmarks hermanos, no anidados).
-        expect(found[0]!.querySelector('nav')).toBeNull()
-        expect(page.getByRole('navigation', { name: 'Principal' }).query()).not.toBeNull()
-      }
-    })
+    for (const [kind, Scaffold] of [['directos', (p: { current: ListDetailPaneName }) => <Auto {...p} extra />], ['opacos', Opaque]] as const) {
+      test(`${label} (${width}), paneles ${kind} sin role: exactamente un main, visible, y es el panel actual`, async () => {
+        await viewport(width, 800)
+        for (const current of ['list', 'detail', 'extra'] as const) {
+          const c = await render(<Scaffold current={current} />)
+          const found = mains()
+          expect(found).toHaveLength(1)
+          expect(found[0]).toBe(pane(c, current))
+          expect(visible(found[0]!)).toBe(true)
+          expect(found[0]!.getAttribute('aria-label')).not.toBeNull()
+          // Los demás quedan como regiones con su nombre, sin role.
+          for (const other of c.querySelectorAll('.mk-pane')) {
+            if (other !== found[0]) expect(other.hasAttribute('role')).toBe(false)
+          }
+          // La navegación queda fuera del main (APG: landmarks hermanos, no anidados).
+          expect(found[0]!.querySelector('nav')).toBeNull()
+          expect(page.getByRole('navigation', { name: 'Principal' }).query()).not.toBeNull()
+        }
+      })
+    }
   }
 
-  test('cambiar de panel actual mueve el main sin volver a montar el panel (conserva lo desplazado)', async () => {
+  test('cambiar de panel actual mueve el main sin volver a montar el panel (conserva lo desplazado y el estado)', async () => {
     await viewport(400, 800)
+    function Counter() {
+      const [n, setN] = useState(0)
+      return <button type="button" className="count" onClick={() => setN(n + 1)}>{`n=${n}`}</button>
+    }
     function Switching() {
       const [current, setCurrent] = useState<ListDetailPaneName>('list')
       return (
         <>
           <button type="button" className="go" onClick={() => setCurrent(current === 'list' ? 'detail' : 'list')}>cambiar</button>
           <PaneScaffold pane={current} style={{ height: 600 }}>
-            <Pane name="list" render={<section aria-label="Mensajes" />} role={current === 'list' ? 'main' : undefined}>
+            <Pane name="list" render={<section aria-label="Mensajes" />}>
+              <Counter />
               <Long label="Mensaje" />
             </Pane>
-            <Pane name="detail" render={<section aria-label="Detalle" />} role={current === 'detail' ? 'main' : undefined}>
-              <Bar title="Detalle" />
-            </Pane>
+            <DetailPane />
           </PaneScaffold>
         </>
       )
     }
     const c = await render(<Switching />)
     const list = pane(c, 'list')
+    q(c, 'button.count').click()
+    await expect.poll(() => q(c, 'button.count').textContent).toBe('n=1')
     list.scrollTop = 300
     await frames()
     expect(mains()).toEqual([list])
     q(c, 'button.go').click()
     await frames()
     expect(mains()).toEqual([pane(c, 'detail')])
+    expect(list.hasAttribute('role')).toBe(false)
     q(c, 'button.go').click()
     await frames()
     expect(pane(c, 'list')).toBe(list)
     expect(mains()).toEqual([list])
     expect(list.scrollTop).toBeCloseTo(300, 0)
+    expect(q(c, 'button.count').textContent).toBe('n=1')
+  })
+
+  test('un role explícito gana: el actual con otro role no es main; la receta de la 0.4 sigue igual', async () => {
+    await viewport(1300, 800)
+    const c = await render(
+      <PaneScaffold pane="list" style={{ height: 600 }}>
+        <Pane name="list" render={<section aria-label="Mensajes" />} role="region" />
+        <DetailPane />
+      </PaneScaffold>,
+    )
+    expect(pane(c, 'list').getAttribute('role')).toBe('region')
+    expect(mains()).toEqual([])
+    // La receta de la 0.1.1 a la 0.4 (`role={main(nombre)}` calculado por la app) da lo mismo que antes.
+    for (const current of ['list', 'detail'] as const) {
+      const main = (name: ListDetailPaneName) => (current === name ? 'main' : undefined)
+      const r = await render(
+        <PaneScaffold pane={current} style={{ height: 600 }}>
+          <Pane name="list" render={<section aria-label="Mensajes" />} role={main('list')} />
+          <Pane name="detail" render={<section aria-label="Detalle" />} role={main('detail')} />
+        </PaneScaffold>,
+      )
+      expect(mains()).toEqual([pane(r, current)])
+    }
+  })
+
+  test('render={<main />} ya es main: no suma role="main"; con otro landmark propio (<nav>) tampoco', async () => {
+    await viewport(400, 800)
+    const c = await render(
+      <PaneScaffold pane="detail" style={{ height: 600 }}>
+        <ListPane />
+        <Pane name="detail" render={<main />}><Bar title="Detalle" /></Pane>
+      </PaneScaffold>,
+    )
+    expect(pane(c, 'detail').tagName).toBe('MAIN')
+    expect(pane(c, 'detail').hasAttribute('role')).toBe(false)
+    expect(mains()).toEqual([pane(c, 'detail')])
+    const n = await render(
+      <PaneScaffold pane="list" style={{ height: 600 }}>
+        <Pane name="list" render={<nav aria-label="Carpetas" />}><Bar title="Carpetas" /></Pane>
+        <DetailPane />
+      </PaneScaffold>,
+    )
+    expect(pane(n, 'list').hasAttribute('role')).toBe(false)
+    expect(page.getByRole('navigation', { name: 'Carpetas' }).query()).toBe(pane(n, 'list'))
+  })
+
+  test('mainLandmark={false}: ningún panel lleva role (la app ya tiene su <main> alrededor)', async () => {
+    for (const width of [400, 1300]) {
+      await viewport(width, 800)
+      for (const current of ['list', 'detail', 'extra'] as const) {
+        const c = await render(<Auto current={current} extra mainLandmark={false} />)
+        expect([...c.querySelectorAll('.mk-pane')].filter((p) => p.hasAttribute('role'))).toEqual([])
+        expect(mains()).toEqual([])
+      }
+    }
+  })
+
+  test('un Pane fuera de un PaneScaffold funciona, sin role automático', async () => {
+    const ref = createRef<HTMLElement>()
+    const c = await render(<Pane name="list" ref={ref} aria-label="Suelto">contenido</Pane>)
+    const el = q(c, '.mk-pane')
+    expect(el.tagName).toBe('DIV')
+    expect(ref.current).toBe(el)
+    expect(el.hasAttribute('role')).toBe(false)
+    expect(el.textContent).toBe('contenido')
+  })
+
+  test('props, ref y el ref del elemento de render llegan con el role automático', async () => {
+    const paneRef = createRef<HTMLElement>()
+    const renderRef = createRef<HTMLElement>()
+    const c = await render(
+      <PaneScaffold pane="list" style={{ height: 600 }}>
+        <Pane name="list" ref={paneRef} id="l" className="p" render={<section aria-label="Mensajes" data-x="1" />} />
+        <Pane name="detail" render={<section aria-label="Detalle" ref={renderRef} />} />
+      </PaneScaffold>,
+    )
+    const list = pane(c, 'list')
+    expect(paneRef.current).toBe(list)
+    expect(list.id).toBe('l')
+    expect(list.className).toBe('mk-pane p')
+    expect(list.dataset['x']).toBe('1')
+    expect(list.getAttribute('role')).toBe('main')
+    expect(renderRef.current).toBe(pane(c, 'detail'))
+  })
+
+  test('el HTML del servidor ya trae el main en el panel actual (también opaco), y la hidratación no da errores', async () => {
+    await viewport(900, 800)
+    for (const ui of [<Auto current="detail" />, <Opaque current="detail" />]) {
+      const errors = vi.spyOn(console, 'error')
+      const host = document.createElement('div')
+      host.innerHTML = renderToString(ui)
+      document.body.append(host)
+      try {
+        expect(pane(host, 'detail').getAttribute('role')).toBe('main')
+        expect(pane(host, 'list').hasAttribute('role')).toBe(false)
+        const detail = pane(host, 'detail')
+        const { root, recoverable } = await hydrate(host, ui)
+        await frames(2)
+        expect(recoverable).toEqual([])
+        expect(errors).not.toHaveBeenCalled()
+        expect(pane(host, 'detail')).toBe(detail)
+        expect(detail.getAttribute('role')).toBe('main')
+        root.unmount()
+      } finally {
+        host.remove()
+        errors.mockRestore()
+      }
+    }
   })
 })
 

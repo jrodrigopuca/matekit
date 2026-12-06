@@ -10,12 +10,20 @@ const PAGE_LEVEL_RULES = ['region', 'page-has-heading-one', 'landmark-one-main',
 export interface A11yOptions {
   /** Reglas a desactivar, con motivo en la prueba que lo pida. */
   disable?: string[]
+  /**
+   * Reglas de página (de `PAGE_LEVEL_RULES`) a activar, con `root` en `document.documentElement`: por ejemplo
+   * `landmark-one-main` para una pantalla entera (el PaneScaffold, ADR-0057).
+   */
+  enable?: string[]
 }
 
 /** Devuelve las violaciones encontradas dentro de `root`, en un texto legible. */
 export async function a11yViolations(root: Element, options: A11yOptions = {}): Promise<string[]> {
   const rules = Object.fromEntries(
-    [...PAGE_LEVEL_RULES, ...(options.disable ?? [])].map((id) => [id, { enabled: false }]),
+    [...PAGE_LEVEL_RULES.filter((id) => !options.enable?.includes(id)), ...(options.disable ?? [])].map((id) => [
+      id,
+      { enabled: false },
+    ]),
   )
   const results = await axe.run(root, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },

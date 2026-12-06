@@ -10,10 +10,11 @@ const DESTINATIONS = [
 // The WINDOW decides, not this frame: under 600 px wide (or under 480 px tall) a bar,
 // otherwise a collapsed rail. Resize the window to see it change. PaneScaffold places the
 // suite: the rail at the start, the bar at the bottom.
+// mainLandmark={false} only because this page already has its <main>; full screen, leave it out.
 export default function Overview() {
   const [current, setCurrent] = useState('Home')
   return (
-    <PaneScaffold style={{ height: 360, inlineSize: '100%', border: '1px solid var(--md-sys-color-outline-variant)', borderRadius: 24, overflow: 'hidden' }}>
+    <PaneScaffold mainLandmark={false} style={{ height: 360, inlineSize: '100%', border: '1px solid var(--md-sys-color-outline-variant)', borderRadius: 24, overflow: 'hidden' }}>
       <NavigationSuite aria-label="Main">
         <NavigationSuiteHeader>
           <Fab label="Write"><EditIcon /></Fab>

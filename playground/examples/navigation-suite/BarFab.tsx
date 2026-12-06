@@ -8,10 +8,11 @@ function Save() {
   return <Button variant="tonal" onClick={() => void snackbar.show('Draft saved')}>Save draft</Button>
 }
 
+// mainLandmark={false} only because this page already has its <main>; full screen, leave it out.
 export default function BarFab() {
   return (
     <SnackbarHost>
-      <PaneScaffold style={{ height: 360, inlineSize: '100%', border: '1px solid var(--md-sys-color-outline-variant)', borderRadius: 24, overflow: 'hidden' }}>
+      <PaneScaffold mainLandmark={false} style={{ height: 360, inlineSize: '100%', border: '1px solid var(--md-sys-color-outline-variant)', borderRadius: 24, overflow: 'hidden' }}>
         <NavigationSuite aria-label="Mail">
           <NavigationSuiteHeader>
             <Fab label="Compose" color="tertiary-container"><EditIcon /></Fab>
