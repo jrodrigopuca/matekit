@@ -4,10 +4,11 @@
 // skipLibCheck, el `Temporal.PlainDate` de dateValueToPlainDate queda sin resolver (hallazgo 40 de mk-mail, 0.4.1).
 // `preserve="true"` hace que tsc la copie al .d.ts (desde TypeScript 5.5 las borra); pnpm check-package lo prueba.
 // Funciones públicas y universales del valor de fecha (ADR-0052, decisiones del autor del 2026-12-02): el
-// valor de DatePicker (y del DateInput futuro) es el texto de `<input type="date">`, "YYYY-MM-DD", sin zona
-// horaria. Sin React ni `window`, y sin `Temporal` al cargar: el paquete se importa en Node 22 y 24, que no lo
-// tienen. `parseDateValue` y `dateValueToDate` son puras (sirven en el servidor); las que devuelven o usan
-// `Temporal` lo piden recién al llamarlas y lanzan MK_TEMPORAL_UNAVAILABLE si falta (requireTemporal).
+// valor de DatePicker y de DateInput es el texto de `<input type="date">`, "YYYY-MM-DD", sin zona horaria. Sin
+// React ni `window`, y sin `Temporal` al cargar: el paquete se importa también en navegadores que no lo tienen
+// (Safari anterior a 27.3), donde DateInput y el resto de la librería funcionan. `parseDateValue` y
+// `dateValueToDate` son puras (sirven en el servidor y en esos navegadores); las que devuelven o usan `Temporal` lo
+// piden recién al llamarlas y lanzan MK_TEMPORAL_UNAVAILABLE si falta (requireTemporal).
 
 import { requireTemporal } from './internal/temporal.ts'
 

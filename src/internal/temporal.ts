@@ -1,6 +1,6 @@
 // Acceso a `Temporal` (ADR-0052, decisión del autor del 2026-12-02: el date picker se construye sobre
-// Temporal). Nunca al cargar un módulo: el paquete se importa en Node 22 y 24 (sin Temporal) y el HTML del
-// servidor del DatePicker no lo toca. Lo piden el render del cliente después de hidratar, los manejadores y
+// Temporal). Nunca al cargar un módulo: el paquete se importa también en navegadores sin Temporal, donde
+// DateInput y el resto de la librería tienen que funcionar, y el HTML del servidor del DatePicker no lo toca. Lo piden el render del cliente después de hidratar, los manejadores y
 // las funciones públicas de src/date-value.ts. Sin él (un navegador anterior a Chrome 144, Firefox 139 o
 // Safari 27.3), un error MK_TEMPORAL_UNAVAILABLE con el motivo y el arreglo, en lugar de un ReferenceError.
 
