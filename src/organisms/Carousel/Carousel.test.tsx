@@ -557,6 +557,90 @@ describe('CarouselPrevious y CarouselNext', () => {
     await expect.poll(() => trackOf(c).scrollLeft).toBe(-194)
   })
 
+  // M47, punto 5 (actualización del ADR-0051, 2026-12-06): con todos los ítems a la vista, las flechas se ocultan y la
+  // raíz no publica data-scrollable; en una fila que se desplaza siguen, con aria-disabled en los extremos.
+  function Fit({ width = WIDTH, count = 2, layout = 'uncontained' as CarouselProps['layout'] }) {
+    return (
+      <div className="fit-host" style={{ inlineSize: width }}>
+        <button type="button" id="before">Before</button>
+        <Carousel aria-label="Featured" layout={layout}>
+          <div>
+            <CarouselPrevious />
+            <CarouselNext />
+          </div>
+          {Array.from({ length: count }, (_, i) => (
+            <CarouselItem key={i}>
+              <a href={`#f${i}`} onClick={(e) => e.preventDefault()}>{i}</a>
+            </CarouselItem>
+          ))}
+        </Carousel>
+      </div>
+    )
+  }
+  const buttonsShown = (c: ParentNode) => qa<HTMLButtonElement>(c, '.mk-carousel-button').map((b) => style(b).display !== 'none')
+
+  test('todo entra: la raíz sin data-scrollable y las flechas ocultas', async () => {
+    const c = await render(<Fit />)
+    const root = q(c, '.mk-carousel')
+    await expect.poll(() => root.hasAttribute('data-measured')).toBe(true)
+    expect(root.hasAttribute('data-scrollable')).toBe(false)
+    expect(buttonsShown(c)).toEqual([false, false])
+  })
+
+  test('una fila que se desplaza publica data-scrollable y las flechas se ven, la anterior con aria-disabled', async () => {
+    const c = await render(<Fit count={4} layout="multi-browse" />)
+    const root = q(c, '.mk-carousel')
+    await expect.poll(() => root.hasAttribute('data-scrollable')).toBe(true)
+    expect(buttonsShown(c)).toEqual([true, true])
+    expect(qa(c, '.mk-carousel-button')[0]!.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  test('al cambiar el ancho, el atributo y las flechas siguen a lo que entra', async () => {
+    const c = await render(<Fit count={4} />)
+    const root = q(c, '.mk-carousel')
+    const host = q(c, '.fit-host')
+    await expect.poll(() => root.hasAttribute('data-scrollable')).toBe(true)
+    host.style.inlineSize = '1000px'
+    await expect.poll(() => root.hasAttribute('data-scrollable')).toBe(false)
+    expect(buttonsShown(c)).toEqual([false, false])
+    host.style.inlineSize = `${WIDTH}px`
+    await expect.poll(() => root.hasAttribute('data-scrollable')).toBe(true)
+    expect(buttonsShown(c)).toEqual([true, true])
+  })
+
+  test('si la flecha con el foco deja de hacer falta, el foco pasa a la fila', async () => {
+    const c = await render(<Fit count={4} />)
+    const root = q(c, '.mk-carousel')
+    const host = q(c, '.fit-host')
+    await expect.poll(() => root.hasAttribute('data-scrollable')).toBe(true)
+    const next = qa<HTMLButtonElement>(c, '.mk-carousel-button')[1]!
+    next.focus()
+    expect(document.activeElement).toBe(next)
+    host.style.inlineSize = '1000px'
+    await expect.poll(() => root.hasAttribute('data-scrollable')).toBe(false)
+    await expect.poll(() => document.activeElement?.closest('.mk-carousel-item') ?? null).not.toBeNull()
+  })
+
+  test('en el HTML del servidor no se sabe: las flechas se ven hasta que el cliente mide', async () => {
+    const ui = <Fit />
+    const html = renderToString(ui)
+    expect(html).not.toContain('data-measured')
+    const host = document.createElement('div')
+    host.innerHTML = html
+    document.body.append(host)
+    let root: { unmount: () => void } | undefined
+    try {
+      expect(buttonsShown(host)).toEqual([true, true])
+      const hydrated = await hydrate(host, ui)
+      root = hydrated.root
+      await expect.poll(() => buttonsShown(host)).toEqual([false, false])
+      expect(hydrated.recoverable).toEqual([])
+    } finally {
+      root?.unmount()
+      host.remove()
+    }
+  })
+
   test('uncontained: siguiente lleva el próximo ítem al inicio', async () => {
     const c = await render(<WithButtons layout="uncontained" />)
     const [, next] = qa<HTMLButtonElement>(c, '.mk-carousel-button')

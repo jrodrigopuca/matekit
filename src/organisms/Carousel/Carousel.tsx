@@ -138,6 +138,11 @@ function split(children: ReactNode, items: ItemSlot[], rest: ReactNode[]) {
  * phone height). Published on each item surface (read it, don't set it):
  * `--mk-carousel-item-focus`, from `0` (smallest) to `1` (large), to fade or move your own content
  * as the item shrinks.
+ *
+ * Once the client part has measured, the root has `data-scrollable` while the row has something to
+ * scroll, and not when every item is in view: `CarouselPrevious` and `CarouselNext` hide themselves
+ * then, and your own CSS can do the same (`.mk-carousel:not([data-scrollable]) .see-all`). In the
+ * server HTML it is not known yet, so the buttons show until the client measures.
  */
 export function Carousel(props: CarouselProps) {
   const {

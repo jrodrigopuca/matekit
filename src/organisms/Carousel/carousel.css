@@ -143,6 +143,13 @@
     pointer-events: none;
   }
 
+  /* Con todos los ítems a la vista (la parte cliente midió y no hay recorrido), las flechas no hacen falta: se ocultan
+     en lugar de quedar deshabilitadas (M47, actualización del ADR-0051). En el HTML del servidor, sin `data-measured`,
+     se ven. */
+  .mk-carousel[data-measured]:not([data-scrollable]) .mk-carousel-button {
+    display: none;
+  }
+
   /* La flecha apunta al inicio o al final de la fila: en RTL se espeja. */
   .mk-carousel-button:dir(rtl) > .mk-icon {
     scale: -1 1;

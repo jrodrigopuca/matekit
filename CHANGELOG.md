@@ -9,6 +9,11 @@ changes, always listed here).
 
 ### Added
 
+- **`Carousel` tells whether there is something to scroll:** once measured, the root has `data-scrollable` while the
+  row can scroll, and not when every item is in view, so an app can hide its own controls. `CarouselPrevious` and
+  `CarouselNext` now hide themselves in that case instead of staying disabled (in a row that scrolls they still show,
+  with `aria-disabled` at the ends); if one had focus, focus moves to the row. In the server HTML they show until the
+  client measures. Found by mk-mail's UX review (three items fitting at 1440 px with two disabled arrows).
 - **`PaneScaffold` publishes how many panes it shows** (ADR-0053), so an app no longer repeats its 840 and 1200 px
   breakpoints. `--mk-pane-scaffold-panes` (`1`, `2` or `3`) is set by the same container queries that lay out the
   panes, on everything inside the scaffold: read it with a style query, `@container not

@@ -306,3 +306,41 @@ Falsificado: el centrado sin centrar (fallan 7) y el hero tratado como centrado 
 sirvió: dar a hero los keylines de multi-browse no cambia nada en 380 (multi-browse con 316 elige también 316 / 56).
 Las pruebas de hidratación ahora sacan su HTML del servidor aunque fallen: el que quedaba en la página hacía fallar
 pruebas posteriores que buscan la fila por selector.
+
+## Actualización (2026-12-06, aceptada por el autor con las dos recomendaciones): cuando todos los ítems entran
+
+M47, punto 5 de la `0.5.0` (revisión de UX/UI de mk-mail, 2026-12-05): a 1440, la franja "Featured" de mk-mail muestra
+tres ítems que entran enteros y, junto al título, **las dos flechas deshabilitadas**. No hay nada que desplazar, y dos
+botones que no hacen nada ocupan lugar y le dicen a la persona que hay más. La app no tiene cómo saberlo para
+ocultarlos.
+
+- **Fuentes:** Compose no tiene botones de anterior y siguiente en sus carruseles (se desplazan con el gesto), así que no
+  cubre el caso. Los botones vienen de M35 y de APG (Carousel Pattern), que no dice qué hacer cuando todo entra. El kit
+  no los dibuja en ese estado.
+- **Propuesta:**
+  1. **La raíz publica `data-scrollable`** cuando la fila tiene algo que desplazar (`maxScroll(track) > 0`, la misma
+     medida que hoy deshabilita los botones en los extremos), y lo actualiza al cambiar el tamaño o la cantidad de ítems.
+     La app lo usa para lo propio (un "See all", el título).
+  2. **`CarouselPrevious` y `CarouselNext` se ocultan solos** cuando la raíz no tiene `data-scrollable` (con CSS, desde
+     ese atributo), en lugar de quedar deshabilitados. En los extremos de una fila que sí se desplaza siguen como hoy:
+     visibles, con `aria-disabled`.
+  3. **Si un botón tiene el foco y deja de hacer falta** (la ventana se agranda), el foco pasa a la fila, para no perderse
+     en el `body`.
+  4. **En el HTML del servidor no se sabe:** los botones se ven hasta que la parte cliente mide, antes de la primera
+     pintura del cliente (como las máscaras); sin JavaScript se ven, deshabilitado el anterior, como hoy.
+- **Decisiones abiertas (para el autor):**
+  1. **Que los botones se oculten solos** (recomendado), o solo publicar `data-scrollable` y que la app decida.
+  2. **El nombre `data-scrollable`**, presente cuando hay desplazamiento. Recomiendo este.
+- **Pruebas previstas:** con todos los ítems a la vista, la raíz sin `data-scrollable` y los botones ocultos; al achicar
+  la ventana, el atributo y los botones vuelven; en un extremo de una fila desplazable, el botón visible con
+  `aria-disabled`; el foco en un botón que se oculta pasa a la fila. En los tres motores.
+- **Implementación (2026-12-06):** un efecto de la parte cliente (`CarouselScroll`), después de las máscaras, mide la
+  fila (`maxLogicalScroll(track) > 1`: 1 px de tolerancia para anchos fraccionarios) con un `ResizeObserver` sobre la fila
+  y cada ítem, y escribe `data-scrollable` y **`data-measured`**, un atributo interno que no estaba en la propuesta: sin
+  él, la regla que oculta las flechas (`:not([data-scrollable])`) las ocultaría también en el HTML del servidor, donde
+  ningún atributo está. La regla es `.mk-carousel[data-measured]:not([data-scrollable]) .mk-carousel-button
+  { display: none }`. El foco de una flecha que se oculta va a la parada de Tab de la fila. Pruebas en
+  `Carousel.test.tsx` (5: todo entra, fila desplazable, cambio de ancho en los dos sentidos, foco, HTML del servidor
+  e hidratación sin errores), que fallaban las 5 antes; falsificado quitando la regla de CSS (fallan 3) y el cambio de
+  foco (falla 1). En los tres motores.
+

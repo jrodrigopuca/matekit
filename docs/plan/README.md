@@ -1027,7 +1027,7 @@ Groups, mk-mail completó todas sus secciones:
     fragmentos (como `SearchBarTrailing`, M1); sin botón de calendario armado: ejemplo "With a calendar button" en
     `#date-picker`. Pruebas en `DateInputTrailing.test.tsx` (medidas contra un `TextField` con `TextFieldTrailing`, orden
     del DOM, de Tab y del HTML del servidor, color de error con fecha inválida, `required` vacío al enviar y `error`) y
-    las galerías de axe, contraste y alto contraste. El calendario pegado (docked) quedó para después, abajo; (5) el `Carousel` avisa cuando todos los ítems entran (`data-scrollable`); (6) el landmark `main`
+    las galerías de axe, contraste y alto contraste. El calendario pegado (docked) quedó para después, abajo; (5) el `Carousel` avisa cuando todos los ítems entran (`data-scrollable`; hecho el 2026-12-06, actualización del ADR-0051: las flechas se ocultan solas y el foco pasa a la fila); (6) el landmark `main`
     automático en el panel visible; (7) iconos `ArchiveIcon`, `MarkEmailReadIcon`, `PersonAddIcon`, `GroupAddIcon` y
     `EventIcon`.
   - **Después (sin versión):** `Avatar` (antes, extraer la página Avatars del kit) y navegación con flechas entre filas

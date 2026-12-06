@@ -88,7 +88,9 @@ function CarouselStepButton({ direction, label, className, onClick, ref, ...prop
 /**
  * Scrolls the carousel it is in back by one item. Put it anywhere inside the `Carousel` (usually in
  * a heading row with `CarouselNext`). At the start of the row it stays focusable with
- * `aria-disabled`, so focus is not lost; the arrow points to the start in right-to-left too.
+ * `aria-disabled`, so focus is not lost; the arrow points to the start in right-to-left too. When
+ * every item is in view (nothing to scroll), both buttons are hidden; if one had focus, focus moves
+ * to the row.
  */
 export function CarouselPrevious({ label = carouselStrings.previousLabel, ...props }: CarouselButtonProps) {
   return <CarouselStepButton {...props} direction={-1} label={label} />

@@ -40,6 +40,7 @@ import {
   isRtl,
   itemsOf,
   itemTarget,
+  maxLogicalScroll,
   nearestItemIndex,
   scrollTrackTo,
   stepTarget,
@@ -180,6 +181,38 @@ export function CarouselScroll({ layout, itemSize, minSmallItemSize, maxSmallIte
       resize.disconnect()
       direction.disconnect()
       clear()
+    }
+  }, [layout, itemSize, minSmallItemSize, maxSmallItemSize, itemCount])
+
+  // 1b. Si hay algo que desplazar (M47, actualización del ADR-0051): `data-scrollable` en la raíz cuando la fila tiene
+  // recorrido, y `data-measured` (interno) una vez medido, para que el CSS oculte las flechas solo cuando el cliente
+  // sabe que todo entra (en el HTML del servidor no se sabe y se ven). Va después de las máscaras, que fijan el ancho de
+  // los ítems. Si una flecha con el foco deja de hacer falta, el foco pasa a la parada de Tab de la fila.
+  useLayoutEffect(() => {
+    const root = ref.current?.parentElement
+    const track = root && trackOf(root)
+    if (!root || !track) return
+    const update = () => {
+      // 1 px de tolerancia: un ancho fraccionario deja `scrollWidth` 1 por encima de `clientWidth` sin recorrido real.
+      const scrollable = maxLogicalScroll(track) > 1
+      const wasScrollable = root.hasAttribute('data-scrollable')
+      if (scrollable) root.dataset['scrollable'] = ''
+      else delete root.dataset['scrollable']
+      root.dataset['measured'] = ''
+      const active = document.activeElement
+      if (!scrollable && wasScrollable && active instanceof HTMLElement && active.matches('.mk-carousel-button') && root.contains(active)) {
+        const stop = [...track.querySelectorAll<HTMLElement>('a[href], button, [tabindex]')].find((el) => el.tabIndex >= 0)
+        stop?.focus()
+      }
+    }
+    update()
+    const resize = new ResizeObserver(update)
+    resize.observe(track)
+    for (const item of itemsOf(track)) resize.observe(item)
+    return () => {
+      resize.disconnect()
+      delete root.dataset['scrollable']
+      delete root.dataset['measured']
     }
   }, [layout, itemSize, minSmallItemSize, maxSmallItemSize, itemCount])
 
