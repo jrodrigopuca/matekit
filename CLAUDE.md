@@ -183,6 +183,11 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
     `current` (pone `aria-current="page"`); no `active`, que choca con `:active`. Otro "actual" usa
     otra palabra (`PaneScaffold pane`).
   - `onValueChange(value, event)` siempre con el evento como segundo argumento.
+  - Un grupo que reparte un valor (`RadioGroup`, `ButtonGroup`, `ChipGroup`, `Tabs`, `Select`) es genérico en
+    `T extends string = string` (ADR-0055): `value` y `onValueChange` con `T`, `defaultValue` con `NoInfer<T>`, los
+    ítems con `value: string`, el contexto con texto y la conversión a `T` en el borde. Un componente genérico documenta
+    cada parámetro con `@typeParam` (lo usa `pnpm docs:api`), y sus pruebas de tipos van en `src/test/*.test-d.tsx`, que
+    compila `pnpm typecheck` y no corre Vitest.
 - **Átomos:** usar `StateLayer`, `FocusRing` y `Ripple` como hijos directos del elemento
   interactivo. Un control que es enlace, botón o `render` dibuja `<Interactive>` (ADR-0010,
   ADR-0020) y llama antes `assertRenderElement('Nombre', rest.render)`, como Button. Si el foco
