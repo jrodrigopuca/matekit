@@ -124,7 +124,7 @@
     comportamiento, que lo hereda un hermano y no sale del contenedor; medium `pinned` sin valor; y un hermano sticky
     que queda justo debajo de la barra colapsada a 64 en el medium); fallaban 10 (la de `pinned` pasaba sola).
     Falsificado poniendo `64px` en la regla de los que se van (fallan 3). Ejemplo "Content under the bar".
-- Actualización (2026-12-05, M46 del plan, hallado por mk-mail, para la 0.4.2): **el título no depende de detectar el
+- Actualización (2026-12-05, M46 del plan, hallado por mk-mail, para la 0.5.0): **el título no depende de detectar el
   inicio.** La receta de `PaneScaffold` oculta el botón de volver con `display: none` en una ventana ancha; el
   `TopAppBarLeading` sigue en el DOM, así que `:has(> .mk-top-app-bar-leading)` lo contaba y el título y el subtítulo
   quedaban a 8 (relleno 4 y separación 4), no a 16, desalineados del contenido del panel (Inbox, Direct Messages y

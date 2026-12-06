@@ -423,7 +423,7 @@
     inline-size: 100%;
     margin-block: calc(-1 * var(--md-sys-space-50));
   }
-  /* Con inicio, 4 más los 8 que el inicio descuenta con su margen negativo (top-app-bar.css, 0.4.2): queda a 8
+  /* Con inicio, 4 más los 8 que el inicio descuenta con su margen negativo (top-app-bar.css, 0.5.0): queda a 8
      del inicio, como antes; centrada no tiene ese margen. */
   .mk-top-app-bar:has(> .mk-top-app-bar-leading) > .mk-search {
     padding-inline-start: var(--md-sys-space-50);

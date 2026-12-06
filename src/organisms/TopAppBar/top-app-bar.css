@@ -234,7 +234,7 @@
      los 8 de más, y el inicio los descuenta con un margen negativo: así, un inicio oculto de cualquier
      forma (`display: none` de la receta de PaneScaffold en una ventana ancha, `hidden`) deja el título
      a 16. Con `:has(> .mk-top-app-bar-leading)`, el inicio oculto seguía contando y el título quedaba
-     a 8 (hallazgo 41 de mk-mail, 0.4.2). */
+     a 8 (hallazgo 41 de mk-mail, 0.5.0). */
   .mk-top-app-bar:not([data-centered]) > :is(.mk-top-app-bar-title, .mk-top-app-bar-subtitle, .mk-top-app-bar-collapsed-title, .mk-top-app-bar-collapsed-subtitle) {
     margin-inline-start: var(--md-sys-space-100);
   }

@@ -193,7 +193,7 @@ describe('medidas y tipografía (kit y Compose)', () => {
     expect(rect(q(c, '.mk-top-app-bar-title')).left - rect(q(c, '.mk-top-app-bar')).left).toBeCloseTo(16, 2)
   })
 
-  // Hallazgo 41 de mk-mail (0.4.2): la receta de PaneScaffold oculta el botón de volver con `display: none` en una
+  // Hallazgo 41 de mk-mail (0.5.0): la receta de PaneScaffold oculta el botón de volver con `display: none` en una
   // ventana ancha; el inicio sigue en el DOM y el título quedaba a 8 (relleno 4 y separación 4), no a 16.
   test('small con el inicio oculto (display: none o hidden): título y subtítulo a 16, alineados con el contenido', async () => {
     for (const hide of ['css', 'hidden'] as const) {
