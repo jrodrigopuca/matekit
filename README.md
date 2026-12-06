@@ -28,8 +28,12 @@ pnpm add @matekit/react
 # or: npm install @matekit/react
 ```
 
-Requires `react` and `react-dom` 19, and Node.js 26 or later (for the server render and the build tools; the
-date picker uses `Temporal`, which Node has from version 26).
+**Requirements:**
+
+- **Node.js 26 or later.** The package declares `engines: { node: ">=26" }`: the server render and the build tools run
+  on Node, and the date picker uses `Temporal`, which Node has from version 26. With `engine-strict`, installing on an
+  older Node fails.
+- **React 19:** `react` and `react-dom` as peers.
 
 ## Usage
 
