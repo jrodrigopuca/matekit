@@ -127,6 +127,9 @@
     inset-block-end: var(--md-sys-space-200);
     inset-inline-start: calc(var(--_carousel-mask-start) + var(--md-sys-space-200));
     max-inline-size: calc(100% - 2 * var(--_carousel-mask-start) - 2 * var(--md-sys-space-200));
+    /* El tope cuenta el relleno que le ponga la app (un panel debajo del texto): con content-box, el texto se salía
+       de la superficie (hallazgo 12 de la revisión de UX de mk-mail, 0.5.0). */
+    box-sizing: border-box;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;

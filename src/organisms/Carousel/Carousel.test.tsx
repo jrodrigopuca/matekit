@@ -215,6 +215,27 @@ describe('Carousel: multi-browse', () => {
     expect(186 - 2 * insetOf(surfaces(c)[5]!)).toBeCloseTo(186, 0)
   })
 
+  // Hallazgo 12 de la revisión de UX de mk-mail (0.5.0): con relleno propio y content-box, el texto largo pasaba el
+  // tope (calculado para el ancho del borde) y se salía 8 px de la superficie.
+  test('un texto largo con relleno propio queda 16 adentro del borde final del ítem grande', async () => {
+    const c = await render(
+      <div style={{ inlineSize: WIDTH }}>
+        <Carousel aria-label="Featured" layout="hero">
+          {Array.from({ length: 3 }, (_, i) => (
+            <CarouselItem key={i}>
+              <CarouselItemText style={{ padding: '8px 12px' }}>A long featured title that does not fit in one line at all</CarouselItemText>
+            </CarouselItem>
+          ))}
+        </Carousel>
+      </div>,
+    )
+    await frames()
+    const surface = q(c, '.mk-carousel-item-surface').getBoundingClientRect()
+    const text = q(c, '.mk-carousel-item-text').getBoundingClientRect()
+    expect(text.left - surface.left).toBeCloseTo(16, 1)
+    expect(surface.right - text.right).toBeGreaterThanOrEqual(16 - 0.5)
+  })
+
   test('el texto se ve en el ítem grande y se desvanece en el chico', async () => {
     const c = await render(<Demo />)
     await frames()
