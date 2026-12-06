@@ -89,11 +89,11 @@ lo pasa como único hijo a `PaneElement` (`'use client'`), que lee del contexto 
   dibuja sin rol en lugar de romperse.
 - **Qué cuenta como `role` explícito:** el del `Pane` o el del elemento de `render`; `role={undefined}` no cuenta, así la
   receta de la 0.1.1 a la 0.4 (`role={main(nombre)}`) da exactamente lo mismo.
-- **Un `render` que ya es un landmark conserva su semántica** (decisión del implementador, a confirmar por el autor):
+- **Un `render` que ya es un landmark conserva su semántica** (decisión del implementador, confirmada por el autor el 2026-12-06):
   `<main>`, `<nav>`, `<aside>`, `<search>`, `<header>` y `<footer>` no reciben el rol. El punto 3 nombraba solo `<main>`;
   con `<nav>` también se protege la receta de la 0.1.0 (`render={<nav />}` en la lista), que si no pasaba a ser `main`
   en un teléfono. Es una constante (`OWN_LANDMARK` en `PaneElement.tsx`).
-- **Los ejemplos en vivo del sitio llevan `mainLandmark={false}`** (a confirmar por el autor): el sitio envuelve cada
+- **Los ejemplos en vivo del sitio llevan `mainLandmark={false}`** (confirmado por el autor el 2026-12-06): el sitio envuelve cada
   página en su `<main>`; sin la prop habría un `main` anidado. Cada ejemplo lo explica en un comentario, porque se
   copia a apps de pantalla completa, donde se quita.
 - **El valor del contexto se memoriza** con `pane` y `mainLandmark`: un render del scaffold por otra causa no vuelve a

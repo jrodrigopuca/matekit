@@ -147,7 +147,8 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   Preferir resolver estados con CSS (pseudo-clases) para que el componente quede universal. Lo poco que
   necesite del cliente va en una parte cliente aislada junto al componente, que sigue universal
   (`TopAppBarScroll`, ADR-0024; `PaneScaffoldGrid`, la grilla del `PaneScaffold` con el contexto de
-  `usePaneScaffold`, ADR-0053).
+  `usePaneScaffold` y del panel actual, ADR-0053; `PaneElement`, el elemento de cada `Pane`: `Pane` lo arma con
+  `layoutElement` y la parte cliente solo le suma `role="main"` si es el panel actual, ADR-0057).
 - **Elementos nativos primero:** `<button>`, `<input>`, `<dialog>`, API Popover. El
   comportamiento de teclado sigue la guía WAI-ARIA APG.
 - **Partes ubicadas por la grilla:** el orden del DOM sigue al visual (es el de Tab y el del lector,
@@ -161,7 +162,9 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
 - **Lo que depende de cuántos paneles muestra un `PaneScaffold` (ADR-0053):** lee `--mk-pane-scaffold-panes` (`1`,
   `2` o `3`, los que se ven) con una style query, o `usePaneScaffold()` en la lógica de la app; no repetir la
   container query de 52.5rem. Un cambio en la condición de `compactLayout="none"` va en las dos reglas de
-  `navigation-suite.css` y en la de `--_bottom` de `pane-scaffold.css`.
+  `navigation-suite.css` y en la de `--_bottom` de `pane-scaffold.css`. El landmark `main` lo pone solo el `Pane`
+  actual (ADR-0057): no calcular `role` por panel; con un `<main>` propio alrededor, `mainLandmark={false}` (los
+  ejemplos del sitio lo llevan, porque el sitio ya tiene su `<main>`).
 - **Props:** se extienden los atributos del elemento nativo principal; `ref` como prop
   (React 19). Props opcionales tipadas como `T | undefined` (por `exactOptionalPropertyTypes`).
 - **Nombres de la API (ADR-0034):**
