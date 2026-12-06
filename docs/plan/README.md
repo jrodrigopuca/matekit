@@ -1054,6 +1054,23 @@ Groups, mk-mail completó todas sus secciones:
     "A form in a side sheet" en Sheets, con los JSDoc de `SideSheetContent`, `DateInput` `inputRef` y
     `ListItemCheckbox`. `WINDOW_WIDTH.expanded` ya lo nombra el JSDoc de `PaneScaffold`.
 
+- **M48. El hero del `Carousel` con pocos ítems** (hallazgo 42 de mk-mail, 2026-12-06; prioridad baja): con 3 ítems a
+  1440, el hero deja vacío lo que sobra, como Compose (`heroKeylineList`), y para llenar la fila la app tendría que medir
+  y pasar `itemSize` en px (no acepta un valor relativo). mk-mail destacó un cuarto artículo. **Por ahora, documentación:**
+  qué pasa con pocos ítems en una ventana ancha. Un modo que reparta el ancho cuando todo entra se aparta de Compose y se
+  decide con un ADR, si hace falta.
+- **M49. Doc: el primer Escape en la barra de selección lo toma el tooltip** (hallazgo 43 de mk-mail, 2026-12-06): en la
+  receta "Acting on the selection" (List), con el foco en un botón de la barra con `Tooltip`, el primer Escape cierra el
+  tooltip (WCAG 1.4.13) y recién el segundo limpia la selección; desde una casilla de la lista limpia al primero. Es
+  correcto; falta decirlo en la receta (una línea).
+- **M50. Doc: "Attachments as rows" dentro de una `Card` o un acordeón** (hallazgo 44 de mk-mail, 2026-12-06): dentro de
+  `CardContent` (16 de relleno) o del contenido de `ListItemDetails`, las filas suman su propio relleno y el icono queda 16
+  más adentro que el texto. mk-mail lo compensa con un margen negativo hecho con el token. Decirlo en la receta (con el
+  ajuste), o, si se repite, una variable pública para el relleno de las filas.
+- **M51. `MarkEmailUnreadIcon`** (hallazgo 45 de mk-mail, 2026-12-06; prioridad baja): la 0.5.0 sumó `MarkEmailReadIcon`
+  pero no su par (`mark_email_unread`), que pide la barra de selección cuando todo lo elegido ya está leído. mk-mail usa
+  `MailIcon`. Se suma con `pnpm icons:fetch` y la lista fija de la prueba de `Icon`.
+
 **Orden decidido con el autor el 2026-11-30**, partiendo la segunda tanda en dos:
 
 - **Tanda 2 del `0.2.0`, teclado y accesibilidad primero** (hecha el 2026-11-30): M15 (`Toolbar` que esconde acciones al teclado), M21
