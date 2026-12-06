@@ -9,6 +9,9 @@ changes, always listed here).
 
 ### Added
 
+- **Five icons:** `ArchiveIcon`, `MarkEmailReadIcon`, `PersonAddIcon`, `GroupAddIcon` and `EventIcon` (Material Symbols
+  Outlined, with their filled versions and the -25 grade in dark theme, like the rest). Found by mk-mail's UX review:
+  archiving used `DeleteIcon`, and "Invite people", "New group" and "New event" had no fitting icon.
 - **`Carousel` tells whether there is something to scroll:** once measured, the root has `data-scrollable` while the
   row can scroll, and not when every item is in view, so an app can hide its own controls. `CarouselPrevious` and
   `CarouselNext` now hide themselves in that case instead of staying disabled (in a row that scrolls they still show,

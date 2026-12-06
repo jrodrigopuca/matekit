@@ -123,6 +123,8 @@ describe('Iconos incluidos', () => {
   test('grupo Communication: los iconos de una app de correo, con relleno donde lo hay', async () => {
     expect(list.groups.Communication).toEqual([
       'inbox', 'mail', 'drafts', 'send', 'reply', 'attach_file', 'article', 'chat_bubble', 'group', 'person', 'schedule',
+      // Pedidos por la revisión de UX/UI de mk-mail (M47, 0.5.0): marcar como leído, invitar, crear grupo y evento.
+      'mark_email_read', 'person_add', 'group_add', 'event',
     ])
     const c = await render(
       <div>

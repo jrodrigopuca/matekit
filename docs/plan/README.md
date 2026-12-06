@@ -1040,7 +1040,7 @@ Groups, mk-mail completó todas sus secciones:
     `mainLandmark={false}` porque el sitio ya tiene su `<main>`. Libera en mk-mail: los `isCurrent` de
     `EmailDetailPane`, `GroupMainPane`, `GroupDetailsPane` y `ChatPane`, y la deducción por ruta de `ChatListPane`;
     (7) iconos `ArchiveIcon`, `MarkEmailReadIcon`, `PersonAddIcon`, `GroupAddIcon` y
-    `EventIcon`.
+    `EventIcon` (hecho el 2026-12-06: `pnpm icons:fetch` con los cinco en `icons/icons.json`, en el commit fijado de Material Symbols).
   - **Después (sin versión):** `Avatar` (antes, extraer la página Avatars del kit) y navegación con flechas entre filas
     de `List`; el **calendario pegado al campo** (`Docked input date picker [desktop]` del kit, `51954:18567`: el
     `DateInput` con el icono de calendario que abre el calendario debajo, ADR-0056 punto 3): antes, extraer sus medidas

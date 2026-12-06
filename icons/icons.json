@@ -20,7 +20,8 @@
       "refresh",
       "keyboard",
       "swipe_vertical",
-      "today"
+      "today",
+      "archive"
     ],
     "Navigation": [
       "arrow_back",
@@ -59,7 +60,11 @@
       "chat_bubble",
       "group",
       "person",
-      "schedule"
+      "schedule",
+      "mark_email_read",
+      "person_add",
+      "group_add",
+      "event"
     ]
   }
 }
