@@ -1130,6 +1130,47 @@ por ítem, el rodeo de mk-mail que libera (archivo y línea); al publicar, mk-ma
   - **Date picker** (ítem 28a): calendario con el patrón APG de grilla, entrada de texto y localización (`Intl`); mk-mail
     podría usarlo en "New event" de Groups.
 
+### Cómo seguir (estado al 2026-12-06, después de la `0.6.1`)
+
+**Dónde quedó.** La `0.6.1` está publicada en npm, con el tag `v0.6.1` y el CI en verde. Pasan las 4017 pruebas en
+Chrome, Firefox y WebKit, y `check-package`. mk-mail usa la `0.6.1` (commit `6623904`): "New event" con
+`DateInputCalendar`, probado a 390 y a 1440 en Chrome. De los hallazgos de mk-mail
+(`mk-mail/docs/matekit-findings.md`) no queda ningún error abierto: el 43 y el 44 figuran "Abierto (doc)". El
+comportamiento es correcto, y sus recetas salieron en la `0.5.0` (M49 y M50). No hay apuro por una `0.6.2`.
+
+**Lo primero en la próxima iteración, antes de sumar API:**
+
+1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.6.1` se probó en un teléfono, solo en Chrome con
+   un ancho angosto. Usar la lista de `mk-mail/docs/device-checklist.md` y sumarle:
+   - "New event" con el calendario modal, el teclado abierto y el gesto de volver;
+   - el landmark `main` con TalkBack o VoiceOver (ADR-0057);
+   - la barra en un teléfono acostado (ADR-0053).
+
+   Lo que falle va a `matekit-findings.md`, como siempre.
+2. **La prueba intermitente de `SplitButton` en el WebKit de Linux** (`docs/motores.md`). Si vuelve a fallar en el CI,
+   buscar la causa en vez de repetir el job.
+
+**Pendientes, de más a menos pedido.** Cada uno arranca con un ADR propio:
+
+| Ítem | Qué falta antes de escribir código | Quién lo pide |
+|---|---|---|
+| Navegación con flechas entre filas de `List` | Leer el patrón APG (grid o listbox) y decidir si usa `useRovingFocus` como `ChipGroup` y `Tabs`. Cuidar las filas con casilla, con acción y expandibles (`ListItemDetails`). Sin datos del kit: es comportamiento. | M47, revisión de UX/UI de mk-mail |
+| `Avatar` | Extraer la página Avatars del kit (`55595:3788`, todavía no abierta: `docs/research/02-kit-figma.md`) a `05-medidas.md`. Es una llamada al conector de Figma, que tiene límite de uso. Ver también qué tiene Compose (no hay un `Avatar` en material3) y su relación con `Shape` y el chip con avatar. | M47; mk-mail usa iniciales armadas a mano |
+| Modo del hero del `Carousel` que reparta el ancho | Decidir si se aparta de Compose (M48). Hoy está documentado como en Compose. | Prioridad baja; mk-mail lo rodeó con un cuarto ítem |
+| `Carousel` a pantalla completa (y vertical) | El ADR-0051 lo deja "si una app lo pide", y ninguna lo pidió. El kit trae el layout (`05-medidas.md` § Carousel); falta medirlo en detalle y ver `fullScreen` en Compose. | Nadie todavía |
+| Date picker: rango y pantalla completa | Fases siguientes del ítem 28a (`DateRangePicker`). | Nadie todavía |
+
+**Método, igual que hasta ahora.** Cada ítem sigue los mismos pasos:
+
+1. Un ADR aceptado por el autor.
+2. Un brief a un agente senior-dev con las fuentes (kit, Compose, material-web).
+3. Verificación: `typecheck`, `lint:css`, `pnpm test`, Firefox y WebKit en lo tocado, `build` con `check-package`,
+   capturas y una regla rota a propósito.
+4. La entrada en el CHANGELOG (`Unreleased`).
+5. Probarlo en mk-mail antes de publicar.
+
+Para publicar: `docs/publishing.md`, siempre con `pnpm publish`.
+
 ### Fuera de esta etapa
 
 Color dinámico en tiempo de ejecución (ADR-0009), paleta de referencia (`md.ref.palette`) y XR. La
