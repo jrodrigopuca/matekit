@@ -9911,6 +9911,10 @@
     "0058": {
       "file": "0058-calendario-pegado-docked-al-campo-de-fecha.md",
       "title": "El calendario pegado al campo de fecha (el \"docked\" del kit): `DateInputCalendar` y `DatePicker variant=\"docked\"`"
+    },
+    "0059": {
+      "file": "0059-text-estilos-de-la-escala-tipografica-elemento-por-defecto-y-adaptable-al-contenedor.md",
+      "title": "`Text`, los estilos de la escala tipográfica para el texto suelto, con elemento por defecto, `level` y adaptable al ancho del contenedor"
     }
   }
 }
