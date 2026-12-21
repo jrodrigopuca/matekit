@@ -1152,18 +1152,16 @@ mk-mail ya usa la `0.7.0` (hallazgo 48 en `matekit-findings.md`: lo de `adaptive
 
 Las pruebas automáticas que se sumaron a mk-mail ese día (Playwright, en su CI) encontraron dos cosas para matekit:
 
-- **Error, arreglado en la `0.7.1`** (hallazgo 49): `Tooltip`, `RichTooltipTrigger`, `MenuTrigger` y `render` lanzaban un
+- **Error, arreglado en la `0.7.1`**, publicada ese día y ya en uso en mk-mail (hallazgo 49): `Tooltip`, `RichTooltipTrigger`, `MenuTrigger` y `render` lanzaban un
   error si el elemento les llegaba como `React.lazy`, que es como React puede entregarlo desde un Server Component en una
   navegación del cliente; el `Pane` actual perdía el `main`. Lo resuelve `src/internal/lazy-element.ts`.
 - **A decidir** (hallazgo 50): el `ButtonGroup` connected con cuatro opciones mide 322 px y no entra en una ventana de 320.
 
 **Lo primero en la próxima iteración, antes de sumar API:**
 
-1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.7.0` se probó en un teléfono, solo en Chrome con
-   un ancho angosto. Usar la lista de `mk-mail/docs/device-checklist.md` y sumarle:
-   - "New event" con el calendario modal, el teclado abierto y el gesto de volver;
-   - el landmark `main` con TalkBack o VoiceOver (ADR-0057);
-   - la barra en un teléfono acostado (ADR-0053).
+1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.7.1` se probó en un teléfono, solo en
+   navegadores de escritorio y emulados. Usar `mk-mail/docs/device-checklist.md`, que ya tiene solo lo que necesita un
+   equipo (29 puntos, 13 para una pasada corta): el resto lo prueba Playwright en el CI de mk-mail.
 
    Lo que falle va a `matekit-findings.md`, como siempre.
 2. **La prueba intermitente de `SplitButton` en el WebKit de Linux** (`docs/motores.md`). Si vuelve a fallar en el CI,
