@@ -22,3 +22,4 @@ export {
 } from './Stack/Stack.tsx'
 export { Group, type GroupProps, type GroupOrientation } from './Group/Group.tsx'
 export { VisuallyHidden, type VisuallyHiddenProps } from './VisuallyHidden/VisuallyHidden.tsx'
+export { Text, type TextProps, type TextVariant, type TextLevel } from './Text/Text.tsx'

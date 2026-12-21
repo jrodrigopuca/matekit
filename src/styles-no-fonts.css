@@ -19,6 +19,7 @@
 @import './atoms/Stack/stack.css';
 @import './atoms/Group/group.css';
 @import './atoms/VisuallyHidden/visually-hidden.css';
+@import './atoms/Text/text.css';
 /* Latido de actividad de los indicadores indeterminados con movimiento reducido. */
 @import './internal/activity-pulse.css';
 /* El atributo hidden sobre el display de cualquier parte (capa matekit.hidden, M28). */

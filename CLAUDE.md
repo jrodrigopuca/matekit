@@ -38,7 +38,7 @@ Antes de decidir algo que cueste revertir, leer `docs/adr/README.md` y aplicar l
 | `pnpm lint:css` | Revisa que el CSS de componentes use tokens para color, movimiento, tipografía y espaciado (este último salvo en los archivos de `SPACING_PENDING`, ADR-0016) |
 | `pnpm test` | Pruebas de tokens, diagnósticos, textos por defecto e idioma del JSDoc público (Node) y de componentes (Vitest en Chrome) |
 | `pnpm test:browser` | Solo las pruebas de componentes, en el Chrome del sistema; `MK_BROWSERS=firefox` o `webkit` (separados por coma) los corre en esos motores, que el CI prueba en cada push |
-| `pnpm tokens` | Regenera `src/tokens/*.css`, `src/tokens/palettes/*.css` y `src/tokens/space.ts` y `breakpoints.ts` desde `tokens/*.json` (paletas: ADR-0008; espaciado y cortes de ventana: ADR-0016) |
+| `pnpm tokens` | Regenera `src/tokens/*.css`, `src/tokens/palettes/*.css` y `src/tokens/space.ts` y `breakpoints.ts` desde `tokens/*.json` (paletas: ADR-0008; espaciado y cortes de ventana: ADR-0016), y el CSS de `Text` (`src/atoms/Text/text.css`: los 15 estilos y la escalera de `adaptive`, ADR-0059) |
 | `pnpm icons` / `pnpm icons:fetch` | Regenera los iconos (ver ADR-0006) |
 | `pnpm fonts:fetch` | Baja Roboto Flex de Google Fonts (ejes y subconjuntos fijados en `fonts/roboto-flex.json`, con versión y sumas: falla si cambió; `--update` acepta el cambio) y genera `src/fonts/roboto-flex/` (woff2 y `OFL.txt`) y `src/fonts.css` con el respaldo ajustado (ADR-0038) |
 | `pnpm shapes` | Regenera las 35 formas decorativas (`shapes/material-shapes.json`, `src/atoms/Shape/shapes.ts` y la hoja opcional `src/shapes.css`), los datos del indicador de carga (`src/molecules/LoadingIndicator/loading-indicator-data.ts`) y los contornos del progreso circular ondulado (`src/molecules/ProgressIndicator/circular-wavy-data.ts`) con la portación de `scripts/lib/shapes/` (ADR-0011) |
@@ -59,8 +59,9 @@ fonts/           registro fijado de la fuente (roboto-flex.json: ejes, subconjun
                  de un WOFF2 o TTF (ADR-0038)
 src/tokens/      CSS generado (y space.ts y breakpoints.ts para TypeScript): no editar a mano
 src/atoms/       primitivas: StateLayer, FocusRing, Ripple, Interactive (el <a>, <button> o
-                 elemento de render de ADR-0010, pública por ADR-0020), Icon, Shape, Divider, y
-                 las de disposición Stack y Group (ADR-0017)
+                 elemento de render de ADR-0010, pública por ADR-0020), Icon, Shape, Divider, las
+                 de disposición Stack y Group (ADR-0017), VisuallyHidden y Text (la escala
+                 tipográfica para el texto fuera de los componentes, ADR-0059)
 src/molecules/   controles y piezas con significado propio: Button, Checkbox, Badge,
                  LoadingIndicator, …
 src/organisms/   combinan controles: Dialog, Menu, NavigationBar, List, …
@@ -80,8 +81,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  aria-labelledby o aria-label de los indicadores, y hasAccessibleName, la
                  comprobación en el DOM de los avisos de nombre (ADR-0035); activity-pulse.css: el latido
                  de los indicadores indeterminados con movimiento reducido; layout-element.tsx:
-                 el `<div>` (o `<header>`, o el `<span>` de VisuallyHidden) o el elemento de `render`
-                 de Stack, Group, TopAppBar, VisuallyHidden y Card; anchored-drag.ts: computeTarget y VelocityTracker, la decisión al soltar un
+                 el `<div>` (o `<header>`, el `<span>` de VisuallyHidden, o el `<p>`, `<span>` o `<h1>` a `<h6>`
+                 de Text) o el elemento de `render` de Stack, Group, TopAppBar, VisuallyHidden, Card y Text; anchored-drag.ts: computeTarget y VelocityTracker, la decisión al soltar un
                  arrastre entre anclas portada de Compose, de BottomSheet y ModalNavigationRail; anchor-position.ts: la posición de una capa junto a su ancla, respaldo sin anchor positioning, de Menu y
                  Tooltip, ADR-0007 y ADR-0021, y al costado del ancla con JavaScript (placeBeside, el submenú, ADR-0040); roving-focus.ts: useRovingFocus, el foco
                  itinerante de una sola parada de Tab de ChipGroup, Tabs y Toolbar, ADR-0023 y

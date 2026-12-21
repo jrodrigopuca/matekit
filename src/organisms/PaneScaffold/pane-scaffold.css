@@ -377,6 +377,10 @@
     pointer-events: var(--_pointer);
     grid-row: 1;
     box-sizing: border-box;
+    /* Cada panel es contenedor de su ancho: lo que se adapta al contenedor más cercano (Text adaptive,
+       ADR-0059) se mide por el panel y no por el scaffold. No cambia el reparto: el ancho mínimo del
+       panel ya es 0. */
+    container: mk-pane / inline-size;
     min-inline-size: 0;
     min-block-size: 0;
     margin: var(--_top, 0px) 0 0;

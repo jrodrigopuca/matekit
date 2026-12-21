@@ -29,6 +29,7 @@ import { IconButtonPage, iconButtonDoc } from './pages/IconButtonPage.tsx'
 import { IconsPage, iconsDoc } from './pages/IconsPage.tsx'
 import { InteractivePage, interactiveDoc } from './pages/InteractivePage.tsx'
 import { VisuallyHiddenPage, visuallyHiddenDoc } from './pages/VisuallyHiddenPage.tsx'
+import { TextPage, textDoc } from './pages/TextPage.tsx'
 import { LayoutPage, layoutDoc } from './pages/LayoutPage.tsx'
 import { ListPage, listDoc } from './pages/ListPage.tsx'
 import { LoadingIndicatorPage, loadingIndicatorDoc } from './pages/LoadingIndicatorPage.tsx'
@@ -108,6 +109,7 @@ export const PAGES: PageEntry[] = [
 
   guide('tokens', 'Tokens', 'foundations', TokensPage, tokensToc, ['color', 'color roles', 'typography', 'type scale', 'motion', 'springs', 'shape', 'corner', 'elevation', 'state', 'spacing', 'breakpoints', 'window size', 'SPACE', 'WINDOW_WIDTH', 'WINDOW_HEIGHT']),
   component('layout', 'Layout: Stack and Group', 'foundations', LayoutPage, layoutDoc, ['spacing', 'flex', 'row', 'column', 'switcher', 'connected', 'segmented']),
+  component('text', 'Text', 'foundations', TextPage, textDoc, ['typography', 'type scale', 'heading', 'title', 'display', 'headline', 'body', 'label', 'adaptive', 'responsive', 'level']),
   component('shapes', 'Shapes', 'foundations', ShapesPage, shapesDoc, ['SHAPES', 'avatar', 'mask', 'expressive shapes', 'shapes.css']),
   component('icons', 'Icons', 'foundations', IconsPage, iconsDoc, ['ICONS', 'material symbols', 'svg', 'filled']),
   component('interactive', 'Interactive', 'foundations', InteractivePage, interactiveDoc, ['link', 'render', 'router', 'StateLayer', 'Ripple', 'FocusRing', 'custom control']),

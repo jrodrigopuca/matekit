@@ -37,6 +37,8 @@ export interface LayoutElementProps extends HTMLAttributes<HTMLElement> {
   render?: ReactElement<LayoutRenderedProps> | undefined
 }
 
+export type LayoutTag = 'div' | 'header' | 'span' | 'p' | `h${1 | 2 | 3 | 4 | 5 | 6}`
+
 // Dibuja el elemento de una pieza de disposición.
 //
 // name: nombre del componente, para el mensaje de error.
@@ -44,8 +46,8 @@ export interface LayoutElementProps extends HTMLAttributes<HTMLElement> {
 // style: estilo del componente (ya combinado con el `style` del uso), o undefined.
 // props: el resto de las props (incluidas `render` y `ref`) y los atributos `data-*` que
 //   agregue el componente.
-// tag: el elemento sin `render`: `div` (Stack, Group y Card), `header` (TopAppBar) o `span`
-//   (VisuallyHidden, que vale dentro de un texto).
+// tag: el elemento sin `render`: `div` (Stack, Group y Card), `header` (TopAppBar), `span`
+//   (VisuallyHidden, que vale dentro de un texto), o `p` y `h1` a `h6` (Text, ADR-0059).
 // example: el `render` de ejemplo del error si no llega un elemento (Card: `<article />`).
 export function layoutElement(
   name: string,
@@ -53,7 +55,7 @@ export function layoutElement(
   style: CSSProperties | undefined,
   props: Omit<LayoutElementProps, 'className' | 'style'> & Record<`data-${string}`, string | undefined>,
   children: ReactNode,
-  tag: 'div' | 'header' | 'span' = 'div',
+  tag: LayoutTag = 'div',
   example = 'render={<ul />}',
 ): ReactElement {
   const { render, ...rest } = props

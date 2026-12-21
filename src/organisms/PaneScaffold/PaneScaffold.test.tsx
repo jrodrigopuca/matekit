@@ -13,6 +13,7 @@ import {
   NavigationSuiteItemLabel,
   type NavigationSuiteLayout,
 } from '../NavigationSuite/NavigationSuite.tsx'
+import { Text } from '../../atoms/Text/Text.tsx'
 import { Tab, TabList, Tabs } from '../Tabs/Tabs.tsx'
 import { TopAppBar, TopAppBarTitle } from '../TopAppBar/TopAppBar.tsx'
 import { Pane, PaneScaffold, type ListDetailPaneName, type SupportingPaneName } from './PaneScaffold.tsx'
@@ -800,6 +801,38 @@ describe('PaneScaffold: decide por su propio ancho (container queries), no por l
     const grid = q(root, '.mk-pane-scaffold-grid')
     expect(grid.scrollWidth).toBeLessThanOrEqual(grid.clientWidth)
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+  })
+
+  // ADR-0059: cada panel es contenedor de su ancho (mk-pane), para lo que se adapta al contenedor
+  // más cercano, como Text adaptive. Por la ventana (1200) el título sería display-small.
+  test('cada panel es un contenedor: un Text adaptive se mide por su panel y no por la ventana', async () => {
+    await viewport(1200, 800)
+    const c = await render(
+      <PaneScaffold style={{ height: 600 }}>
+        <Pane name="list">
+          <Text variant="display-small" adaptive>Inbox</Text>
+        </Pane>
+        <Pane name="detail">
+          <Text variant="display-small" adaptive>Message</Text>
+        </Pane>
+      </PaneScaffold>,
+    )
+    expect(style(pane(c, 'list')).containerName).toBe('mk-pane')
+    expect(style(pane(c, 'list')).containerType).toBe('inline-size')
+    expect(shown(c)).toEqual(['list', 'detail'])
+    const size = (name: string) => style(q(pane(c, name), '.mk-text')).fontSize
+    const probe = document.createElement('span')
+    document.body.append(probe)
+    const tokenSize = (v: string) => {
+      probe.style.fontSize = `var(--md-sys-typescale-${v}-size)`
+      return getComputedStyle(probe).fontSize
+    }
+    // El panel de lista mide menos de 600: title-large. El de detalle, entre 600 y 840: headline-medium.
+    expect(rect(pane(c, 'list')).width).toBeLessThan(600)
+    expect(size('list')).toBe(tokenSize('title-large'))
+    const detail = rect(pane(c, 'detail')).width
+    expect(size('detail')).toBe(tokenSize(detail < 600 ? 'title-large' : detail < 840 ? 'headline-medium' : 'display-small'))
+    probe.remove()
   })
 })
 

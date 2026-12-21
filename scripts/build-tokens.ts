@@ -108,6 +108,80 @@ function buildTypescale(): string {
   return header(`${t.$source} ${t.$typefaceSource}`) + '\n' + block(':root', vars(out, ''))
 }
 
+// CSS del átomo Text (ADR-0059), generado acá para que sus 15 estilos y la escalera de `adaptive` no
+// se separen de typescale.css. Cada estilo carga sus tokens en variables internas que lee la regla
+// base, con el prefijo --_text-: se heredan, y un componente dentro del texto no debe leerlas. Con data-adaptive, los estilos display y headline bajan dos lugares de LADDER por cada corte
+// de ancho (37.5rem y 52.5rem, los de ventana), sin pasar de title-large: la escalera de los títulos
+// de las barras del kit (display-small, headline-medium, title-large), extrapolada al resto. Primero
+// las reglas por ventana (el respaldo sin contenedor) y después las de contenedor, que cubren los
+// tres rangos y, con la misma especificidad, ganan cuando hay un contenedor alrededor.
+const LADDER = [
+  'display-large',
+  'display-medium',
+  'display-small',
+  'headline-large',
+  'headline-medium',
+  'headline-small',
+  'title-large',
+] as const
+
+function buildText(): string {
+  const t = read<TypescaleTokens>('typescale.json')
+  const b = read<BreakpointTokens>('breakpoints.json')
+  const styleVars = (name: string): Decl[] => {
+    const p = `--md-sys-typescale-${name}`
+    return [
+      ['--_text-font', `var(${p}-font)`],
+      ['--_text-size', `var(${p}-size)`],
+      ['--_text-line-height', `var(${p}-line-height)`],
+      ['--_text-tracking', `var(${p}-tracking)`],
+      ['--_text-weight', `var(${p}-weight)`],
+      ['--_text-weight-emphasized', `var(${p}-weight-emphasized)`],
+    ]
+  }
+  const sel = (variant: string, adaptive: boolean) =>
+    `.mk-text${adaptive ? '[data-adaptive]' : ''}[data-variant='${variant}']`
+  const step = (variant: string, steps: number): string => {
+    const i = LADDER.indexOf(variant as (typeof LADDER)[number])
+    return LADDER[Math.min(i + steps, LADDER.length - 1)]!
+  }
+  const adaptive = LADDER.slice(0, -1)
+  const medium = rem(b.width.medium)
+  const expanded = rem(b.width.expanded)
+  const ranges: [query: string, steps: number][] = [
+    [`(width < ${medium})`, 4],
+    [`(${medium} <= width < ${expanded})`, 2],
+  ]
+  const rules = (at: string, query: string, steps: number) =>
+    `  ${at} ${query} {\n` +
+    adaptive.map((v) => block(sel(v, true), styleVars(step(v, steps)), '    ')).join('') +
+    '  }\n'
+
+  return (
+    `/* Generado por scripts/build-tokens.ts desde tokens/typescale.json y tokens/breakpoints.json\n` +
+    `   (ADR-0059). No editar a mano: el componente es src/atoms/Text/Text.tsx. */\n\n` +
+    '@layer matekit.atoms {\n' +
+    block('.mk-text', [
+      ['margin', 0],
+      ['font-family', 'var(--_text-font)'],
+      ['font-size', 'var(--_text-size)'],
+      ['line-height', 'var(--_text-line-height)'],
+      ['letter-spacing', 'var(--_text-tracking)'],
+      ['font-weight', 'var(--_text-weight)'],
+    ], '  ') +
+    block(".mk-text[data-emphasized]", [['font-weight', 'var(--_text-weight-emphasized)']], '  ') +
+    Object.keys(t.styles)
+      .map((v) => block(sel(v, false), styleVars(v), '  '))
+      .join('') +
+    '\n  /* adaptive sin contenedor alrededor: la ventana. */\n' +
+    ranges.map(([q, s]) => rules('@media', q, s)).join('') +
+    '\n  /* adaptive con un contenedor alrededor: gana sobre la ventana en los tres rangos. */\n' +
+    ranges.map(([q, s]) => rules('@container', q, s)).join('') +
+    rules('@container', `(width >= ${expanded})`, 0) +
+    '}\n'
+  )
+}
+
 function buildShape(): string {
   const s = read<ShapeTokens>('shape.json')
   const corners = Object.fromEntries(Object.entries(s.corner).map(([k, v]) => [k, px(v)]))
@@ -261,6 +335,10 @@ const tsFiles: Record<string, string> = {
   'breakpoints.ts': buildBreakpointsTs(),
 }
 for (const [name, ts] of Object.entries(tsFiles)) writeFileSync(join(outDir, name), ts)
+
+const textDir = join(root, 'src', 'atoms', 'Text')
+mkdirSync(textDir, { recursive: true })
+writeFileSync(join(textDir, 'text.css'), buildText())
 
 const palettes = buildPalettes()
 const paletteDir = join(outDir, 'palettes')

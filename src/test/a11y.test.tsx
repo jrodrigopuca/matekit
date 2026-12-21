@@ -208,6 +208,7 @@ import {
   ListItemCheckbox,
   NavigationSuiteBarFab,
   VisuallyHidden,
+  Text,
 } from '../index.ts'
 import { a11yViolations } from './a11y.ts'
 import { render } from './render.tsx'
@@ -704,6 +705,9 @@ const GALLERIES: Record<string, ReactNode> = {
           <ListItem><RadioButton value="retiro"><ListItemHeadline>Retiro</ListItemHeadline></RadioButton></ListItem>
         </List>
       </RadioGroup>
+      <Text variant="display-small" level={2} adaptive>Resumen</Text>
+      <Text variant="title-medium" render={<p />}>Semana del 7 de diciembre</Text>
+      <Text variant="body-medium">Tres reuniones y un turno con el dentista.</Text>
       <VisuallyHidden render={<h2 />}>Bandeja de entrada</VisuallyHidden>
       <List variant="segmented" aria-label="Correos">
         <ListItem>

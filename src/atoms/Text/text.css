@@ -1,0 +1,390 @@
+/* Generado por scripts/build-tokens.ts desde tokens/typescale.json y tokens/breakpoints.json
+   (ADR-0059). No editar a mano: el componente es src/atoms/Text/Text.tsx. */
+
+@layer matekit.atoms {
+  .mk-text {
+    margin: 0;
+    font-family: var(--_text-font);
+    font-size: var(--_text-size);
+    line-height: var(--_text-line-height);
+    letter-spacing: var(--_text-tracking);
+    font-weight: var(--_text-weight);
+  }
+  .mk-text[data-emphasized] {
+    font-weight: var(--_text-weight-emphasized);
+  }
+  .mk-text[data-variant='display-large'] {
+    --_text-font: var(--md-sys-typescale-display-large-font);
+    --_text-size: var(--md-sys-typescale-display-large-size);
+    --_text-line-height: var(--md-sys-typescale-display-large-line-height);
+    --_text-tracking: var(--md-sys-typescale-display-large-tracking);
+    --_text-weight: var(--md-sys-typescale-display-large-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-display-large-weight-emphasized);
+  }
+  .mk-text[data-variant='display-medium'] {
+    --_text-font: var(--md-sys-typescale-display-medium-font);
+    --_text-size: var(--md-sys-typescale-display-medium-size);
+    --_text-line-height: var(--md-sys-typescale-display-medium-line-height);
+    --_text-tracking: var(--md-sys-typescale-display-medium-tracking);
+    --_text-weight: var(--md-sys-typescale-display-medium-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-display-medium-weight-emphasized);
+  }
+  .mk-text[data-variant='display-small'] {
+    --_text-font: var(--md-sys-typescale-display-small-font);
+    --_text-size: var(--md-sys-typescale-display-small-size);
+    --_text-line-height: var(--md-sys-typescale-display-small-line-height);
+    --_text-tracking: var(--md-sys-typescale-display-small-tracking);
+    --_text-weight: var(--md-sys-typescale-display-small-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-display-small-weight-emphasized);
+  }
+  .mk-text[data-variant='headline-large'] {
+    --_text-font: var(--md-sys-typescale-headline-large-font);
+    --_text-size: var(--md-sys-typescale-headline-large-size);
+    --_text-line-height: var(--md-sys-typescale-headline-large-line-height);
+    --_text-tracking: var(--md-sys-typescale-headline-large-tracking);
+    --_text-weight: var(--md-sys-typescale-headline-large-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-headline-large-weight-emphasized);
+  }
+  .mk-text[data-variant='headline-medium'] {
+    --_text-font: var(--md-sys-typescale-headline-medium-font);
+    --_text-size: var(--md-sys-typescale-headline-medium-size);
+    --_text-line-height: var(--md-sys-typescale-headline-medium-line-height);
+    --_text-tracking: var(--md-sys-typescale-headline-medium-tracking);
+    --_text-weight: var(--md-sys-typescale-headline-medium-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-headline-medium-weight-emphasized);
+  }
+  .mk-text[data-variant='headline-small'] {
+    --_text-font: var(--md-sys-typescale-headline-small-font);
+    --_text-size: var(--md-sys-typescale-headline-small-size);
+    --_text-line-height: var(--md-sys-typescale-headline-small-line-height);
+    --_text-tracking: var(--md-sys-typescale-headline-small-tracking);
+    --_text-weight: var(--md-sys-typescale-headline-small-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-headline-small-weight-emphasized);
+  }
+  .mk-text[data-variant='title-large'] {
+    --_text-font: var(--md-sys-typescale-title-large-font);
+    --_text-size: var(--md-sys-typescale-title-large-size);
+    --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+    --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+    --_text-weight: var(--md-sys-typescale-title-large-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+  }
+  .mk-text[data-variant='title-medium'] {
+    --_text-font: var(--md-sys-typescale-title-medium-font);
+    --_text-size: var(--md-sys-typescale-title-medium-size);
+    --_text-line-height: var(--md-sys-typescale-title-medium-line-height);
+    --_text-tracking: var(--md-sys-typescale-title-medium-tracking);
+    --_text-weight: var(--md-sys-typescale-title-medium-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-title-medium-weight-emphasized);
+  }
+  .mk-text[data-variant='title-small'] {
+    --_text-font: var(--md-sys-typescale-title-small-font);
+    --_text-size: var(--md-sys-typescale-title-small-size);
+    --_text-line-height: var(--md-sys-typescale-title-small-line-height);
+    --_text-tracking: var(--md-sys-typescale-title-small-tracking);
+    --_text-weight: var(--md-sys-typescale-title-small-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-title-small-weight-emphasized);
+  }
+  .mk-text[data-variant='body-large'] {
+    --_text-font: var(--md-sys-typescale-body-large-font);
+    --_text-size: var(--md-sys-typescale-body-large-size);
+    --_text-line-height: var(--md-sys-typescale-body-large-line-height);
+    --_text-tracking: var(--md-sys-typescale-body-large-tracking);
+    --_text-weight: var(--md-sys-typescale-body-large-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-body-large-weight-emphasized);
+  }
+  .mk-text[data-variant='body-medium'] {
+    --_text-font: var(--md-sys-typescale-body-medium-font);
+    --_text-size: var(--md-sys-typescale-body-medium-size);
+    --_text-line-height: var(--md-sys-typescale-body-medium-line-height);
+    --_text-tracking: var(--md-sys-typescale-body-medium-tracking);
+    --_text-weight: var(--md-sys-typescale-body-medium-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-body-medium-weight-emphasized);
+  }
+  .mk-text[data-variant='body-small'] {
+    --_text-font: var(--md-sys-typescale-body-small-font);
+    --_text-size: var(--md-sys-typescale-body-small-size);
+    --_text-line-height: var(--md-sys-typescale-body-small-line-height);
+    --_text-tracking: var(--md-sys-typescale-body-small-tracking);
+    --_text-weight: var(--md-sys-typescale-body-small-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-body-small-weight-emphasized);
+  }
+  .mk-text[data-variant='label-large'] {
+    --_text-font: var(--md-sys-typescale-label-large-font);
+    --_text-size: var(--md-sys-typescale-label-large-size);
+    --_text-line-height: var(--md-sys-typescale-label-large-line-height);
+    --_text-tracking: var(--md-sys-typescale-label-large-tracking);
+    --_text-weight: var(--md-sys-typescale-label-large-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-label-large-weight-emphasized);
+  }
+  .mk-text[data-variant='label-medium'] {
+    --_text-font: var(--md-sys-typescale-label-medium-font);
+    --_text-size: var(--md-sys-typescale-label-medium-size);
+    --_text-line-height: var(--md-sys-typescale-label-medium-line-height);
+    --_text-tracking: var(--md-sys-typescale-label-medium-tracking);
+    --_text-weight: var(--md-sys-typescale-label-medium-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-label-medium-weight-emphasized);
+  }
+  .mk-text[data-variant='label-small'] {
+    --_text-font: var(--md-sys-typescale-label-small-font);
+    --_text-size: var(--md-sys-typescale-label-small-size);
+    --_text-line-height: var(--md-sys-typescale-label-small-line-height);
+    --_text-tracking: var(--md-sys-typescale-label-small-tracking);
+    --_text-weight: var(--md-sys-typescale-label-small-weight);
+    --_text-weight-emphasized: var(--md-sys-typescale-label-small-weight-emphasized);
+  }
+
+  /* adaptive sin contenedor alrededor: la ventana. */
+  @media (width < 37.5rem) {
+    .mk-text[data-adaptive][data-variant='display-large'] {
+      --_text-font: var(--md-sys-typescale-headline-medium-font);
+      --_text-size: var(--md-sys-typescale-headline-medium-size);
+      --_text-line-height: var(--md-sys-typescale-headline-medium-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-medium-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-medium-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-medium-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-medium'] {
+      --_text-font: var(--md-sys-typescale-headline-small-font);
+      --_text-size: var(--md-sys-typescale-headline-small-size);
+      --_text-line-height: var(--md-sys-typescale-headline-small-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-small-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-small-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-small-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-small'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-large'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-medium'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-small'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+  }
+  @media (37.5rem <= width < 52.5rem) {
+    .mk-text[data-adaptive][data-variant='display-large'] {
+      --_text-font: var(--md-sys-typescale-display-small-font);
+      --_text-size: var(--md-sys-typescale-display-small-size);
+      --_text-line-height: var(--md-sys-typescale-display-small-line-height);
+      --_text-tracking: var(--md-sys-typescale-display-small-tracking);
+      --_text-weight: var(--md-sys-typescale-display-small-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-display-small-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-medium'] {
+      --_text-font: var(--md-sys-typescale-headline-large-font);
+      --_text-size: var(--md-sys-typescale-headline-large-size);
+      --_text-line-height: var(--md-sys-typescale-headline-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-large-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-small'] {
+      --_text-font: var(--md-sys-typescale-headline-medium-font);
+      --_text-size: var(--md-sys-typescale-headline-medium-size);
+      --_text-line-height: var(--md-sys-typescale-headline-medium-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-medium-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-medium-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-medium-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-large'] {
+      --_text-font: var(--md-sys-typescale-headline-small-font);
+      --_text-size: var(--md-sys-typescale-headline-small-size);
+      --_text-line-height: var(--md-sys-typescale-headline-small-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-small-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-small-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-small-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-medium'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-small'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+  }
+
+  /* adaptive con un contenedor alrededor: gana sobre la ventana en los tres rangos. */
+  @container (width < 37.5rem) {
+    .mk-text[data-adaptive][data-variant='display-large'] {
+      --_text-font: var(--md-sys-typescale-headline-medium-font);
+      --_text-size: var(--md-sys-typescale-headline-medium-size);
+      --_text-line-height: var(--md-sys-typescale-headline-medium-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-medium-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-medium-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-medium-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-medium'] {
+      --_text-font: var(--md-sys-typescale-headline-small-font);
+      --_text-size: var(--md-sys-typescale-headline-small-size);
+      --_text-line-height: var(--md-sys-typescale-headline-small-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-small-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-small-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-small-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-small'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-large'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-medium'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-small'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+  }
+  @container (37.5rem <= width < 52.5rem) {
+    .mk-text[data-adaptive][data-variant='display-large'] {
+      --_text-font: var(--md-sys-typescale-display-small-font);
+      --_text-size: var(--md-sys-typescale-display-small-size);
+      --_text-line-height: var(--md-sys-typescale-display-small-line-height);
+      --_text-tracking: var(--md-sys-typescale-display-small-tracking);
+      --_text-weight: var(--md-sys-typescale-display-small-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-display-small-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-medium'] {
+      --_text-font: var(--md-sys-typescale-headline-large-font);
+      --_text-size: var(--md-sys-typescale-headline-large-size);
+      --_text-line-height: var(--md-sys-typescale-headline-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-large-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-small'] {
+      --_text-font: var(--md-sys-typescale-headline-medium-font);
+      --_text-size: var(--md-sys-typescale-headline-medium-size);
+      --_text-line-height: var(--md-sys-typescale-headline-medium-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-medium-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-medium-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-medium-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-large'] {
+      --_text-font: var(--md-sys-typescale-headline-small-font);
+      --_text-size: var(--md-sys-typescale-headline-small-size);
+      --_text-line-height: var(--md-sys-typescale-headline-small-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-small-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-small-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-small-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-medium'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-small'] {
+      --_text-font: var(--md-sys-typescale-title-large-font);
+      --_text-size: var(--md-sys-typescale-title-large-size);
+      --_text-line-height: var(--md-sys-typescale-title-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-title-large-tracking);
+      --_text-weight: var(--md-sys-typescale-title-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-title-large-weight-emphasized);
+    }
+  }
+  @container (width >= 52.5rem) {
+    .mk-text[data-adaptive][data-variant='display-large'] {
+      --_text-font: var(--md-sys-typescale-display-large-font);
+      --_text-size: var(--md-sys-typescale-display-large-size);
+      --_text-line-height: var(--md-sys-typescale-display-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-display-large-tracking);
+      --_text-weight: var(--md-sys-typescale-display-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-display-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-medium'] {
+      --_text-font: var(--md-sys-typescale-display-medium-font);
+      --_text-size: var(--md-sys-typescale-display-medium-size);
+      --_text-line-height: var(--md-sys-typescale-display-medium-line-height);
+      --_text-tracking: var(--md-sys-typescale-display-medium-tracking);
+      --_text-weight: var(--md-sys-typescale-display-medium-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-display-medium-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='display-small'] {
+      --_text-font: var(--md-sys-typescale-display-small-font);
+      --_text-size: var(--md-sys-typescale-display-small-size);
+      --_text-line-height: var(--md-sys-typescale-display-small-line-height);
+      --_text-tracking: var(--md-sys-typescale-display-small-tracking);
+      --_text-weight: var(--md-sys-typescale-display-small-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-display-small-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-large'] {
+      --_text-font: var(--md-sys-typescale-headline-large-font);
+      --_text-size: var(--md-sys-typescale-headline-large-size);
+      --_text-line-height: var(--md-sys-typescale-headline-large-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-large-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-large-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-large-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-medium'] {
+      --_text-font: var(--md-sys-typescale-headline-medium-font);
+      --_text-size: var(--md-sys-typescale-headline-medium-size);
+      --_text-line-height: var(--md-sys-typescale-headline-medium-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-medium-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-medium-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-medium-weight-emphasized);
+    }
+    .mk-text[data-adaptive][data-variant='headline-small'] {
+      --_text-font: var(--md-sys-typescale-headline-small-font);
+      --_text-size: var(--md-sys-typescale-headline-small-size);
+      --_text-line-height: var(--md-sys-typescale-headline-small-line-height);
+      --_text-tracking: var(--md-sys-typescale-headline-small-tracking);
+      --_text-weight: var(--md-sys-typescale-headline-small-weight);
+      --_text-weight-emphasized: var(--md-sys-typescale-headline-small-weight-emphasized);
+    }
+  }
+}

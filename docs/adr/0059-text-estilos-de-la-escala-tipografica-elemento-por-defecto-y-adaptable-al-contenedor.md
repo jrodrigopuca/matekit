@@ -1,6 +1,6 @@
 # ADR-0059: `Text`, los estilos de la escala tipográfica para el texto suelto, con elemento por defecto, `level` y adaptable al ancho del contenedor
 
-- Status: proposed (2026-12-13; decidido con el autor en la conversación de ese día: componente para el texto que queda
+- Status: accepted (2026-12-13, por el autor, después de comprobar los paneles como contenedores; decidido con el autor en la conversación de ese día: componente para el texto que queda
   fuera de los componentes, elemento por defecto según el estilo con `level` para corregirlo, adaptable como prop y por
   el contenedor, los paneles del `PaneScaffold` como contenedores, los cortes de ventana y la escalera de abajo)
 - Complementa: [ADR-0017](0017-stack-y-group.md) (sonda de container queries de `Stack`; `layoutElement` y `render`),
@@ -62,8 +62,8 @@
     porque es el texto que la app ya ve y escribe en su propio CSS (`--md-sys-typescale-display-small-size`), y porque
     los valores de varias palabras de matekit ya van así (`full-screen`, `close-button`, `exit-until-collapsed`). Los
     otros dos se pasan a este cambiando solo la forma. El enfatizado es la prop `emphasized`, no un estilo más
-    (`display-small-emphasized` en el kit), para no duplicar los 15. Por defecto `body-medium`, el texto de cuerpo de Material (a revisar al implementar: `body-large`
-    es el de los campos y la lista).
+    (`display-small-emphasized` en el kit), para no duplicar los 15. Por defecto `body-medium`, el texto de cuerpo de Material (confirmado con el autor frente a
+    `body-large`, el de los campos y la lista).
   - **`emphasized`**: el peso enfatizado del kit (`--md-sys-typescale-*-weight-emphasized`).
   - **Elemento por defecto según el estilo**: `display` → `h1`, `headline` → `h2`, `title` → `h3`, `body` → `p`,
     `label` → `span`. Es una suposición: el JSDoc y la página lo dicen, con un ejemplo de cuándo corregirlo.
@@ -84,8 +84,11 @@
     (`mk-card`, `mk-list`, `mk-pane-scaffold`), así que ninguna cambia de contenedor; el `Text` dentro de una `Card` o
     una `List` se mide por ellas.
   - **Para otra escalera u otros cortes**: `className` o `style` con los tokens; no hay props por ancho.
-  - El CSS de los 15 estilos y de la escalera se genera con `pnpm tokens` desde `tokens/typescale.json`, para que no se
-    separe de `typescale.css` (detalle de implementación, a confirmar al escribirlo).
+  - El CSS (`src/atoms/Text/text.css`, en `matekit.atoms`) lo genera `pnpm tokens` (`buildText` en
+    `scripts/build-tokens.ts`) desde `tokens/typescale.json` y `tokens/breakpoints.json`, para que no se separe de
+    `typescale.css`; la escalera es la constante `LADDER` del generador. Cada estilo carga sus tokens en variables
+    internas con prefijo propio (`--_text-size`, …): se heredan, y un componente dentro del texto no debe leerlas.
+  - `layoutElement` acepta también `p` y `h1` a `h6` como elemento por defecto.
 - Consecuencias:
   - Las partes con título (`CardHeadline`, `DialogHeadline`, `TopAppBarTitle`, los sheets) no cambian. Las recetas de
     un título más fuerte (M38) pueden pasar a `<CardHeadline><Text variant="title-medium" render={<span />}>`, o
@@ -94,12 +97,21 @@
     contenedor, sale grande. El JSDoc lo dice y da la receta (`container-type: inline-size` en el padre).
   - Contener el ancho de cada `Pane` hace que su ancho mínimo deje de salir del contenido. Las pistas de la grilla ya
     son `minmax(0, …)`, así que no debería cambiar el reparto; se comprueba con las pruebas del `PaneScaffold` antes de
-    aceptar este ADR.
+    aceptar este ADR. Comprobado: las pruebas del `PaneScaffold` y de la `NavigationSuite` pasan igual en los tres
+    motores.
   - El ejemplo de `ContactForm` y la Introduction del sitio pasan a usar `Text`; página nueva en el grupo `foundations`.
 - Revisit if: Material publica una guía de estilos por tamaño (o el kit suma modos a `Typescale`); `@container`
   acepta `var()` en la condición (cortes como prop); o una app necesita la escalera por la ventana aunque haya un
   contenedor.
-- Evidencia: sondas en Chrome, Firefox y WebKit (2026-12-13, archivo temporal en `src/test/`, borrado), mismos números
+- Evidencia:
+  - `src/atoms/Text/Text.test.tsx` (12 pruebas, en los tres motores): los 15 estilos y el enfatizado contra los tokens
+    resueltos, el elemento por estilo, `level`, `render` con las props nativas y la ref, sin márgenes y con el color del
+    padre, la escalera de los 6 estilos que cambian en contenedores de 1000, 700 y 360, `title`/`body`/`label` y sin
+    `adaptive` quietos, la ventana sin contenedor (414, 700 y 900), una fila flex y una columna con `flex-start` en una
+    línea, el HTML del servidor y el error de `render`. `PaneScaffold.test.tsx`: "cada panel es un contenedor" (a 1200
+    de ventana, el título del panel de lista sale `title-large`). Falsificado: sin el contenedor del panel y sin la regla
+    `@container (width >= 52.5rem)` fallan las dos pruebas de contenedor. Galería `Layout` de `a11y.test.tsx`.
+- Sondas en Chrome, Firefox y WebKit (2026-12-13, archivo temporal en `src/test/`, borrado), mismos números
   en los tres:
   - Texto como su propio contenedor: a 360, 700 y 900 elige 22, 28 y 36 px; en una fila flex, una columna con
     `align-items: flex-start`, una columna `auto` de grilla y un `inline-block` mide 0 de ancho y 140 de alto (una
