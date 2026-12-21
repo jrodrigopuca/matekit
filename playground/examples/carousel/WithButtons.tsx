@@ -1,4 +1,4 @@
-import { Carousel, CarouselItem, CarouselItemText, CarouselNext, CarouselPrevious, Stack } from '@matekit/react'
+import { Carousel, CarouselItem, CarouselItemText, CarouselNext, CarouselPrevious, Stack, Text } from '@matekit/react'
 
 const STORIES = ['Design systems at scale', 'A week without meetings', 'Typography on the web', 'Shipping on Fridays', 'Writing good errors']
 
@@ -9,9 +9,9 @@ export default function WithButtons() {
     <div style={{ inlineSize: 'min(100%, 412px)' }}>
       <Carousel aria-labelledby="featured-title">
         <Stack direction="row" align="center" gap={100} style={{ paddingInline: 'var(--md-sys-space-200)' }}>
-          <h4 id="featured-title" style={{ margin: 0, flex: 1, font: 'var(--md-sys-typescale-title-large-weight) var(--md-sys-typescale-title-large-size) / var(--md-sys-typescale-title-large-line-height) var(--md-sys-typescale-title-large-font)' }}>
+          <Text id="featured-title" variant="title-large" level={4} style={{ flex: 1 }}>
             Featured
-          </h4>
+          </Text>
           <CarouselPrevious />
           <CarouselNext />
         </Stack>

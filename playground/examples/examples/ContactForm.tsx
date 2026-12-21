@@ -19,6 +19,7 @@ import {
   Shape,
   Stack,
   Switch,
+  Text,
   TextField,
   TextFieldInput,
   TextFieldLabel,
@@ -57,8 +58,8 @@ export default function ContactForm() {
           <EditIcon />
         </Shape>
         <div>
-          <strong style={title}>Write to us</strong>
-          <p style={{ margin: 0, color: 'var(--md-sys-color-on-surface-variant)' }}>We reply within 48 hours</p>
+          <Text variant="headline-small" level={4}>Write to us</Text>
+          <Text variant="body-large" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>We reply within 48 hours</Text>
         </div>
       </Stack>
 
@@ -67,7 +68,7 @@ export default function ContactForm() {
           <Shape shape="sunny" style={badge('tertiary-container', 72)}>
             <CheckCircleIcon filled size={32} />
           </Shape>
-          <p style={{ margin: 0 }}>Thank you! We got your message about “{subject.toLowerCase()}”.</p>
+          <Text variant="body-large">Thank you! We got your message about “{subject.toLowerCase()}”.</Text>
           <Button
             variant="tonal"
             type="button"
@@ -181,14 +182,6 @@ const card: CSSProperties = {
   background: 'var(--md-sys-color-surface-container-low)',
   color: 'var(--md-sys-color-on-surface)',
   boxShadow: 'var(--md-sys-elevation-level1)',
-}
-
-const title: CSSProperties = {
-  display: 'block',
-  fontFamily: 'var(--md-sys-typescale-headline-small-font)',
-  fontSize: 'var(--md-sys-typescale-headline-small-size)',
-  lineHeight: 'var(--md-sys-typescale-headline-small-line-height)',
-  fontWeight: 'var(--md-sys-typescale-headline-small-weight)',
 }
 
 const badge = (role: string, size: number): CSSProperties => ({

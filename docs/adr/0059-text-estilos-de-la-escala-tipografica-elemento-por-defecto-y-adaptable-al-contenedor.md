@@ -99,7 +99,11 @@
     son `minmax(0, …)`, así que no debería cambiar el reparto; se comprueba con las pruebas del `PaneScaffold` antes de
     aceptar este ADR. Comprobado: las pruebas del `PaneScaffold` y de la `NavigationSuite` pasan igual en los tres
     motores.
-  - El ejemplo de `ContactForm` y la Introduction del sitio pasan a usar `Text`; página nueva en el grupo `foundations`.
+  - Una consulta de tamaño **sin nombre** de la app dentro de un panel pasa a medir el panel y no el scaffold: va en el
+    CHANGELOG, con el nombre (`mk-pane-scaffold`) para conservar lo anterior. Un `position: fixed` dentro del panel sigue
+    a la ventana como antes (medido en los tres motores el 2026-12-21).
+  - Los ejemplos `ContactForm`, `Chat` y el del Carousel con botones usan `Text` en lugar de los tokens a mano, y la
+    Introduction lo nombra; página nueva en el grupo `foundations`.
 - Revisit if: Material publica una guía de estilos por tamaño (o el kit suma modos a `Typescale`); `@container`
   acepta `var()` en la condición (cortes como prop); o una app necesita la escalera por la ventana aunque haya un
   contenedor.

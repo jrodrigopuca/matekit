@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { AddIcon, Button, IconButton, TextField, TextFieldInput, Toolbar, VisuallyHidden } from '@matekit/react'
+import { AddIcon, Button, IconButton, Text, TextField, TextFieldInput, Toolbar, VisuallyHidden } from '@matekit/react'
 
 // A chat: the conversation is a log, and only the other person's messages are announced.
 // - role="log" is a live region by default (polite): it would read back every message you send,
@@ -59,13 +59,13 @@ export default function Chat() {
 
   return (
     <section aria-labelledby="chat-title" style={frame}>
-      <h4 id="chat-title" style={title}>Ana Martínez</h4>
+      <Text id="chat-title" variant="title-medium" level={4} style={title}>Ana Martínez</Text>
       <div ref={logRef} role="log" aria-live="off" aria-labelledby="chat-title" style={log}>
         {messages.map((m) => (
-          <p key={m.id} style={m.from === 'me' ? mine : theirs}>
+          <Text key={m.id} variant="body-large" style={m.from === 'me' ? mine : theirs}>
             <VisuallyHidden>{m.from === 'me' ? 'You' : 'Ana'}, {m.time}: </VisuallyHidden>
             {m.text}
-          </p>
+          </Text>
         ))}
       </div>
       <VisuallyHidden role="status">{announcement}</VisuallyHidden>
@@ -91,9 +91,7 @@ const frame: CSSProperties = {
   background: 'var(--md-sys-color-surface)',
 }
 const title: CSSProperties = {
-  margin: 0,
   padding: 'var(--md-sys-space-200)',
-  font: 'var(--md-sys-typescale-title-medium-weight) var(--md-sys-typescale-title-medium-size) / var(--md-sys-typescale-title-medium-line-height) var(--md-sys-typescale-title-medium-font)',
   color: 'var(--md-sys-color-on-surface)',
 }
 const log: CSSProperties = {
@@ -105,11 +103,9 @@ const log: CSSProperties = {
   padding: 'var(--md-sys-space-200)',
 }
 const bubble: CSSProperties = {
-  margin: 0,
   maxInlineSize: '80%',
   padding: 'var(--md-sys-space-100) var(--md-sys-space-150)',
   borderRadius: 'var(--md-sys-shape-corner-large)',
-  font: 'var(--md-sys-typescale-body-large-weight) var(--md-sys-typescale-body-large-size) / var(--md-sys-typescale-body-large-line-height) var(--md-sys-typescale-body-large-font)',
 }
 const theirs: CSSProperties = { ...bubble, alignSelf: 'flex-start', background: 'var(--md-sys-color-surface-container-high)', color: 'var(--md-sys-color-on-surface)' }
 const mine: CSSProperties = { ...bubble, alignSelf: 'flex-end', background: 'var(--md-sys-color-primary-container)', color: 'var(--md-sys-color-on-primary-container)' }

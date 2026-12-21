@@ -138,6 +138,10 @@ export function IntroductionPage() {
           metrics, so the layout does not shift when the font arrives (in Safari the width matches; the baseline may move
           slightly). The font is licensed under the SIL Open Font License 1.1, next to the files.
         </p>
+        <p>
+          The components bring their own type styles. For the text around them, such as a page title or a paragraph, use{' '}
+          <a href="#text">Text</a>: it applies a style of the type scale and can step large titles down in a narrow space.
+        </p>
         <h3 id="typography-swap">Use another family</h3>
         <p>
           Set the two typeface tokens; every type style follows. The browser never downloads Roboto Flex if no text uses

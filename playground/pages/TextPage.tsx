@@ -28,7 +28,8 @@ const VARIANTS = [
 ] as const satisfies readonly TextVariant[]
 const LEVELS = ['(style)', '1', '2', '3', '4', '5', '6'] as const
 
-// Try it: el escenario es un contenedor del ancho elegido, así se ve la escalera de adaptive. El
+// Try it: el texto va en un contenedor del ancho elegido (real: si no entra, se desplaza dentro del
+// escenario), así se ve la escalera de adaptive. El
 // texto del escenario usa level 4 como mínimo para no sumar h1 a h3 a la página.
 function TryIt() {
   const [variant, setVariant] = useState<TextVariant>('display-small')
@@ -53,10 +54,12 @@ function TryIt() {
         <RangeKnob label="Container width" value={width} min={240} max={1000} step={10} unit=" px" onChange={setWidth} />
       </Knobs>
       <TryItStage code={`<Text${props}>Good morning</Text>`}>
-        <div style={{ containerType: 'inline-size', inlineSize: `min(${width}px, 100%)` }}>
-          <Text variant={variant} level={stageLevel} emphasized={emphasized} adaptive={adaptive}>
-            Good morning
-          </Text>
+        <div role="group" aria-label="Container" tabIndex={0} style={{ inlineSize: '100%', overflowX: 'auto' }}>
+          <div style={{ containerType: 'inline-size', boxSizing: 'content-box', inlineSize: width, border: '1px dashed var(--md-sys-color-outline-variant)', padding: 'var(--md-sys-space-150)' }}>
+            <Text variant={variant} level={stageLevel} emphasized={emphasized} adaptive={adaptive}>
+              Good morning
+            </Text>
+          </div>
         </div>
       </TryItStage>
     </>
@@ -108,7 +111,9 @@ export const textDoc: ComponentDoc = {
         <p>
           The width is the nearest container's: each <code>Pane</code> of a <a href="#pane-scaffold">PaneScaffold</a>, a{' '}
           <a href="#card">Card</a>, a <a href="#list">List</a>, or an element of yours with{' '}
-          <code>container-type: inline-size</code>. With no container around, the window decides.
+          <code>container-type: inline-size</code>. With no container around, the window decides. An adaptive title can go
+          down to <code>title-large</code>: use <code>title-medium</code> or smaller for the headings below it, so they do
+          not end up the same size on a phone.
         </p>
       ),
       file: ex.Adaptive!,

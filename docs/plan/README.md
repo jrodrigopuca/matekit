@@ -103,6 +103,7 @@ siguiente. Convenciones en [`CLAUDE.md`](../../CLAUDE.md).
 | Título de la Card en grillas editoriales (M38, hallado por mk-mail, para `0.3.0`) | molécula | Actualización del ADR-0015 (2026-12-02): el título en `CardContent` sigue en Body Large (kit; Compose no tiene tipografía de tarjeta); receta en el JSDoc de `CardHeadline` y el ejemplo "A stronger title in the content" (tokens de Title con una clase o `style`). 4 pruebas en `Card.test.tsx` (guardas). Falta del kit: el título del bloque de texto por estilo. Libera: nada (mk-mail dejó el del kit; puede aplicar la receta en `components/articles/ArticleCard.tsx:35`) |
 | El atributo `hidden` en todos los componentes (M28, anotado con el autor, para `0.3.0`) | transversal | ADR-0050 (2026-12-02): capa final `matekit.hidden` con una regla para toda clase `mk-` (salvo `until-found`); `Checkbox`, `RadioButton`, `Switch` y `Slider` llevan `hidden` a su raíz; se quitan las reglas propias de NavigationSuite y SideSheet. 26 pruebas en `src/test/hidden.test.tsx` (fallaban 22); guías Introduction ("Hiding a component") y Theming (capas). Libera: nada en mk-mail |
 | Recetas: SplitButton en una toolbar (M32), panel de apoyo en un teléfono (M42) y toggle cuyo texto cambia (M43), halladas por mk-mail, para `0.3.0` | documentación | Actualizaciones del ADR-0032 y del ADR-0030 (2026-12-02). M32: ejemplos "In a toolbar" (SplitButton) y "With a text field" (Toolbar, ahora con `SplitButton`), 1 prueba en `Toolbar.test.tsx`. M42: receta "Reaching the supporting pane on a phone" en PaneScaffold (URL por panel o `pushState`). M43: ejemplo "Toggle whose text changes" y nota del toggle en Button (texto fijo, o el visible primero y el contexto con `VisuallyHidden`), el ejemplo "Toggle" con texto fijo, 1 prueba en `Button.test.tsx`. Libera: nada (mk-mail ya hace lo que dicen las recetas) |
+| `Text`: la escala tipográfica para el texto suelto (pedido por el autor el 2026-12-13, sin publicar) | átomo | ADR-0059: `variant` con los 15 estilos, elemento por defecto según el estilo y `level` para corregirlo, `emphasized`, y `adaptive` por el contenedor más cercano con la ventana de respaldo; CSS generado por `pnpm tokens`; cada `Pane` pasa a ser contenedor. 12 pruebas en `Text.test.tsx` y 1 en `PaneScaffold.test.tsx`, en los tres motores; página `#text` revisada en claro y oscuro a 320, 390 y 1440 (2026-12-21) |
 
 ## Orden y motivo
 
@@ -1138,6 +1139,9 @@ Chrome, Firefox y WebKit, y `check-package`. mk-mail usa la `0.6.1` (commit `662
 (`mk-mail/docs/matekit-findings.md`) no queda ningún error abierto: el 43 y el 44 figuran "Abierto (doc)". El
 comportamiento es correcto, y sus recetas salieron en la `0.5.0` (M49 y M50). No hay apuro por una `0.6.2`.
 
+**Después de la `0.6.1`** (2026-12-21): `Text` (ADR-0059) está hecho y sin publicar, en `Unreleased` del CHANGELOG. Es
+API nueva: sale en una `0.7.0`.
+
 **Lo primero en la próxima iteración, antes de sumar API:**
 
 1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.6.1` se probó en un teléfono, solo en Chrome con
@@ -1156,6 +1160,7 @@ comportamiento es correcto, y sus recetas salieron en la `0.5.0` (M49 y M50). No
 |---|---|---|
 | Navegación con flechas entre filas de `List` | Leer el patrón APG (grid o listbox) y decidir si usa `useRovingFocus` como `ChipGroup` y `Tabs`. Cuidar las filas con casilla, con acción y expandibles (`ListItemDetails`). Sin datos del kit: es comportamiento. | M47, revisión de UX/UI de mk-mail |
 | `Avatar` | Extraer la página Avatars del kit (`55595:3788`, todavía no abierta: `docs/research/02-kit-figma.md`) a `05-medidas.md`. Es una llamada al conector de Figma, que tiene límite de uso. Ver también qué tiene Compose (no hay un `Avatar` en material3) y su relación con `Shape` y el chip con avatar. | M47; mk-mail usa iniciales armadas a mano |
+| `TopAppBar size` según el ancho | Un ADR que resuelva cómo se cruza con el colapso al desplazar (ADR-0024) y qué se mide, el contenedor o la ventana. Es el único cambio de tamaño que muestran las pantallas de ejemplo del kit (Home y Library, ADR-0059). | Salió de la investigación de `Text`; ninguna app todavía |
 | Modo del hero del `Carousel` que reparta el ancho | Decidir si se aparta de Compose (M48). Hoy está documentado como en Compose. | Prioridad baja; mk-mail lo rodeó con un cuarto ítem |
 | `Carousel` a pantalla completa (y vertical) | El ADR-0051 lo deja "si una app lo pide", y ninguna lo pidió. El kit trae el layout (`05-medidas.md` § Carousel); falta medirlo en detalle y ver `fullScreen` en Compose. | Nadie todavía |
 | Date picker: rango y pantalla completa | Fases siguientes del ítem 28a (`DateRangePicker`). | Nadie todavía |

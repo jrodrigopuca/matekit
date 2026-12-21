@@ -5,6 +5,23 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [Unreleased]
+
+### Added
+
+- **`Text`** (ADR-0059): text outside the components with one of the 15 styles of the Material 3 type scale, named as
+  their tokens (`variant="display-small"`; `body-medium` by default). The style picks the element (`display` an `<h1>`,
+  `headline` an `<h2>`, `title` an `<h3>`, `body` a `<p>`, `label` a `<span>`), and `level` sets another heading level.
+  `emphasized` uses the heavier weight of the style, and `adaptive` steps `display` and `headline` styles down when the
+  nearest container (or the window, if there is none) is narrower than 840 and 600 px. Works in Server Components.
+
+### Changed
+
+- **Each `Pane` of a `PaneScaffold` is now a size container** (`container: mk-pane / inline-size`), so what adapts to its
+  container measures the pane. If your app has an `@container` size query **without a name** inside a pane, it now
+  measures the pane instead of the whole scaffold: name the container (`@container mk-pane-scaffold (…)`) to keep the
+  old behavior.
+
 ## [0.6.1] - 2026-12-06
 
 Two fixes found when mk-mail used `DateInputCalendar` (no API changes).

@@ -12,7 +12,7 @@ const STYLES: TextVariant[] = [
 
 export default function Scale() {
   return (
-    <Stack gap={100} style={{ inlineSize: '100%', overflowX: 'auto' }}>
+    <Stack gap={100} role="group" aria-label="Type scale" tabIndex={0} style={{ inlineSize: '100%', overflowX: 'auto' }}>
       {STYLES.map((variant) => (
         <Text key={variant} variant={variant} render={<p />} style={{ whiteSpace: 'nowrap' }}>
           {variant}
