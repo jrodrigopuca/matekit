@@ -1139,8 +1139,16 @@ Chrome, Firefox y WebKit, y `check-package`. mk-mail usa la `0.6.1` (commit `662
 (`mk-mail/docs/matekit-findings.md`) no queda ningún error abierto: el 43 y el 44 figuran "Abierto (doc)". El
 comportamiento es correcto, y sus recetas salieron en la `0.5.0` (M49 y M50). No hay apuro por una `0.6.2`.
 
-**Después de la `0.6.1`** (2026-12-21): `Text` (ADR-0059) está hecho y sin publicar, en `Unreleased` del CHANGELOG. Es
-API nueva: sale en una `0.7.0`.
+**Después de la `0.6.1`** (2026-12-21): `0.7.0` preparada con `Text` (ADR-0059). Probada en mk-mail con el tarball, en
+12 rutas a 390, 700, 1000 y 1440 (claro) y a 390 y 1440 (oscuro), en Chrome:
+
+- cambiar solo la versión no cambia nada (72 de 72 iguales; mk-mail no tiene `@container` de tamaño sin nombre);
+- 13 títulos pasados a `Text`: el único cambio es el espaciado entre letras de Title Medium (0,15 px, el del kit), que el
+  `font:` a mano omitía;
+- `adaptive` no sirvió en el título del artículo: en un teléfono baja a `title-large`, igual que los subtítulos del
+  cuerpo. Queda `headline-medium` fijo.
+
+Falta publicarla y actualizar mk-mail.
 
 **Lo primero en la próxima iteración, antes de sumar API:**
 

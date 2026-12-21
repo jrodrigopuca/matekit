@@ -5,7 +5,11 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-21
+
+`Text`, the type scale for the text around the components (ADR-0059).
+
+**Behavior to check when updating** (no API is removed): each `Pane` is now a size container; see Changed.
 
 ### Added
 
@@ -625,6 +629,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.7.0]: https://github.com/jrodrigopuca/matekit/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/jrodrigopuca/matekit/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/jrodrigopuca/matekit/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/jrodrigopuca/matekit/compare/v0.4.1...v0.5.0
