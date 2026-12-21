@@ -5,6 +5,19 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.7.1] - 2026-12-21
+
+A fix for components used from Server Components (no API changes).
+
+### Fixed
+
+- **`Tooltip`, `RichTooltipTrigger`, `MenuTrigger` and `render` accept an element that React delivers lazily.** When a
+  Server Component renders, for example, `<Tooltip><IconButton … /></Tooltip>`, a client navigation can hand the child
+  over wrapped in a `React.lazy` node, depending on how the framework splits the code. React renders it like the element,
+  but matekit rejected it with `MK_TRIGGER_NOT_ELEMENT` (or `MK_RENDER_NOT_ELEMENT` for `render`), which took the page
+  down; opening the same URL directly worked. Found by mk-mail with Next.js.
+- **The current `Pane` keeps its `main` landmark** in that same case; it was left without the role.
+
 ## [0.7.0] - 2026-12-21
 
 `Text`, the type scale for the text around the components (ADR-0059).
@@ -629,6 +642,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.7.1]: https://github.com/jrodrigopuca/matekit/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/jrodrigopuca/matekit/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/jrodrigopuca/matekit/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/jrodrigopuca/matekit/compare/v0.5.0...v0.6.0

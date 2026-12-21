@@ -1152,9 +1152,9 @@ mk-mail ya usa la `0.7.0` (hallazgo 48 en `matekit-findings.md`: lo de `adaptive
 
 Las pruebas automáticas que se sumaron a mk-mail ese día (Playwright, en su CI) encontraron dos cosas para matekit:
 
-- **Error, para una `0.7.1`** (hallazgo 49): `Tooltip` lanza `MK_TRIGGER_NOT_ELEMENT` si el hijo le llega como `React.lazy`,
-  que es como React puede entregarlo desde un Server Component en una navegación del cliente. Desenvolverlo con `use` lo
-  arregla (probado). Falta reproducirlo en `RichTooltip`, `MenuTrigger` y la prop `render`, que comprueban lo mismo.
+- **Error, arreglado en la `0.7.1`** (hallazgo 49): `Tooltip`, `RichTooltipTrigger`, `MenuTrigger` y `render` lanzaban un
+  error si el elemento les llegaba como `React.lazy`, que es como React puede entregarlo desde un Server Component en una
+  navegación del cliente; el `Pane` actual perdía el `main`. Lo resuelve `src/internal/lazy-element.ts`.
 - **A decidir** (hallazgo 50): el `ButtonGroup` connected con cuatro opciones mide 322 px y no entra en una ventana de 320.
 
 **Lo primero en la próxima iteración, antes de sumar API:**

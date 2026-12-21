@@ -116,7 +116,8 @@ way around.
 - **Cause:** the component wraps its child without adding elements (it passes props, `ref` and ids
   to it), so it needs exactly one React element. Several children, text, a number or nothing cannot
   work.
-- **Fix:** pass one element that accepts a `ref`, such as an `IconButton` or a `Button`.
+- **Fix:** pass one element that accepts a `ref`, such as an `IconButton` or a `Button`. If the child is already one
+  element and comes from a Server Component, update to 0.7.1: earlier versions rejected it when React delivered it lazily.
 
 ```tsx
 // Throws: [matekit] MenuTrigger: expects a single element child to act as the trigger. … (MK_TRIGGER_NOT_ELEMENT)

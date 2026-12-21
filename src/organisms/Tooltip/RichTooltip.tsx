@@ -32,6 +32,7 @@ import {
 } from 'react'
 import { cx } from '../../internal/interactive.tsx'
 import { partOutsideParent, triggerNotElement } from '../../internal/diagnostics.ts'
+import { resolveLazy } from '../../internal/lazy-element.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useOpenState } from '../../internal/open-state.ts'
 import {
@@ -261,7 +262,7 @@ export function RichTooltipTrigger({ children }: RichTooltipTriggerProps) {
   const ctx = useRichTooltip('RichTooltipTrigger')
   // Sin Children.only: su error genérico de React taparía el de matekit (MK_TRIGGER_NOT_ELEMENT),
   // que salta en los mismos casos (varios hijos, un texto, nada).
-  const child = children
+  const child = resolveLazy(children)
   if (!isValidElement<TriggerChildProps>(child)) {
     throw triggerNotElement('RichTooltipTrigger', child)
   }

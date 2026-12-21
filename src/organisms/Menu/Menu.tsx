@@ -45,6 +45,7 @@ import { Ripple } from '../../atoms/Ripple/Ripple.tsx'
 import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
 import { mergeRefs } from '../../internal/merge-refs.ts'
 import { mkWarn, partOutsideParent, triggerNotElement } from '../../internal/diagnostics.ts'
+import { resolveLazy } from '../../internal/lazy-element.ts'
 import { settleAnimations } from '../../internal/settle-animations.ts'
 import { followAnchor, placeBeside, placeNextTo, supportsAnchorPositioning } from '../../internal/anchor-position.ts'
 import { useOpenState } from '../../internal/open-state.ts'
@@ -314,7 +315,7 @@ export function MenuTrigger({ children }: MenuTriggerProps) {
   const ctx = useMenu('MenuTrigger')
   // Sin Children.only: su error genérico de React taparía el de matekit (MK_TRIGGER_NOT_ELEMENT),
   // que salta en los mismos casos (varios hijos, un texto, nada).
-  const child = children
+  const child = resolveLazy(children)
   if (!isValidElement<TriggerChildProps>(child)) {
     throw triggerNotElement('MenuTrigger', child)
   }

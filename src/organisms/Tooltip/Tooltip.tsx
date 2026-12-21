@@ -22,6 +22,7 @@ import {
   type Ref,
 } from 'react'
 import { mkError, triggerNotElement } from '../../internal/diagnostics.ts'
+import { resolveLazy } from '../../internal/lazy-element.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useOpenState } from '../../internal/open-state.ts'
 import {
@@ -98,7 +99,7 @@ const isHandler = (key: string) => /^on[A-Z]/.test(key)
 export function Tooltip({ text, open, defaultOpen, onOpenChange, children, ref, ...outer }: TooltipProps) {
   // Sin Children.only: su error genérico de React taparía el de matekit (MK_TRIGGER_NOT_ELEMENT),
   // que salta en los mismos casos (varios hijos, un texto, nada).
-  const child = children
+  const child = resolveLazy(children)
   if (!isValidElement<TriggerProps>(child)) {
     throw triggerNotElement('Tooltip', child)
   }

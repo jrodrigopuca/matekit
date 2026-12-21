@@ -15,7 +15,8 @@
 //   no cuenta, así la receta `role={main('list')}` sigue igual) o un elemento de `render` que ya es un landmark
 //   (`<main>` ya es main; un `<nav>` o un `<aside>` dejarían de ser lo que son).
 
-import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, isValidElement, type ReactNode } from 'react'
+import { resolveLazy } from '../../internal/lazy-element.ts'
 import type { PaneName } from './PaneScaffold.tsx'
 import { usePaneScaffoldLandmark } from './PaneScaffoldGrid.tsx'
 
@@ -25,8 +26,10 @@ const OWN_LANDMARK = new Set(['main', 'nav', 'aside', 'search', 'header', 'foote
 
 export function PaneElement({ name, children }: { name: PaneName; children: ReactNode }) {
   const scaffold = usePaneScaffoldLandmark()
-  if (!scaffold || !scaffold.mainLandmark || scaffold.pane !== name || !isValidElement(children)) return children
-  const element = children as ReactElement<{ role?: string | undefined }>
+  if (!scaffold || !scaffold.mainLandmark || scaffold.pane !== name) return children
+  // Si `Pane` se dibuja en un Server Component, su elemento puede llegar como nodo `lazy`.
+  const element = resolveLazy(children)
+  if (!isValidElement<{ role?: string | undefined }>(element)) return children
   if (element.props.role !== undefined) return element
   if (typeof element.type === 'string' && OWN_LANDMARK.has(element.type)) return element
   return cloneElement(element, { role: 'main' })

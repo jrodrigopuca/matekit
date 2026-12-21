@@ -6,6 +6,7 @@
 
 import { isValidElement, type ReactElement } from 'react'
 import { renderNotElement } from './diagnostics.ts'
+import { resolveLazy } from './lazy-element.ts'
 import type {
   ButtonElementProps,
   LinkElementProps,
@@ -19,12 +20,13 @@ export const cx = (base: string, extra: string | undefined) => (extra ? `${base}
 // recibió. `Interactive`
 // lo llama con su propio nombre; un componente que dibuja un `<Interactive>` lo llama antes con
 // el suyo (`assertRenderElement('Fab', rest.render)`), para que el mensaje nombre lo que escribió
-// quien lo usa. Con `render` sin definir no hace nada.
+// quien lo usa. Con `render` sin definir no hace nada. Un elemento que llega como nodo `lazy` vale: para
+// clonarlo hay que resolverlo con `resolveLazy`, como `Interactive`.
 export function assertRenderElement(
   name: string,
   render: unknown,
 ): asserts render is ReactElement<RenderedProps> | undefined {
-  if (render !== undefined && !isValidElement(render)) {
+  if (render !== undefined && !isValidElement(resolveLazy(render))) {
     throw renderNotElement(name, render, 'render={<Link href="/" />}')
   }
 }

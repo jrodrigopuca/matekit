@@ -157,6 +157,9 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
 - **Una parte de una molécula que vive en una capa superior** (`DateInputCalendar`, ADR-0058): el organismo se registra
   al cargar su módulo con la función de la molécula (`registerDateInputTrailingPart`) y lee de su contexto interno lo que
   necesita; la molécula no lo importa (ADR-0002).
+- **Un hijo o una prop que se clona** (`Tooltip`, `MenuTrigger`, `render`): pasarlo por `resolveLazy`
+  (`src/internal/lazy-element.ts`) antes de `isValidElement`; desde un Server Component puede llegar como nodo
+  `React.lazy`. Recorrer con `Children.*` ya lo resuelve. Sumar el caso a `src/test/lazy-element.test.tsx`.
 - **Elementos nativos primero:** `<button>`, `<input>`, `<dialog>`, API Popover. El
   comportamiento de teclado sigue la guía WAI-ARIA APG.
 - **Partes ubicadas por la grilla:** el orden del DOM sigue al visual (es el de Tab y el del lector,

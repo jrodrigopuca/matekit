@@ -20,6 +20,7 @@ import {
   type Ref,
 } from 'react'
 import { assertRenderElement } from '../../internal/interactive.tsx'
+import { resolveLazy } from '../../internal/lazy-element.ts'
 
 /** Props the `render` element receives when cloned (those of an `<a>`, plus whatever the router asks for). */
 export type RenderedProps = {
@@ -129,14 +130,15 @@ export function Interactive(props: InteractiveProps): ReactElement {
   const { render, className, children, ...rest } = props
   if (render !== undefined) {
     assertRenderElement('Interactive', render)
-    const own = render.props
+    const element = resolveLazy(render) as ReactElement<RenderedProps>
+    const own = element.props
     // El NavLink de React Router acepta className como función de su estado: se respeta.
     const ownClass = own.className
     const merged =
       typeof ownClass === 'function'
         ? (...args: never[]) => joinClasses(className, ownClass(...args))
         : joinClasses(className, ownClass)
-    return cloneElement(render, { ...rest, ...own, className: merged, children } as RenderedProps)
+    return cloneElement(element, { ...rest, ...own, className: merged, children } as RenderedProps)
   }
 
   if (rest.href !== undefined) {

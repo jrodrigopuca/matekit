@@ -15,6 +15,7 @@ import {
 } from 'react'
 import { renderNotElement } from './diagnostics.ts'
 import { cx } from './interactive.tsx'
+import { resolveLazy } from './lazy-element.ts'
 
 /** Props the `render` element receives when it is cloned. */
 export interface LayoutRenderedProps {
@@ -62,12 +63,13 @@ export function layoutElement(
   if (render === undefined) {
     return createElement(tag, { ...rest, className, style }, children)
   }
-  if (!isValidElement(render)) {
+  const element = resolveLazy(render)
+  if (!isValidElement<LayoutRenderedProps>(element)) {
     throw renderNotElement(name, render, example)
   }
-  const own = render.props
+  const own = element.props
   const mergedStyle = style || own.style ? { ...style, ...own.style } : undefined
-  return cloneElement(render, {
+  return cloneElement(element, {
     ...rest,
     ...own,
     className: cx(className, own.className),

@@ -344,6 +344,13 @@ fila de 380 con `scroll-snap-type: x mandatory`, ítems de 186 y separación 8.
   la variable y la `visibility` de cada panel en el mismo callback. Un `MutationObserver` sobre `data-current` de la raíz
   cubre el cambio de `pane`.
 
+- Un elemento que cruza desde un Server Component puede llegar como nodo `react.lazy` (hallazgo 49 de mk-mail, comprobado el
+  2026-12-21 con Next 16.4 y React 19.3): solo en una navegación del cliente, y según cómo el empaquetador reparta los
+  módulos (no se ve al abrir la URL, y puede aparecer al cambiar un import). `isValidElement` da falso. `Children.map`,
+  `forEach` y `toArray` lo resuelven solos; un hijo o una prop que se clona directo pasa por `resolveLazy`
+  (`src/internal/lazy-element.ts`). En las pruebas, un `lazy()` cuya promesa resuelve a un elemento da el mismo nodo
+  (`src/test/lazy-element.test.tsx`).
+
 ## CSS nuevo
 
 - Style queries sobre propiedades personalizadas heredadas (NavigationSuite, ADR-0045, comprobado el 2026-11-30):
