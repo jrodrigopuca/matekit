@@ -1168,13 +1168,13 @@ reproducidos en los tres motores:
 
 De esa revisión queda la prueba en teléfonos; el `ButtonGroup` a 320 px salió en la `0.8.0`.
 
-**La `0.9.0`** (preparada el 2026-12-22, sin publicar) suma las flechas optativas entre las filas de `List` (`arrowKeys`,
-ADR-0018, actualización de ese día). Al actualizar mk-mail, ponerla en la bandeja con
-`scroll-padding-block-start: 64px` en el panel, por la barra fija.
+**La `0.9.0`** (2026-12-22, publicada y ya en uso en mk-mail) suma las flechas optativas entre las filas de `List` (`arrowKeys`,
+ADR-0018, actualización de ese día). La
+bandeja de mk-mail la usa con `scroll-padding-block-start` en el panel, por la barra fija.
 
 **Lo primero en la próxima iteración, antes de sumar API:**
 
-1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.8.0` se probó en un teléfono, solo en
+1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.9.0` se probó en un teléfono, solo en
    navegadores de escritorio y emulados. Usar `mk-mail/docs/device-checklist.md`, que ya tiene solo lo que necesita un
    equipo (29 puntos, 13 para una pasada corta): el resto lo prueba Playwright en el CI de mk-mail.
 
