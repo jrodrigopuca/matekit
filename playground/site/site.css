@@ -76,10 +76,20 @@ body {
   grid-area: header;
   --mk-top-app-bar-z-index: 2;
 }
+/* Si el nombre no entra entre el menú y las acciones (320 px con el texto al 150 % o más), pasa a un segundo
+   renglón que el alto fijo recorta: queda el mate solo, sin cortar la palabra, y el enlace conserva su nombre. */
+.site-header > .mk-top-app-bar-leading {
+  min-inline-size: 0;
+}
 .site-brand {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--md-sys-space-100);
+  min-inline-size: 0;
+  height: 1lh;
+  overflow: hidden;
+  /* 1lh entre renglones: el segundo empieza siempre fuera del recorte. */
+  gap: 1lh var(--md-sys-space-100);
   padding-inline: var(--md-sys-space-100);
   white-space: nowrap;
   color: var(--md-sys-color-on-surface) !important;
@@ -89,6 +99,8 @@ body {
 }
 .site-brand-mark {
   --mk-icon-size: 24px;
+  /* El alto del renglón, así sigue centrado cuando el nombre no entra. */
+  height: 1lh;
   align-self: center;
   color: var(--md-sys-color-primary);
   /* El peso del mate está abajo (la calabaza ocupa la mitad inferior de la grilla): centrado en la
