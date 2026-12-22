@@ -263,6 +263,18 @@ export const buttonGroupDoc: ComponentDoc = {
       file: ex.Standard!,
       stage: 'start',
     },
+    {
+      id: 'narrow-space',
+      title: 'In a narrow space',
+      description: (
+        <p>
+          Segments that do not fit move to another row, so every option stays readable at 320 px and with enlarged text. The
+          outer corners stay on the first and last segments. If you prefer a column there, use{' '}
+          <code>orientation="vertical"</code>.
+        </p>
+      ),
+      file: ex.NarrowSpace!,
+    },
     { id: 'vertical', title: 'Vertical', file: ex.Vertical! },
   ],
   tryIt: TryIt,

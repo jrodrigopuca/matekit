@@ -8793,7 +8793,7 @@
           "name": "orientation",
           "type": "ButtonGroupOrientation",
           "required": false,
-          "description": "Buttons in a row or in a column. In a column, the arrows are up and down.",
+          "description": "Buttons in a row or in a column. In a row, the ones that do not fit move to another row, in both variants. In a\ncolumn, the arrows are up and down.",
           "default": "horizontal",
           "values": [
             "'horizontal'",

@@ -1317,7 +1317,8 @@ se pudo leer (la página carga con JavaScript; solo trae el título).
   El connected no lo hace (las muestras usan `FlowRow` con `ToggleButton`, sin `ButtonGroup`). labs de
   `@material/web` lo hace con `calc-size()` (solo Chrome) y mide el ancho en JavaScript al apretar.
 - Desborde: `ButtonGroup` pasa a un menú (`overflowIndicator`) los botones que no entran. No se trae
-  (ADR-0031).
+  (ADR-0031). El connected no usa ese componente: sus muestras son un `FlowRow` con 2 dp en los dos ejes, que pasa a otra
+  fila lo que no entra, con las esquinas exteriores en el primero y el último de la lista (leído el 2026-12-21; se trae).
 - Semántica: la muestra de selección simple marca cada `ToggleButton` con `Role.RadioButton`; la múltiple
   los deja como toggles. labs de `@material/web` usa `role="toolbar"` con toggles (`aria-pressed`) en los
   dos modos y `required` para la simple.

@@ -6,6 +6,7 @@ import { Group } from '../../atoms/Group/Group.tsx'
 import { Button, type ButtonSize } from '../../molecules/Button/Button.tsx'
 import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
 import { render, roleColor, style, withMotion } from '../../test/render.tsx'
+import { Toolbar } from '../Toolbar/Toolbar.tsx'
 import { Tooltip } from '../Tooltip/Tooltip.tsx'
 import { ButtonGroup } from './ButtonGroup.tsx'
 import { ButtonGroupIconItem, ButtonGroupItem } from './ButtonGroupItem.tsx'
@@ -36,7 +37,8 @@ const CONNECTED: Record<ButtonSize, { height: number; inner: number; pressed: nu
 
 function Connected({ size = 'sm', shape, dir }: { size?: ButtonSize; shape?: 'square'; dir?: 'rtl' }) {
   return (
-    <div dir={dir}>
+    // Ancho propio: en la ventana de las pruebas (414) los tamaños grandes pasarían a otra fila.
+    <div dir={dir} style={{ width: 800 }}>
       <ButtonGroup variant="connected" label="Vista" selectionMode="single" defaultValue={null}>
         <ButtonGroupItem className="s0" value="d" size={size} shape={shape}>D</ButtonGroupItem>
         <ButtonGroupItem className="s1" value="s" size={size} shape={shape}>S</ButtonGroupItem>
@@ -404,6 +406,116 @@ describe('connected: forma por posición', () => {
       const t = withMotion(() => style(q(c, '.s1')).transitionProperty)
       expect(t).toContain('border-radius')
     })
+  })
+})
+
+// Como el FlowRow de las muestras connected de Compose (ADR-0031, actualización de 2026-12-21).
+describe('connected: lo que no entra pasa a otra fila', () => {
+  const LABELS = ['System', 'Standard', 'Medium', 'High']
+  function Narrow({ width = 288, size = 'sm', orientation, dir }: {
+    width?: number | string
+    size?: ButtonSize
+    orientation?: 'vertical' | undefined
+    dir?: 'rtl'
+  }) {
+    return (
+      <div dir={dir} style={{ width }}>
+        <ButtonGroup
+          variant="connected"
+          label="Contrast"
+          selectionMode="single"
+          defaultValue="Standard"
+          orientation={orientation}
+          style={{ maxHeight: orientation ? 100 : undefined }}
+        >
+          {LABELS.map((l) => <ButtonGroupItem key={l} value={l} size={size}>{l}</ButtonGroupItem>)}
+        </ButtonGroup>
+      </div>
+    )
+  }
+  const rows = (c: ParentNode) => {
+    const tops = new Map<number, string[]>()
+    for (const b of all(c, 'button')) {
+      const top = Math.round(rect(b).top)
+      tops.set(top, [...(tops.get(top) ?? []), b.textContent])
+    }
+    return [...tops.values()]
+  }
+
+  test('a 288 (una ventana de 320) usa dos filas a 2, sin desbordar ni achicar los botones', async () => {
+    const c = await render(<Narrow width={600} />)
+    const widths = all(c, 'button').map((b) => rect(b).width)
+    expect(rows(c)).toEqual([LABELS])
+    const n = await render(<Narrow />)
+    expect(rows(n)).toEqual([['System', 'Standard', 'Medium'], ['High']])
+    const g = q(n, '[role="toolbar"]')
+    expect(g.scrollWidth).toBeLessThanOrEqual(g.clientWidth)
+    all(n, 'button').forEach((b, i) => expect(rect(b).width).toBeCloseTo(widths[i]!, 1))
+    const buttons = all(n, 'button')
+    expect(rect(buttons[3]!).top - rect(buttons[0]!).bottom).toBeCloseTo(2, 1)
+  })
+
+  test('exteriores: el inicio del primero y el final del último, como en una fila', async () => {
+    const c = await render(<Narrow />)
+    const [first, , third, last] = all(c, 'button')
+    expect(corners(first!)).toEqual([20, 8, 20, 8])
+    expect(corners(third!)).toEqual([8, 8, 8, 8])
+    expect(corners(last!)).toEqual([8, 20, 8, 20])
+  })
+
+  test('RTL: las filas empiezan a la derecha', async () => {
+    const c = await render(<Narrow dir="rtl" />)
+    const [first, , , last] = all(c, 'button')
+    expect(rows(c)).toHaveLength(2)
+    expect(rect(last!).right).toBeCloseTo(rect(first!).right, 1)
+  })
+
+  test('las flechas siguen el orden de lectura entre filas', async () => {
+    const c = await render(<Narrow />)
+    const buttons = all(c, 'button')
+    buttons[2]!.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(document.activeElement).toBe(buttons[3])
+    await userEvent.keyboard('{ArrowRight}')
+    expect(document.activeElement).toBe(buttons[0])
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(document.activeElement).toBe(buttons[3])
+  })
+
+  test('dentro de una Toolbar horizontal sigue en una fila: la barra tiene alto fijo y se desplaza', async () => {
+    const c = await render(
+      <div style={{ width: 288 }}>
+        <Toolbar variant="docked" label="Tools">
+          <ButtonGroup variant="connected" label="Contrast">
+            {LABELS.map((l) => <Button key={l} variant="tonal">{l}</Button>)}
+          </ButtonGroup>
+        </Toolbar>
+      </div>,
+    )
+    expect(rows(c)).toEqual([LABELS])
+  })
+
+  test('en columna no se parte en varias, aunque el alto no alcance', async () => {
+    const c = await render(<Narrow orientation="vertical" />)
+    expect(rows(c)).toHaveLength(4)
+  })
+
+  test.each([
+    ['xs', undefined],
+    ['sm', undefined],
+    ['xs', 'vertical'],
+    ['sm', 'vertical'],
+  ] as const)('%s %s: el área táctil no pisa lo visible de la fila de arriba, y sigue por debajo de la última', async (size, orientation) => {
+    const c = await render(<Narrow size={size} orientation={orientation} width={size === 'xs' && !orientation ? 220 : 288} />)
+    const buttons = all(c, 'button')
+    const last = buttons[3]!
+    const x = rect(last).left + rect(last).width / 2
+    const at = (y: number) => document.elementFromPoint(x, y)?.closest('button')?.textContent
+    // El de la fila de arriba que está justo sobre el último.
+    const over = buttons.findLast((b) => rect(b).bottom <= rect(last).top && rect(b).left <= x && rect(b).right >= x)!
+    expect(at(rect(over).bottom - 1)).toBe(over.textContent)
+    expect(at(rect(last).top + 1)).toBe('High')
+    expect(at(rect(last).bottom + (size === 'xs' ? 7 : 3))).toBe('High')
   })
 })
 

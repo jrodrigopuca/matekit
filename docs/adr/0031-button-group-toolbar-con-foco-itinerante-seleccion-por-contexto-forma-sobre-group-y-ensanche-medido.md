@@ -120,3 +120,19 @@
     da 1,0–1,6:1 en todo nivel; ahí el elegido se distingue por el icono relleno (`filled`).
   - Revisit if: el kit o Compose definen colores de toggle por nivel de contraste; o `if()` llega a Firefox (la
     elección podría ir en la declaración, sin style query).
+- Actualización (2026-12-21, hallazgo 50 de mk-mail, para la 0.8.0): **el connected en fila envuelve**. Reemplaza el "el
+  connected no (rompería las esquinas)" y el "se pasa a `orientation="vertical"` o se desplaza en su contenedor" de arriba.
+  - Medido en los tres motores, con 288 px (una ventana de 320): "System, Standard, Medium, High" mide 322; con una
+    etiqueta larga en alemán, 381; cinco opciones, 357; tres con icono y texto, 294. Con el texto al 200 %, entre 393 y
+    604. No es un caso raro: se pasaban los cinco grupos probados.
+  - Fuente: las muestras connected de Compose (`SingleSelectConnectedButtonGroupSample` y la múltiple,
+    `ButtonGroupSamples.kt`) usan `FlowRow` con 2 dp en los dos ejes y dan las esquinas exteriores solo al primero y al
+    último de la lista, no de cada fila. El menú de desborde de `ButtonGroup.kt` es del standard. Decidido con el autor.
+  - Descartados: achicar el relleno a 8 (el rodeo de mk-mail: con el texto al 200 % las etiquetas se pisan); varias
+    líneas por segmento (corta palabras); desplazar (esconde opciones); vertical automático (el CSS no sabe si entra, y
+    cuatro opciones miden 166 de alto); envolver llenando la fila (estira un botón solo, y también los grupos que entran).
+  - Dentro de una `Toolbar` horizontal sigue en una fila: la barra tiene alto fijo y ya se desplaza (ADR-0027).
+  - El área táctil de 48 de `xs` y `sm` deja de subir en el connected: tapaba 2 px (`sm`) o 6 (`xs`) del botón de arriba,
+    y un toque ahí activaba el de abajo. Ya pasaba en `vertical`. Contra: en una sola fila, el área pasa de 48 a 44 (`sm`)
+    o 40 (`xs`) de alto; WCAG 2.5.8 pide 24.
+  - Tradeoff: el borde derecho queda desparejo y el grupo cambia de alto según el ancho.

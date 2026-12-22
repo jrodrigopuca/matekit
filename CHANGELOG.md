@@ -5,6 +5,25 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.8.0] - 2026-12-21
+
+Connected button groups fit narrow screens (no API changes).
+
+**Behavior to check when updating:** a connected `ButtonGroup` that does not fit its space is now taller; see Changed.
+
+### Changed
+
+- **A connected `ButtonGroup` moves the segments that do not fit to another row** (ADR-0031), as Compose does in its
+  examples. Before, it overflowed: four options such as System, Standard, Medium and High took 322 px, more than a 320 px
+  window, and enlarged text made it worse. The outer corners stay on the first and last segments, and the arrow keys
+  follow the reading order. Groups that fit look the same, and inside a horizontal `Toolbar` the group stays in one row.
+  If your app reduced the padding of the segments or scrolled the group to make it fit, you can remove that.
+
+### Fixed
+
+- **In a vertical connected `ButtonGroup` of size `xs` or `sm`, a tap near the bottom edge of a button activates that
+  button.** The invisible touch area of the next one covered it.
+
 ## [0.7.2] - 2026-12-21
 
 Two fixes for interactions that could leave someone stuck (no API changes).
@@ -656,6 +675,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.8.0]: https://github.com/jrodrigopuca/matekit/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/jrodrigopuca/matekit/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/jrodrigopuca/matekit/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/jrodrigopuca/matekit/compare/v0.6.1...v0.7.0

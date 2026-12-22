@@ -58,7 +58,7 @@
      Separación por el tamaño de los botones (el kit y los tokens de @material/web): XS 18, S 12,
      M, L y XL 8. Se toma de los hijos con :has(), como labs de @material/web: el grupo no repite el
      tamaño. Con varios tamaños mezclados, gana el más grande (orden de las reglas). Envuelve a
-     anchos chicos (labs también): sin esquinas por posición, no se rompe nada. */
+     anchos chicos (labs también). */
   .mk-button-group[data-variant='standard'] {
     display: flex;
     flex-wrap: wrap;
@@ -107,7 +107,23 @@
     width: calc(var(--_width) + var(--_bg-grow-start) + var(--_bg-grow-end));
   }
 
-  /* --- Connected: segmentos unidos sobre Group (gap 2, sin envoltura) --- */
+  /* --- Connected: segmentos unidos sobre Group (gap 2) ---
+     Los que no entran pasan a otra fila, también a 2, como el FlowRow de las muestras connected de
+     Compose (ButtonGroupSamples.kt): a 320 px, o con el texto ampliado, se lee todo sin desplazar la
+     página (WCAG 1.4.10). Las esquinas exteriores siguen siendo las del primero y el último. */
+  .mk-button-group[data-variant='connected'][data-orientation='horizontal'] {
+    flex-wrap: wrap;
+  }
+  /* En una barra horizontal, una fila: la barra tiene alto fijo y se desplaza ella (ADR-0027). */
+  .mk-toolbar[aria-orientation='horizontal'] .mk-button-group[data-variant='connected'][data-orientation='horizontal'] {
+    flex-wrap: nowrap;
+  }
+  /* El área táctil de 48 de los tamaños chicos (button.css) no sube: con filas a 2, o en columna,
+     taparía la parte de abajo del botón de arriba. Hacia abajo queda: el siguiente se dibuja encima.
+     clip-path también recorta dónde responde al puntero. */
+  .mk-button-group[data-variant='connected'] > :is(.mk-button, .mk-icon-button)::before {
+    clip-path: inset(max(0px, (48px - var(--_height)) / 2) 0 0);
+  }
   .mk-button-group[data-variant='connected'] > :is(.mk-button, .mk-icon-button) {
     /* Tamaño sm por defecto (ConnectedButtonGroupSmallTokens.kt: InnerCornerCornerSize Small,
        PressedInnerCornerCornerSize ExtraSmall). */
