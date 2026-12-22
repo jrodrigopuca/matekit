@@ -5,7 +5,7 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [0.8.0] - 2026-12-21
+## [0.8.0] - 2026-12-22
 
 Connected button groups fit narrow screens (no API changes).
 
@@ -25,6 +25,8 @@ Connected button groups fit narrow screens (no API changes).
   button.** The invisible touch area of the next one covered it.
 - **A quick upward flick with the mouse on the handle of a standard `BottomSheet` expands it.** If the first movement
   already left the sheet, the drag did not start. The sheet also keeps up with the pointer from the start of the drag.
+- **`Slider` and `RangeSlider` stay pressed in Safari until the pointer is released.** After a press away from the handle,
+  Safari dropped the pressed state right away, so the value indicator disappeared while dragging.
 
 ## [0.7.2] - 2026-12-21
 

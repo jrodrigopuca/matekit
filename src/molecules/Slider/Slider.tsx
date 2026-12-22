@@ -33,6 +33,7 @@ import { mergeRefs } from '../../internal/merge-refs.ts'
 import {
   formatValue,
   handleArrowKeys,
+  markPressed,
   markFractions,
   normalizeValue,
   SliderHandle,
@@ -211,6 +212,7 @@ export function Slider({
         }}
         onPointerDown={(event) => {
           onPointerDown?.(event)
+          markPressed(event)
           const input = event.currentTarget
           // WebKit no enfoca un range con el clic: se enfoca al soltar, como @material/web.
           addEventListener('pointerup', () => input.focus({ preventScroll: true }), { once: true })

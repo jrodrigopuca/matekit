@@ -482,10 +482,12 @@ Node 26.11 (ICU 78.3) para comparar con el servidor:
   menú abierto gana sobre abierto" dio `[20, 20, 20, 20]` en lugar de `[12, 20, 12, 20]` (la forma de abierto, sin la de
   presionado) y pasó al relanzar el trabajo, sin cambios. Es una prueba de tiempos con `commands.pressDown` justo después
   de abrir el menú. Si se repite, esperar a que la transición de abierto termine antes de presionar.
-  Se repitió el 2026-12-21 en el CI de la 0.8.0, con el Slider: capa en 0,08 (hover) en lugar de 0,1 justo después de
-  `pressAt`. Lo común a las dos es leer el presionado apenas vuelve `mouse.down()`. No se reproduce en el WebKit de macOS
-  (300 de 300 a tiempo), así que la causa es una hipótesis: el estado llega tarde. `pressDown` y `pressAt` esperan ahora
-  hasta 10 cuadros a `:active`. Si vuelve a fallar, no llega nunca y hay que buscar en otro lado.
+- `<input type="range">` y `:active` en WebKit (Slider, comprobado el 2026-12-22 en macOS y en el Linux de la imagen de
+  Playwright, también con un `range` suelto): si el clic lleva el thumb al puntero, `:active` aparece y se pierde
+  enseguida, con el botón todavía apretado (50 de 50); si el thumb ya estaba ahí, dura. En Chrome dura siempre. Hizo fallar
+  el CI de la 0.8.0 dos veces, según si la prueba leía antes o después de la pérdida, y en Safari escondía el indicador de
+  valor al arrastrar. El Slider lleva `data-pressed` mientras el puntero está apretado. No es la causa de la falla del
+  SplitButton de arriba, que es un `<button>` (ahí `:active` dura).
 - Captura del puntero en Firefox con otros archivos en paralelo (comprobado el 2026-12-21 con una caja suelta, sin
   matekit): `setPointerCapture` llamado en un `pointermove` no toma la captura en 19 de 40 casos, sin error
   (`hasPointerCapture` da falso); llamado en el `pointerdown` la toma en 40 de 40. Con los archivos de a uno, o en

@@ -161,6 +161,16 @@ describe('RangeSlider: los handles no se cruzan', () => {
     expect([start(c).value, end(c).value]).toEqual(['48', '90'])
   })
 
+  test('presionado lejos del handle: sigue presionado hasta soltar, solo el que se mueve', async () => {
+    const c = await render(<R defaultValue={[30, 70]} />)
+    const widths = () => handles(c).map((h) => Math.round(rect(h).width))
+    await commands.pressAt('.r [data-thumb="start"]', at(0.1), 24)
+    await new Promise((r) => setTimeout(r, 200))
+    expect(widths()).toEqual([2, 4])
+    await commands.pressUp()
+    await expect.poll(widths).toEqual([4, 4])
+  })
+
   test.skipIf(skipDragInFirefox)('arrastre: el inicio se queda en el fin aunque el puntero siga', async () => {
     const c = await render(<R defaultValue={[30, 60]} />)
     await commands.dragThrough('.r [data-thumb="start"]', [[at(0.3), 24], [at(0.5), 24], [at(0.8), 24]])

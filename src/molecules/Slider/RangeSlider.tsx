@@ -38,6 +38,7 @@ import { mergeRefs } from '../../internal/merge-refs.ts'
 import {
   formatValue,
   handleArrowKeys,
+  markPressed,
   markFractions,
   normalizeValue,
   setNativeValue,
@@ -380,6 +381,7 @@ function RangeSliderThumb({
         }}
         onPointerDown={(event) => {
           onPointerDown?.(event)
+          markPressed(event)
           ctx.onThumbPointerDown(index)
         }}
       />

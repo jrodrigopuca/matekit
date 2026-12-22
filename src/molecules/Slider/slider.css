@@ -399,19 +399,19 @@
     --_focus-pad: 4px;
     --mk-focus-ring-visible: 1;
   }
-  .mk-slider-input:enabled:active + .mk-slider-handle {
+  .mk-slider-input:enabled:is(:active, [data-pressed]) + .mk-slider-handle {
     --mk-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
   }
-  .mk-slider-input:enabled:is(:active, :focus-visible) + .mk-slider-handle > .mk-slider-value-indicator {
+  .mk-slider-input:enabled:is(:active, [data-pressed], :focus-visible) + .mk-slider-handle > .mk-slider-value-indicator {
     opacity: 1;
     scale: 1;
   }
   /* El handle se angosta a 2 al presionar, arrastrar y con foco de teclado; con foco, además, las
      pistas se separan 4 más para el anillo (InsetRing de Compose). */
-  .mk-slider:has(> .mk-slider-input[data-thumb='start']:enabled:is(:active, :focus-visible)) {
+  .mk-slider:has(> .mk-slider-input[data-thumb='start']:enabled:is(:active, [data-pressed], :focus-visible)) {
     --_sl-w1: 2px;
   }
-  .mk-slider:has(> .mk-slider-input[data-thumb='end']:enabled:is(:active, :focus-visible)) {
+  .mk-slider:has(> .mk-slider-input[data-thumb='end']:enabled:is(:active, [data-pressed], :focus-visible)) {
     --_sl-w2: 2px;
   }
   .mk-slider:has(> .mk-slider-input[data-thumb='start']:enabled:focus-visible) {

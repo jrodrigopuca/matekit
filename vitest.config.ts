@@ -5,24 +5,9 @@ import type { BrowserCommand } from 'vitest/node'
 
 // Mantener apretado el botón del mouse sobre un elemento, para probar :active y la onda.
 // userEvent no lo permite; estos comandos corren del lado de Playwright.
-// Espera a que el navegador marque el elemento como presionado: mouse.down() puede volver antes (el WebKit de
-// Linux del CI, docs/motores.md) y la prueba leería todavía el hover. Con tope: un deshabilitado no llega a
-// :active, y si nunca llega decide la prueba. El elemento puede haberse ido al apretar.
-const untilPressed = (locator: { evaluate: (fn: (el: Element) => Promise<void>, arg?: undefined, options?: { timeout: number }) => Promise<void> }) =>
-  locator
-    .evaluate(
-      async (el) => {
-        for (let i = 0; i < 10 && !el.matches(':active'); i++) await new Promise((r) => requestAnimationFrame(r))
-      },
-      undefined,
-      { timeout: 500 },
-    )
-    .catch(() => {})
 const pressDown: BrowserCommand<[selector: string]> = async (ctx, selector) => {
-  const target = ctx.iframe.locator(selector)
-  await target.hover()
+  await ctx.iframe.locator(selector).hover()
   await ctx.page.mouse.down()
-  await untilPressed(target)
 }
 const pressUp: BrowserCommand<[]> = async (ctx) => {
   await ctx.page.mouse.up()
@@ -34,10 +19,8 @@ const moveTo: BrowserCommand<[selector: string, x: number, y: number]> = async (
   await ctx.iframe.locator(selector).hover({ position: { x, y }, force: true })
 }
 const pressAt: BrowserCommand<[selector: string, x: number, y: number]> = async (ctx, selector, x, y) => {
-  const target = ctx.iframe.locator(selector)
-  await target.hover({ position: { x, y }, force: true })
+  await ctx.iframe.locator(selector).hover({ position: { x, y }, force: true })
   await ctx.page.mouse.down()
-  await untilPressed(target)
 }
 const dragThrough: BrowserCommand<[selector: string, points: Array<[x: number, y: number]>]> = async (
   ctx,

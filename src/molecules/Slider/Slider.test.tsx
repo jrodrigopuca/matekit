@@ -394,6 +394,20 @@ describe('Slider: medidas del kit', () => {
     await expect.poll(() => rect(handle(c)).width).toBeCloseTo(4, 1)
   })
 
+  test('presionado lejos del handle: sigue presionado, con el indicador, hasta soltar (WebKit pierde :active)', async () => {
+    const c = await render(<S className="p" defaultValue={50} />)
+    await commands.pressAt('.p .mk-slider-input', at(0.2), 24)
+    // Lo que tarda WebKit en soltar :active después de llevar el thumb al puntero.
+    await new Promise((r) => setTimeout(r, 200))
+    expect(input(c).value).toBe('20')
+    expect(rect(handle(c)).width).toBeCloseTo(2, 1)
+    expect(style(indicator(c)).opacity).toBe('1')
+    expect(Number(style(q(handle(c), '.mk-state-layer')).opacity)).toBeCloseTo(0.1)
+    await commands.pressUp()
+    await expect.poll(() => style(indicator(c)).opacity).toBe('0')
+    expect(rect(handle(c)).width).toBeCloseTo(4, 1)
+  })
+
   test('indicador de valor: píldora de 44 de alto (mínimo 48 de ancho), Label Large, a 4 sobre el handle', async () => {
     const c = await render(<S className="p" defaultValue={50} />)
     await commands.pressAt('.p .mk-slider-input', at(0.5), 24)

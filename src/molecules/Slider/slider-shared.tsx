@@ -8,7 +8,7 @@
 // largo (slider.css), así el navegador ubica el valor en esos mismos puntos: con un thumb de T, los
 // tres motores llevan el centro del thumb de T/2 a L − T/2 (comprobado el 2026-11-25).
 
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { FocusRing } from '../../atoms/FocusRing/FocusRing.tsx'
 import { StateLayer } from '../../atoms/StateLayer/StateLayer.tsx'
 
@@ -124,6 +124,22 @@ export function SliderTrack({ marks, startSegment }: { marks: number[]; startSeg
       ))}
     </span>
   )
+}
+
+// Marca el input con data-pressed mientras el puntero está apretado. No alcanza con :active: si el clic mueve el
+// thumb, WebKit (también Safari) lo saca enseguida con el botón todavía apretado (docs/motores.md), y se perdían
+// el indicador de valor y el handle angosto. El CSS mira los dos: :active cubre antes de hidratar.
+export function markPressed(event: PointerEvent<HTMLInputElement>) {
+  if (event.button !== 0) return
+  const input = event.currentTarget
+  const release = () => {
+    input.removeAttribute('data-pressed')
+    removeEventListener('pointerup', release)
+    removeEventListener('pointercancel', release)
+  }
+  input.setAttribute('data-pressed', '')
+  addEventListener('pointerup', release)
+  addEventListener('pointercancel', release)
 }
 
 // Handle dibujado, con la capa de estado, el anillo de foco y el indicador de valor.
