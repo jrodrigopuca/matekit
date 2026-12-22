@@ -149,7 +149,7 @@ propios, `strings.ts`. Se exporta desde el `index.ts` de su capa y su CSS se imp
   Preferir resolver estados con CSS (pseudo-clases) para que el componente quede universal. Lo poco que
   necesite del cliente va en una parte cliente aislada junto al componente, que sigue universal
   (`TopAppBarScroll`, ADR-0024; `PaneScaffoldGrid`, la grilla del `PaneScaffold` con el contexto de
-  `usePaneScaffold` y del panel actual, ADR-0053; `PaneElement`, el elemento de cada `Pane`: `Pane` lo arma con
+  `usePaneScaffold` y del panel actual, ADR-0053; `ListArrowKeys`, el `<ul>` de `List arrowKeys`, ADR-0018; `PaneElement`, el elemento de cada `Pane`: `Pane` lo arma con
   `layoutElement` y la parte cliente solo le suma `role="main"` si es el panel actual, ADR-0057).
 - **Una variante con superficie propia que también va dentro de una capa** (`DatePicker variant="docked"`, ADR-0058): la
   superficie la pone el componente, porque se usa suelto; la capa que lo contiene la anula con su selector y pone sus

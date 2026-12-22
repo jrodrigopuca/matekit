@@ -5,6 +5,18 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.9.0] - 2026-12-22
+
+Arrow keys between the rows of a `List` (optional; nothing changes without the new prop).
+
+### Added
+
+- **`List arrowKeys`** (ADR-0018): up and down move focus to the same control of the next row (from star to star), and
+  left and right go through the controls of the row, as the arrow keys do in Compose. For long lists whose rows have
+  several controls, such as an inbox. Tab still stops at every control, the list is still announced as a list, and
+  controls with their own arrow keys (a radio, a text field, a menu trigger) keep them. While focus is in the list, the
+  arrows do not scroll the page, except at its ends.
+
 ## [0.8.0] - 2026-12-22
 
 Connected button groups fit narrow screens (no API changes).

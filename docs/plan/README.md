@@ -1166,7 +1166,11 @@ reproducidos en los tres motores:
 - una capa cuya animación de salida se pausaba quedaba abierta, y un `Dialog` dejaba la página inerte
   (`src/internal/settle-animations.ts`).
 
-De esa revisión queda la prueba en teléfonos; el `ButtonGroup` a 320 px salió en la `0.8.0`. Las flechas entre las filas de `List` pueden usar ahora el mismo foco itinerante.
+De esa revisión queda la prueba en teléfonos; el `ButtonGroup` a 320 px salió en la `0.8.0`.
+
+**La `0.9.0`** (preparada el 2026-12-22, sin publicar) suma las flechas optativas entre las filas de `List` (`arrowKeys`,
+ADR-0018, actualización de ese día). Al actualizar mk-mail, ponerla en la bandeja con
+`scroll-padding-block-start: 64px` en el panel, por la barra fija.
 
 **Lo primero en la próxima iteración, antes de sumar API:**
 
@@ -1182,7 +1186,6 @@ De esa revisión queda la prueba en teléfonos; el `ButtonGroup` a 320 px salió
 
 | Ítem | Qué falta antes de escribir código | Quién lo pide |
 |---|---|---|
-| Navegación con flechas entre filas de `List` | Leer el patrón APG (grid o listbox) y decidir si usa `useRovingFocus` como `ChipGroup` y `Tabs`. Cuidar las filas con casilla, con acción y expandibles (`ListItemDetails`). Sin datos del kit: es comportamiento. | M47, revisión de UX/UI de mk-mail |
 | `Avatar` | Extraer la página Avatars del kit (`55595:3788`, todavía no abierta: `docs/research/02-kit-figma.md`) a `05-medidas.md`. Es una llamada al conector de Figma, que tiene límite de uso. Ver también qué tiene Compose (no hay un `Avatar` en material3) y su relación con `Shape` y el chip con avatar. | M47; mk-mail usa iniciales armadas a mano |
 | Páginas del sitio a 320 px con la letra del navegador al 200 % | Se desbordan 42 de 48 (medido el 2026-12-22; a tamaño normal, ninguna): títulos de una palabra larga, tablas de la API y enlaces de anterior y siguiente. La cabecera ya está arreglada. Es del sitio, no necesita ADR. | Medición propia |
 | `TopAppBar size` según el ancho | Un ADR que resuelva cómo se cruza con el colapso al desplazar (ADR-0024) y qué se mide, el contenedor o la ventana. Es el único cambio de tamaño que muestran las pantallas de ejemplo del kit (Home y Library, ADR-0059). | Salió de la investigación de `Text`; ninguna app todavía |

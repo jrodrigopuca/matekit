@@ -211,3 +211,24 @@
     `.avatar`, puede volver a posicionar si quiere).
   - Revisit if: el kit o Compose definen colores para una fila actual y elegida; o el autor prefiere una pista no
     cromática en la fila actual (pregunta abierta de la 0.3.0).
+- Actualización (2026-12-22, pedido del autor para la 0.9.0): **flechas optativas, `List arrowKeys`**.
+  - Contexto: M47 las pidió. En la bandeja de mk-mail (12 correos con casilla, enlace y estrella) son 36 Tab para cruzar
+    la lista.
+  - Fuentes: Compose no trae nada propio en `ListItem.kt`, pero su sistema de foco convierte las cuatro flechas en mover
+    el foco en esa dirección, en toda la pantalla y junto con Tab (`KeyEvent.toFocusDirection`,
+    `FocusInteropUtils.android.kt`; leído, no probado en un equipo). El Reply de Compose no agrega código de foco. La
+    lista Expressive de `@material/web` (`labs/gb/components/list`) no maneja flechas; APG no tiene patrón para `list`.
+  - Decisión: con la prop, ↑ y ↓ van a la fila vecina, al control de borde de inicio más cercano; ← y → recorren la fila
+    (invertidas en RTL). Sin vuelta: en el extremo la tecla queda para el navegador. Tab, los roles y las paradas no
+    cambian. El contenido abierto de un `ListItemDetails` se recorre en renglones debajo de su fila; una lista anidada es
+    aparte. Un control con flechas propias las conserva (radio, campo, `MenuTrigger`, que con ↑ y ↓ abre su menú).
+  - La lista sigue universal: las flechas van en una parte cliente aislada (`ListArrowKeys`), que dibuja el `<ul>` solo
+    con la prop. No usa `useRovingFocus`, que deja una sola parada de Tab.
+  - La fila enfocada se trae entera a la vista (el navegador solo trae el texto del enlace, y el anillo va en la fila).
+    Una barra fija la tapa al subir, igual que con Mayús+Tab: lo resuelve la app con `scroll-padding-block-start`
+    (comprobado en mk-mail con el paquete local, en Chrome y WebKit).
+  - Diferencias con Compose a propósito: es optativa, porque en la web las flechas desplazan la página, y no salen de la
+    lista.
+  - Descartado: una sola parada de Tab con `role="grid"` (cambia cómo se anuncia la lista y se aleja de Compose);
+    Inicio y Fin (Compose no los usa para el foco y en la web llevan a las puntas de la página).
+  - Revisit if: una app pide cruzar la lista con un solo Tab, o la búsqueda del vecino se nota en listas muy largas.

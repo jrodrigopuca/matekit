@@ -367,6 +367,20 @@ export const listDoc: ComponentDoc = {
       file: ex.MultiSelect!,
     },
     {
+      id: 'arrow-keys',
+      title: 'Arrow keys',
+      description: (
+        <p>
+          With <code>arrowKeys</code>, up and down move focus to the same control of the next row, and left and right go
+          through the controls of the row, as in Compose. Use it in a long list whose rows have several controls: Tab
+          alone needs one press per control. While focus is in the list, the arrows do not scroll the page, so it is off
+          by default. Under a sticky bar, give the scroll container a <code>scroll-padding-block-start</code> of the bar's
+          height: the focused row then stops below the bar.
+        </p>
+      ),
+      file: ex.ArrowKeys!,
+    },
+    {
       id: 'selection-actions',
       title: 'Acting on the selection',
       description: (
@@ -426,7 +440,8 @@ export const listDoc: ComponentDoc = {
         { keys: ['Tab'], actions: ['Moves through each action and control: the item\'s link or button, a trailing IconButton, a checkbox or switch, a summary'] },
         { keys: ['Enter'], actions: ['Follows a link, activates a button, opens or closes an accordion item'] },
         { keys: ['Space'], actions: ['Activates a button, toggles a checkbox (also a ListItemCheckbox) or switch, opens or closes an accordion item'] },
-        { keys: ['↑', '↓'], actions: ['Inside a RadioGroup, moves to the previous or next radio and checks it'] },
+        { keys: ['↑', '↓'], actions: ['With arrowKeys, moves to the same control of the previous or next row; at the ends, the page scrolls. Inside a RadioGroup, moves to the previous or next radio and checks it'] },
+        { keys: ['←', '→'], actions: ['With arrowKeys, moves through the controls of the row (reversed in right-to-left)'] },
       ],
     },
     notes: [

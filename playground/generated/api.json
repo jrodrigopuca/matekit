@@ -5887,6 +5887,13 @@
       "element": "ul",
       "props": [
         {
+          "name": "arrowKeys",
+          "type": "boolean",
+          "required": false,
+          "description": "Moves focus with the arrow keys, as Compose does: up and down go to the same control of the next\nrow (from star to star), left and right go through the controls of the row (reversed in RTL). At\nthe ends focus stays and the page scrolls. Tab still stops at every control. Controls with their\nown arrow keys keep them (a radio, a text field, a menu trigger). For long lists whose rows have\nseveral controls, such as an inbox; while focus is in the list, the arrows do not scroll the page.\nUnder a sticky bar, give the scroll container a `scroll-padding-block-start` of the bar's height, so\nit does not cover the focused row.",
+          "default": "false"
+        },
+        {
           "name": "ref",
           "type": "Ref<HTMLUListElement>",
           "required": false,

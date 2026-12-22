@@ -1,4 +1,5 @@
-// Organismo universal (ADR-0003): sin estado, efectos, contexto ni eventos; no lleva 'use client'.
+// Organismo universal (ADR-0003): sin estado, efectos, contexto ni eventos; no lleva 'use client'. Las flechas
+// optativas (`arrowKeys`) van en una parte cliente aislada, ListArrowKeys.
 // Estados (hover, foco, presionado, seleccionado, deshabilitado, abierto) y disposición
 // (container queries) son CSS (list.css). ListItem, ListItemAction y ListItemSummary contienen la
 // onda (Ripple), un átomo cliente: un componente universal puede renderizar uno cliente, así que
@@ -41,6 +42,7 @@ import {
 } from '../../atoms/Interactive/Interactive.tsx'
 import type { AccessibleNameProps } from '../../internal/accessible-name.ts'
 import { assertRenderElement, cx, type LinkModeExclusions } from '../../internal/interactive.tsx'
+import { ListArrowKeys } from './ListArrowKeys.tsx'
 
 /**
  * The kit's list type: `standard` (items touching) or `segmented` (blocks 2 px apart, with 16 px
@@ -49,6 +51,16 @@ import { assertRenderElement, cx, type LinkModeExclusions } from '../../internal
 export type ListVariant = 'standard' | 'segmented'
 
 interface ListOwnProps extends HTMLAttributes<HTMLUListElement> {
+  /**
+   * Moves focus with the arrow keys, as Compose does: up and down go to the same control of the next
+   * row (from star to star), left and right go through the controls of the row (reversed in RTL). At
+   * the ends focus stays and the page scrolls. Tab still stops at every control. Controls with their
+   * own arrow keys keep them (a radio, a text field, a menu trigger). For long lists whose rows have
+   * several controls, such as an inbox; while focus is in the list, the arrows do not scroll the page.
+   * Under a sticky bar, give the scroll container a `scroll-padding-block-start` of the bar's height, so
+   * it does not cover the focused row. Defaults to `false`.
+   */
+  arrowKeys?: boolean | undefined
   /** Ref to the `<ul>`. */
   ref?: Ref<HTMLUListElement> | undefined
 }
@@ -94,7 +106,7 @@ export type ListProps =
  * </List>
  * ```
  */
-export function List({ variant = 'standard', dividers = false, className, children, ...rest }: ListProps) {
+export function List({ variant = 'standard', dividers = false, arrowKeys = false, className, children, ...rest }: ListProps) {
   const listProps = {
     ...rest,
     role: 'list',
@@ -102,15 +114,16 @@ export function List({ variant = 'standard', dividers = false, className, childr
     'data-variant': variant,
     'data-dividers': dividers && variant === 'standard' ? '' : undefined,
   }
+  const Ul = arrowKeys ? ListArrowKeys : 'ul'
   if (variant === 'segmented') {
     // Group clona el <ul> con su clase y sus esquinas por posición (ADR-0017).
     return (
-      <Group orientation="vertical" render={<ul {...listProps} />}>
+      <Group orientation="vertical" render={<Ul {...listProps} />}>
         {children}
       </Group>
     )
   }
-  return <ul {...listProps}>{children}</ul>
+  return <Ul {...listProps}>{children}</Ul>
 }
 
 /** Vertical alignment of the leading and trailing content: centered (`middle`) or top (`top`). */
