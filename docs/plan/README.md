@@ -1155,8 +1155,9 @@ Las pruebas automáticas que se sumaron a mk-mail ese día (Playwright, en su CI
 - **Error, arreglado en la `0.7.1`**, publicada ese día y ya en uso en mk-mail (hallazgo 49): `Tooltip`, `RichTooltipTrigger`, `MenuTrigger` y `render` lanzaban un
   error si el elemento les llegaba como `React.lazy`, que es como React puede entregarlo desde un Server Component en una
   navegación del cliente; el `Pane` actual perdía el `main`. Lo resuelve `src/internal/lazy-element.ts`.
-- **Decidido, para la `0.8.0`** (hallazgo 50): el `ButtonGroup` connected pasa a otra fila lo que no entra, como en
-  Compose (ADR-0031, actualización del 2026-12-21). Al actualizar mk-mail, sacar el rodeo de `app/app.css` (24rem).
+- **Hecho en la `0.8.0`**, publicada el 2026-12-22 y ya en uso en mk-mail (hallazgo 50): el `ButtonGroup` connected pasa a otra fila lo que no entra, como en
+  Compose (ADR-0031, actualización del 2026-12-21). La `0.8.0` arregla además el arrastre rápido del `BottomSheet`
+  standard y el `Slider` presionado en Safari, hallados por el CI (`docs/motores.md`).
 
 **La `0.7.2`** (2026-12-21, publicada y ya en uso en mk-mail) arregla dos errores que encontró una revisión externa,
 reproducidos en los tres motores:
@@ -1165,11 +1166,11 @@ reproducidos en los tres motores:
 - una capa cuya animación de salida se pausaba quedaba abierta, y un `Dialog` dejaba la página inerte
   (`src/internal/settle-animations.ts`).
 
-De esa revisión queda la prueba en teléfonos; el `ButtonGroup` a 320 px va en la `0.8.0`. Las flechas entre las filas de `List` pueden usar ahora el mismo foco itinerante.
+De esa revisión queda la prueba en teléfonos; el `ButtonGroup` a 320 px salió en la `0.8.0`. Las flechas entre las filas de `List` pueden usar ahora el mismo foco itinerante.
 
 **Lo primero en la próxima iteración, antes de sumar API:**
 
-1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.7.2` se probó en un teléfono, solo en
+1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.8.0` se probó en un teléfono, solo en
    navegadores de escritorio y emulados. Usar `mk-mail/docs/device-checklist.md`, que ya tiene solo lo que necesita un
    equipo (29 puntos, 13 para una pasada corta): el resto lo prueba Playwright en el CI de mk-mail.
 
