@@ -5,6 +5,20 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.7.2] - 2026-12-21
+
+Two fixes for interactions that could leave someone stuck (no API changes).
+
+### Fixed
+
+- **`Toolbar`, `ButtonGroup`, `ChipGroup` and `Tabs` stay in keyboard reach when some of their actions are not
+  available.** If the group's Tab stop was on an action that cannot take focus (inside an `inert` or `hidden` container,
+  or hidden with CSS, for example on a narrow screen), Tab skipped the whole group and the arrow keys got stuck. Those
+  actions are now skipped, and the stop is chosen again when they change. `aria-disabled` actions are still reachable.
+- **A closing surface no longer stays open if its animation is paused halfway.** When something paused the exit
+  animation of a `Dialog`, the page behind stayed blocked. The same applies to the sheets, `Menu`, `Select`, `Search`,
+  `Tooltip`, `Snackbar` and `DateInputCalendar`.
+
 ## [0.7.1] - 2026-12-21
 
 A fix for components used from Server Components (no API changes).
@@ -642,6 +656,7 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.7.2]: https://github.com/jrodrigopuca/matekit/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/jrodrigopuca/matekit/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/jrodrigopuca/matekit/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/jrodrigopuca/matekit/compare/v0.6.0...v0.6.1

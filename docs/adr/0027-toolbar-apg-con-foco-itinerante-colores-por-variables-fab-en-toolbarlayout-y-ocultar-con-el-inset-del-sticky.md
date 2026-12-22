@@ -247,3 +247,12 @@
   Rodeo de mk-mail que se puede quitar: `.composer-field { flex: 1; min-inline-size: 0 }` en `app/app.css`. A 390 en
   Chrome el campo ya llenaba la fila con esa regla (72–255 de 390, con Adjuntar y el `SplitButton` de 110 a los
   lados): el hueco que vio el autor no se reprodujo y puede venir de una ventana más ancha o de una regla que faltaba.
+- Actualización (2026-12-21, revisión externa, para la 0.7.2): **solo es parada lo que se puede enfocar**. Antes se
+  descartaba nada más que `:disabled`: con la primera acción `inert`, `hidden` u oculta por CSS, Tab salteaba la barra
+  entera y las flechas se trababan (reproducido en los tres motores, también en ChipGroup y ButtonGroup). La regla está
+  en `src/internal/roving-focus.ts` y vale para todos los que lo usan; también para los límites (un campo oculto no
+  corta la barra). `aria-disabled` sigue siendo parada. Un `inert` de la raíz o de más afuera no cuenta (la barra
+  contraída del `ToolbarLayout`), para que la parada ya sea la correcta al volver. Se vuelve a elegir cuando cambia un
+  atributo, cuando cambia el tamaño del grupo y al presionar Tab, que cubre cualquier cambio por CSS. Descartado:
+  observar `class` y `style` de todo el árbol (no ve las media queries ni un cambio de más afuera, y corre con cada
+  animación). Pruebas en `src/internal/roving-focus.test.tsx`.

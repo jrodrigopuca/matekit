@@ -76,6 +76,20 @@ describe('settleAnimations', () => {
     expect(paused.playState).toBe('paused')
   })
 
+  test('una animación que se pausa durante la espera no la cuelga: espera a las demás y se cumple', async () => {
+    const target = box()
+    const paused = fade(target, 10_000)
+    const other = fade(target, 300)
+    const t = track(settleAnimations(target))
+    await sleep(20)
+    paused.pause()
+    await sleep(120)
+    expect(t.done).toBe(false)
+    await expect.poll(() => t.done, { timeout: 2000 }).toBe(true)
+    expect(other.playState).toBe('finished')
+    expect(paused.playState).toBe('paused')
+  })
+
   test('con la bandera en false no espera, y si pasa a false durante la espera no sigue a las nuevas', async () => {
     const target = box()
     const running = fade(target, 10_000)

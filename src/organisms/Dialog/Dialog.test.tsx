@@ -713,6 +713,47 @@ describe('Dialog: movimiento', () => {
     expect(dialog(c).hasAttribute('data-closing')).toBe(false)
   })
 
+  // Algo de la app que pausa las animaciones en medio de la salida: antes quedaba modal, con la página inerte.
+  const pauseExit = async (c: HTMLElement) => {
+    await expect
+      .poll(() => dialog(c).getAnimations().filter((a) => a.playState === 'running').length)
+      .toBeGreaterThan(0)
+    for (const a of dialog(c).getAnimations()) a.pause()
+  }
+
+  test('si la salida se pausa y nadie la reanuda, cierra igual, devuelve el foco y libera la página', async () => {
+    noMotion().media = 'not all'
+    const c = await render(<Harness />)
+    // WebKit de macOS no enfoca un botón con el clic: sin esto no habría foco que devolver.
+    q(c, '#opener').focus()
+    clickFromCode(c, '#opener')
+    await expect.poll(() => dialog(c).open).toBe(true)
+    await entered(c)
+    await userEvent.keyboard('{Escape}')
+    await expect.poll(() => dialog(c).hasAttribute('data-closing')).toBe(true)
+    await pauseExit(c)
+    await expect.poll(() => dialog(c).open, { timeout: 3000 }).toBe(false)
+    expect(dialog(c).matches(':modal')).toBe(false)
+    expect(dialog(c).hasAttribute('data-closing')).toBe(false)
+    expect(document.activeElement).toBe(q(c, '#opener'))
+    // El fondo responde: se vuelve a abrir con un clic real en el disparador.
+    await open(c)
+    expect(dialog(c).open).toBe(true)
+  })
+
+  test('volver a abrir con la salida en pausa la anula: no se cierra después', async () => {
+    noMotion().media = 'not all'
+    const c = await render(<Harness initialOpen />)
+    await entered(c)
+    clickFromCode(c, '#toggle-off')
+    await pauseExit(c)
+    clickFromCode(c, '#opener')
+    await expect.poll(() => dialog(c).hasAttribute('data-closing')).toBe(false)
+    await new Promise((r) => setTimeout(r, 400))
+    expect(dialog(c).open).toBe(true)
+    await expect.poll(() => style(dialog(c)).opacity).toBe('1')
+  })
+
   test('volver a abrir durante la salida la anula', async () => {
     noMotion().media = 'not all'
     const c = await render(<Harness initialOpen />)

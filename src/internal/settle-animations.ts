@@ -11,6 +11,10 @@
 // modal, con la página inerte; el Menu y el Tooltip abiertos y transparentes, el Tooltip visible en
 // Firefox; el Snackbar con la cola trabada).
 
+// Cada cuánto se vuelve a mirar si alguna animación se pausó, en ms. Las salidas duran entre 150 y 400: son
+// pocas vueltas, y la que termina sola no espera a la próxima.
+const CHECK_EVERY = 100
+
 export interface SettleOptions {
   /**
    * Esperar también las animaciones de los descendientes (`getAnimations({ subtree: true })`). Por
@@ -25,7 +29,8 @@ export interface SettleOptions {
  * - Usa `allSettled`: una animación cancelada termina la espera en vez de colgarla.
  * - Al terminar vuelve a consultar: una transición cancelada puede dejar otra en su lugar.
  * - Solo espera las que corren y tienen fin: una animación infinita o en pausa (de quien usa el
- *   componente) no detiene la salida.
+ *   componente) no detiene la salida. Tampoco si se pausa durante la espera: `finished` queda pendiente y
+ *   ningún evento avisa, así que se vuelve a mirar cada `CHECK_EVERY`.
  * - `active` es la bandera del que espera: si se volvió a abrir durante la salida (las transiciones
  *   de salida se reemplazan por las de entrada), da `false` y la espera termina sin seguir a las
  *   nuevas. Quien llama vuelve a mirar `active()` antes de ocultar.
@@ -55,6 +60,13 @@ export async function settleAnimations(
       .getAnimations({ subtree: options.subtree ?? false })
       .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity)
     if (running.length === 0) return
-    await Promise.allSettled(running.map((a) => a.finished))
+    let timer: ReturnType<typeof setTimeout> | undefined
+    await Promise.race([
+      Promise.allSettled(running.map((a) => a.finished)),
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, CHECK_EVERY)
+      }),
+    ])
+    clearTimeout(timer)
   }
 }

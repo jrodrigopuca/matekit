@@ -8,8 +8,10 @@
 //   foco; si no, la primera habilitada.
 // - Flechas según la orientación (izquierda y derecha en horizontal, arriba y abajo en vertical,
 //   las cuatro con `both`), invertidas en RTL las horizontales, con vuelta en los extremos (`loop`),
-//   Inicio y Fin, sin pasar por las deshabilitadas (`:disabled`). Con Mayús, Ctrl, Alt o Meta no se
+//   Inicio y Fin, sin pasar por las que no se pueden enfocar. Con Mayús, Ctrl, Alt o Meta no se
 //   capturan, ni fuera de las paradas.
+// - Una parada que no se puede enfocar (`:disabled`, `inert`, `hidden` o sin mostrarse por CSS) no cuenta: si
+//   fuera la del tabIndex 0, Tab saltearía el grupo entero.
 // - `boundary` (Toolbar, M15): un campo de texto corta las paradas en tramos, cada uno con su parada
 //   de Tab; las flechas recorren todos los tramos.
 // - `activate`: si se pasa, mover el foco con teclado también activa la parada (Tabs con
@@ -17,8 +19,9 @@
 //   ChipGroup, Toolbar): Enter y Espacio son los del elemento.
 //
 // El tabIndex se maneja sobre el DOM, no con estado de React (como @material/web): un
-// MutationObserver cuenta las paradas que se agregan, quitan o deshabilitan sin que cada una se
-// registre, también las de `render`. Sin JavaScript (antes de hidratar), cada parada es una parada
+// MutationObserver cuenta las paradas que se agregan, quitan, deshabilitan u ocultan por atributo sin que
+// cada una se registre, también las de `render`. Un cambio por CSS no toca ningún atributo: se vuelve a
+// elegir cuando cambia el tamaño del grupo (una ventana o un contenedor más angosto) y al presionar Tab. Sin JavaScript (antes de hidratar), cada parada es una parada
 // de Tab: el grupo sigue usable. Contra: un tabIndex propio en una parada se pisa.
 //
 // Sin 'use client': es un hook que solo importan módulos cliente (ChipGroup, TabList, Toolbar).
@@ -50,7 +53,7 @@ export interface RovingFocusOptions {
    * Selector de los límites (M15, ADR-0027): elementos del grupo que no son paradas pero tienen su
    * propia parada de Tab (un campo de texto en una toolbar). Cortan las paradas en tramos y cada
    * tramo tiene la suya con tabIndex 0, así Tab llega a los botones de cada lado del campo. Las
-   * flechas siguen recorriendo todas las paradas. Un límite `:disabled` no corta.
+   * flechas siguen recorriendo todas las paradas. Un límite que no se puede enfocar no corta.
    */
   boundary?: string | undefined
 }
@@ -61,9 +64,23 @@ const CURRENT = 'rovingCurrent'
 const ownStops = (root: HTMLElement, { stop, scope }: Pick<RovingFocusOptions, 'stop' | 'scope'>) =>
   [...root.querySelectorAll<HTMLElement>(stop)].filter((el) => el.closest(scope) === root)
 
-/** Paradas habilitadas del grupo, en orden del documento. */
+// Si el elemento se puede enfocar, mirado desde el grupo: un `inert` de la raíz o de más afuera, o un grupo
+// entero sin mostrar (una barra contraída, una capa cerrada), no cuenta. Ahí ninguna parada se alcanza igual,
+// y así la elegida ya es la correcta cuando el grupo vuelve. `aria-disabled` sí se puede enfocar (APG).
+function reachableIn(root: HTMLElement): (el: HTMLElement) => boolean {
+  const shown = (el: HTMLElement) => el.checkVisibility({ visibilityProperty: true })
+  const rootShown = shown(root)
+  return (el) => {
+    if (el.matches(':disabled')) return false
+    const inert = el.closest('[inert]')
+    if (inert && inert !== root && root.contains(inert)) return false
+    return !rootShown || shown(el)
+  }
+}
+
+/** Paradas del grupo que se pueden enfocar, en orden del documento. */
 export function rovingStops(root: HTMLElement, options: Pick<RovingFocusOptions, 'stop' | 'scope'>): HTMLElement[] {
-  return ownStops(root, options).filter((el) => !el.matches(':disabled'))
+  return ownStops(root, options).filter(reachableIn(root))
 }
 
 /**
@@ -72,7 +89,7 @@ export function rovingStops(root: HTMLElement, options: Pick<RovingFocusOptions,
  */
 export function updateRovingStops(root: HTMLElement, options: RovingFocusOptions, focusInside = true) {
   const all = ownStops(root, options)
-  const enabled = all.filter((el) => !el.matches(':disabled'))
+  const enabled = all.filter(reachableIn(root))
   const currents = new Set<HTMLElement>()
   for (const segment of segmentsOf(root, enabled, options)) {
     const active = focusInside ? segment.find((el) => el === document.activeElement) : undefined
@@ -91,11 +108,12 @@ export function updateRovingStops(root: HTMLElement, options: RovingFocusOptions
   }
 }
 
-// Las paradas habilitadas cortadas por los límites (en orden del documento); sin límites, un tramo.
+// Las paradas que se pueden enfocar cortadas por los límites (en orden del documento); sin límites, un tramo.
 function segmentsOf(root: HTMLElement, enabled: HTMLElement[], { boundary, scope }: RovingFocusOptions): HTMLElement[][] {
   if (!boundary || enabled.length === 0) return [enabled]
+  const reachable = reachableIn(root)
   const limits = [...root.querySelectorAll<HTMLElement>(boundary)].filter(
-    (el) => !el.matches(':disabled') && el.closest(scope) === root,
+    (el) => el.closest(scope) === root && reachable(el),
   )
   if (limits.length === 0) return [enabled]
   const segments: HTMLElement[][] = []
@@ -147,14 +165,32 @@ export function useRovingFocus(root: RefObject<HTMLElement | null>, options: Rov
     if (root.current) updateRovingStops(root.current, latest.current)
   }, [root])
 
-  // Al montar y cada vez que cambian las paradas o su `disabled`, una sola parada de Tab.
+  // Al montar y cada vez que cambian las paradas o si se pueden enfocar, una sola parada de Tab.
   useLayoutEffect(() => {
     const el = root.current
     if (!el) return
-    updateRovingStops(el, latest.current)
-    const observer = new MutationObserver(() => updateRovingStops(el, latest.current))
-    observer.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] })
-    return () => observer.disconnect()
+    const choose = () => updateRovingStops(el, latest.current)
+    choose()
+    const observer = new MutationObserver(choose)
+    observer.observe(el, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'inert', 'hidden'],
+    })
+    const resize = new ResizeObserver(choose)
+    resize.observe(el)
+    // En la captura del documento: antes de que el navegador mueva el foco, venga de donde venga.
+    const onTab = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Tab') choose()
+    }
+    const doc = el.ownerDocument
+    doc.addEventListener('keydown', onTab, true)
+    return () => {
+      observer.disconnect()
+      resize.disconnect()
+      doc.removeEventListener('keydown', onTab, true)
+    }
   }, [root])
 
   const onFocus = useCallback((event: FocusEvent<HTMLElement>) => {

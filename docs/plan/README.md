@@ -1157,6 +1157,15 @@ Las pruebas automáticas que se sumaron a mk-mail ese día (Playwright, en su CI
   navegación del cliente; el `Pane` actual perdía el `main`. Lo resuelve `src/internal/lazy-element.ts`.
 - **A decidir** (hallazgo 50): el `ButtonGroup` connected con cuatro opciones mide 322 px y no entra en una ventana de 320.
 
+**La `0.7.2`** (2026-12-21) arregla dos errores que encontró una revisión externa, reproducidos en los tres motores:
+
+- una barra o un grupo cuya primera acción no se puede enfocar quedaba fuera del alcance de Tab (ADR-0027);
+- una capa cuya animación de salida se pausaba quedaba abierta, y un `Dialog` dejaba la página inerte
+  (`src/internal/settle-animations.ts`).
+
+De esa revisión queda el `ButtonGroup` a 320 px, que hay que probar con etiquetas largas y texto ampliado, y la prueba
+en teléfonos. Las flechas entre las filas de `List` pueden usar ahora el mismo foco itinerante.
+
 **Lo primero en la próxima iteración, antes de sumar API:**
 
 1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.7.1` se probó en un teléfono, solo en

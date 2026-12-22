@@ -37,6 +37,13 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   desplazamiento es una parada de Tab aunque tenga campos adentro; Mayús+Tab desde el primer campo pasa por él antes de
   llegar a la cabecera. Chrome y WebKit van directo al botón (WebKit de macOS, además, no llega a botones con Tab).
 
+- Foco itinerante y paradas que no se pueden enfocar (`useRovingFocus`, 2026-12-21, igual en los tres): si el
+  `tabindex="0"` queda en un elemento `inert`, `hidden`, con `display: none` o con `visibility: hidden`, Tab saltea el
+  grupo entero, y `focus()` sobre él no hace nada. `:disabled` no los cubre: se miran con `closest('[inert]')` y
+  `checkVisibility({ visibilityProperty: true })`. Un cambio por CSS no dispara el `MutationObserver`; un
+  `visibility` tampoco dispara el `ResizeObserver`, por eso se vuelve a elegir también al presionar Tab. En las
+  pruebas, el `ResizeObserver` avisa una vez al empezar a observar: esperarlo antes de cambiar algo.
+
 ## Medidas y grilla
 
 - Grilla con filas `1fr` para centrar (List, comprobado el 2026-11-25): un `min-block-size` en un
@@ -205,6 +212,10 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   `ScrollTimeline`, leído el 2026-12-02) están desde Firefox 159, que salió el 2026-10-27 (calendario de
   whattrainisitnow.com; la estable del 2026-12-02 es la 161), Chrome 115 y Safari 26: dato de documentación, no corrido
   en un Firefox estable. Esto responde la duda abierta de la entrada de la TopAppBar.
+
+- Una animación que se pausa deja `finished` pendiente y no hay ningún evento de pausa (`settleAnimations`, comprobado
+  el 2026-12-21 en los tres con el Dialog: quedaba modal con la página inerte). Quien espera una animación ajena
+  vuelve a mirar `playState` cada tanto.
 
 ## Controles nativos y formularios
 
