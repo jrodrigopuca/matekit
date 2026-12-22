@@ -23,6 +23,8 @@ Connected button groups fit narrow screens (no API changes).
 
 - **In a vertical connected `ButtonGroup` of size `xs` or `sm`, a tap near the bottom edge of a button activates that
   button.** The invisible touch area of the next one covered it.
+- **A quick upward flick with the mouse on the handle of a standard `BottomSheet` expands it.** If the first movement
+  already left the sheet, the drag did not start. The sheet also keeps up with the pointer from the start of the drag.
 
 ## [0.7.2] - 2026-12-21
 

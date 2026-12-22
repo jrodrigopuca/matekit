@@ -482,4 +482,13 @@ Node 26.11 (ICU 78.3) para comparar con el servidor:
   menú abierto gana sobre abierto" dio `[20, 20, 20, 20]` en lugar de `[12, 20, 12, 20]` (la forma de abierto, sin la de
   presionado) y pasó al relanzar el trabajo, sin cambios. Es una prueba de tiempos con `commands.pressDown` justo después
   de abrir el menú. Si se repite, esperar a que la transición de abierto termine antes de presionar.
+  Se repitió el 2026-12-21 en el CI de la 0.8.0, con el Slider: capa en 0,08 (hover) en lugar de 0,1 justo después de
+  `pressAt`. Lo común a las dos es leer el presionado apenas vuelve `mouse.down()`. No se reproduce en el WebKit de macOS
+  (300 de 300 a tiempo), así que la causa es una hipótesis: el estado llega tarde. `pressDown` y `pressAt` esperan ahora
+  hasta 10 cuadros a `:active`. Si vuelve a fallar, no llega nunca y hay que buscar en otro lado.
+- Captura del puntero en Firefox con otros archivos en paralelo (comprobado el 2026-12-21 con una caja suelta, sin
+  matekit): `setPointerCapture` llamado en un `pointermove` no toma la captura en 19 de 40 casos, sin error
+  (`hasPointerCapture` da falso); llamado en el `pointerdown` la toma en 40 de 40. Con los archivos de a uno, o en
+  WebKit, siempre la toma. El arrastre del `BottomSheet` standard fallaba así 2 de cada 3 veces en paralelo. Pista sin
+  comprobar para los arrastres del Slider, que se saltean en Firefox por algo parecido.
 

@@ -171,6 +171,14 @@ export function StandardBottomSheet({
     sheet.style.removeProperty('--_drag')
   }
 
+  const capture = (el: Element, pointerId: number) => {
+    try {
+      el.setPointerCapture(pointerId)
+    } catch {
+      // NotFoundError: un evento sintético sin puntero activo detrás.
+    }
+  }
+
   const handlePointerDown = (e: PointerEvent<HTMLElement>) => {
     onPointerDown?.(e)
     swallowClick.current = false
@@ -183,6 +191,12 @@ export function StandardBottomSheet({
     const tracker = new VelocityTracker()
     tracker.add(performance.now(), e.clientY)
     const from = currentOffset(sheet)
+    // Con mouse, los movimientos que salen del sheet no le llegan (un toque ya queda en su elemento): desde el
+    // asa, que está en el borde, un tirón rápido hacia arriba sale en el primero. Se captura en el asa y no en
+    // el sheet para que su clic siga siendo suyo, y al apretar: en Firefox, capturar durante el movimiento
+    // puede fallar sin error (docs/motores.md).
+    const grip = mouse ? target.closest('.mk-bottom-sheet-handle') : null
+    if (grip) capture(grip, e.pointerId)
     drag.current = { id: e.pointerId, mouse, inContent, target, startX: e.clientX, startY: e.clientY, from, offset: from, active: false, tracker }
   }
 
@@ -204,13 +218,10 @@ export function StandardBottomSheet({
         return
       }
       d.active = true
-      d.startY = e.clientY
+      // Sigue al puntero descontando solo el umbral (overSlop de Compose): un primer evento largo no se pierde.
+      d.startY += Math.sign(dy) * DRAG_SLOP
       d.from = currentOffset(sheet)
-      try {
-        sheet.setPointerCapture(e.pointerId)
-      } catch {
-        // NotFoundError: un evento sintético sin puntero activo detrás.
-      }
+      if (!d.target.closest('.mk-bottom-sheet-handle')?.hasPointerCapture(e.pointerId)) capture(sheet, e.pointerId)
       sheet.setAttribute('data-dragging', '')
     }
     e.preventDefault()

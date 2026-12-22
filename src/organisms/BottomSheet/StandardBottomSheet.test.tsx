@@ -264,6 +264,17 @@ describe('BottomSheet standard: arrastre', () => {
     await expect.poll(() => sheet(c).dataset['state']).toBe('partial')
   })
 
+  test('un tirón rápido con el mouse: el primer movimiento ya cae fuera del sheet y lo expande igual', async () => {
+    const onStateChange = vi.fn()
+    const c = await render(<Harness onStateChange={onStateChange} />)
+    await commands.dragThrough('.mk-bottom-sheet-handle', [[24, 18], [24, -200]])
+    await expect.poll(() => sheet(c).hasAttribute('data-dragging')).toBe(true)
+    await commands.pressUp()
+    await expect.poll(() => sheet(c).dataset['state']).toBe('expanded')
+    expect(onStateChange).toHaveBeenCalledTimes(1)
+    expect(onStateChange).toHaveBeenCalledWith('expanded', 'drag')
+  })
+
   test('sin onClose no se oculta: hacia abajo desde el asomo no pasa del asomo', async () => {
     const c = await render(<Harness />)
     await commands.dragThrough('.mk-bottom-sheet-handle', [[24, 10], [24, 22], [24, 40], [24, 50]])
