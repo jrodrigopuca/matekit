@@ -1174,6 +1174,7 @@ bandeja de mk-mail la usa con `scroll-padding-block-start` en el panel, por la b
 
 **La `0.10.0`** (preparada el 2026-12-24) suma `temporalito` como dependencia común (ADR-0052): el calendario anda en los
 navegadores sin `Temporal`, que en un iPhone 16 real volteaba la página de mk-mail. Con ella, mk-mail puede sacar su carga.
+La `0.10.1` (2026-12-25) saca el polyfill de un `DateInput` sin calendario en Next.js.
 
 **Lo primero en la próxima iteración, antes de sumar API:**
 

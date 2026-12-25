@@ -8,7 +8,6 @@
 // calendario persa en los tres motores y `ar-SA` el islámico en WebKit, y los dígitos del idioma (el autor
 // decidió el 2026-11-30 quedarse con 0–9). Sonda en docs/motores.md § Idioma y fechas.
 
-import { parseDateValue } from '../date-value.ts'
 import { temporal } from './temporal.ts'
 
 /** First day of the week: `'mon'` to `'sun'`. */
@@ -16,16 +15,10 @@ export type DayOfWeek = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 
 export const DAYS_OF_WEEK: readonly DayOfWeek[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 
-// Límites del calendario sin min/max: el `YearRange` de Compose (DatePickerDefaults, 1900–2100).
-export const DEFAULT_MIN = '1900-01-01'
-export const DEFAULT_MAX = '2100-12-31'
-
 const plain = (value: string) => temporal.PlainDate.from(value)
 // Temporal escribe los años de cinco cifras con signo ("+010000-…"): el valor tiene cuatro; lo que se pasa
 // de 9999 (o queda antes de 0001) se lleva al límite.
 const text = (date: Temporal.PlainDate) => (date.year > 9999 ? '9999-12-31' : date.year < 1 ? '0001-01-01' : date.toString())
-
-export const isDateValue = (value: string) => parseDateValue(value) !== null
 
 export const addDays = (value: string, days: number) => text(plain(value).add({ days }))
 

@@ -1,14 +1,7 @@
-/// <reference lib="esnext.temporal" preserve="true" />
-// La referencia de arriba lleva los tipos de `Temporal` a la app que importa el paquete (este módulo sale por el
-// índice): sin ella, una app con `lib` hasta es2023 (Next.js) da "Cannot find name 'Temporal'" y, con
-// skipLibCheck, el `Temporal.PlainDate` de dateValueToPlainDate queda sin resolver (hallazgo 40 de mk-mail, 0.4.1).
-// `preserve="true"` hace que tsc la copie al .d.ts (desde TypeScript 5.5 las borra); pnpm check-package lo prueba.
 // Funciones públicas y universales del valor de fecha (ADR-0052, decisiones del autor del 2026-12-02): el
 // valor de DatePicker y de DateInput es el texto de `<input type="date">`, "YYYY-MM-DD", sin zona horaria. Sin
-// React ni `window`. `parseDateValue` y `dateValueToDate` no usan `Temporal`; las otras dos usan el nativo o, donde
-// falta, el de temporalito (src/internal/temporal.ts).
-
-import { temporal } from './internal/temporal.ts'
+// React ni `window`, y sin `Temporal`: las que lo usan están en src/date-value-temporal.ts, para que quien solo valida
+// (DateInput) no lleve temporalito.
 
 /** A calendar date: `year` (1–9999), `month` (1–12) and `day` (1–31), with no time zone. */
 export interface DateParts {
@@ -42,39 +35,6 @@ export function parseDateValue(value: string): DateParts | null {
   const day = Number(match[3])
   if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null
   return { year, month, day }
-}
-
-/**
- * A date value as a `Temporal.PlainDate`, or `null` if the value is not a date. The way back is
- * `plainDate.toString()`. Where there is no native `Temporal` (Safari before 27.3), the object comes from the
- * `temporalito` package: it has the same methods, but it is not an `instanceof` a `Temporal` loaded later.
- *
- * ```ts
- * dateValueToPlainDate('2026-12-02')?.add({ months: 3 }).toString() // "2027-03-02"
- * ```
- */
-export function dateValueToPlainDate(value: string): Temporal.PlainDate | null {
-  const parts = parseDateValue(value)
-  if (!parts) return null
-  return temporal.PlainDate.from(parts)
-}
-
-/**
- * The instant a date value starts in a time zone: milliseconds since the Unix epoch of the first instant
- * of that day in `timeZone` (an IANA name such as `"America/Argentina/Buenos_Aires"`, or `"UTC"`), or
- * `null` if the value is not a date. It is `Temporal.PlainDate.prototype.toZonedDateTime(timeZone)`:
- * 00:00, or the end of the gap when a daylight-saving change skips midnight. The time zone is required
- * on purpose: a date has no instant until one is chosen. An unknown time zone
- * throws the `RangeError` of `Temporal`.
- *
- * ```ts
- * dateValueToTimestamp('2026-12-02', 'UTC') // 1796169600000
- * ```
- */
-export function dateValueToTimestamp(value: string, timeZone: string): number | null {
-  const parts = parseDateValue(value)
-  if (!parts) return null
-  return temporal.PlainDate.from(parts).toZonedDateTime(timeZone).epochMilliseconds
 }
 
 /**

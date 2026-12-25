@@ -122,7 +122,9 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  una línea propia, foco al primer inválido, revalidación al cambiar, `reset` limpia,
                  `checkValidity()` no marca) de TextFieldInput, TextFieldTextarea, DateInput, TimeInput, Select,
                  TimeScroll y DatePicker (ADR-0054)
-src/date-value.ts las funciones públicas de conversión del valor `"YYYY-MM-DD"` (ADR-0052)
+src/date-value.ts las funciones públicas y puras del valor `"YYYY-MM-DD"`; las que usan `Temporal`, en
+                 src/date-value-temporal.ts: `DateInput` y lo puro no importan (ni por otro módulo)
+                 `temporalito`, porque Next.js no recorta dentro de un módulo (ADR-0052)
 src/strings/     índice de los textos por defecto de los componentes (defaultStrings y el tipo
                  MatekitStrings, públicos): reúne los strings.ts de cada carpeta (ADR-0028)
 src/styles.css   hoja que importa la app: la fuente (src/fonts.css, generada) y styles-no-fonts.css

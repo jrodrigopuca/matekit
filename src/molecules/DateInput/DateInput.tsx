@@ -57,7 +57,7 @@ import {
   type Ref,
   type RefObject,
 } from 'react'
-import { DEFAULT_MAX, DEFAULT_MIN, isDateValue } from '../../internal/date.ts'
+import { DEFAULT_MAX, DEFAULT_MIN, isDateValue } from '../../internal/date-limits.ts'
 import {
   formatDateText,
   formatPlaceholder,

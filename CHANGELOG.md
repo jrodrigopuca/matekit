@@ -5,6 +5,14 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.10.1] - 2026-12-25
+
+### Fixed
+
+- **A `DateInput` without its calendar no longer brings `temporalito` in Next.js** (about 23 kB gzip). In 0.10.0, any app
+  built with Turbopack that used `DateInput`, `parseDateValue` or `dateValueToDate` downloaded the polyfill, even without a
+  calendar; apps built with Vite did not.
+
 ## [0.10.0] - 2026-12-24
 
 The date picker calendar works in every browser, also without `Temporal`.

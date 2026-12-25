@@ -7,7 +7,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { dateValueToDate, dateValueToPlainDate, dateValueToTimestamp, parseDateValue } from '../src/date-value.ts'
+import { readFileSync } from 'node:fs'
+import { dateValueToDate, parseDateValue } from '../src/date-value.ts'
+import { dateValueToPlainDate, dateValueToTimestamp } from '../src/date-value-temporal.ts'
 import {
   addDays,
   addMonths,
@@ -62,7 +64,7 @@ test('sin Temporal nativo, las fechas salen de temporalito, dan lo mismo y el gl
     const native = process.argv[1] === 'con'
     if (!native) delete globalThis.Temporal
     const d = await import(${JSON.stringify(new URL('../src/internal/date.ts', import.meta.url).href)})
-    const v = await import(${JSON.stringify(new URL('../src/date-value.ts', import.meta.url).href)})
+    const v = await import(${JSON.stringify(new URL('../src/date-value-temporal.ts', import.meta.url).href)})
     if (('Temporal' in globalThis) !== native) throw new Error('matekit cambió globalThis.Temporal')
     const out = []
     for (let day = '2023-12-25'; day < '2025-02-01'; day = d.addDays(day, 1)) {
@@ -75,6 +77,27 @@ test('sin Temporal nativo, las fechas salen de temporalito, dan lo mismo y el gl
   const without = run('sin')
   assert.ok(JSON.parse(without).length > 3000)
   assert.equal(without, run('con'))
+})
+
+// El grafo de módulos y no el tamaño de un bundle: Vite recorta dentro de cada módulo y Next.js no (0.10.0).
+test('un DateInput sin calendario y las funciones puras no llegan a temporalito', () => {
+  const reaches = (start: string) => {
+    const seen = new Set<string>()
+    const visit = (url: URL): boolean => {
+      if (seen.has(url.href)) return false
+      seen.add(url.href)
+      const code = readFileSync(url, 'utf8')
+      const specs = [...code.matchAll(/^(?:import|export)\s+(?!type\b)(?:[^'"]*?\sfrom\s+)?['"]([^'"]+)['"]/gm)].map((x) => x[1]!)
+      return specs.some((spec) => spec === 'temporalito' || (/^\..*\.tsx?$/.test(spec) && visit(new URL(spec, url))))
+    }
+    return visit(new URL(start, import.meta.url))
+  }
+  assert.equal(reaches('../src/molecules/DateInput/DateInput.tsx'), false)
+  assert.equal(reaches('../src/molecules/index.ts'), false)
+  assert.equal(reaches('../src/date-value.ts'), false)
+  // Control: el recorrido sí lo encuentra donde está.
+  assert.equal(reaches('../src/organisms/DatePicker/DatePicker.tsx'), true)
+  assert.equal(reaches('../src/date-value-temporal.ts'), true)
 })
 
 test('addDays y addMonths: bisiestos, recorte al último día del mes y los límites 0001 y 9999', () => {

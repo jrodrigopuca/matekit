@@ -5,7 +5,8 @@
 // 10): la celda elegida ya se anuncia.
 
 import { useSyncExternalStore, type HTMLAttributes, type Ref } from 'react'
-import { formatHeadline as formatWithIntl, isDateValue } from '../../internal/date.ts'
+import { formatHeadline as formatWithIntl } from '../../internal/date.ts'
+import { isDateValue } from '../../internal/date-limits.ts'
 import { cx } from '../../internal/interactive.tsx'
 import { clientLocale, subscribeToLocale } from '../../internal/time.ts'
 import { datePickerHeadlineStrings } from './strings.ts'

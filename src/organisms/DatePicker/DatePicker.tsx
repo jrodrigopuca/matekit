@@ -58,13 +58,10 @@ import {
   addMonths,
   addMonthsToMonth,
   clampDate,
-  DEFAULT_MAX,
-  DEFAULT_MIN,
   endOfWeek,
   formatFullDate,
   formatMonth,
   formatMonthYear,
-  isDateValue,
   isMonthValue,
   isoOf,
   localeFirstDay,
@@ -79,6 +76,7 @@ import {
   yearOf,
   type DayOfWeek,
 } from '../../internal/date.ts'
+import { DEFAULT_MAX, DEFAULT_MIN, isDateValue } from '../../internal/date-limits.ts'
 import { isDevelopment } from '../../internal/dev.ts'
 import { mkWarn } from '../../internal/diagnostics.ts'
 import { cx } from '../../internal/interactive.tsx'

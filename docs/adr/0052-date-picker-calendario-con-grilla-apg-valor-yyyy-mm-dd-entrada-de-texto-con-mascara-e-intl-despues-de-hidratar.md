@@ -385,6 +385,10 @@ Props comunes de `DatePicker` y `DateInput`: `value`, `defaultValue`, `onValueCh
       8,1 a 31,3 kB y `Button`, `DateInput` y `parseDateValue` no cambian.
     - Comprobado: las funciones de fecha dan lo mismo que con el `Temporal` de Node 26 (1 222 782 casos, 418 zonas, con la
       0.1.1), y el autor eligió una fecha en mk-mail con Safari 27.0.1 de macOS (con la 0.1.2 cargada por la app).
+    - Corrección (2026-12-25, `0.10.1`): esa medida valía para Vite, no para Next.js. Turbopack no recortó dentro de los
+      módulos y `DateInput` llevaba el polyfill sin calendario (mk-mail). Lo que usa `Temporal` quedó en módulos aparte
+      (`src/date-value-temporal.ts`, `src/internal/date.ts`), y `tests/date.test.ts` comprueba que `DateInput` no llegue a
+      `temporalito`. Medido en Next.js 16.4.6: mk-mail sin calendario baja de 266,8 a 243,4 kB.
     - Revisit if: los navegadores que las apps soportan ya traen `Temporal` (sacar la dependencia), o un error de
       `temporalito` frena una versión de matekit.
 - **El piso de Node pasa a 26** para quien instala el paquete y para el repositorio (actualización del ADR-0044): así el

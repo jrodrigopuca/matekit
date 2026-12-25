@@ -390,8 +390,8 @@ export function ViewSwitch() {
   // Next.js, usa Temporal y dateValueToPlainDate sin sumar "esnext.temporal" a su tsconfig.
   step('tipos: Temporal sin "esnext.temporal" en la app')
   check(
-    readFileSync(join(installed, 'dist/date-value.d.ts'), 'utf8').startsWith('/// <reference lib="esnext.temporal" preserve="true" />'),
-    'dist/date-value.d.ts no empieza con la referencia a esnext.temporal (¿falta preserve="true"?)',
+    readFileSync(join(installed, 'dist/date-value-temporal.d.ts'), 'utf8').startsWith('/// <reference lib="esnext.temporal" preserve="true" />'),
+    'dist/date-value-temporal.d.ts no empieza con la referencia a esnext.temporal (¿falta preserve="true"?)',
   )
   writeFileSync(
     join(fixture, 'consumer-temporal.ts'),
