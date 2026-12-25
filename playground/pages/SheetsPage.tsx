@@ -157,7 +157,7 @@ type Case = 'short' | 'long' | 'skip' | 'controlled' | 'progress' | 'side' | 'si
 
 const CASES: Record<Case, string> = {
   short: 'Short bottom sheet',
-  long: 'Long bottom sheet (partial)',
+  long: 'Long (partial)',
   skip: 'Long, no partial state',
   controlled: 'Controlled state',
   progress: 'Progress in CSS',

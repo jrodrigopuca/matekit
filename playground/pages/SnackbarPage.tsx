@@ -184,7 +184,7 @@ function Queue() {
         <Button variant="tonal" onClick={() => { for (const n of [1, 2, 3]) void show(`Photo archived (${n} of 3)`) }}>
           Queue three
         </Button>
-        <Button variant="outlined" onClick={() => snackbar.dismiss()}>Dismiss the visible one</Button>
+        <Button variant="outlined" onClick={() => snackbar.dismiss()}>Dismiss it</Button>
         <Button variant="text" onClick={() => snackbar.clear()}>Clear the queue</Button>
       </div>
       <p className="site-caption">

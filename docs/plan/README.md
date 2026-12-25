@@ -1172,14 +1172,16 @@ De esa revisión queda la prueba en teléfonos; el `ButtonGroup` a 320 px salió
 ADR-0018, actualización de ese día). La
 bandeja de mk-mail la usa con `scroll-padding-block-start` en el panel, por la barra fija.
 
-**La `0.10.0`** (preparada el 2026-12-24) suma `temporalito` como dependencia común (ADR-0052): el calendario anda en los
+**La `0.10.0`** (2026-12-24) suma `temporalito` como dependencia común (ADR-0052): el calendario anda en los
 navegadores sin `Temporal`, que en un iPhone 16 real volteaba la página de mk-mail. Con ella, mk-mail puede sacar su carga.
-La `0.10.1` (2026-12-25) saca el polyfill de un `DateInput` sin calendario en Next.js.
+La `0.10.1` (2026-12-25) saca el polyfill de un `DateInput` sin calendario en Next.js. Las dos están publicadas y mk-mail usa
+la `0.10.1`. En el sitio, ninguna página se desborda a 320 px con la letra del navegador al 200 % (eran 42 de 48,
+2026-12-25).
 
 **Lo primero en la próxima iteración, antes de sumar API:**
 
 1. **Prueba en dispositivos reales.** Empezada el 2026-12-23 en un iPhone 16 con iPhone Mirroring; falta lo que eso no
-   permite: el teclado en pantalla, el teléfono acostado, VoiceOver y el calendario con la `0.10.0`. Usar `mk-mail/docs/device-checklist.md`, que ya tiene solo lo que necesita un
+   permite: el teclado en pantalla, el teléfono acostado, VoiceOver y el calendario con la `0.10.1`. Usar `mk-mail/docs/device-checklist.md`, que ya tiene solo lo que necesita un
    equipo (29 puntos, 13 para una pasada corta): el resto lo prueba Playwright en el CI de mk-mail.
 
    Lo que falle va a `matekit-findings.md`, como siempre.
@@ -1191,7 +1193,6 @@ La `0.10.1` (2026-12-25) saca el polyfill de un `DateInput` sin calendario en Ne
 | Ítem | Qué falta antes de escribir código | Quién lo pide |
 |---|---|---|
 | `Avatar` | Extraer la página Avatars del kit (`55595:3788`, todavía no abierta: `docs/research/02-kit-figma.md`) a `05-medidas.md`. Es una llamada al conector de Figma, que tiene límite de uso. Ver también qué tiene Compose (no hay un `Avatar` en material3) y su relación con `Shape` y el chip con avatar. | M47; mk-mail usa iniciales armadas a mano |
-| Páginas del sitio a 320 px con la letra del navegador al 200 % | Se desbordan 42 de 48 (medido el 2026-12-22; a tamaño normal, ninguna): títulos de una palabra larga, tablas de la API y enlaces de anterior y siguiente. La cabecera ya está arreglada. Es del sitio, no necesita ADR. | Medición propia |
 | `TopAppBar size` según el ancho | Un ADR que resuelva cómo se cruza con el colapso al desplazar (ADR-0024) y qué se mide, el contenedor o la ventana. Es el único cambio de tamaño que muestran las pantallas de ejemplo del kit (Home y Library, ADR-0059). | Salió de la investigación de `Text`; ninguna app todavía |
 | Modo del hero del `Carousel` que reparta el ancho | Decidir si se aparta de Compose (M48). Hoy está documentado como en Compose. | Prioridad baja; mk-mail lo rodeó con un cuarto ítem |
 | `Carousel` a pantalla completa (y vertical) | El ADR-0051 lo deja "si una app lo pide", y ninguna lo pidió. El kit trae el layout (`05-medidas.md` § Carousel); falta medirlo en detalle y ver `fullScreen` en Compose. | Nadie todavía |

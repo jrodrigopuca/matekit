@@ -1025,3 +1025,25 @@ h3.site-heading {
 :is(.mk-bottom-sheet, .mk-side-sheet) .site-appearance {
   padding: 0 var(--md-sys-space-200) var(--md-sys-space-300);
 }
+
+/* Pantalla angosta (320 px con la letra del navegador al 200 %, WCAG 1.4.10): una palabra que no entra en el renglón
+   (LoadingIndicator, un tipo, un código de aviso) se corta en vez de ensanchar la página. `anywhere` y no `break-word`:
+   también achica el ancho mínimo, que es lo que estiraba las grillas. Solo en compacta, porque en una tabla ancha
+   angostaría las columnas; y no adentro de los ejemplos ni del banco de pruebas (salvo sus textos), que se ven como
+   en una app: un componente que se desborda ahí tiene que notarse. */
+@container site-main (max-width: 37.4375rem) {
+  :is(.site-page, .site-pager, .site-not-found),
+  .site-props td,
+  .site-props td[data-label='Default'] code,
+  .site-type {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  .site-example-stage,
+  .site-test-bench {
+    overflow-wrap: normal;
+  }
+  .site-test-bench :is(.site-prose, .site-caption, h3):not([class*='mk-']) {
+    overflow-wrap: anywhere;
+  }
+}

@@ -425,7 +425,8 @@ ejemplos en inglés; los comentarios de implementación del armazón (`playgroun
   Un disparador fijo en la ventana (el borde del Menu, las esquinas del Tooltip) se dibuja solo si la URL lo pide
   (`#menu?open=edge`, `#tooltip?corners`, escuchando `hashchange`); anchos fijos como `min(…, 100%)`.
 - **Revisar** en tema claro y oscuro (Appearance, en la cabecera, también elige paleta, contraste, movimiento y
-  dirección sobre `<html>`) y a 320 px sin desborde horizontal; a 390 y 1440 px contra la maqueta.
+  dirección sobre `<html>`) y a 320 px sin desborde horizontal, también con la letra del navegador al 200 % (Chrome con
+  `--blink-settings=defaultFontSize=32`); a 390 y 1440 px contra la maqueta.
 
 Para revisar visualmente, usar el playground que el autor suele tener abierto en
 `http://localhost:5175` (recarga en caliente): comprobar con
