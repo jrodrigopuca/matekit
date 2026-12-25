@@ -964,3 +964,15 @@ descripción, y 30 ilustraciones de 120 × 120 (`3D Avatars / 1` a `30`), que so
   (leídos el 2026-12-25), iguales a los del kit: `InputChipTokens.AvatarSize` 24, `SearchBarTokens.AvatarSize` 30,
   `AppBarTokens.AvatarSize` 32 y `ListTokens.ItemLeadingAvatarSize` 40 (círculo, Primary Container, Title Medium).
   Sus ejemplos: Reply usa 40, y 32 en la barra de búsqueda y la app bar; Jetchat, 42.
+
+## Badge y Utilities
+
+Leídas el 2026-12-25. Confirman lo que matekit ya tiene; ningún cambio.
+
+- **Badge** (`51592:4768`, `Size` Large y Small): pequeña de 6 × 6, sin contenido, que hasta ahora salía solo de Compose;
+  grande de 16 de alto y 16 de ancho mínimo, relleno 0, 4, Label Small. Las dos en `Error` con radio completo; el texto en
+  `On Error`. La descripción la ubica en el borde final del icono, dentro de otro componente.
+- **Focus indicator** (`58683:23015`): borde de 3 en `Secondary`, por fuera. Sobre un cuadrado de 100 con radio 2: no muestra
+  separación, así que los 2 de `FocusRing` siguen siendo los de `@material/web`.
+- **Scrim** (`55412:16960`): `Scrim` al 32 %, la opacidad que se había tomado de Compose.
+- El resto son piezas para maquetas: un hueco reemplazable, barra de estado, barra de gestos, teclado y marco de teléfono.

@@ -16,9 +16,9 @@ Los identificadores sirven para volver a consultar cada página con el conector 
 | Examples | 55594:2480 | sí |
 | Shape | 58548:7093 | sí |
 | Styles | 49823:12141 | sí |
-| Utilities | 55594:2484 | no |
+| Utilities | 55594:2484 | sí (2026-12-25, `05-medidas.md` § Badge y Utilities) |
 | App bars | 55141:14169 | sí |
-| Badges | 55141:14167 | no |
+| Badges | 55141:14167 | sí (2026-12-25, `05-medidas.md` § Badge y Utilities) |
 | Buttons | 55141:14168 | sí |
 | Cards | 55141:14171 | sí |
 | Carousel | 55141:14172 | sí (medidas en 05-medidas.md) |
@@ -41,6 +41,9 @@ Los identificadores sirven para volver a consultar cada página con el conector 
 | Text fields | 55141:14259 | sí |
 | Toolbars | 58295:22726 | sí |
 | Tooltips | 55141:14261 | sí |
+
+Sin abrir a propósito: Icons (los iconos salen del repositorio oficial, ADR-0006) y Table of contents (por el nombre, el
+índice).
 
 No existe una página de movimiento.
 
