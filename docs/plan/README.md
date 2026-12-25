@@ -1178,6 +1178,10 @@ La `0.10.1` (2026-12-25) saca el polyfill de un `DateInput` sin calendario en Ne
 la `0.10.1`. En el sitio, ninguna página se desborda a 320 px con la letra del navegador al 200 % (eran 42 de 48,
 2026-12-25).
 
+**La `0.11.0`** (preparada el 2026-12-25) suma `Avatar` (ADR-0060). Probada antes de publicar en una copia de mk-mail con el
+paquete armado: sus pruebas pasan y, con las fotos bloqueadas, quedan las iniciales sin el icono de imagen rota (Chrome y
+WebKit).
+
 **Lo primero en la próxima iteración, antes de sumar API:**
 
 1. **Prueba en dispositivos reales.** Empezada el 2026-12-23 en un iPhone 16 con iPhone Mirroring; falta lo que eso no
@@ -1192,7 +1196,7 @@ la `0.10.1`. En el sitio, ninguna página se desborda a 320 px con la letra del 
 
 | Ítem | Qué falta antes de escribir código | Quién lo pide |
 |---|---|---|
-| `Avatar` | Hecho (2026-12-25, ADR-0060), sin publicar. Queda usarlo en mk-mail, cuyo avatar propio muestra el icono de imagen rota si la foto falla. | M47 |
+| `Avatar` | Hecho (2026-12-25, ADR-0060), en la `0.11.0`. Queda usarlo en mk-mail, cuyo avatar propio muestra el icono de imagen rota si la foto falla. | M47 |
 | `TopAppBar size` según el ancho | Un ADR que resuelva cómo se cruza con el colapso al desplazar (ADR-0024) y qué se mide, el contenedor o la ventana. Es el único cambio de tamaño que muestran las pantallas de ejemplo del kit (Home y Library, ADR-0059). | Salió de la investigación de `Text`; ninguna app todavía |
 | Modo del hero del `Carousel` que reparta el ancho | Decidir si se aparta de Compose (M48). Hoy está documentado como en Compose. | Prioridad baja; mk-mail lo rodeó con un cuarto ítem |
 | `Carousel` a pantalla completa (y vertical) | El ADR-0051 lo deja "si una app lo pide", y ninguna lo pidió. El kit trae el layout (`05-medidas.md` § Carousel); falta medirlo en detalle y ver `fullScreen` en Compose. | Nadie todavía |

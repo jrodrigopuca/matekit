@@ -5,7 +5,9 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-25
+
+A component for people and accounts.
 
 ### Added
 
@@ -729,6 +731,10 @@ TypeScript declarations, plain CSS and a self-hosted font.
 - Diagnostics with stable codes: `MatekitError` and the `MatekitErrorCode`/`MatekitWarningCode` types;
   development warnings are removed in production builds.
 
+[0.11.0]: https://github.com/jrodrigopuca/matekit/compare/v0.10.1...v0.11.0
+[0.10.1]: https://github.com/jrodrigopuca/matekit/compare/v0.10.0...v0.10.1
+[0.10.0]: https://github.com/jrodrigopuca/matekit/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/jrodrigopuca/matekit/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/jrodrigopuca/matekit/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/jrodrigopuca/matekit/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/jrodrigopuca/matekit/compare/v0.7.0...v0.7.1

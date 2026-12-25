@@ -24,7 +24,7 @@ const PHOTO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w
 
 // La captura del elemento, como píxeles: lo que de verdad pinta el navegador.
 async function pixels(el: HTMLElement): Promise<number[]> {
-  const { base64 } = await page.screenshot({ element: el, base64: true, save: true })
+  const base64 = await page.screenshot({ element: el, save: false })
   const image = new Image()
   image.src = `data:image/png;base64,${base64}`
   await image.decode()
