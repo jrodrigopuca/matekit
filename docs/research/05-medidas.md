@@ -945,3 +945,22 @@ Un campo de fecha con el calendario pegado debajo, para escritorio.
 - Icono del checkbox en error con `On Primary`.
 - Color de la etiqueta seleccionada en la barra de navegación (`Secondary` frente a
   `On Secondary Container`).
+
+## Avatar
+
+Página Avatars (`55595:3788`), leída el 2026-12-25. Trae un solo componente, `Generic avatar` (`50731:13725`), sin
+descripción, y 30 ilustraciones de 120 × 120 (`3D Avatars / 1` a `30`), que son contenido de ejemplo.
+
+- Propiedades: `Style` (`Avatar`, `Monogram`, `Check`) y `Letter` (texto, "A"). No hay propiedad de tamaño, foto, estado,
+  ni grupo de avatares.
+- Las tres: círculo de 40 en Primary Container, contenido en On Primary Container.
+  - `Avatar`: silueta de persona de 28,2 × 25,6 (x 5,9; y 10), recortada por el círculo.
+  - `Monogram`: una letra de 16/24 con tracking 0,1, centrada. Son los valores de Title Medium; el nombre del estilo y el
+    peso no se leyeron.
+  - `Check`: icono `check_24px` en (8, 8), medido 24,2. Es la marca de elegido.
+- Otras medidas de avatar del kit, ya en este archivo: 24 en el input chip, 30 en la búsqueda, 32 en la app bar, 40 en la
+  lista y la card.
+- Compose y `@material/web` no tienen un componente Avatar. Compose da el tamaño por lugar, en tokens
+  (leídos el 2026-12-25), iguales a los del kit: `InputChipTokens.AvatarSize` 24, `SearchBarTokens.AvatarSize` 30,
+  `AppBarTokens.AvatarSize` 32 y `ListTokens.ItemLeadingAvatarSize` 40 (círculo, Primary Container, Title Medium).
+  Sus ejemplos: Reply usa 40, y 32 en la barra de búsqueda y la app bar; Jetchat, 42.

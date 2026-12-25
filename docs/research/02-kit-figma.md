@@ -11,7 +11,7 @@ Los identificadores sirven para volver a consultar cada página con el conector 
 |---|---|---|
 | Getting started | 11:1833 | sí |
 | Table of contents | 55879:3580 | no |
-| Avatars | 55595:3788 | no |
+| Avatars | 55595:3788 | sí (2026-12-25, `05-medidas.md` § Avatar) |
 | Icons | 55594:2483 | no |
 | Examples | 55594:2480 | sí |
 | Shape | 58548:7093 | sí |

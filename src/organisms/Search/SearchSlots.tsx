@@ -20,8 +20,8 @@ export function SearchBarLeading({ className, ...props }: SearchBarPartProps) {
 }
 
 /**
- * The end of the bar: one or two `IconButton`s (voice, more options) or an avatar (a 30 round
- * `<img>` in a 50 area, kit). On Surface Variant color. The bar adds the clear button by itself,
+ * The end of the bar: one or two `IconButton`s (voice, more options) or an avatar (an `Avatar` or an
+ * `<img>`, a 30 circle in a 50 area, kit). On Surface Variant color. The bar adds the clear button by itself,
  * before this part, while there is text. Write it as a direct child of `SearchBar` (or inside a
  * fragment): the bar renders it after the input in the DOM, so Tab and screen readers reach the
  * field first. Wrapped in a component of your own it is not recognized and stays before the input.

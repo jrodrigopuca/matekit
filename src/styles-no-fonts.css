@@ -48,6 +48,7 @@
 @import './molecules/ProgressIndicator/circular-progress-indicator.css';
 @import './molecules/Card/card.css';
 @import './molecules/Chip/chip.css';
+@import './molecules/Avatar/avatar.css';
 @import './organisms/Dialog/dialog.css';
 @import './organisms/Carousel/carousel.css';
 /* Después de dialog.css: el diálogo del time picker ajusta sus medidas. */

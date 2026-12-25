@@ -1,0 +1,87 @@
+/* Avatar (ADR-0060).
+
+   Fuentes:
+   - Kit de Figma (docs/research/05-medidas.md § Avatar): círculo de 40, Primary Container y On
+     Primary Container; inicial de 16/24 (Title Medium); el icono de la variante Check mide 24.
+     El kit no define otros tamaños del componente: 32 es el avatar de la app bar y 24, el del chip.
+   - Compose, ItemLeadingAvatar* (ListTokens): 40, CornerFull, los mismos colores y Title Medium.
+
+   El tamaño del contenido sale del ancho real del círculo, no de la prop: así también acierta dentro
+   de un componente que ya trae el suyo. */
+
+@layer matekit.components {
+  .mk-avatar {
+    display: inline-grid;
+    grid-template: 100% / 100%;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 40px;
+    block-size: 40px;
+    overflow: hidden;
+    vertical-align: middle;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    user-select: none;
+    container-type: inline-size;
+  }
+  .mk-avatar[data-size='32'] {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+  .mk-avatar[data-size='24'] {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
+  .mk-avatar-content,
+  .mk-avatar-photo {
+    grid-area: 1 / 1;
+  }
+  .mk-avatar-content {
+    display: grid;
+    place-items: center;
+    place-content: center;
+    white-space: nowrap;
+    --mk-icon-size: 60cqi;
+    font-family: var(--md-sys-typescale-title-medium-font);
+    /* El tope evita que dos letras anchas se salgan del círculo con la letra agrandada; en 24 da
+       los 11 de Label Small, el avatar del chip. */
+    font-size: min(var(--md-sys-typescale-title-medium-size), 46cqi); /* lint-css-allow: el token con un tope, para que entre en el círculo */
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+    font-weight: var(--md-sys-typescale-title-medium-weight);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  }
+  .mk-avatar-photo {
+    background-position: center;
+    background-size: cover;
+    /* Los navegadores no imprimen los fondos: la foto es contenido. */
+    print-color-adjust: exact;
+  }
+  @container (inline-size < 36px) {
+    .mk-avatar-content {
+      font-family: var(--md-sys-typescale-label-large-font);
+      font-size: min(var(--md-sys-typescale-label-large-size), 46cqi); /* lint-css-allow: el token con un tope, para que entre en el círculo */
+      font-weight: var(--md-sys-typescale-label-large-weight);
+      letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    }
+  }
+
+  /* Dentro de un componente que ya tiene el círculo, lo ocupa entero (también bajo la casilla de
+     ListItemCheckbox). La búsqueda no tiene uno: su regla (search.css) da los 30 del kit. */
+  :is(.mk-list-item-leading[data-variant='avatar'], .mk-chip-avatar) .mk-avatar {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* --- Alto contraste (forced-colors) ---
+     Sin fondo, el círculo se dibuja con un borde. El del inicio de la lista ya trae el suyo. */
+  @media (forced-colors: active) {
+    .mk-avatar {
+      border: 1px solid CanvasText;
+    }
+    .mk-list-item-leading[data-variant='avatar'] .mk-avatar {
+      border: none;
+    }
+  }
+}

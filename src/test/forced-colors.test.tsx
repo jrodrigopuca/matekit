@@ -16,6 +16,7 @@ import {
   FilterChip,
   InputChip,
   SuggestionChip,
+  Avatar,
   Badge,
   Button,
   HomeIcon,
@@ -926,6 +927,20 @@ describe('Select', () => {
     for (const sel of ['.mk-text-field-label', '.mk-select-control', '.mk-select-arrow']) {
       expect(style(q(c, sel)).color, sel).toBe(systemColor('GrayText'))
     }
+  })
+})
+
+describe('Avatar', () => {
+  test('el círculo se dibuja con un borde CanvasText; en la lista, solo el de la lista', async () => {
+    const c = await render(
+      <>
+        <Avatar className="alone">AR</Avatar>
+        <span className="mk-list-item-leading" data-variant="avatar"><Avatar className="slot">AR</Avatar></span>
+      </>,
+    )
+    expect(style(q(c, '.alone')).borderTopWidth).toBe('1px')
+    expect(style(q(c, '.alone')).borderTopColor).toBe(systemColor('CanvasText'))
+    expect(style(q(c, '.slot')).borderTopStyle).toBe('none')
   })
 })
 

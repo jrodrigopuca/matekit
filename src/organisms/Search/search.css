@@ -159,16 +159,19 @@
     margin-inline: var(--md-sys-space-150);
   }
   /* Avatar de 30, redondo, en un área de 50: 8 al inicio y 12 al final (kit). */
-  .mk-search-bar-trailing > img,
-  .mk-search-bar-trailing > :is(a, button) > img {
-    display: block;
+  .mk-search-bar-trailing > :is(img, .mk-avatar),
+  .mk-search-bar-trailing > :is(a, button) > :is(img, .mk-avatar) {
     inline-size: 30px;
     block-size: 30px;
     border-radius: 50%;
-    object-fit: cover;
   }
   .mk-search-bar-trailing > img,
-  .mk-search-bar-trailing > :is(a, button):has(> img) {
+  .mk-search-bar-trailing > :is(a, button) > img {
+    display: block;
+    object-fit: cover;
+  }
+  .mk-search-bar-trailing > :is(img, .mk-avatar),
+  .mk-search-bar-trailing > :is(a, button):has(> :is(img, .mk-avatar)) {
     margin-inline: var(--md-sys-space-100) var(--md-sys-space-150);
   }
 

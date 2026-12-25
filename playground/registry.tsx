@@ -53,6 +53,7 @@ import { ButtonGroupPage, buttonGroupDoc } from './pages/ButtonGroupPage.tsx'
 import { SplitButtonPage, splitButtonDoc } from './pages/SplitButtonPage.tsx'
 import { TopAppBarPage, topAppBarDoc } from './pages/TopAppBarPage.tsx'
 import { TokensPage, tokensToc } from './pages/TokensPage.tsx'
+import { AvatarPage, avatarDoc } from './pages/AvatarPage.tsx'
 import { BadgePage, badgeDoc } from './pages/BadgePage.tsx'
 import { ThemingPage, themingToc } from './pages/ThemingPage.tsx'
 import { ServerComponentsPage, serverComponentsToc } from './pages/ServerComponentsPage.tsx'
@@ -144,6 +145,7 @@ export const PAGES: PageEntry[] = [
   component('card', 'Card', 'containment', CardPage, cardDoc, ['surface', 'tile', 'CardPrimaryAction', 'grid', 'media']),
   component('carousel', 'Carousel', 'containment', CarouselPage, carouselDoc, ['slider', 'gallery', 'multi-browse', 'uncontained', 'keylines', 'CarouselItem', 'slides']),
   component('list', 'List', 'containment', ListPage, listDoc, ['list item', 'ListItem', 'rows', 'settings', 'accordion', 'list detail', 'segmented', 'multi-select', 'multiple selection', 'select rows', 'ListItemCheckbox', 'contextual action bar', 'selection bar', 'bulk actions', 'arrow keys', 'keyboard']),
+  component('avatar', 'Avatar', 'containment', AvatarPage, avatarDoc, ['profile picture', 'photo', 'initials', 'monogram', 'user', 'account', 'person']),
   component('dialog', 'Dialog', 'containment', DialogPage, dialogDoc, ['modal', 'alert', 'popup']),
   component('sheets', 'Sheets', 'containment', SheetsPage, sheetsDoc, ['bottom sheet', 'side sheet', 'drawer', 'modal', 'drag', 'BottomSheetHandle', 'form in a sheet', 'SideSheetContent padding']),
   component('divider', 'Divider', 'containment', DividerPage, dividerDoc, ['separator', 'hr', 'line', 'subhead', 'DividerSubhead']),

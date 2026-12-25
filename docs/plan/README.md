@@ -1192,7 +1192,7 @@ la `0.10.1`. En el sitio, ninguna página se desborda a 320 px con la letra del 
 
 | Ítem | Qué falta antes de escribir código | Quién lo pide |
 |---|---|---|
-| `Avatar` | Extraer la página Avatars del kit (`55595:3788`, todavía no abierta: `docs/research/02-kit-figma.md`) a `05-medidas.md`. Es una llamada al conector de Figma, que tiene límite de uso. Ver también qué tiene Compose (no hay un `Avatar` en material3) y su relación con `Shape` y el chip con avatar. | M47; mk-mail usa iniciales armadas a mano |
+| `Avatar` | Hecho (2026-12-25, ADR-0060), sin publicar. Queda usarlo en mk-mail, cuyo avatar propio muestra el icono de imagen rota si la foto falla. | M47 |
 | `TopAppBar size` según el ancho | Un ADR que resuelva cómo se cruza con el colapso al desplazar (ADR-0024) y qué se mide, el contenedor o la ventana. Es el único cambio de tamaño que muestran las pantallas de ejemplo del kit (Home y Library, ADR-0059). | Salió de la investigación de `Text`; ninguna app todavía |
 | Modo del hero del `Carousel` que reparta el ancho | Decidir si se aparta de Compose (M48). Hoy está documentado como en Compose. | Prioridad baja; mk-mail lo rodeó con un cuarto ítem |
 | `Carousel` a pantalla completa (y vertical) | El ADR-0051 lo deja "si una app lo pide", y ninguna lo pidió. El kit trae el layout (`05-medidas.md` § Carousel); falta medirlo en detalle y ver `fullScreen` en Compose. | Nadie todavía |

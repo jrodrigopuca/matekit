@@ -17,6 +17,7 @@ import {
   InputChip,
   SuggestionChip,
   AddIcon,
+  Avatar,
   Badge,
   HomeIcon,
   NavigationBar,
@@ -228,6 +229,14 @@ function Themed({ theme, children }: { theme: (typeof THEMES)[number]; children:
 }
 
 const GALLERIES: Record<string, ReactNode> = {
+  Avatar: (
+    <>
+      <Avatar label="Ana Ruiz">AR</Avatar>
+      <Avatar size={32}>AR</Avatar>
+      <Avatar size={24} alt="Persona sin foto" />
+      <a href="#ana"><Avatar label="Ana Ruiz" /></a>
+    </>
+  ),
   Button: (
     <>
       {(['filled', 'tonal', 'outlined', 'elevated', 'text'] as const).map((v) => (

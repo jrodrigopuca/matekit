@@ -18,6 +18,7 @@ import {
   InputChip,
   SuggestionChip,
   ArrowDropDownIcon,
+  Avatar,
   Badge,
   Button,
   HomeIcon,
@@ -1027,6 +1028,19 @@ for (const scheme of SCHEMES) {
       q(c, '.mk-dialog-content').scrollTop = 300
       await expect.poll(() => cs(header).backgroundColor).not.toBe(flat)
       check()
+    })
+
+    test('Avatar: iniciales e icono de persona', async () => {
+      const c = await render(
+        <Themed scheme={scheme}>
+          <Avatar className="initials">AR</Avatar>
+          <Avatar className="person" />
+        </Themed>,
+      )
+      const initials = q(c, '.initials')
+      expect(contrastRatio(cs(q(initials, '.mk-avatar-content')).color, effectiveBackground(initials))).toBeGreaterThanOrEqual(TEXT)
+      const person = q(c, '.person')
+      expect(contrastRatio(cs(q(person, 'svg')).fill, effectiveBackground(person))).toBeGreaterThanOrEqual(NON_TEXT)
     })
 
     for (const layout of ['vertical', 'horizontal'] as const) {

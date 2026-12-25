@@ -2407,6 +2407,66 @@
       },
       "cssVariables": []
     },
+    "Avatar": {
+      "name": "Avatar",
+      "summary": "A person or an account in a circle: a photo, one or two initials, or a person icon.",
+      "description": "A person or an account in a circle: a photo, one or two initials, or a person icon.\n\nThe photo has priority; if it fails to load, the initials (or the icon) show, without JavaScript.\nA photo with transparent areas lets them show through.\n\nIt is decorative by default, because the name is usually written next to it. Alone, for example\nin a list of participants without names, give it `alt` or `label`.\n\n```tsx\n<Avatar src=\"ana.jpg\" alt=\"\" />\n<Avatar src={user.photo} alt=\"\">AR</Avatar>\n<Avatar size={32} label=\"Ana Ruiz\">AR</Avatar>\n```",
+      "client": false,
+      "layer": "molecule",
+      "file": "src/molecules/Avatar/Avatar.tsx",
+      "element": "span",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": false,
+          "description": "URL of the photo. It covers the initials or the icon; while it loads, or if it fails, they are\nwhat shows."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": false,
+          "description": "Alternative text of the photo, as in an `<img>`. `\"\"`, or leaving it out, makes the avatar\ndecorative: the usual case, next to the written name. It names the whole avatar, also when the\nphoto fails."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the avatar, with or without a photo. Wins over `alt`."
+        },
+        {
+          "name": "size",
+          "type": "AvatarSize",
+          "required": false,
+          "description": "Diameter in px. Inside a component that already has a circle for the avatar\n(`ListItemLeading variant=\"avatar\"`, `ChipAvatar`, the end of a `SearchBar`), it takes the size\nof that circle.",
+          "default": "40",
+          "values": [
+            "24",
+            "32",
+            "40"
+          ],
+          "alias": "AvatarSize"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The initials, of which at most the first two characters are shown, or an icon. Without\nchildren, a person icon."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLSpanElement>",
+          "required": false,
+          "description": "Ref to the avatar's `<span>`."
+        }
+      ],
+      "inherits": {
+        "element": "span",
+        "attributes": "HTMLAttributes",
+        "omit": []
+      },
+      "cssVariables": []
+    },
     "Badge": {
       "name": "Badge",
       "summary": "Material 3 badge: without children it is the small one, a 6 px dot; with children (a short number, \"99+\") it is the large one, 16 px tall.",
@@ -7755,8 +7815,8 @@
     },
     "SearchBarTrailing": {
       "name": "SearchBarTrailing",
-      "summary": "The end of the bar: one or two `IconButton`s (voice, more options) or an avatar (a 30 round `<img>` in a 50 area, kit).",
-      "description": "The end of the bar: one or two `IconButton`s (voice, more options) or an avatar (a 30 round\n`<img>` in a 50 area, kit). On Surface Variant color. The bar adds the clear button by itself,\nbefore this part, while there is text. Write it as a direct child of `SearchBar` (or inside a\nfragment): the bar renders it after the input in the DOM, so Tab and screen readers reach the\nfield first. Wrapped in a component of your own it is not recognized and stays before the input.",
+      "summary": "The end of the bar: one or two `IconButton`s (voice, more options) or an avatar (an `Avatar` or an `<img>`, a 30 circle in a 50 area, kit).",
+      "description": "The end of the bar: one or two `IconButton`s (voice, more options) or an avatar (an `Avatar` or an\n`<img>`, a 30 circle in a 50 area, kit). On Surface Variant color. The bar adds the clear button by itself,\nbefore this part, while there is text. Write it as a direct child of `SearchBar` (or inside a\nfragment): the bar renders it after the input in the DOM, so Tab and screen readers reach the\nfield first. Wrapped in a component of your own it is not recognized and stays before the input.",
       "client": false,
       "layer": "organism",
       "file": "src/organisms/Search/SearchSlots.tsx",
@@ -10005,6 +10065,10 @@
     "0059": {
       "file": "0059-text-estilos-de-la-escala-tipografica-elemento-por-defecto-y-adaptable-al-contenedor.md",
       "title": "`Text`, los estilos de la escala tipográfica para el texto suelto, con elemento por defecto, `level` y adaptable al ancho del contenedor"
+    },
+    "0060": {
+      "file": "0060-avatar-foto-como-fondo-iniciales-o-icono-de-persona.md",
+      "title": "`Avatar`, un círculo con foto, iniciales o icono de persona, con la foto como fondo CSS"
     }
   }
 }

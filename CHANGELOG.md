@@ -5,6 +5,14 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [Unreleased]
+
+### Added
+
+- **`Avatar`** (ADR-0060): a person in a circle of 24, 32 or 40, with a photo (`src`), one or two initials, or a person icon.
+  If the photo fails to load, the initials show, without JavaScript. Decorative unless it has `alt` or `label`. Inside
+  `ListItemLeading variant="avatar"`, `ChipAvatar` and the end of a `SearchBar`, it fills the circle they already draw.
+
 ## [0.10.1] - 2026-12-25
 
 ### Fixed
