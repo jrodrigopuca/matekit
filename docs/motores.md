@@ -146,6 +146,8 @@ tema. Lo nuevo se suma en su sección, con fecha y componente, y si no encaja en
   2026-12-06): responde igual que la media query del CSS en los tres, también con `page.viewport` cambiado en la prueba.
 - El borde de un `<fieldset>` en el modo de colores forzados (TextField delineado, 2026-12-03): Chrome lo pinta
   `CanvasText` y Firefox con otro gris del sistema (`rgb(233, 233, 237)`): no comparar ese borde contra `CanvasText`.
+- **Safari de iOS, pulsación larga en un enlace** (2026-12-23, iPhone 16, `Tooltip`): sale el menú del sistema aunque el
+  `Tooltip` cancele `contextmenu`. Es el comportamiento esperado (ADR-0021, actualización del 2026-12-25).
 
 ## Animaciones
 

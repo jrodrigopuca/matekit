@@ -296,6 +296,10 @@ export const tooltipDoc: ComponentDoc = {
         body: 'Shows with the pointer after 500 ms (right away if another one is visible); hides 600 ms after the pointer leaves the trigger and the tooltip, so the pointer can move over it. On touch, a long press shows it. Only one at a time.',
       },
       {
+        title: 'Links on iPhone',
+        body: 'A long press on a link opens the system menu instead of the tooltip. This is expected: that menu is how people open the link in another tab. The link still needs its own accessible name.',
+      },
+      {
         title: 'With actions',
         body: (
           <>

@@ -109,3 +109,7 @@
   posicionamiento como API pública (al preparar la publicación), revisar los nombres de
   `anchor-position.ts`.
 - Actualización (2026-11-28, ítem 30 del plan, [ADR-0034](0034-nombres-de-la-api-variant-y-color-abrir-y-cerrar-con-motivo-current-y-evento-en-onvaluechange.md)): `onOpenChange` del `Tooltip` y del `RichTooltip` recibe el motivo (`TooltipOpenChangeReason`: `hover`, `focus`, `focus-out`, `press`, `long-press`, `timeout`, `escape`, `replaced`; con acciones, `trigger`, `outside`, `tab`). `useOpenState` pasa de `tooltip-behavior.ts` a `src/internal/open-state.ts`, compartido con el Menu.
+- Actualización (2026-12-25, decidido con el autor): en iPhone, una pulsación larga sobre un **enlace** con `Tooltip` abre el
+  menú del sistema y no la etiqueta (visto en un iPhone 16 real, en mk-mail). Se deja así: ese menú es la forma de abrir el
+  enlace en otra pestaña. `-webkit-touch-callout: none` lo sacaría y, con él, esa función. El `preventDefault` de `contextmenu` no lo
+  evita; que ese Safari no emita el evento es una hipótesis, sin comprobar.
