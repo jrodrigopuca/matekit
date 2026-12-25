@@ -1,7 +1,8 @@
 # ADR-0061: Acciones al deslizar un elemento de la `List`
 
 - Status: proposed (2026-12-25; el autor aprobó el diseño, con el deslizamiento completo; el prototipo,
-  `playground/prototypes/swipe/`, anda en Android; falta el iPhone)
+  `playground/prototypes/swipe/`, anda en Android y en un iPad; falta decidir el tope del
+  deslizamiento completo)
 - Complementa: [ADR-0018](0018-list-semantica-por-caso-y-partes.md) (dejó el Swipe del kit para un ítem propio),
   [ADR-0025](0025-sheets-sobre-dialog-base-modal-comun-arrastre-con-puntero-y-desplazamiento-anidado.md) (`computeTarget`)
 - Fuentes (2026-12-25):
@@ -43,5 +44,10 @@
   borde movió la fila sin cambiar de página, también en RTL.
 - Resuelto en el prototipo: la fila es el `<li>` corrido con `translate` y los botones cuelgan de su borde final, así que la
   estructura del `ListItem` no cambia.
-- Sin comprobar: el iPhone (gesto de adelantar en Safari, que nace en el borde final; en RTL, el de volver). Si el gesto del
-  sistema gana seguido, se vuelve a este ADR.
+- Prueba del autor en un iPad (Safari), con una página adelante en el historial (2026-12-25): un deslizamiento desde 39 px del
+  borde final movió la fila 299 px y Safari no cambió de página.
+- A decidir: el prototipo ejecuta la acción principal desde la mitad de la fila. En una fila de 1132 son 566 px, y aquellos
+  299 solo mostraron los botones. Propuesta: la mitad de la fila con un tope de 200 px (nunca menos que los botones más 56);
+  en un teléfono no cambia. El kit la dibuja a los 142 en una fila de 280.
+- Sin comprobar: el borde en un iPhone, empezar a menos de 39 px del borde en Safari, y RTL con una página anterior. Si Safari toma el gesto, el
+  navegador lo cancela y la fila vuelve a como estaba.

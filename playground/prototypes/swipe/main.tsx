@@ -30,6 +30,30 @@ const MAILS = PEOPLE.map((name, id) => ({ id, name, initials: name.split(' ').ma
 // Fuera del componente: sobrevive a ir y volver entre las dos pantallas.
 const lines: string[] = []
 
+// Si la página arranca en un correo (una pestaña recargada), no hay lista detrás y "Volver" no tiene adónde ir: se
+// pone la lista antes en el historial.
+if (location.hash.startsWith('#correo-')) {
+  const mail = location.hash
+  history.replaceState(null, '', location.pathname)
+  history.pushState(null, '', mail)
+}
+
+const goBack = () => {
+  history.back()
+  // Respaldo: si el navegador no volvió, a la lista igual. Así no queda página adelante, y el registro lo dice.
+  setTimeout(() => {
+    if (!location.hash.startsWith('#correo-')) return
+    lines.unshift('"Volver" no volvió: se fue a la lista por el respaldo')
+    location.hash = ''
+  }, 600)
+}
+
+// Sin una página adelante, deslizar desde el borde no prueba nada. Navigation API: puede faltar.
+const forward = () => {
+  const can = (window as { navigation?: { canGoForward?: boolean } }).navigation?.canGoForward
+  return can === undefined ? 'sin dato' : can ? 'sí' : 'no'
+}
+
 function Inbox() {
   const snackbar = useSnackbar()
   const [mails, setMails] = useState(MAILS)
@@ -37,7 +61,7 @@ function Inbox() {
   const [rtl, setRtl] = useState(false)
   const [, refresh] = useState(0)
   const log = useCallback((line: string) => {
-    lines.unshift(`${new Date().toLocaleTimeString('es')} ${line}`)
+    lines.unshift(`${new Date().toLocaleTimeString('es')} ${line} · página adelante: ${forward()}`)
     lines.splice(40)
     refresh((n) => n + 1)
   }, [])
@@ -92,7 +116,7 @@ function App() {
         <Stack gap={200} style={{ padding: 16 }}>
           <Text variant="headline-small" level={1}>{MAILS[Number(mail[1])]?.name}</Text>
           <Text>Volvé con el gesto o el botón del navegador. Así queda una página "adelante", y se puede probar si deslizar una fila desde el borde la abre.</Text>
-          <Button onClick={() => history.back()}>Volver</Button>
+          <Button onClick={goBack}>Volver</Button>
         </Stack>
       ) : (
         <Inbox />
