@@ -1,26 +1,11 @@
-// Acceso a `Temporal` (ADR-0052, decisión del autor del 2026-12-02: el date picker se construye sobre
-// Temporal). Nunca al cargar un módulo: el paquete se importa también en navegadores sin Temporal, donde
-// DateInput y el resto de la librería tienen que funcionar, y el HTML del servidor del DatePicker no lo toca. Lo piden el render del cliente después de hidratar, los manejadores y
-// las funciones públicas de src/date-value.ts. Sin él (un navegador anterior a Chrome 144, Firefox 139 o
-// Safari 27.3), un error MK_TEMPORAL_UNAVAILABLE con el motivo y el arreglo, en lugar de un ReferenceError.
+// El `Temporal` de matekit (ADR-0052): el nativo, o la implementación de `temporalito` en un navegador que no lo
+// tiene (Safari anterior a 27.3, Chrome 144 o Firefox 139). Es una dependencia común desde la 0.10.0 (decisión del autor
+// del 2026-12-24): antes, sin Temporal, el calendario lanzaba un error y podía voltear la página entera.
+//
+// Todo matekit lo pide acá, nunca al global: temporalito no define `globalThis.Temporal`. El tipo es el nativo, el
+// de la API pública (dateValueToPlainDate). Solo lo importan date.ts y date-value.ts: una app que no usa el
+// calendario ni las funciones que devuelven o usan Temporal no lo descarga (pnpm check-package lo comprueba).
 
-import { mkError } from './diagnostics.ts'
+import { Temporal as Implementation } from 'temporalito'
 
-type TemporalNamespace = typeof Temporal
-
-export function temporalOrNull(): TemporalNamespace | null {
-  const t = (globalThis as { Temporal?: TemporalNamespace }).Temporal
-  return t && typeof t.PlainDate === 'function' ? t : null
-}
-
-export function requireTemporal(component: string): TemporalNamespace {
-  const t = temporalOrNull()
-  if (!t) {
-    throw mkError('MK_TEMPORAL_UNAVAILABLE', {
-      component,
-      problem: 'this JavaScript engine has no Temporal, which the date picker needs',
-      fix: 'use a browser with Temporal (Chrome or Edge 144, Firefox 139, Safari 27.3 or later; Node 26 on the server), or load a Temporal polyfill that defines globalThis.Temporal before rendering',
-    })
-  }
-  return t
-}
+export const temporal: typeof Temporal = Implementation

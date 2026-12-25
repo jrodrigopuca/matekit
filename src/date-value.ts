@@ -5,12 +5,10 @@
 // `preserve="true"` hace que tsc la copie al .d.ts (desde TypeScript 5.5 las borra); pnpm check-package lo prueba.
 // Funciones públicas y universales del valor de fecha (ADR-0052, decisiones del autor del 2026-12-02): el
 // valor de DatePicker y de DateInput es el texto de `<input type="date">`, "YYYY-MM-DD", sin zona horaria. Sin
-// React ni `window`, y sin `Temporal` al cargar: el paquete se importa también en navegadores que no lo tienen
-// (Safari anterior a 27.3), donde DateInput y el resto de la librería funcionan. `parseDateValue` y
-// `dateValueToDate` son puras (sirven en el servidor y en esos navegadores); las que devuelven o usan `Temporal` lo
-// piden recién al llamarlas y lanzan MK_TEMPORAL_UNAVAILABLE si falta (requireTemporal).
+// React ni `window`. `parseDateValue` y `dateValueToDate` no usan `Temporal`; las otras dos usan el nativo o, donde
+// falta, el de temporalito (src/internal/temporal.ts).
 
-import { requireTemporal } from './internal/temporal.ts'
+import { temporal } from './internal/temporal.ts'
 
 /** A calendar date: `year` (1–9999), `month` (1–12) and `day` (1–31), with no time zone. */
 export interface DateParts {
@@ -30,7 +28,7 @@ function daysInMonth(year: number, month: number): number {
 /**
  * Reads a date value: `"YYYY-MM-DD"` (the value of `<input type="date">` and of `DatePicker`) as its
  * parts, or `null` if the text is not a real date (`''`, `"2026-02-30"`, `"2026-2-3"`, year `0000`).
- * Pure: it does not need `Temporal`, so it also runs on servers without it.
+ * Pure: it does not use `Temporal`.
  *
  * ```ts
  * parseDateValue('2026-12-02') // { year: 2026, month: 12, day: 2 }
@@ -48,8 +46,8 @@ export function parseDateValue(value: string): DateParts | null {
 
 /**
  * A date value as a `Temporal.PlainDate`, or `null` if the value is not a date. The way back is
- * `plainDate.toString()`. Needs `Temporal` (Chrome 144, Firefox 139, Safari 27.3, Node 26 or later):
- * without it, it throws a `MatekitError` with code `MK_TEMPORAL_UNAVAILABLE`.
+ * `plainDate.toString()`. Where there is no native `Temporal` (Safari before 27.3), the object comes from the
+ * `temporalito` package: it has the same methods, but it is not an `instanceof` a `Temporal` loaded later.
  *
  * ```ts
  * dateValueToPlainDate('2026-12-02')?.add({ months: 3 }).toString() // "2027-03-02"
@@ -58,7 +56,7 @@ export function parseDateValue(value: string): DateParts | null {
 export function dateValueToPlainDate(value: string): Temporal.PlainDate | null {
   const parts = parseDateValue(value)
   if (!parts) return null
-  return requireTemporal('dateValueToPlainDate').PlainDate.from(parts)
+  return temporal.PlainDate.from(parts)
 }
 
 /**
@@ -66,8 +64,8 @@ export function dateValueToPlainDate(value: string): Temporal.PlainDate | null {
  * of that day in `timeZone` (an IANA name such as `"America/Argentina/Buenos_Aires"`, or `"UTC"`), or
  * `null` if the value is not a date. It is `Temporal.PlainDate.prototype.toZonedDateTime(timeZone)`:
  * 00:00, or the end of the gap when a daylight-saving change skips midnight. The time zone is required
- * on purpose: a date has no instant until one is chosen. Needs `Temporal` (see `dateValueToPlainDate`);
- * an unknown time zone throws the `RangeError` of `Temporal`.
+ * on purpose: a date has no instant until one is chosen. An unknown time zone
+ * throws the `RangeError` of `Temporal`.
  *
  * ```ts
  * dateValueToTimestamp('2026-12-02', 'UTC') // 1796169600000
@@ -76,13 +74,13 @@ export function dateValueToPlainDate(value: string): Temporal.PlainDate | null {
 export function dateValueToTimestamp(value: string, timeZone: string): number | null {
   const parts = parseDateValue(value)
   if (!parts) return null
-  return requireTemporal('dateValueToTimestamp').PlainDate.from(parts).toZonedDateTime(timeZone).epochMilliseconds
+  return temporal.PlainDate.from(parts).toZonedDateTime(timeZone).epochMilliseconds
 }
 
 /**
  * A date value as a `Date` at 00:00 local time (the time zone where the code runs), or `null` if the
  * value is not a date. For code that wants a `Date`; to store or send the date, keep the `"YYYY-MM-DD"`
- * text, which has no time zone. Pure: it does not need `Temporal`.
+ * text, which has no time zone. Pure: it does not use `Temporal`.
  */
 export function dateValueToDate(value: string): Date | null {
   const parts = parseDateValue(value)

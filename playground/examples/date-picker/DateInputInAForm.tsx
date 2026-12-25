@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Button, DateInput, DateInputLabel, DateInputSupporting, Stack } from '@matekit/react'
+import { Temporal } from 'temporalito' // the native Temporal, or a polyfill where there is none
 
 // A birth date: no future dates, so "1/5/30" reads as 1930. Invalid, missing or out-of-range dates stop the form
 // and show their message in the field.

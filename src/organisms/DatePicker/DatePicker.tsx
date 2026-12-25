@@ -84,7 +84,6 @@ import { mkWarn } from '../../internal/diagnostics.ts'
 import { cx } from '../../internal/interactive.tsx'
 import { mergeRefs } from '../../internal/merge-refs.ts'
 import { useNativeValidation } from '../../internal/native-validation.ts'
-import { requireTemporal } from '../../internal/temporal.ts'
 import { clientLocale, subscribeToLocale } from '../../internal/time.ts'
 import { createTypeahead, typeaheadActive, typeaheadMatch } from '../../internal/typeahead.ts'
 import { IconButton } from '../../molecules/IconButton/IconButton.tsx'
@@ -243,8 +242,8 @@ export interface DatePickerProps
  *   (with Shift, year), Enter and Space choose. Focus stays within `min`–`max`.
  * - **Screen readers:** each day is named by its full date; today has `aria-current="date"`; the chosen day
  *   is `aria-selected`; a month changed with the buttons or the year view is announced.
- * - Dates use `Temporal` (Chrome 144, Firefox 139, Safari 27.3 or later): without it the calendar throws a
- *   `MatekitError` with code `MK_TEMPORAL_UNAVAILABLE` once it hydrates. Server HTML does not need it.
+ * - Dates use `Temporal`: the native one or, in a browser without it (Safari before 27.3), the one of the
+ *   `temporalito` package, a dependency of matekit. No setup is needed.
  * - Native props, `className`, `style` and `ref` go to the container (`role="group"`): name it with
  *   `aria-label` or `aria-labelledby` when it is inline (inside `DatePickerDialog`, the dialog names it).
  * - `variant="docked"` is the calendar of the docked date picker on its own card, with month and year selectors
@@ -289,9 +288,8 @@ export function DatePicker({
   const monthsId = `${id}months`
   const docked = variant === 'docked'
 
-  // Después de hidratar (o en un render solo de cliente): recién ahí hay idioma, hoy y Temporal.
+  // Después de hidratar (o en un render solo de cliente): recién ahí hay idioma y hoy.
   const hydrated = useSyncExternalStore(subscribeToLocale, hydratedSnapshot, serverSnapshot)
-  if (hydrated) requireTemporal('DatePicker')
   const browserLocale = useSyncExternalStore(subscribeToLocale, clientLocale, () => undefined)
   const resolvedLocale = hydrated ? (locale ?? browserLocale ?? 'en-US') : undefined
 

@@ -107,3 +107,11 @@
   propio que mantener ni dos caminos (con y sin Temporal) en el servidor.
 - Revisit if: una app que use matekit no puede pasar a Node 26 y lo pide (volver a `>=22.12` exige que ningún
   módulo toque `Temporal` en el servidor, que el DatePicker ya cumple con su marco vacío antes de hidratar).
+
+## Actualización (2026-12-24, `0.10.0`): primera dependencia
+
+- El paquete depende de `temporalito`, con versión exacta (motivo y tradeoff en el ADR-0052). `tsc` la deja como un import
+  externo: la app la instala y la descarga solo si usa el calendario.
+- `pnpm check-package` comprueba el paquete instalado también sin `Temporal` nativo, y que una app sin calendario no la
+  descargue.
+- Con esto se podría bajar el piso de Node 26; no se cambió.

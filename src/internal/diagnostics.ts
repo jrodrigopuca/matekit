@@ -30,6 +30,10 @@ export const MATEKIT_ERROR_CODES = [
   'MK_TEMPORAL_UNAVAILABLE',
 ] as const
 
+// Códigos publicados que matekit ya no emite: siguen en el tipo (una app puede compararlos) y en el catálogo, que
+// dice desde cuándo.
+export const RETIRED_CODES: readonly string[] = ['MK_TEMPORAL_UNAVAILABLE'] satisfies MatekitErrorCode[]
+
 // Códigos de aviso (solo en desarrollo), con las mismas reglas que los de error.
 export const MATEKIT_WARNING_CODES = [
   'MK_TAB_UNNAMED',

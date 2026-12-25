@@ -6,6 +6,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { dateValueToDate, dateValueToPlainDate, dateValueToTimestamp, parseDateValue } from '../src/date-value.ts'
 import {
   addDays,
@@ -24,7 +25,6 @@ import {
   startOfWeek,
   weekdayNames,
 } from '../src/internal/date.ts'
-import { MatekitError } from '../src/internal/diagnostics.ts'
 
 test('parseDateValue: solo fechas reales en "YYYY-MM-DD"', () => {
   assert.deepEqual(parseDateValue('2026-12-02'), { year: 2026, month: 12, day: 2 })
@@ -56,22 +56,25 @@ test('dateValueToDate: las 00:00 locales, también en los años 0–99', () => {
   assert.equal(dateValueToDate('nope'), null)
 })
 
-test('sin Temporal: las funciones que lo usan lanzan MK_TEMPORAL_UNAVAILABLE; parseDateValue y dateValueToDate no lo necesitan', () => {
-  const saved = globalThis.Temporal
-  // @ts-expect-error: se quita a propósito para simular un motor sin Temporal.
-  delete globalThis.Temporal
-  try {
-    assert.throws(
-      () => dateValueToPlainDate('2026-12-02'),
-      (error: unknown) => error instanceof MatekitError && error.code === 'MK_TEMPORAL_UNAVAILABLE' && error.message.includes('Fix:'),
-    )
-    assert.throws(() => addDays('2026-12-02', 1), (error: unknown) => error instanceof MatekitError && error.code === 'MK_TEMPORAL_UNAVAILABLE')
-    assert.deepEqual(parseDateValue('2026-12-02'), { year: 2026, month: 12, day: 2 })
-    assert.equal(dateValueToDate('2026-12-02')?.getDate(), 2)
-    assert.equal(localeFirstDay('en-GB'), 1)
-  } finally {
-    globalThis.Temporal = saved
-  }
+// temporalito elige al cargarse: hace falta un proceso donde Temporal ya no esté cuando se importa matekit.
+test('sin Temporal nativo, las fechas salen de temporalito, dan lo mismo y el global queda como estaba', () => {
+  const code = `
+    const native = process.argv[1] === 'con'
+    if (!native) delete globalThis.Temporal
+    const d = await import(${JSON.stringify(new URL('../src/internal/date.ts', import.meta.url).href)})
+    const v = await import(${JSON.stringify(new URL('../src/date-value.ts', import.meta.url).href)})
+    if (('Temporal' in globalThis) !== native) throw new Error('matekit cambió globalThis.Temporal')
+    const out = []
+    for (let day = '2023-12-25'; day < '2025-02-01'; day = d.addDays(day, 1)) {
+      out.push(day, d.addMonths(day, 1), d.addMonths(day, -12), d.startOfWeek(day, 7), d.formatFullDate('en-US', day))
+      out.push(v.dateValueToTimestamp(day, 'UTC'), v.dateValueToTimestamp(day, 'America/Santiago'), v.dateValueToPlainDate(day).dayOfWeek)
+    }
+    out.push(d.monthGrid('2024-02', 1), d.sameDayIn('2024-01-31', '2024-02'), d.addDays('9999-12-31', 1), d.addDays('0001-01-01', -1))
+    console.log(JSON.stringify(out))`
+  const run = (mode: string) => execFileSync(process.execPath, ['--input-type=module', '-e', code, mode], { encoding: 'utf8' })
+  const without = run('sin')
+  assert.ok(JSON.parse(without).length > 3000)
+  assert.equal(without, run('con'))
 })
 
 test('addDays y addMonths: bisiestos, recorte al último día del mes y los límites 0001 y 9999', () => {

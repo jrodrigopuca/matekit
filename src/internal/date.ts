@@ -1,15 +1,15 @@
 // Ayudas de fecha del date picker (ítem 28a, ADR-0052): aritmética sobre el valor "YYYY-MM-DD" y el mes
 // "YYYY-MM" con `Temporal` (decisión del autor del 2026-12-02), el primer día de la semana del idioma y los
-// textos de Intl con caché por idioma. Universal y sin Temporal al cargar: cada función lo pide al llamarse
-// (requireTemporal), y solo las llaman el render del cliente después de hidratar y los manejadores. La base
-// para el rango y el docked futuros.
+// textos de Intl con caché por idioma. Universal; las llaman el render del cliente después de hidratar y los
+// manejadores. `Temporal` sale de ./temporal.ts (el nativo o el de temporalito), nunca del global. La base para
+// el rango futuro.
 //
 // Todos los formatos llevan `calendar: 'gregory'` y `numberingSystem: 'latn'`: sin ellos, `fa-IR` da el
 // calendario persa en los tres motores y `ar-SA` el islámico en WebKit, y los dígitos del idioma (el autor
 // decidió el 2026-11-30 quedarse con 0–9). Sonda en docs/motores.md § Idioma y fechas.
 
 import { parseDateValue } from '../date-value.ts'
-import { requireTemporal } from './temporal.ts'
+import { temporal } from './temporal.ts'
 
 /** First day of the week: `'mon'` to `'sun'`. */
 export type DayOfWeek = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
@@ -20,8 +20,7 @@ export const DAYS_OF_WEEK: readonly DayOfWeek[] = ['mon', 'tue', 'wed', 'thu', '
 export const DEFAULT_MIN = '1900-01-01'
 export const DEFAULT_MAX = '2100-12-31'
 
-const T = () => requireTemporal('DatePicker')
-const plain = (value: string) => T().PlainDate.from(value)
+const plain = (value: string) => temporal.PlainDate.from(value)
 // Temporal escribe los años de cinco cifras con signo ("+010000-…"): el valor tiene cuatro; lo que se pasa
 // de 9999 (o queda antes de 0001) se lleva al límite.
 const text = (date: Temporal.PlainDate) => (date.year > 9999 ? '9999-12-31' : date.year < 1 ? '0001-01-01' : date.toString())
@@ -49,13 +48,13 @@ export const monthNumberOf = (valueOrMonth: string) => Number(valueOrMonth.slice
 export const formatMonth = (year: number, month: number) => `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`
 
 export function addMonthsToMonth(month: string, months: number): string {
-  const next = T().PlainYearMonth.from(month).add({ months })
+  const next = temporal.PlainYearMonth.from(month).add({ months })
   return formatMonth(next.year, next.month)
 }
 
 // El mismo día (o el último del mes) en otro mes.
 export function sameDayIn(value: string, month: string): string {
-  const target = T().PlainYearMonth.from(month)
+  const target = temporal.PlainYearMonth.from(month)
   return text(target.toPlainDate({ day: Math.min(plain(value).day, target.daysInMonth) }))
 }
 
@@ -68,7 +67,7 @@ export interface MonthCell {
 // Las 6 semanas × 7 días de un mes (siempre 6 filas: el kit y `MaxCalendarRows` de Compose), empezando por
 // `firstDay` (ISO 1–7).
 export function monthGrid(month: string, firstDay: number): MonthCell[][] {
-  const yearMonth = T().PlainYearMonth.from(month)
+  const yearMonth = temporal.PlainYearMonth.from(month)
   const lead = (yearMonth.toPlainDate({ day: 1 }).dayOfWeek - firstDay + 7) % 7
   const total = yearMonth.daysInMonth
   const weeks: MonthCell[][] = []
@@ -92,7 +91,7 @@ export function startOfWeek(value: string, firstDay: number): string {
 export const endOfWeek = (value: string, firstDay: number) => addDays(startOfWeek(value, firstDay), 6)
 
 // Hoy donde corre el código (la zona del sistema).
-export const localToday = () => T().Now.plainDateISO().toString()
+export const localToday = () => temporal.Now.plainDateISO().toString()
 
 // Primer día de la semana del idioma (ISO 1–7): `getWeekInfo()` (los tres motores de Playwright,
 // 2026-12-02), el getter viejo `weekInfo` (Chrome 99–129) y, sin ninguno, lunes (ISO 8601). Lee también la

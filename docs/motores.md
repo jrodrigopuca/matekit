@@ -425,7 +425,8 @@ Node 26.11 (ICU 78.3) para comparar con el servidor:
   `PlainDate.add({ months })` recorta al último día del mes (31 de enero → 28 o 29 de febrero), `toZonedDateTime(zona)`
   da el primer instante del día también cuando el cambio de horario salta la medianoche (America/Santiago), y formatear
   `toZonedDateTime('UTC').epochMilliseconds` con `timeZone: 'UTC'` da la fecha civil en Intl. Quitar
-  `globalThis.Temporal` en una prueba simula un motor sin él (lo usan las pruebas de `MK_TEMPORAL_UNAVAILABLE`).
+  `globalThis.Temporal` simula un motor sin él, pero `temporalito` elige al cargarse: hay que quitarlo antes de importar
+  matekit (`tests/date.test.ts`) o usar `temporalito/implementation` (`DatePicker.temporalito.test.tsx`).
 - El mes solo (`{ month: 'short' }` y `{ month: 'long' }`, con `calendar: 'gregory'`), en los menu buttons y la lista de
   meses del `DatePicker variant="docked"` (ADR-0058, comprobado el 2026-12-06 en los tres de Playwright): da la forma
   suelta del idioma y el mismo texto en los tres para los probados: `en-US` "Dec" y "December", `es-AR` "dic" (sin

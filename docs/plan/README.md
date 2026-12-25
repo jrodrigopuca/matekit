@@ -1172,10 +1172,13 @@ De esa revisión queda la prueba en teléfonos; el `ButtonGroup` a 320 px salió
 ADR-0018, actualización de ese día). La
 bandeja de mk-mail la usa con `scroll-padding-block-start` en el panel, por la barra fija.
 
+**La `0.10.0`** (preparada el 2026-12-24) suma `temporalito` como dependencia común (ADR-0052): el calendario anda en los
+navegadores sin `Temporal`, que en un iPhone 16 real volteaba la página de mk-mail. Con ella, mk-mail puede sacar su carga.
+
 **Lo primero en la próxima iteración, antes de sumar API:**
 
-1. **Prueba en dispositivos reales.** Nada de la `0.4.0` a la `0.9.0` se probó en un teléfono, solo en
-   navegadores de escritorio y emulados. Usar `mk-mail/docs/device-checklist.md`, que ya tiene solo lo que necesita un
+1. **Prueba en dispositivos reales.** Empezada el 2026-12-23 en un iPhone 16 con iPhone Mirroring; falta lo que eso no
+   permite: el teclado en pantalla, el teléfono acostado, VoiceOver y el calendario con la `0.10.0`. Usar `mk-mail/docs/device-checklist.md`, que ya tiene solo lo que necesita un
    equipo (29 puntos, 13 para una pasada corta): el resto lo prueba Playwright en el CI de mk-mail.
 
    Lo que falle va a `matekit-findings.md`, como siempre.

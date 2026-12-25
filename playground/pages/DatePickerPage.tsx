@@ -212,10 +212,10 @@ export const datePickerDoc: ComponentDoc = {
       { title: 'Calendar button (DateInputTrailing)', body: 'The icon button at the end of the field comes right after the input in the DOM, whatever order the parts are written in, so Tab and screen readers reach the field first. Give it a name ("Choose from calendar") and aria-haspopup="dialog"; when the field is disabled, disable the button too.' },
       { title: 'Docked calendar (DateInputCalendar)', body: 'The button is named "Choose from calendar" (label changes it) and has aria-haspopup="dialog" and aria-expanded; a disabled field disables it. The docked calendar is a non-modal dialog (role="dialog" in a popover, not a <dialog>) named by the field\'s label: the rest of the page stays usable, and a click outside closes it. Focus moves to the chosen day, or today, on opening, and back to the button on closing, unless Tab or a click took it to another control. In a compact window it is a modal DatePickerDialog named by its headline ("Select date").' },
       { title: 'Server rendering', body: 'The server sends the frame of the calendar (same height, no names or days); the locale texts and today are written once the page hydrates, so they never mismatch.' },
-      { title: 'Temporal', body: 'Dates are computed with Temporal (Chrome and Edge 144, Firefox 139, Safari 27.3 or later). Without it, the calendar throws MK_TEMPORAL_UNAVAILABLE once it hydrates.' },
+      { title: 'Temporal', body: 'Dates are computed with Temporal: the native one or, in a browser without it (before Chrome and Edge 144, Firefox 139 or Safari 27.3), the one of the temporalito package, which comes with matekit. No setup is needed.' },
     ],
   },
-  diagnostics: ['MK_DATE_VALUE_INVALID', 'MK_TEMPORAL_UNAVAILABLE', 'MK_SURFACE_UNNAMED'],
+  diagnostics: ['MK_DATE_VALUE_INVALID', 'MK_SURFACE_UNNAMED'],
   decisions: [
     { text: <>The value is <code>"YYYY-MM-DD"</code>, like <code>&lt;input type="date"&gt;</code>, with conversion functions; dates are computed with Temporal.</>, adrs: [52] },
     { text: 'The calendar is the APG date grid with one Tab stop; disabled days stay focusable; months changed by buttons are announced.', adrs: [52] },

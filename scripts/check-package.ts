@@ -268,6 +268,8 @@ assert.match(html, /role="grid"/)
 assert.match(html, /name="when"[^>]*value="2026-12-02"|value="2026-12-02"[^>]*name="when"/)
 assert.equal(mk.parseDateValue('2026-12-02')?.day, 2)
 assert.equal(mk.dateValueToPlainDate('2026-12-02')?.add({ months: 3 }).toString(), '2027-03-02')
+// Con 'sin-temporal', no-temporal.mjs ya quitó el global: lo de arriba salió de temporalito.
+if (process.argv[2] === 'sin-temporal') assert.equal(typeof globalThis.Temporal, 'undefined')
 console.log('  NODE_ENV=' + (process.env.NODE_ENV ?? '(sin definir)') + ': ' + Object.keys(mk).length + ' exportaciones, HTML de ' + html.length + ' caracteres')
 `,
   )
@@ -275,6 +277,9 @@ console.log('  NODE_ENV=' + (process.env.NODE_ENV ?? '(sin definir)') + ': ' + O
   for (const nodeEnv of ['production', 'development']) {
     process.stdout.write(runOrFail('node', ['node-check.mjs'], fixture, { NODE_ENV: nodeEnv }))
   }
+  // Lo mismo en un motor sin Temporal: lo da temporalito, la dependencia del paquete (ADR-0052).
+  writeFileSync(join(fixture, 'no-temporal.mjs'), 'delete globalThis.Temporal\n')
+  process.stdout.write(runOrFail('node', ['--import', './no-temporal.mjs', 'node-check.mjs', 'sin-temporal'], fixture))
 
   // --- 6. Tipos ----------------------------------------------------------------------------------
   step('tipos: consumidor TSX con el tsc del repositorio')
@@ -475,6 +480,8 @@ createRoot(document.getElementById('root')).render(createElement(Button, null, '
       const file = join(outDir, 'assets', url.replace(/^(\.\/|\/assets\/)/, ''))
       check(existsSync(file), `url(${url}) del CSS no apunta a un archivo emitido`)
     }
+    // temporalito llega solo a quien usa el calendario ('islamic-umalqura' es un calendario que solo él nombra).
+    check(!js.includes('islamic-umalqura'), 'Una app sin calendario se lleva temporalito: revisar quién importa src/internal/temporal.ts')
     check(!js.includes('process.env'), 'El JS de la app conserva process.env: el bundler no reemplazó NODE_ENV')
     console.log(`  ${cssFile} (${(css.length / 1024).toFixed(0)} kB, ${urls.length} woff2) y ${jsFile}`)
   }

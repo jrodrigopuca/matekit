@@ -22,7 +22,7 @@ Antes de decidir algo que cueste revertir, leer `docs/adr/README.md` y aplicar l
   generadores (`scripts/build-icons.ts`, `build-shapes.ts`, `build-tokens.ts`) siguen la misma regla.
 - **Herramientas:** pnpm (no npm), Node 26 o superior (el paquete pide `>=26` desde la 0.4.0, por `Temporal`),
   TypeScript 7 en modo estricto.
-- **Dependencias:** no agregar ninguna sin pedirlo. Si hace falta una, versión exacta con al
+- **Dependencias:** la única del paquete es `temporalito` (ADR-0052). No agregar ninguna sin pedirlo. Si hace falta una, versión exacta con al
   menos dos semanas de publicada.
 
 ## Comandos
@@ -114,8 +114,8 @@ src/internal/    ayudas compartidas entre componentes, no exportadas (interactiv
                  date.ts: la aritmética del date picker sobre `Temporal`, el primer día de la semana del
                  idioma, los formatos de `Intl` gregorianos con 0–9 y los nombres de los meses solos
                  (`monthNames`, del docked, ADR-0058) (ADR-0052); temporal.ts:
-                 `requireTemporal`, que lanza `MK_TEMPORAL_UNAVAILABLE` (nunca tocar `Temporal` al cargar
-                 un módulo); date-input.ts: la lectura flexible del `DateInput` (orden y separador del idioma,
+                 `temporal`, el nativo o el de `temporalito` (dependencia común desde la 0.10.0): en `src/`, nunca el
+                 `Temporal` global, salvo como tipo; date-input.ts: la lectura flexible del `DateInput` (orden y separador del idioma,
                  cualquier separador, 8 dígitos, ISO, año de dos dígitos con la ventana de 80 años antes a 19
                  después), pura y sin `Temporal` (ADR-0052); native-validation.ts: `useNativeValidation`, el
                  error de validación del navegador en el campo (sin burbuja, `validationMessage` en la ayuda o en

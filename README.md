@@ -115,10 +115,23 @@ matekit relies on modern platform features (`light-dark()`, the Popover API, `<d
 positioning with a JavaScript fallback, `@starting-style`). It targets current versions of Chrome,
 Edge, Firefox and Safari, and its tests run on the three engines.
 
-The date picker calendar (`DatePicker`, and `DatePickerHeadline` in its dialog) also needs `Temporal`: Chrome and
-Edge 144, Firefox 139 and Safari 27.3 or later. In a browser without it, it throws a `MatekitError` with code
-`MK_TEMPORAL_UNAVAILABLE` (update the browser, or load a Temporal polyfill that defines `globalThis.Temporal`);
-the text input (`DateInput`) and the rest of the library do not use it.
+The date picker calendar (`DatePicker` and `DateInputCalendar`) and the functions `dateValueToPlainDate` and
+`dateValueToTimestamp` use `Temporal`: the native one or, in a browser without it (before Chrome and Edge 144, Firefox 139
+or Safari 27.3), the one of [`temporalito`](https://github.com/jrodrigopuca/temporalito), the only dependency of matekit. An
+app that does not use them does not download it; one that does, downloads about 23 kB gzip.
+
+If all the browsers you support have `Temporal`, leave it out with the `temporal-native` condition. In Vite:
+
+```js
+import { defaultClientConditions, defineConfig } from 'vite'
+
+export default defineConfig({
+  resolve: { conditions: ['temporal-native', ...defaultClientConditions] },
+})
+```
+
+matekit does not define `globalThis.Temporal`. To use `Temporal` in your own code in those browsers too, add `temporalito`
+to your app and import it from there.
 
 TypeScript gets the types of `Temporal` from the package: importing `@matekit/react` adds them to your project, so
 `Temporal` and the return type of `dateValueToPlainDate` work without adding `esnext.temporal` to your `tsconfig.json`.

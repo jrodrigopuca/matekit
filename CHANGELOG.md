@@ -5,6 +5,28 @@ All notable changes to `@matekit/react` are documented in this file. The format 
 [Semantic Versioning](https://semver.org/) (while in 0.x, a minor version may contain breaking
 changes, always listed here).
 
+## [0.10.0] - 2026-12-24
+
+The date picker calendar works in every browser, also without `Temporal`.
+
+**Behavior to check when updating:** matekit now has one dependency,
+[`temporalito`](https://github.com/jrodrigopuca/temporalito) (by the same author, with no dependencies of its own). An app
+that uses the calendar downloads about 23 kB gzip more; one that does not, downloads nothing new.
+
+### Changed
+
+- **`DatePicker`, `DateInputCalendar`, `dateValueToPlainDate` and `dateValueToTimestamp` no longer need a browser with
+  `Temporal`** (ADR-0052). They use the native one or, where there is none (Safari before 27.3, Chrome before 144, Firefox
+  before 139), `temporalito`. Before, opening the calendar there threw an error that could take the whole page down, as it
+  did on a real iPhone. No setup is needed: a polyfill loaded only for matekit can be removed. matekit does not define
+  `globalThis.Temporal`.
+- An app that only targets browsers with `Temporal` can leave the polyfill out with the `temporal-native` condition of
+  its bundler (README, § Browser support).
+
+### Deprecated
+
+- **`MK_TEMPORAL_UNAVAILABLE`** is no longer emitted. The code stays in `MatekitErrorCode` and in the catalog.
+
 ## [0.9.0] - 2026-12-22
 
 Arrow keys between the rows of a `List` (optional; nothing changes without the new prop).

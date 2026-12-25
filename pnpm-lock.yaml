@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      temporalito:
+        specifier: 0.1.2
+        version: 0.1.2
     devDependencies:
       '@material/material-color-utilities':
         specifier: 0.4.0
@@ -585,6 +589,10 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
+  temporalito@0.1.2:
+    resolution: {integrity: sha512-r3PmutnnwRmd6/dgimewQMlY1SkRIWYzjRV4FisglDmjQpcgoMS12vYMgkt2k+nML/ijI0fzbrArUm4VQ1cbbw==}
+    engines: {node: '>=22.12'}
+
   tinybench@6.2.5:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
     engines: {node: '>=20.0.0'}
@@ -1116,6 +1124,8 @@ snapshots:
   source-map-js@1.2.4: {}
 
   std-env@4.3.0: {}
+
+  temporalito@0.1.2: {}
 
   tinybench@6.2.5: {}
 

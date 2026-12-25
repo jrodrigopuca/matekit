@@ -3,6 +3,7 @@ import {
   Button, DateInput, DateInputLabel, Select, SelectContent, SelectLabel, SelectOption, Stack,
   TextField, TextFieldInput, TextFieldLabel, TimeInput, TimeInputLabel,
 } from '@matekit/react'
+import { Temporal } from 'temporalito' // the native Temporal, or a polyfill where there is none
 
 // Each field submits under its `name`; the browser checks `required`, `type="email"` and `min`.
 // Send it empty: every field shows its message in place, and the first one gets focus.

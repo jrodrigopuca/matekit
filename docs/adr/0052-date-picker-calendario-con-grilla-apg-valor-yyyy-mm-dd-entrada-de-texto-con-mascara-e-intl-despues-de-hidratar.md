@@ -375,6 +375,18 @@ Props comunes de `DatePicker` y `DateInput`: `value`, `defaultValue`, `onValueCh
     `DateInputCalendar` en mk-mail rompe la página. **El autor mantiene la decisión:** sigue el error
     `MK_TEMPORAL_UNAVAILABLE` y el botón del calendario no se oculta; crea aparte un polyfill, que carga cada app que lo
     necesite. Descartado: ocultar el botón sin `Temporal` y volver a enteros.
+  - **Actualización (2026-12-24, `0.10.0`; reemplaza lo anterior): `temporalito` es una dependencia común.** Decisión del
+    autor. matekit importa de `temporalito` (polyfill del autor, sin dependencias) el `Temporal` nativo o su implementación,
+    en un solo lugar (`src/internal/temporal.ts`), y no toca `globalThis`. `MK_TEMPORAL_UNAVAILABLE` queda retirado
+    (`RETIRED_CODES`): sigue en el tipo y en el catálogo.
+    - Motivo: con el polyfill a cargo de la app, quien no lo sabe publica una página que se cae en muchos iPhone.
+    - Tradeoff: es la primera dependencia de matekit (versión exacta), y quien usa el calendario baja unos 23 kB gzip
+      más, también con `Temporal` nativo, salvo con la condición `temporal-native`. Medido con Vite: `DatePicker` pasa de
+      8,1 a 31,3 kB y `Button`, `DateInput` y `parseDateValue` no cambian.
+    - Comprobado: las funciones de fecha dan lo mismo que con el `Temporal` de Node 26 (1 222 782 casos, 418 zonas, con la
+      0.1.1), y el autor eligió una fecha en mk-mail con Safari 27.0.1 de macOS (con la 0.1.2 cargada por la app).
+    - Revisit if: los navegadores que las apps soportan ya traen `Temporal` (sacar la dependencia), o un error de
+      `temporalito` frena una versión de matekit.
 - **El piso de Node pasa a 26** para quien instala el paquete y para el repositorio (actualización del ADR-0044): así el
   servidor también tiene `Temporal`. El servidor igual dibuja el marco vacío: los textos del idioma no pueden salir
   distintos en el servidor y en el cliente.

@@ -13,6 +13,7 @@ import {
   MATEKIT_ERROR_CODES,
   MATEKIT_WARNING_CODES,
   MatekitError,
+  RETIRED_CODES,
   docsFor,
   mkError,
   mkWarn,
@@ -129,11 +130,15 @@ test('cada código usado en src/ está declarado y documentado en docs/diagnosti
   assert.deepEqual(missing, [], `sin declarar o sin entrada en el catálogo: ${missing.map((c) => `${c} (${used.get(c)})`).join(', ')}`)
 })
 
-test('cada código del catálogo está declarado y se usa en src/', () => {
+test('cada código del catálogo está declarado y se usa en src/, salvo los retirados', () => {
   assert.deepEqual([...documented].sort(), [...declared].sort())
   // Una prueba no cuenta como uso: el código tiene que salir de un componente o una ayuda.
-  const unused = [...declared].filter((code) => !(used.get(code) ?? []).some((file) => !/\.test\.tsx?$/.test(file)))
+  const unused = [...declared].filter((code) => !RETIRED_CODES.includes(code) && !(used.get(code) ?? []).some((file) => !/\.test\.tsx?$/.test(file)))
   assert.deepEqual(unused, [], `declarados pero sin uso: ${unused.join(', ')}`)
+  for (const code of RETIRED_CODES) {
+    assert.equal(used.has(code), false, `${code} está retirado, pero src/ lo usa`)
+    assert.match(catalog, new RegExp(`^## ${code}\\n\\n- \\*\\*Kind:\\*\\* error, no longer emitted`, 'm'))
+  }
 })
 
 test('cada entrada del catálogo dice tipo, causa, solución y algo relacionado', () => {

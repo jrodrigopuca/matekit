@@ -1,4 +1,4 @@
-import { Component, useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
@@ -557,36 +557,6 @@ describe('HTML del servidor e hidratación', () => {
       root.unmount()
     } finally {
       host.remove()
-      errors.mockRestore()
-    }
-  })
-
-  test('sin Temporal, el render del cliente lanza MK_TEMPORAL_UNAVAILABLE (no un ReferenceError)', async () => {
-    class Boundary extends Component<{ children: ReactNode }, { error: unknown }> {
-      override state = { error: null as unknown }
-      static getDerivedStateFromError(error: unknown) {
-        return { error }
-      }
-      override render() {
-        const error = this.state.error as { code?: string; message?: string } | null
-        return error ? <p id="caught">{`${error.code} ${error.message}`}</p> : this.props.children
-      }
-    }
-    const saved = globalThis.Temporal
-    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
-    // @ts-expect-error: se quita a propósito para simular un navegador sin Temporal.
-    delete globalThis.Temporal
-    try {
-      const c = await render(
-        <Boundary>
-          <Picker />
-        </Boundary>,
-      )
-      const text = q(c, '#caught').textContent ?? ''
-      expect(text).toContain('MK_TEMPORAL_UNAVAILABLE')
-      expect(text).toContain('Fix:')
-    } finally {
-      globalThis.Temporal = saved
       errors.mockRestore()
     }
   })

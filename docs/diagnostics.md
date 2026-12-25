@@ -37,7 +37,7 @@ way around.
 | [`MK_SNACKBAR_HOST_MISSING`](#mk_snackbar_host_missing) | error | useSnackbar |
 | [`MK_SNACKBAR_DURATION_INVALID`](#mk_snackbar_duration_invalid) | error | Snackbar (`createSnackbarQueue().show`) |
 | [`MK_INTERNAL_INVARIANT`](#mk_internal_invariant) | error (matekit bug) | BottomSheet, ModalNavigationRail |
-| [`MK_TEMPORAL_UNAVAILABLE`](#mk_temporal_unavailable) | error | DatePicker, DatePickerHeadline, `dateValueToPlainDate`, `dateValueToTimestamp` |
+| [`MK_TEMPORAL_UNAVAILABLE`](#mk_temporal_unavailable) | error (retired in 0.10.0) | DatePicker, DatePickerHeadline, `dateValueToPlainDate`, `dateValueToTimestamp` |
 | [`MK_TAB_UNNAMED`](#mk_tab_unnamed) | warning | Tab, TabLink |
 | [`MK_TOOLBAR_EXPAND_IGNORED`](#mk_toolbar_expand_ignored) | warning | ToolbarLayout |
 | [`MK_NAVIGATION_TOO_MANY_DESTINATIONS`](#mk_navigation_too_many_destinations) | warning | NavigationBar, NavigationRail (collapsed), NavigationSuite |
@@ -213,21 +213,15 @@ queue.show({ message: 'Saved', duration: 'short' })
 
 ## MK_TEMPORAL_UNAVAILABLE
 
-- **Kind:** error.
-- **Components:** `DatePicker` and `DatePickerHeadline` (once the page has hydrated: the server render does not use
-  it), and the functions `dateValueToPlainDate` and `dateValueToTimestamp`.
-- **Cause:** the date picker does its date arithmetic with `Temporal`, and the JavaScript engine has none: a browser
+- **Kind:** error, no longer emitted since 0.10.0.
+- **Components:** up to 0.9.0, `DatePicker` and `DatePickerHeadline` (once the page has hydrated), and the functions
+  `dateValueToPlainDate` and `dateValueToTimestamp`.
+- **Cause:** the date picker does its date arithmetic with `Temporal`, and the JavaScript engine had none: a browser
   older than Chrome or Edge 144, Firefox 139 or Safari 27.3, or Node older than 26.
-- **Fix:** update the browser (or Node). If the app has to support those browsers, load a Temporal polyfill that
-  defines `globalThis.Temporal` before the date picker renders. `parseDateValue` and `dateValueToDate` do not need
-  `Temporal`.
+- **Fix:** update `@matekit/react` to 0.10.0 or later, which brings its own `Temporal` for those browsers
+  ([temporalito](https://github.com/jrodrigopuca/temporalito)).
 - **Related:** [ADR-0052](adr/0052-date-picker-calendario-con-grilla-apg-valor-yyyy-mm-dd-entrada-de-texto-con-mascara-e-intl-despues-de-hidratar.md)
-  (the owner chose `Temporal` and accepted this risk) and the README, § Browser support.
-
-```tsx
-// Throws in a browser without Temporal: [matekit] DatePicker: this JavaScript engine has no Temporal, … (MK_TEMPORAL_UNAVAILABLE)
-<DatePicker aria-label="Delivery date" />
-```
+  and the README, § Browser support.
 
 ## MK_TAB_UNNAMED
 
