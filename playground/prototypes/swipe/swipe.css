@@ -1,0 +1,76 @@
+/* Prototipo del ADR-0061. La fila (el <li>) se corre entera con `translate`, y los botones cuelgan de su
+   borde final: no hace falta envolver el contenido del ListItem. */
+.proto-list {
+  overflow-x: clip;
+}
+.mk-list-item:has(> .swipe-actions) {
+  --_swipe: 0px;
+  --_sign: -1;
+  touch-action: pan-y pinch-zoom;
+  translate: calc(var(--_swipe) * var(--_sign)) 0;
+  transition: translate var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+}
+.mk-list-item:has(> .swipe-actions):dir(rtl) {
+  --_sign: 1;
+}
+.mk-list-item[data-swiping] {
+  transition: none;
+  user-select: none;
+}
+.swipe-actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(100% + 2px);
+  inline-size: max(0px, var(--_swipe) - 2px);
+  display: flex;
+  gap: 2px;
+}
+/* Kit: 48 de ancho y el alto de la fila; mientras se revela, desde barras de 8. */
+.swipe-actions > .mk-icon-button {
+  flex: 1 1 0;
+  inline-size: auto;
+  min-inline-size: 0;
+  max-inline-size: 48px;
+  block-size: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  transition: max-inline-size var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+}
+/* El principal, el último, toma lo que sobra. */
+.swipe-actions > .mk-icon-button:last-child {
+  max-inline-size: none;
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+/* Al soltar se ejecuta: los demás vuelven a barras de 8. */
+[data-swipe-armed] > .swipe-actions > .mk-icon-button:not(:last-child) {
+  max-inline-size: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-list-item:has(> .swipe-actions),
+  .swipe-actions > .mk-icon-button {
+    transition: none;
+  }
+}
+.proto-log {
+  margin: 0;
+  max-block-size: 220px;
+  overflow: auto;
+  padding: var(--md-sys-space-150);
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container-high);
+  font: 12px/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+}
+/* En una barra de 8 no entra el icono, y la fila que se desliza no está "presionada". */
+.swipe-actions .mk-icon {
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
+}
+[data-swipe-armed] > .swipe-actions > .mk-icon-button:not(:last-child) .mk-icon {
+  opacity: 0;
+}
+.mk-list-item[data-swiping] :is(.mk-state-layer, .mk-ripple) {
+  visibility: hidden;
+}

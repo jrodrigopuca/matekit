@@ -976,3 +976,17 @@ Leídas el 2026-12-25. Confirman lo que matekit ya tiene; ningún cambio.
   separación, así que los 2 de `FocusRing` siguen siendo los de `@material/web`.
 - **Scrim** (`55412:16960`): `Scrim` al 32 %, la opacidad que se había tomado de Compose.
 - El resto son piezas para maquetas: un hueco reemplazable, barra de estado, barra de gestos, teclado y marco de teléfono.
+
+## List: deslizar
+
+`List Item - Swipe` (`59106:13321`) y `Building blocks/Reveal element` (`59106:13386`), leídos el 2026-12-25. Fila de
+ejemplo de 280 × 52.
+
+- Cuatro estados: Default, Initiate reveal, Revealed y Swipe Action. La fila se corre hacia el inicio y los botones aparecen
+  al final, separados 2 entre sí y de la fila.
+- **Initiate reveal:** cada botón es una barra de 8 de ancho, del alto de la fila, redondeada.
+- **Revealed:** de uno a tres botones de 48 de ancho (52 si es uno solo) y el alto de la fila, redondos del todo, icono de 24.
+  El último, pegado al borde, en `Primary`; los demás, en `Secondary Container`.
+- **Swipe Action:** el principal crece a 120 y los demás vuelven a barras de 8.
+- La fila conserva su fondo `Surface` y su radio de 4. No hay deslizamiento desde el inicio.
+- Compose, `RevealListTokens`: los mismos colores (iconos en `On Primary` y `On Secondary Container`).

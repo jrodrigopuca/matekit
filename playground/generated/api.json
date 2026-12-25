@@ -10069,6 +10069,10 @@
     "0060": {
       "file": "0060-avatar-foto-como-fondo-iniciales-o-icono-de-persona.md",
       "title": "`Avatar`, un círculo con foto, iniciales o icono de persona, con la foto como fondo CSS"
+    },
+    "0061": {
+      "file": "0061-acciones-al-deslizar-un-elemento-de-la-lista.md",
+      "title": "Acciones al deslizar un elemento de la `List`"
     }
   }
 }
