@@ -371,6 +371,10 @@ Props comunes de `DatePicker` y `DateInput`: `value`, `defaultValue`, `onValueCh
   - Revisit if: una app que use matekit necesita esos navegadores y no puede cargar un polyfill, o Safari de iOS
     resulta sin `Temporal` en versiones que las apps soportan (volver a enteros: la primera versión de
     `src/date-value.ts`, con `days_from_civil`, pasaba contra `Temporal` 59 454 fechas en 18 zonas).
+  - Revisado el 2026-12-23: un iPhone 16 real (versión de iOS sin anotar) no tiene `Temporal`, y abrir el calendario del
+    `DateInputCalendar` en mk-mail rompe la página. **El autor mantiene la decisión:** sigue el error
+    `MK_TEMPORAL_UNAVAILABLE` y el botón del calendario no se oculta; crea aparte un polyfill, que carga cada app que lo
+    necesite. Descartado: ocultar el botón sin `Temporal` y volver a enteros.
 - **El piso de Node pasa a 26** para quien instala el paquete y para el repositorio (actualización del ADR-0044): así el
   servidor también tiene `Temporal`. El servidor igual dibuja el marco vacío: los textos del idioma no pueden salir
   distintos en el servidor y en el cliente.
